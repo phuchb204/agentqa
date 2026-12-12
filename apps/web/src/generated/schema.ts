@@ -159,6 +159,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/pick-folder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pick_workspace_folder_api_v1_workspaces_pick_folder_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}": {
         parameters: {
             query?: never;
@@ -169,7 +185,7 @@ export interface paths {
         get: operations["get_workspace_api_v1_workspaces__workspace_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["delete_workspace_api_v1_workspaces__workspace_id__delete"];
         options?: never;
         head?: never;
         patch: operations["patch_workspace_api_v1_workspaces__workspace_id__patch"];
@@ -2102,6 +2118,7 @@ export interface components {
             environment_revision_id?: string | null;
             gate_profile: string;
             idempotency_key: string;
+            policy: string;
         };
         DraftRunResponse: {
             blocked: boolean;
@@ -2191,6 +2208,10 @@ export interface components {
             code: components["schemas"]["ErrorCode"];
             message: string;
             path: (string | number)[];
+        };
+        FolderPickResponse: {
+            name?: string | null;
+            path?: string | null;
         };
         HTTPValidationError: {
             detail?: components["schemas"]["ValidationError"][];
@@ -2866,8 +2887,13 @@ export interface components {
             workspace_id: string;
         };
         WorkspaceCreateRequest: {
+            folder_path?: string | null;
             name: string;
             slug: string;
+        };
+        WorkspaceDeleteResponse: {
+            deleted: boolean;
+            workspace_id: string;
         };
         WorkspaceModelBinding: {
             decision_connection_id?: string | null;
@@ -3196,6 +3222,25 @@ export interface operations {
             };
         };
     };
+    pick_workspace_folder_api_v1_workspaces_pick_folder_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FolderPickResponse"];
+                };
+            };
+        };
+    };
     get_workspace_api_v1_workspaces__workspace_id__get: {
         parameters: {
             query?: never;
@@ -3213,6 +3258,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkspaceResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_workspace_api_v1_workspaces__workspace_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceDeleteResponse"];
                 };
             };
             422: {
