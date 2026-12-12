@@ -321,3 +321,302 @@ async def test_custom_header_auth_scheme() -> None:
     assert transport.requests[0].headers["x-api-token"] == "my-custom-token"
     assert "authorization" not in transport.requests[0].headers
     await driver.aclose()
+
+
+@pytest.mark.asyncio
+async def test_opencode_go_always_sends_session_header() -> None:
+    transport = FakeProviderTransport(default_text="xin chào")
+    driver = OpenAIChatDriver(
+        base_url="https://opencode.ai/zen/go/v1",
+        model="deepseek-v4.1-flash",
+        api_key=SensitiveValue("sk-go"),
+        provider_id="opencode_go",
+        send_session_header=True,
+        client=httpx.AsyncClient(transport=transport, follow_redirects=False),
+        retry=RetryController(RetryPolicy(max_attempts=1)),
+    )
+    await driver.generate(_text_request())
+    await driver.generate(_text_request())
+    first_sid = transport.requests[0].headers.get("x-opencode-session")
+    second_sid = transport.requests[1].headers.get("x-opencode-session")
+    assert first_sid is not None and first_sid.startswith("ses_")
+    assert first_sid == second_sid
+    await driver.aclose()
+
+
+@pytest.mark.asyncio
+async def test_systemone_score_without_legend_and_refusal() -> None:
+    transport = FakeProviderTransport(
+        script=[
+            ScriptedHttp(
+                status=200,
+                json_payload={
+                    "model": "jev-latest",
+                    "answers": {
+                        "q_score": {
+                            "type": "score",
+                            "score": 1.6,
+                            "confidence": 0.9,
+                            "probabilities": {"0": 0.1, "1": 0.2, "2": 0.7},
+                        }
+                    },
+                    "usage": {"input_tokens": 50, "output_tokens": 0},
+                },
+            ),
+            ScriptedHttp(
+                status=200,
+                json_payload={
+                    "model": "jev-latest",
+                    "answers": {"q_choice": {"type": "refusal", "message": "policy"}},
+                },
+            ),
+        ]
+    )
+    driver = SystemOneDriver(
+        base_url="https://api.typesafe.ai/v1",
+        model="jev-latest",
+        api_key=SensitiveValue("sk-ts"),
+        provider_id="jev_direct",
+        client=httpx.AsyncClient(transport=transport, follow_redirects=False),
+        retry=RetryController(RetryPolicy(max_attempts=1)),
+    )
+    res = await driver.decide(
+        DecisionRequest(
+            state="page",
+            questions=[ScoreQuestion(question_id="q_score", instructions="Risk", criteria=["low", "med", "high"])],
+        )
+    )
+    assert transport.requests[0].headers["typesafe-danger-zone-images"] == "true"
+    ans = res.answers["q_score"]
+    assert isinstance(ans, ScoreAnswer)
+    assert ans.legend == {"0": "low", "1": "med", "2": "high"}
+
+    with pytest.raises(ModelTransportError) as excinfo:
+        await driver.decide(
+            DecisionRequest(
+                state="page",
+                questions=[ChoiceQuestion(question_id="q_choice", instructions="Pick", criteria={"a": "A"})],
+            )
+        )
+    assert excinfo.value.code is ErrorCode.PERMISSION_DENIED
+    await driver.aclose()
+
+
+@pytest.mark.asyncio
+async def test_google_decisions_driver_for_gemini_decision_1() -> None:
+    from agentqa.models.factory import create_decision_model
+
+    transport = FakeProviderTransport(
+        script=[
+            ScriptedHttp(
+                status=200,
+                json_payload={
+                    "answers": {
+                        "is_ready": {"type": "noul", "noul": 0.96},
+                        "next_step": {
+                            "type": "choice",
+                            "choice": "submit",
+                            "confidence": 0.93,
+                            "probabilities": {"submit": 0.93, "cancel": 0.07},
+                        },
+                    },
+                    "usage": {"total_input_tokens": 88, "total_output_tokens": 0, "total_tokens": 88},
+                },
+            )
+        ]
+    )
+    model = create_decision_model(
+        driver=WireProtocol.GOOGLE_GEMINI,
+        base_url="https://generativelanguage.googleapis.com/v1beta",
+        model="gemini-decision-1",
+        api_key=SensitiveValue("gm-key"),
+        provider_id="google_gemini_decision",
+        auth_scheme=AuthScheme.GOOGLE_API_KEY,
+        decision_mode=DecisionMode.STRUCTURED_LLM,
+        client=httpx.AsyncClient(transport=transport, follow_redirects=False),
+        retry=RetryController(RetryPolicy(max_attempts=1)),
+    )
+    res = await model.decide(
+        DecisionRequest(
+            state="Trang thanh toán",
+            questions=[
+                NoulQuestion(question_id="is_ready", instructions="Form hợp lệ?"),
+                ChoiceQuestion(
+                    question_id="next_step",
+                    instructions="Bước tiếp theo",
+                    criteria={"submit": "Gửi", "cancel": "Huỷ"},
+                ),
+            ],
+        )
+    )
+    assert str(transport.requests[0].url) == "https://generativelanguage.googleapis.com/v1beta/decisions"
+    assert transport.requests[0].headers["x-goog-api-key"] == "gm-key"
+    assert res.decision_mode is DecisionMode.NATIVE_SYSTEMONE
+    assert isinstance(res.answers["is_ready"], NoulAnswer)
+    assert res.answers["is_ready"].noul == pytest.approx(0.96)
+    assert isinstance(res.answers["next_step"], ChoiceAnswer)
+    assert res.answers["next_step"].choice == "submit"
+    assert res.usage is not None and res.usage.input_tokens == 88 and res.usage.output_tokens == 0
+    await model.aclose()
+
+
+@pytest.mark.asyncio
+async def test_llm_drivers_extract_reasoning_text() -> None:
+    openai_transport = FakeProviderTransport(
+        script=[
+            ScriptedHttp(
+                status=200,
+                json_payload={
+                    "model": "deepseek-v4.1-flash",
+                    "choices": [
+                        {
+                            "message": {
+                                "role": "assistant",
+                                "reasoning_content": "Phân tích DOM bước 1",
+                                "content": "Đã hoàn tất phân tích.",
+                            }
+                        }
+                    ],
+                },
+            )
+        ]
+    )
+    openai_driver = OpenAIChatDriver(
+        base_url="https://opencode.ai/zen/go/v1",
+        model="deepseek-v4.1-flash",
+        api_key=SensitiveValue("sk-go"),
+        provider_id="opencode_go",
+        send_session_header=True,
+        client=httpx.AsyncClient(transport=openai_transport, follow_redirects=False),
+        retry=RetryController(RetryPolicy(max_attempts=1)),
+    )
+    openai_res = await openai_driver.generate(_text_request())
+    assert openai_res.reasoning_text == "Phân tích DOM bước 1"
+    assert openai_res.raw_text == "Đã hoàn tất phân tích."
+    await openai_driver.aclose()
+
+    anthropic_transport = FakeProviderTransport(
+        script=[
+            ScriptedHttp(
+                status=200,
+                json_payload={
+                    "model": "claude-sonnet-4-6",
+                    "content": [
+                        {"type": "thinking", "thinking": "Kiểm tra selector đăng nhập"},
+                        {"type": "text", "text": "Nên dùng data-testid."},
+                    ],
+                },
+            )
+        ]
+    )
+    anthropic_driver = AnthropicMessagesDriver(
+        base_url="https://api.anthropic.com/v1",
+        model="claude-sonnet-4-6",
+        api_key=SensitiveValue("sk-ant"),
+        client=httpx.AsyncClient(transport=anthropic_transport, follow_redirects=False),
+        retry=RetryController(RetryPolicy(max_attempts=1)),
+    )
+    anthropic_res = await anthropic_driver.generate(_text_request())
+    assert anthropic_res.reasoning_text == "Kiểm tra selector đăng nhập"
+    assert anthropic_res.raw_text == "Nên dùng data-testid."
+    await anthropic_driver.aclose()
+
+    gemini_transport = FakeProviderTransport(
+        script=[
+            ScriptedHttp(
+                status=200,
+                json_payload={
+                    "modelVersion": "gemini-2.5-flash",
+                    "candidates": [
+                        {
+                            "content": {
+                                "parts": [
+                                    {"thought": True, "text": "Đánh giá luồng checkout"},
+                                    {"text": "Đề xuất 3 bước kiểm thử."},
+                                ]
+                            }
+                        }
+                    ],
+                },
+            )
+        ]
+    )
+    gemini_driver = GoogleGeminiDriver(
+        base_url="https://generativelanguage.googleapis.com/v1beta",
+        model="gemini-2.5-flash",
+        api_key=SensitiveValue("gm-key"),
+        client=httpx.AsyncClient(transport=gemini_transport, follow_redirects=False),
+        retry=RetryController(RetryPolicy(max_attempts=1)),
+    )
+    gemini_res = await gemini_driver.generate(_text_request())
+    assert gemini_res.reasoning_text == "Đánh giá luồng checkout"
+    assert gemini_res.raw_text == "Đề xuất 3 bước kiểm thử."
+    await gemini_driver.aclose()
+
+
+@pytest.mark.asyncio
+async def test_openai_stream_emits_reasoning_text_and_native_tool_calls() -> None:
+    import json
+
+    from agentqa.contracts.models import ToolSchema
+
+    events = [
+        {"model": "deepseek-v4.1-flash", "choices": [{"delta": {"reasoning_content": "Bước 1: "}}]},
+        {"model": "deepseek-v4.1-flash", "choices": [{"delta": {"reasoning_content": "mở trang"}}]},
+        {
+            "model": "deepseek-v4.1-flash",
+            "choices": [
+                {
+                    "delta": {
+                        "tool_calls": [
+                            {
+                                "index": 0,
+                                "id": "call_1",
+                                "type": "function",
+                                "function": {"name": "browser_navigate", "arguments": '{"url":"https://'},
+                            }
+                        ]
+                    }
+                }
+            ],
+        },
+        {
+            "model": "deepseek-v4.1-flash",
+            "choices": [{"delta": {"tool_calls": [{"index": 0, "function": {"arguments": 'example.com"}'}}]}}],
+        },
+        {"model": "deepseek-v4.1-flash", "choices": [], "usage": {"prompt_tokens": 20, "completion_tokens": 15}},
+    ]
+    sse_body = "".join(f"data: {json.dumps(ev)}\n\n" for ev in events) + "data: [DONE]\n\n"
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        assert body["stream"] is True
+        assert body["tools"][0]["function"]["name"] == "browser_navigate"
+        return httpx.Response(200, headers={"content-type": "text/event-stream"}, content=sse_body.encode("utf-8"))
+
+    driver = OpenAIChatDriver(
+        base_url="https://opencode.ai/zen/go/v1",
+        model="deepseek-v4.1-flash",
+        api_key=SensitiveValue("sk-go"),
+        provider_id="opencode_go",
+        send_session_header=True,
+        client=httpx.AsyncClient(transport=httpx.MockTransport(handler), follow_redirects=False),
+        retry=RetryController(RetryPolicy(max_attempts=1)),
+    )
+    deltas: list[tuple[str, str]] = []
+    req = GenerationRequest(
+        purpose=MessagePurpose.CHAT,
+        schema_name="chat_turn",
+        schema_version="1",
+        prompt_ref="chat:1",
+        tools=[ToolSchema(name="browser_navigate", description="Navigate", parameters={"type": "object"})],
+        messages=_text_request().messages,
+    )
+    res = await driver.generate_stream(req, on_delta=lambda kind, chunk: deltas.append((kind, chunk)))
+    assert deltas == [("reasoning", "Bước 1: "), ("reasoning", "mở trang")]
+    assert res.reasoning_text == "Bước 1: mở trang"
+    assert len(res.tool_calls) == 1
+    assert res.tool_calls[0].name == "browser_navigate"
+    assert res.tool_calls[0].arguments == {"url": "https://example.com"}
+    assert res.usage is not None and res.usage.input_tokens == 20
+    await driver.aclose()

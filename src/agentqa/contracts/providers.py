@@ -32,6 +32,22 @@ class AuthScheme(StrEnum):
     GOOGLE_API_KEY = "x_goog_api_key"
     ANTHROPIC_API_KEY = "x_api_key"
     CUSTOM_HEADER = "custom_header"
+    NONE = "none"
+
+
+class ProviderAuthMethodType(StrEnum):
+    API_KEY = "api_key"
+    OAUTH_BROWSER = "oauth_browser"
+    OAUTH_DEVICE = "oauth_device"
+    ENV = "env"
+    NONE = "none"
+
+
+class ProviderAuthMethod(StrictModel):
+    method_id: str
+    type: ProviderAuthMethodType
+    label: str
+    description: str | None = None
 
 
 class ConnectionStatus(StrEnum):
@@ -50,6 +66,7 @@ class ProviderModelInfo(StrictModel):
     supports_structured_output: bool = False
     supports_tool_calling: bool = False
     decision_mode: DecisionMode | None = None
+    supported_variants: list[str] = []
 
 
 class ProviderCapabilitiesReceipt(StrictModel):
@@ -75,6 +92,7 @@ class ProviderDefinition(StrictModel):
     auth_header: str = "authorization"
     decision_mode: DecisionMode | None = None
     curated_models: list[ProviderModelInfo] = []
+    auth_methods: list[ProviderAuthMethod] = []
     supports_model_discovery: bool = False
     is_custom: bool = False
     key_env: str | None = None

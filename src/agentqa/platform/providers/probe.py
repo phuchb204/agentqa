@@ -103,6 +103,8 @@ def validate_provider_base_url(
 def _auth_headers(connection: ProviderConnectionSpec, api_key: SensitiveValue) -> dict[str, str]:
     headers: dict[str, str] = {"user-agent": user_agent(), "accept": "application/json"}
     secret = api_key.reveal()
+    if connection.auth_scheme is AuthScheme.NONE:
+        return headers
     if connection.auth_scheme is AuthScheme.BEARER:
         headers["authorization"] = f"Bearer {secret}"
     elif connection.auth_scheme is AuthScheme.GOOGLE_API_KEY:
@@ -218,9 +220,15 @@ async def probe_provider_connection(
                 f"{base_url}/systemone",
                 headers={**headers, "content-type": "application/json"},
                 json={
-                    "model": connection.default_model or "jev-1.13-free",
-                    "messages": [{"role": "user", "content": "ping"}],
-                    "questions": [{"type": "choice", "name": "ok", "criteria": ["yes", "no"]}],
+                    "model": connection.default_model or "jev-latest",
+                    "state": "ping",
+                    "questions": {
+                        "ok": {
+                            "type": "choice",
+                            "instructions": "Confirm service readiness",
+                            "criteria": {"yes": "ready", "no": "not ready"},
+                        }
+                    },
                 },
             )
             latency_ms = int((time.perf_counter() - started) * 1000)
