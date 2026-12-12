@@ -1,0 +1,64 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ClassBorderColor #2C3E50
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassAttributeIconSize 0
+skinparam nodesep 14
+skinparam ranksep 32
+hide circle
+hide empty members
+
+package "Thí nghiệm" {
+  class ExperimentService {
+    + validate(manifest) : Incompatibility
+    + run(manifest) : Bundle
+    + run_slot(slot) : SlotOutcome
+  }
+  class ExperimentManifest {
+    + arms : Arm[]
+    + design : SampleDesign
+    + budgets : Budgets
+  }
+  class SlotRunner {
+    + run(slot) : SlotOutcome
+  }
+}
+
+package "Nền tảng" {
+  class RunService {
+    + submit_run(spec) : RunId
+  }
+  class ArtifactService {
+    + put(bundle) : ArtifactMetadata
+  }
+  class EventService {
+    + append(event)
+  }
+}
+
+package "Hợp đồng" {
+  class Bundle {
+    + digest : str
+    + slots : SlotOutcome[]
+  }
+}
+
+class "Web UI / CLI" as Client <<external system>>
+
+Client --> ExperimentService : nạp manifest
+ExperimentService --> ExperimentManifest : đọc cấu hình
+ExperimentService --> SlotRunner : chạy từng slot
+SlotRunner --> RunService : một lượt chạy
+RunService --> EventService : phát sự kiện
+ExperimentService --> ArtifactService : lưu bundle
+ExperimentService --> Bundle : tổng hợp
+ArtifactService --> Bundle
+
+ExperimentService -[hidden]down- SlotRunner
+SlotRunner -[hidden]down- RunService
+RunService -[hidden]down- EventService
+@enduml

@@ -1,0 +1,34 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ActivityBorderColor #2C3E50
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam swimlaneBorderColor #2C3E50
+skinparam ConditionEndStyle hline
+
+|Người dùng|
+start
+:mở lượt chạy từ danh sách;
+|AgentQA|
+:nạp read model;
+if (lượt chạy tồn tại?) then (có)
+:nạp trace và receipt;
+if (vật chứng còn?) then (có)
+|Người dùng|
+:xem ảnh, DOM, bằng chứng;
+else (thiếu)
+|AgentQA|
+:đánh dấu vật chứng thiếu;
+endif
+|Người dùng|
+:đối chiếu kết luận;
+else (không)
+|AgentQA|
+:báo không tìm thấy;
+endif
+stop
+@enduml

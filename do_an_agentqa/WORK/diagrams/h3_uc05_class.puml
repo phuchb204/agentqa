@@ -1,0 +1,79 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ClassBorderColor #2C3E50
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassAttributeIconSize 0
+skinparam nodesep 14
+skinparam ranksep 30
+hide circle
+hide empty members
+
+package "Sinh biến thể" {
+  class MutationGenerator {
+    + generate(app, spec) : Variant
+    + ground_truth(variant) : GroundTruth
+  }
+}
+
+package "Phục hồi" {
+  class IdentityResolver {
+    + resolve(target, scene) : CandidateMatch[]
+  }
+  class Healer {
+    + attempt(mismatch) : HealingDecision
+    + refuse(reason) : Refusal
+  }
+}
+
+package "Kiểm chứng và đánh giá" {
+  class Verifier {
+    + evaluate(checkpoint) : Verdict
+  }
+  class Oracle {
+    + judge(trace, truth) : OracleRecord
+  }
+  class EvaluationService {
+    + classify(record) : VariantClassification
+    + aggregate(records) : EvaluationResult
+  }
+  class CalibrationService {
+    + calibrate(profile) : CalibrationReceipt
+  }
+}
+
+package "Hợp đồng" {
+  class OracleRecord {
+    + detected : bool
+    + healed : bool
+    + false_heal : bool
+  }
+  class HealingRecord {
+    + mismatch
+    + candidates
+    + decision
+  }
+}
+
+class "BenchmarkApp\n(taskboard/shopflow/canvasdesk)" as BenchApp <<external system>>
+
+MutationGenerator ..> BenchApp : deploy
+BenchApp ..> MutationGenerator : reset
+Healer --> IdentityResolver : xin ứng viên
+Healer --> HealingRecord : ghi vết
+Verifier --> Oracle : chấm độc lập
+Oracle --> OracleRecord
+EvaluationService --> OracleRecord : phân loại
+EvaluationService --> VariantClassification
+CalibrationService --> Healer : hiệu chuẩn ngưỡng
+CalibrationService --> CalibrationReceipt
+
+IdentityResolver -[hidden]down- Healer
+Healer -[hidden]down- Verifier
+Verifier -[hidden]down- Oracle
+Oracle -[hidden]down- EvaluationService
+EvaluationService -[hidden]down- CalibrationService
+@enduml

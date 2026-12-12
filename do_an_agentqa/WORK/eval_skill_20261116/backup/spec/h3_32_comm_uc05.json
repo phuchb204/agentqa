@@ -1,0 +1,114 @@
+{
+  "type": "communication",
+  "nodes": [
+    {
+      "id": "u",
+      "name": "Kỹ sư",
+      "kind": "actor",
+      "at": [
+        85,
+        75
+      ]
+    },
+    {
+      "id": "g",
+      "name": "GDBienThe",
+      "kind": "boundary",
+      "at": [
+        85,
+        290
+      ]
+    },
+    {
+      "id": "d",
+      "name": "Mutation",
+      "kind": "entity",
+      "at": [
+        490,
+        290
+      ]
+    },
+    {
+      "id": "r",
+      "name": "HealingRecord",
+      "kind": "entity",
+      "at": [
+        490,
+        560
+      ]
+    },
+    {
+      "id": "h",
+      "name": "Healer",
+      "kind": "control",
+      "at": [
+        85,
+        560
+      ]
+    }
+  ],
+  "links": [
+    {
+      "a": "u",
+      "b": "g",
+      "messages": [
+        {
+          "text": "1: sinh(request)",
+          "dir": "fwd"
+        }
+      ]
+    },
+    {
+      "a": "g",
+      "b": "d",
+      "messages": [
+        {
+          "text": "2: sinh(request)",
+          "dir": "fwd"
+        },
+        {
+          "text": "3: mutation: Mutation",
+          "dir": "back"
+        }
+      ]
+    },
+    {
+      "a": "g",
+      "b": "r",
+      "messages": [
+        {
+          "text": "6: ganDuLieu(result)",
+          "dir": "fwd"
+        },
+        {
+          "text": "8: validation: ValidationResult",
+          "dir": "back"
+        }
+      ]
+    },
+    {
+      "a": "r",
+      "b": "r",
+      "messages": [
+        {
+          "text": "7: kiemTra()",
+          "dir": "fwd"
+        }
+      ]
+    },
+    {
+      "a": "g",
+      "b": "h",
+      "messages": [
+        {
+          "text": "4: phucHoi(request)"
+        },
+        {
+          "text": "5: result: HealingResult",
+          "dir": "back"
+        }
+      ]
+    }
+  ],
+  "options": {}
+}

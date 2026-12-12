@@ -1,0 +1,65 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 4,
+    "connectors": 3,
+    "texts": 17,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 0,
+    "straight_connectors": 3,
+    "turnbacks": 0,
+    "endpoint_gaps": 0
+  },
+  "line_jumps": 0,
+  "semantic_equal": true,
+  "source_sha256": "cee0c780a5f1bfa2e1eb9dcdbdcbe4c5bec53b607b48c627928cff1b940e6100",
+  "edges": [
+    [
+      "GDBanGhi",
+      "RunTrace",
+      [
+        [
+          175.86369140624998,
+          80.0
+        ],
+        [
+          175.86369140624998,
+          145.0
+        ]
+      ]
+    ],
+    [
+      "RunTrace",
+      "Evidence",
+      [
+        [
+          102.375,
+          238.5
+        ],
+        [
+          102.375,
+          303.5
+        ]
+      ]
+    ],
+    [
+      "GDBanGhi",
+      "ArtifactStore",
+      [
+        [
+          289.67255859375,
+          80.0
+        ],
+        [
+          289.67255859375,
+          171.75
+        ]
+      ]
+    ]
+  ],
+  "roundtrip_equal": true,
+  "original_source_sha256": "cee0c780a5f1bfa2e1eb9dcdbdcbe4c5bec53b607b48c627928cff1b940e6100"
+}

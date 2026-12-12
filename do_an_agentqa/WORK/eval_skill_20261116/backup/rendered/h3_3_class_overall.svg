@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="547" height="670" viewBox="-20.0 -20.5 546.1 669.5" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-20.5" width="546.1" height="669.5" fill="#FFFFFF"/>
+<polyline points="73.12,63.00 73.12,141.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="62.12" y="81.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="57.00" y="123.50" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<polyline points="73.12,204.50 73.12,255.00 135.24,255.00 135.24,283.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="62.12" y="222.50" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="119.12" y="265.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<polyline points="143.06,359.50 143.06,396.50 81.25,396.50 81.25,424.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="132.06" y="377.50" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="64.25" y="406.50" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..1</text>
+<polyline points="81.25,501.00 81.25,566.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="70.25" y="519.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="65.12" y="548.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<polyline points="189.94,359.50 189.94,396.50 251.75,396.50 251.75,424.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="178.94" y="377.50" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="235.62" y="406.50" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<polyline points="259.88,218.00 259.88,255.00 166.50,255.00 166.50,283.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="248.88" y="236.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="150.38" y="265.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<polyline points="344.79,20.16 506.08,20.16 506.08,339.61 231.62,339.61" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="371.79" y="6.11" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..1</text>
+<text x="257.75" y="325.56" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<polyline points="315.99,63.00 315.99,113.50 433.08,113.50 433.08,141.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="304.99" y="81.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="416.95" y="123.50" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<rect x="28.12" y="0.00" width="90.00" height="63.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="73.12" y="9.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">TestCase</text>
+<polyline points="28.12,18.00 118.12,18.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="31.12" y="26.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="31.12" y="40.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-moTa : String</text>
+<rect x="0.00" y="141.50" width="146.25" height="63.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="73.12" y="150.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Revision</text>
+<polyline points="0.00,159.50 146.25,159.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="168.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="3.00" y="181.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-lifecycle : RevisionLifecycle</text>
+<rect x="101.38" y="283.00" width="130.25" height="76.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="166.50" y="292.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Run</text>
+<polyline points="101.38,301.00 231.62,301.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="104.38" y="309.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="104.38" y="323.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-revisionId : UUID</text>
+<text x="104.38" y="336.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-status : ExecutionStatus</text>
+<rect x="28.50" y="424.50" width="105.50" height="76.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="81.25" y="433.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">RunTrace</text>
+<polyline points="28.50,442.50 134.00,442.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="31.50" y="451.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="31.50" y="464.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-runId : UUID</text>
+<text x="31.50" y="478.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-buoc : StepResult[]</text>
+<rect x="30.75" y="566.00" width="101.00" height="63.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="81.25" y="575.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Evidence</text>
+<polyline points="30.75,584.00 131.75,584.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="33.75" y="592.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="33.75" y="606.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-artifactRef : String</text>
+<rect x="189.00" y="424.50" width="125.50" height="76.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="251.75" y="433.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">HealingRecord</text>
+<polyline points="189.00,442.50 314.50,442.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="192.00" y="451.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="192.00" y="464.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-runId : UUID</text>
+<text x="192.00" y="478.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-ketQua : HealingStatus</text>
+<rect x="201.25" y="128.00" width="117.25" height="90.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="259.88" y="137.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">PolicyProfile</text>
+<polyline points="201.25,146.00 318.50,146.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="204.25" y="154.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="204.25" y="168.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-confidenceMin : Float</text>
+<text x="204.25" y="181.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-pMaxMin : Float</text>
+<text x="204.25" y="195.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-marginMin : Float</text>
+<rect x="254.79" y="0.00" width="90.00" height="63.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="299.79" y="9.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Manifest</text>
+<polyline points="254.79,18.00 344.79,18.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="257.79" y="26.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="257.79" y="40.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-seed : Integer</text>
+<rect x="388.08" y="141.50" width="90.00" height="63.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="433.08" y="150.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Bundle</text>
+<polyline points="388.08,159.50 478.08,159.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="391.08" y="168.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="391.08" y="181.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-digest : String</text>
+</svg>

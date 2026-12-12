@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam componentStyle rectangle
+skinparam ComponentBorderColor #2C3E50
+skinparam PackageBorderColor #2C3E50
+
+[Web UI\nReact 19: workspace, ca,\nlượt chạy, thí nghiệm] as web
+[CLI / CI\nclient của cùng API] as cli
+
+package "Backend (modular monolith)" {
+  [API\nRunService: submit/get_state/cancel] as api
+  [Worker\nRunWorker: claim_next/run_until_idle] as worker
+  [Browser supervisor\nphiên trình duyệt] as supervisor
+  [Scheduler\nxếp lịch, hàng đợi, lease] as scheduler
+  [Evaluator\nchấm oracle, recompute] as evaluator
+}
+
+package "Lưu trữ" {
+  [PostgreSQL 18\nrevision, quyền, run, queue, ledger] as db
+  [Artifact store\nvật chứng lớn] as artifacts
+}
+
+[Benchmark apps\ntaskboard, shopflow, canvasdesk] as bench <<external system>>
+[Provider mô hình\nOpenCode Go/Zen, Command Code] as providers <<external system>>
+
+web --> api
+cli --> api
+api --> scheduler : submit run
+scheduler --> worker : claim job (lease/fence)
+worker --> supervisor : mượn phiên trình duyệt
+worker --> bench : điều khiển kịch bản (Playwright)
+worker --> providers : gọi LLM/Jev qua API
+worker --> evaluator : gửi trace chấm
+evaluator --> db : ghi verdict/ledger
+api --> db : bền hóa run/queue
+worker --> db : sự kiện, ledger gọi
+worker --> artifacts : lưu vật chứng
+web --> artifacts : đọc vật chứng qua ref
+@enduml

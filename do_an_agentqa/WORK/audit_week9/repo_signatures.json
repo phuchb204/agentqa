@@ -1,0 +1,6586 @@
+[
+  {
+    "class": "Operation",
+    "method": "needs_target",
+    "args": "self",
+    "returns": "bool",
+    "source": "src/agentqa/contracts/actions.py",
+    "line": 31
+  },
+  {
+    "class": "CalibrationProfile",
+    "method": "require_measured_receipt",
+    "args": "self",
+    "returns": "CalibrationProfile",
+    "source": "src/agentqa/contracts/calibration.py",
+    "line": 44
+  },
+  {
+    "class": "CalibrationProfile",
+    "method": "production_ready",
+    "args": "self",
+    "returns": "bool",
+    "source": "src/agentqa/contracts/calibration.py",
+    "line": 57
+  },
+  {
+    "class": "HealingReadiness",
+    "method": "from_profile",
+    "args": "cls, profile: CalibrationProfile",
+    "returns": "HealingReadiness",
+    "source": "src/agentqa/contracts/calibration.py",
+    "line": 68
+  },
+  {
+    "class": "CapabilityReceipt",
+    "method": "require_aware_utc",
+    "args": "cls, value: datetime",
+    "returns": "datetime",
+    "source": "src/agentqa/contracts/capabilities.py",
+    "line": 51
+  },
+  {
+    "class": "CapabilityReceipt",
+    "method": "capability_status",
+    "args": "self, kind: CapabilityKind",
+    "returns": "CapabilityStatus",
+    "source": "src/agentqa/contracts/capabilities.py",
+    "line": 58
+  },
+  {
+    "class": "CapabilityReceipt",
+    "method": "is_valid_at",
+    "args": "self, now: datetime",
+    "returns": "bool",
+    "source": "src/agentqa/contracts/capabilities.py",
+    "line": 61
+  },
+  {
+    "class": "CapabilityReceipt",
+    "method": "image_ready_at",
+    "args": "self, now: datetime",
+    "returns": "bool",
+    "source": "src/agentqa/contracts/capabilities.py",
+    "line": 64
+  },
+  {
+    "class": "CapabilityReceipt",
+    "method": "sanitized_view",
+    "args": "self",
+    "returns": "dict[str, str]",
+    "source": "src/agentqa/contracts/capabilities.py",
+    "line": 67
+  },
+  {
+    "class": "SourceAnchor",
+    "method": "require_anchor_target",
+    "args": "self",
+    "returns": "SourceAnchor",
+    "source": "src/agentqa/contracts/case.py",
+    "line": 37
+  },
+  {
+    "class": "CaseContent",
+    "method": "require_content_identity",
+    "args": "self",
+    "returns": "CaseContent",
+    "source": "src/agentqa/contracts/case.py",
+    "line": 209
+  },
+  {
+    "class": "StrictLoader",
+    "method": "construct_mapping",
+    "args": "self, node: yaml.MappingNode, deep: bool=False",
+    "returns": "dict[Any, Any]",
+    "source": "src/agentqa/contracts/compiler.py",
+    "line": 75
+  },
+  {
+    "class": "StrictLoader",
+    "method": "construct_sequence",
+    "args": "self, node: yaml.SequenceNode, deep: bool=False",
+    "returns": "list[Any]",
+    "source": "src/agentqa/contracts/compiler.py",
+    "line": 93
+  },
+  {
+    "class": "_CompileState",
+    "method": "error",
+    "args": "self, path: tuple[str | int, ...], code: ErrorCode, message: str | None=None",
+    "returns": "None",
+    "source": "src/agentqa/contracts/compiler.py",
+    "line": 165
+  },
+  {
+    "class": "RunEvent",
+    "method": "require_positive_seq",
+    "args": "cls, value: int",
+    "returns": "int",
+    "source": "src/agentqa/contracts/events.py",
+    "line": 178
+  },
+  {
+    "class": "RunEvent",
+    "method": "require_aware",
+    "args": "cls, value: datetime",
+    "returns": "datetime",
+    "source": "src/agentqa/contracts/events.py",
+    "line": 185
+  },
+  {
+    "class": "RunEvent",
+    "method": "payload_matches_type",
+    "args": "self",
+    "returns": "RunEvent",
+    "source": "src/agentqa/contracts/events.py",
+    "line": 193
+  },
+  {
+    "class": "EntityScope",
+    "method": "reject_secret",
+    "args": "self",
+    "returns": "EntityScope",
+    "source": "src/agentqa/contracts/identity.py",
+    "line": 30
+  },
+  {
+    "class": "TargetDescriptor",
+    "method": "require_intent",
+    "args": "self",
+    "returns": "TargetDescriptor",
+    "source": "src/agentqa/contracts/identity.py",
+    "line": 46
+  },
+  {
+    "class": "ChoiceQuestion",
+    "method": "require_question_id",
+    "args": "cls, value: str",
+    "returns": "str",
+    "source": "src/agentqa/contracts/models.py",
+    "line": 138
+  },
+  {
+    "class": "ChoiceAnswer",
+    "method": "check_confidence",
+    "args": "cls, value: float",
+    "returns": "float",
+    "source": "src/agentqa/contracts/models.py",
+    "line": 178
+  },
+  {
+    "class": "ChoiceAnswer",
+    "method": "check_probabilities",
+    "args": "cls, value: dict[str, float]",
+    "returns": "dict[str, float]",
+    "source": "src/agentqa/contracts/models.py",
+    "line": 183
+  },
+  {
+    "class": "NoulAnswer",
+    "method": "check_noul",
+    "args": "cls, value: float",
+    "returns": "float",
+    "source": "src/agentqa/contracts/models.py",
+    "line": 193
+  },
+  {
+    "class": "ScoreAnswer",
+    "method": "check_score",
+    "args": "cls, value: float",
+    "returns": "float",
+    "source": "src/agentqa/contracts/models.py",
+    "line": 206
+  },
+  {
+    "class": "ScoreAnswer",
+    "method": "check_confidence",
+    "args": "cls, value: float",
+    "returns": "float",
+    "source": "src/agentqa/contracts/models.py",
+    "line": 213
+  },
+  {
+    "class": "ScoreAnswer",
+    "method": "check_probabilities",
+    "args": "cls, value: dict[str, float]",
+    "returns": "dict[str, float]",
+    "source": "src/agentqa/contracts/models.py",
+    "line": 218
+  },
+  {
+    "class": "Observation",
+    "method": "require_aware_utc",
+    "args": "cls, value: datetime",
+    "returns": "datetime",
+    "source": "src/agentqa/contracts/observation.py",
+    "line": 49
+  },
+  {
+    "class": "Observation",
+    "method": "require_positive_version",
+    "args": "cls, value: int",
+    "returns": "int",
+    "source": "src/agentqa/contracts/observation.py",
+    "line": 58
+  },
+  {
+    "class": "Observation",
+    "method": "require_modality_refs",
+    "args": "self",
+    "returns": "Observation",
+    "source": "src/agentqa/contracts/observation.py",
+    "line": 66
+  },
+  {
+    "class": "SemanticCandidate",
+    "method": "require_opaque_candidate_id",
+    "args": "cls, value: str",
+    "returns": "str",
+    "source": "src/agentqa/contracts/observation.py",
+    "line": 112
+  },
+  {
+    "class": "BudgetProfile",
+    "method": "require_positive",
+    "args": "cls, value: int",
+    "returns": "int",
+    "source": "src/agentqa/contracts/observation.py",
+    "line": 137
+  },
+  {
+    "class": "SemanticSnapshot",
+    "method": "require_positive_version",
+    "args": "cls, value: int",
+    "returns": "int",
+    "source": "src/agentqa/contracts/observation.py",
+    "line": 175
+  },
+  {
+    "class": "AgentProposal",
+    "method": "require_identity",
+    "args": "self",
+    "returns": "AgentProposal",
+    "source": "src/agentqa/contracts/policies.py",
+    "line": 74
+  },
+  {
+    "class": "ClockPort",
+    "method": "utc_now",
+    "args": "self",
+    "returns": "datetime",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 26
+  },
+  {
+    "class": "ClockPort",
+    "method": "monotonic",
+    "args": "self",
+    "returns": "float",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 28
+  },
+  {
+    "class": "BrowserReadPort",
+    "method": "observe",
+    "args": "self, context_key: str, mode: Modality",
+    "returns": "Observation",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 32
+  },
+  {
+    "class": "BrowserReadPort",
+    "method": "probe",
+    "args": "self, condition: Condition, context_key: str",
+    "returns": "ProbeOutcome",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 34
+  },
+  {
+    "class": "BrowserReadPort",
+    "method": "read_download_metadata",
+    "args": "self, context_key: str",
+    "returns": "dict[str, str]",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 36
+  },
+  {
+    "class": "BrowserReadPort",
+    "method": "capture_safe_evidence",
+    "args": "self, context_key: str, label: str",
+    "returns": "str",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 38
+  },
+  {
+    "class": "BrowserActionPort",
+    "method": "dispatch",
+    "args": "self, command: ActionCommand",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 42
+  },
+  {
+    "class": "BrowserActionPort",
+    "method": "query_outcome",
+    "args": "self, command_id: UUID",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 44
+  },
+  {
+    "class": "IdentityPort",
+    "method": "resolve",
+    "args": "self, descriptor: TargetDescriptor, context_key: str",
+    "returns": "list[CandidateProof]",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 48
+  },
+  {
+    "class": "IdentityPort",
+    "method": "rank",
+    "args": "self, candidates: list[CandidateProof], descriptor: TargetDescriptor",
+    "returns": "list[CandidateProof]",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 50
+  },
+  {
+    "class": "VerificationPort",
+    "method": "evaluate_checkpoint",
+    "args": "self, request: CheckpointEvaluationRequest",
+    "returns": "list[AssertionResult]",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 54
+  },
+  {
+    "class": "VerificationPort",
+    "method": "finalize",
+    "args": "self, run_id: UUID, execution_id: UUID, results: list[AssertionResult], completion_proof: str | None, gate_profile: str",
+    "returns": "RunResult",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 56
+  },
+  {
+    "class": "VerificationPort",
+    "method": "evaluate_gate",
+    "args": "self, profile: str, verdict: Verdict, healed: bool, healing_allowed: bool",
+    "returns": "GateResult",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 65
+  },
+  {
+    "class": "GenerativeModelPort",
+    "method": "generate",
+    "args": "self, request: GenerationRequest",
+    "returns": "GenerationResult",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 75
+  },
+  {
+    "class": "DecisionModelPort",
+    "method": "decide",
+    "args": "self, request: DecisionRequest",
+    "returns": "DecisionResult",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 79
+  },
+  {
+    "class": "EventSink",
+    "method": "append",
+    "args": "self, event: RunEvent",
+    "returns": "int",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 83
+  },
+  {
+    "class": "CallLedgerPort",
+    "method": "record",
+    "args": "self, call: ModelCallRecord",
+    "returns": "UUID",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 87
+  },
+  {
+    "class": "ArtifactPort",
+    "method": "put_bytes",
+    "args": "self, kind: ArtifactKind, payload: bytes, media_type: str",
+    "returns": "ArtifactMetadata",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 91
+  },
+  {
+    "class": "ArtifactPort",
+    "method": "scoped_ref",
+    "args": "self, artifact_id: UUID",
+    "returns": "str",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 93
+  },
+  {
+    "class": "ArtifactPort",
+    "method": "mark_integrity",
+    "args": "self, artifact_id: UUID, status: IntegrityStatus",
+    "returns": "None",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 95
+  },
+  {
+    "class": "SecretGrantPort",
+    "method": "issue",
+    "args": "self, credential_ref: str, purpose: str, target: TargetDescriptor | None",
+    "returns": "str",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 99
+  },
+  {
+    "class": "SecretGrantPort",
+    "method": "resolve",
+    "args": "self, grant_id: str",
+    "returns": "SensitiveValue",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 101
+  },
+  {
+    "class": "FixturePort",
+    "method": "prepare",
+    "args": "self, fixture_ref: str, namespace: str",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 105
+  },
+  {
+    "class": "FixturePort",
+    "method": "reset",
+    "args": "self, fixture_ref: str, namespace: str",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 107
+  },
+  {
+    "class": "FixturePort",
+    "method": "cleanup",
+    "args": "self, fixture_ref: str, namespace: str",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 109
+  },
+  {
+    "class": "BudgetPort",
+    "method": "reserve",
+    "args": "self, resource: str, amount: int",
+    "returns": "str",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 113
+  },
+  {
+    "class": "BudgetPort",
+    "method": "settle",
+    "args": "self, reservation_id: str, actual: int",
+    "returns": "None",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 115
+  },
+  {
+    "class": "BudgetPort",
+    "method": "remaining",
+    "args": "self, resource: str",
+    "returns": "int",
+    "source": "src/agentqa/contracts/ports.py",
+    "line": 117
+  },
+  {
+    "class": "RunResult",
+    "method": "verdict_matches_status",
+    "args": "self",
+    "returns": "RunResult",
+    "source": "src/agentqa/contracts/runs.py",
+    "line": 120
+  },
+  {
+    "class": "Money",
+    "method": "reject_float",
+    "args": "cls, value: object",
+    "returns": "object",
+    "source": "src/agentqa/contracts/values.py",
+    "line": 67
+  },
+  {
+    "class": "Money",
+    "method": "serialize_amount",
+    "args": "self, value: Decimal",
+    "returns": "str",
+    "source": "src/agentqa/contracts/values.py",
+    "line": 73
+  },
+  {
+    "class": "LiteralValue",
+    "method": "validate_value",
+    "args": "cls, value: object",
+    "returns": "object",
+    "source": "src/agentqa/contracts/values.py",
+    "line": 83
+  },
+  {
+    "class": "StringTemplate",
+    "method": "render",
+    "args": "self, parameters: Mapping[str, str], captures: Mapping[str, str]",
+    "returns": "str",
+    "source": "src/agentqa/contracts/values.py",
+    "line": 136
+  },
+  {
+    "class": "SensitiveValue",
+    "method": "reveal",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/contracts/values.py",
+    "line": 158
+  },
+  {
+    "class": "NetworkFilter",
+    "method": "require_filter",
+    "args": "self",
+    "returns": "NetworkFilter",
+    "source": "src/agentqa/contracts/verification.py",
+    "line": 70
+  },
+  {
+    "class": "VisualExpectation",
+    "method": "validate_ratio",
+    "args": "self",
+    "returns": "VisualExpectation",
+    "source": "src/agentqa/contracts/verification.py",
+    "line": 100
+  },
+  {
+    "class": "FakeGo",
+    "method": "remaining",
+    "args": "self",
+    "returns": "int",
+    "source": "src/agentqa/models/fakes.py",
+    "line": 68
+  },
+  {
+    "class": "FakeGo",
+    "method": "generate",
+    "args": "self, request: GenerationRequest",
+    "returns": "GenerationResult",
+    "source": "src/agentqa/models/fakes.py",
+    "line": 71
+  },
+  {
+    "class": "FakeJev",
+    "method": "remaining",
+    "args": "self",
+    "returns": "int",
+    "source": "src/agentqa/models/fakes.py",
+    "line": 140
+  },
+  {
+    "class": "FakeJev",
+    "method": "decide",
+    "args": "self, request: DecisionRequest",
+    "returns": "DecisionResult",
+    "source": "src/agentqa/models/fakes.py",
+    "line": 143
+  },
+  {
+    "class": "HttpRecorder",
+    "method": "count",
+    "args": "self",
+    "returns": "int",
+    "source": "src/agentqa/models/fakes.py",
+    "line": 187
+  },
+  {
+    "class": "HttpRecorder",
+    "method": "transport",
+    "args": "self, script: list[ScriptedHttp]",
+    "returns": "httpx.MockTransport",
+    "source": "src/agentqa/models/fakes.py",
+    "line": 190
+  },
+  {
+    "class": "GoChatAdapter",
+    "method": "aclose",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/models/opencode_go.py",
+    "line": 77
+  },
+  {
+    "class": "GoChatAdapter",
+    "method": "generate",
+    "args": "self, request: GenerationRequest",
+    "returns": "GenerationResult",
+    "source": "src/agentqa/models/opencode_go.py",
+    "line": 80
+  },
+  {
+    "class": "GoChatAdapter",
+    "method": "_attempt",
+    "args": "self, request: GenerationRequest, attempt_no: int",
+    "returns": "TransportReply[GoReply]",
+    "source": "src/agentqa/models/opencode_go.py",
+    "line": 102
+  },
+  {
+    "class": "GoChatAdapter",
+    "method": "_headers",
+    "args": "self",
+    "returns": "dict[str, str]",
+    "source": "src/agentqa/models/opencode_go.py",
+    "line": 123
+  },
+  {
+    "class": "GoChatAdapter",
+    "method": "_build_body",
+    "args": "self, request: GenerationRequest",
+    "returns": "dict[str, JsonValue]",
+    "source": "src/agentqa/models/opencode_go.py",
+    "line": 133
+  },
+  {
+    "class": "GoChatAdapter",
+    "method": "_wire_message",
+    "args": "self, message: GenerationMessage",
+    "returns": "dict[str, JsonValue]",
+    "source": "src/agentqa/models/opencode_go.py",
+    "line": 143
+  },
+  {
+    "class": "GoChatAdapter",
+    "method": "_image_content",
+    "args": "self, part: GenerationImagePart",
+    "returns": "dict[str, JsonValue]",
+    "source": "src/agentqa/models/opencode_go.py",
+    "line": 153
+  },
+  {
+    "class": "ZenSystemOneAdapter",
+    "method": "aclose",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/models/opencode_zen.py",
+    "line": 57
+  },
+  {
+    "class": "ZenSystemOneAdapter",
+    "method": "decide",
+    "args": "self, request: DecisionRequest",
+    "returns": "DecisionResult",
+    "source": "src/agentqa/models/opencode_zen.py",
+    "line": 60
+  },
+  {
+    "class": "ZenSystemOneAdapter",
+    "method": "_attempt",
+    "args": "self, request: DecisionRequest, attempt_no: int",
+    "returns": "TransportReply[DecisionResult]",
+    "source": "src/agentqa/models/opencode_zen.py",
+    "line": 72
+  },
+  {
+    "class": "ZenSystemOneAdapter",
+    "method": "_headers",
+    "args": "self",
+    "returns": "dict[str, str]",
+    "source": "src/agentqa/models/opencode_zen.py",
+    "line": 89
+  },
+  {
+    "class": "ZenSystemOneAdapter",
+    "method": "_build_body",
+    "args": "self, request: DecisionRequest",
+    "returns": "dict[str, JsonValue]",
+    "source": "src/agentqa/models/opencode_zen.py",
+    "line": 96
+  },
+  {
+    "class": "ZenSystemOneAdapter",
+    "method": "_parse_result",
+    "args": "self, payload: dict[str, JsonValue], request: DecisionRequest",
+    "returns": "DecisionResult",
+    "source": "src/agentqa/models/opencode_zen.py",
+    "line": 128
+  },
+  {
+    "class": "RetryPolicy",
+    "method": "delay_for",
+    "args": "self, retry_number: int, retry_after: float | None",
+    "returns": "float",
+    "source": "src/agentqa/models/retry.py",
+    "line": 27
+  },
+  {
+    "class": "RetryController",
+    "method": "run",
+    "args": "self, operation: Callable[[int], Awaitable[TransportReply[T]]], *, record_attempt: Callable[[CallAttempt], None] | None=None",
+    "returns": "RetryResult[T]",
+    "source": "src/agentqa/models/retry.py",
+    "line": 64
+  },
+  {
+    "class": "RetryController",
+    "method": "_reserve",
+    "args": "self",
+    "returns": "str | None",
+    "source": "src/agentqa/models/retry.py",
+    "line": 120
+  },
+  {
+    "class": "RetryController",
+    "method": "_settle",
+    "args": "self, reservation: str | None",
+    "returns": "None",
+    "source": "src/agentqa/models/retry.py",
+    "line": 128
+  },
+  {
+    "class": "RouteSpec",
+    "method": "url",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/models/routes.py",
+    "line": 30
+  },
+  {
+    "class": "CallLedger",
+    "method": "record",
+    "args": "self, call: ModelCallRecord",
+    "returns": "UUID",
+    "source": "src/agentqa/models/usage.py",
+    "line": 34
+  },
+  {
+    "class": "CallLedger",
+    "method": "calls",
+    "args": "self, group_id: UUID",
+    "returns": "list[ModelCallRecord]",
+    "source": "src/agentqa/models/usage.py",
+    "line": 38
+  },
+  {
+    "class": "CallLedger",
+    "method": "totals",
+    "args": "self",
+    "returns": "UsageTotals",
+    "source": "src/agentqa/models/usage.py",
+    "line": 41
+  },
+  {
+    "class": "AttemptLedger",
+    "method": "record_attempt",
+    "args": "self, ledger: CallLedgerPort | None, attempt: CallAttempt",
+    "returns": "ModelCallRecord",
+    "source": "src/agentqa/models/usage.py",
+    "line": 92
+  },
+  {
+    "class": "BrowserFramePort",
+    "method": "latest_frame",
+    "args": "self, session_key: str",
+    "returns": "dict[str, Any] | None",
+    "source": "src/agentqa/platform/frames.py",
+    "line": 13
+  },
+  {
+    "class": "FrameEndpoint",
+    "method": "from_environment",
+    "args": "cls",
+    "returns": "FrameEndpoint | None",
+    "source": "src/agentqa/platform/frames.py",
+    "line": 23
+  },
+  {
+    "class": "SupervisorFrameClient",
+    "method": "latest_frame",
+    "args": "self, session_key: str",
+    "returns": "dict[str, Any] | None",
+    "source": "src/agentqa/platform/frames.py",
+    "line": 41
+  },
+  {
+    "class": "SupervisorFrameClient",
+    "method": "_latest_frame_blocking",
+    "args": "self, session_key: str",
+    "returns": "dict[str, Any] | None",
+    "source": "src/agentqa/platform/frames.py",
+    "line": 44
+  },
+  {
+    "class": "SupervisorFrameClient",
+    "method": "_exchange",
+    "args": "self, stream, payload: dict[str, Any]",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/frames.py",
+    "line": 68
+  },
+  {
+    "class": "CompletionPlan",
+    "method": "from_case",
+    "args": "cls, case: CaseContent",
+    "returns": "CompletionPlan",
+    "source": "src/agentqa/verify/completion.py",
+    "line": 18
+  },
+  {
+    "class": "CompletionOutcome",
+    "method": "completion_proof",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/verify/completion.py",
+    "line": 70
+  },
+  {
+    "class": "GateDecision",
+    "method": "as_dict",
+    "args": "self",
+    "returns": "dict[str, object]",
+    "source": "src/agentqa/verify/gate.py",
+    "line": 31
+  },
+  {
+    "class": "SecretResolver",
+    "method": "resolve",
+    "args": "self, grant_ref: str",
+    "returns": "SensitiveValue",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 92
+  },
+  {
+    "class": "NavigationGuard",
+    "method": "check_url",
+    "args": "self, url: str",
+    "returns": "object",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 96
+  },
+  {
+    "class": "FileResolver",
+    "method": "resolve",
+    "args": "self, file_id: str",
+    "returns": "Path",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 100
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "capability",
+    "args": "self, operation: Operation",
+    "returns": "ActionCapability",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 189
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "supported_operations",
+    "args": "self",
+    "returns": "tuple[Operation, ...]",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 193
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "downloads",
+    "args": "self",
+    "returns": "DownloadJournal",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 197
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "query_outcome",
+    "args": "self, command_id: UUID",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 200
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "dispatch",
+    "args": "self, command: ActionCommand",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 211
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_execute",
+    "args": "self, command: ActionCommand, context_key: str",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 236
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_navigate",
+    "args": "self, command: ActionCommand, page: Page",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 279
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_switch_page",
+    "args": "self, command: ActionCommand, context_key: str",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 292
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_switch_frame",
+    "args": "self, command: ActionCommand, context_key: str",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 307
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_handle_dialog_rule",
+    "args": "self, command: ActionCommand, lane",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 322
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_expect_download",
+    "args": "self, command: ActionCommand, context_key: str",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 339
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_click_like",
+    "args": "self, command: ActionCommand, root, action: str",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 368
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_fill",
+    "args": "self, command: ActionCommand, root",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 382
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_type",
+    "args": "self, command: ActionCommand, root",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 405
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_clear",
+    "args": "self, command: ActionCommand, root",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 416
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_press",
+    "args": "self, command: ActionCommand, root",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 424
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_check_like",
+    "args": "self, command: ActionCommand, root, *, check: bool",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 435
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_select",
+    "args": "self, command: ActionCommand, root",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 446
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_scroll",
+    "args": "self, command: ActionCommand, root, page: Page",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 457
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_upload",
+    "args": "self, command: ActionCommand, root",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 470
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_wait",
+    "args": "self, command: ActionCommand, root",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 492
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_single_locator",
+    "args": "self, command: ActionCommand, root",
+    "returns": "Locator | ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 504
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_resolve_secret",
+    "args": "self, command: ActionCommand, credential_ref: str",
+    "returns": "SensitiveValue | None",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 517
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_watch_downloads",
+    "args": "self, context_key: str, page: Page",
+    "returns": "None",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 523
+  },
+  {
+    "class": "PlaywrightActionPort",
+    "method": "_store",
+    "args": "self, command: ActionCommand, receipt: ActionReceipt",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/agent/browser/action_registry.py",
+    "line": 533
+  },
+  {
+    "class": "TextRedactor",
+    "method": "redact_text",
+    "args": "self, text: str",
+    "returns": "str",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 17
+  },
+  {
+    "class": "TextRedactor",
+    "method": "redact_structure",
+    "args": "self, value: Any",
+    "returns": "Any",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 19
+  },
+  {
+    "class": "EvidenceSink",
+    "method": "put",
+    "args": "self, label: str, payload: bytes, media_type: str",
+    "returns": "str",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 23
+  },
+  {
+    "class": "TaintSource",
+    "method": "values",
+    "args": "self",
+    "returns": "frozenset[str]",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 28
+  },
+  {
+    "class": "MaskRegion",
+    "method": "clamp",
+    "args": "self, size: tuple[int, int]",
+    "returns": "MaskRegion",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 38
+  },
+  {
+    "class": "SafeEvidenceService",
+    "method": "history",
+    "args": "self",
+    "returns": "tuple[dict[str, Any], ...]",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 60
+  },
+  {
+    "class": "SafeEvidenceService",
+    "method": "register_secret",
+    "args": "self, value: str",
+    "returns": "None",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 63
+  },
+  {
+    "class": "SafeEvidenceService",
+    "method": "sanitize_semantic",
+    "args": "self, snapshot: Mapping[str, Any]",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 68
+  },
+  {
+    "class": "SafeEvidenceService",
+    "method": "sanitize_network",
+    "args": "self, records: Iterable[Mapping[str, Any]]",
+    "returns": "list[dict[str, Any]]",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 75
+  },
+  {
+    "class": "SafeEvidenceService",
+    "method": "sanitize_url",
+    "args": "self, url: str",
+    "returns": "str",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 91
+  },
+  {
+    "class": "SafeEvidenceService",
+    "method": "mask_image",
+    "args": "self, png_bytes: bytes, regions: Iterable[MaskRegion]",
+    "returns": "bytes",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 107
+  },
+  {
+    "class": "SafeEvidenceService",
+    "method": "emit_semantic",
+    "args": "self, label: str, snapshot: Mapping[str, Any]",
+    "returns": "str",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 122
+  },
+  {
+    "class": "SafeEvidenceService",
+    "method": "emit_image",
+    "args": "self, label: str, png_bytes: bytes, regions: Iterable[MaskRegion]",
+    "returns": "str",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 127
+  },
+  {
+    "class": "SafeEvidenceService",
+    "method": "emit_file",
+    "args": "self, label: str, payload: bytes, media_type: str",
+    "returns": "str",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 132
+  },
+  {
+    "class": "SafeEvidenceService",
+    "method": "sanitize_text",
+    "args": "self, text: str",
+    "returns": "str",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 136
+  },
+  {
+    "class": "SafeEvidenceService",
+    "method": "record_action",
+    "args": "self, entry: Mapping[str, Any]",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 139
+  },
+  {
+    "class": "SafeEvidenceService",
+    "method": "assert_sink_clean",
+    "args": "self, payload: object",
+    "returns": "None",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 148
+  },
+  {
+    "class": "SafeEvidenceService",
+    "method": "_is_tainted",
+    "args": "self, value: str",
+    "returns": "bool",
+    "source": "src/agentqa/agent/browser/capture.py",
+    "line": 155
+  },
+  {
+    "class": "BrowserLaunchConfig",
+    "method": "enforce",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/agent/browser/contexts.py",
+    "line": 45
+  },
+  {
+    "class": "BrowserLaunchConfig",
+    "method": "clean_environment",
+    "args": "self, base: Mapping[str, str] | None=None",
+    "returns": "dict[str, str]",
+    "source": "src/agentqa/agent/browser/contexts.py",
+    "line": 73
+  },
+  {
+    "class": "BrowserLane",
+    "method": "next_observation_version",
+    "args": "self",
+    "returns": "int",
+    "source": "src/agentqa/agent/browser/contexts.py",
+    "line": 122
+  },
+  {
+    "class": "ContextRegistry",
+    "method": "lane",
+    "args": "self, context_key: str",
+    "returns": "BrowserLane",
+    "source": "src/agentqa/agent/browser/contexts.py",
+    "line": 135
+  },
+  {
+    "class": "ContextRegistry",
+    "method": "context_keys",
+    "args": "self",
+    "returns": "tuple[str, ...]",
+    "source": "src/agentqa/agent/browser/contexts.py",
+    "line": 141
+  },
+  {
+    "class": "ContextRegistry",
+    "method": "open",
+    "args": "self, context_key: str, *, allowed_origins: tuple[str, ...]=(), viewport: dict[str, int] | None=None",
+    "returns": "BrowserLane",
+    "source": "src/agentqa/agent/browser/contexts.py",
+    "line": 144
+  },
+  {
+    "class": "ContextRegistry",
+    "method": "page",
+    "args": "self, context_key: str, page_key: str='main'",
+    "returns": "Page",
+    "source": "src/agentqa/agent/browser/contexts.py",
+    "line": 161
+  },
+  {
+    "class": "ContextRegistry",
+    "method": "_wire_dialogs",
+    "args": "self, lane: BrowserLane, page: Page",
+    "returns": "None",
+    "source": "src/agentqa/agent/browser/contexts.py",
+    "line": 171
+  },
+  {
+    "class": "ContextRegistry",
+    "method": "locator_root",
+    "args": "self, context_key: str, page_key: str='main'",
+    "returns": "Page | Frame",
+    "source": "src/agentqa/agent/browser/contexts.py",
+    "line": 202
+  },
+  {
+    "class": "ContextRegistry",
+    "method": "bind_page",
+    "args": "self, context_key: str, page_key: str, page: Page, *, allowed_origins: tuple[str, ...] | None=None",
+    "returns": "Page",
+    "source": "src/agentqa/agent/browser/contexts.py",
+    "line": 209
+  },
+  {
+    "class": "ContextRegistry",
+    "method": "frame",
+    "args": "self, context_key: str, page_key: str, frame_key: str",
+    "returns": "Frame",
+    "source": "src/agentqa/agent/browser/contexts.py",
+    "line": 227
+  },
+  {
+    "class": "ContextRegistry",
+    "method": "frame_names",
+    "args": "self, context_key: str, page_key: str",
+    "returns": "list[str]",
+    "source": "src/agentqa/agent/browser/contexts.py",
+    "line": 234
+  },
+  {
+    "class": "ContextRegistry",
+    "method": "close",
+    "args": "self, context_key: str",
+    "returns": "None",
+    "source": "src/agentqa/agent/browser/contexts.py",
+    "line": 238
+  },
+  {
+    "class": "ContextRegistry",
+    "method": "close_all",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/agent/browser/contexts.py",
+    "line": 243
+  },
+  {
+    "class": "DirectoryFileResolver",
+    "method": "resolve",
+    "args": "self, file_id: str",
+    "returns": "Path",
+    "source": "src/agentqa/agent/browser/files.py",
+    "line": 17
+  },
+  {
+    "class": "NetworkJournal",
+    "method": "record",
+    "args": "self, context_key: str, entry: NetworkRecord",
+    "returns": "None",
+    "source": "src/agentqa/agent/browser/journals.py",
+    "line": 28
+  },
+  {
+    "class": "NetworkJournal",
+    "method": "entries",
+    "args": "self, context_key: str",
+    "returns": "list[NetworkRecord]",
+    "source": "src/agentqa/agent/browser/journals.py",
+    "line": 31
+  },
+  {
+    "class": "NetworkJournal",
+    "method": "clear",
+    "args": "self, context_key: str",
+    "returns": "None",
+    "source": "src/agentqa/agent/browser/journals.py",
+    "line": 34
+  },
+  {
+    "class": "DownloadJournal",
+    "method": "record",
+    "args": "self, context_key: str, entry: DownloadRecord",
+    "returns": "None",
+    "source": "src/agentqa/agent/browser/journals.py",
+    "line": 42
+  },
+  {
+    "class": "DownloadJournal",
+    "method": "entries",
+    "args": "self, context_key: str",
+    "returns": "list[DownloadRecord]",
+    "source": "src/agentqa/agent/browser/journals.py",
+    "line": 45
+  },
+  {
+    "class": "DownloadJournal",
+    "method": "clear",
+    "args": "self, context_key: str",
+    "returns": "None",
+    "source": "src/agentqa/agent/browser/journals.py",
+    "line": 48
+  },
+  {
+    "class": "PlaywrightReadPort",
+    "method": "observe",
+    "args": "self, context_key: str, mode: Modality=Modality.SEMANTIC",
+    "returns": "Observation",
+    "source": "src/agentqa/agent/browser/read_port.py",
+    "line": 72
+  },
+  {
+    "class": "PlaywrightReadPort",
+    "method": "probe",
+    "args": "self, condition: Condition, context_key: str",
+    "returns": "ProbeOutcome",
+    "source": "src/agentqa/agent/browser/read_port.py",
+    "line": 109
+  },
+  {
+    "class": "PlaywrightReadPort",
+    "method": "read_download_metadata",
+    "args": "self, context_key: str",
+    "returns": "dict[str, str]",
+    "source": "src/agentqa/agent/browser/read_port.py",
+    "line": 118
+  },
+  {
+    "class": "PlaywrightReadPort",
+    "method": "download_records",
+    "args": "self, context_key: str",
+    "returns": "list[DownloadRecord]",
+    "source": "src/agentqa/agent/browser/read_port.py",
+    "line": 132
+  },
+  {
+    "class": "PlaywrightReadPort",
+    "method": "network_records",
+    "args": "self, context_key: str",
+    "returns": "list[NetworkRecord]",
+    "source": "src/agentqa/agent/browser/read_port.py",
+    "line": 135
+  },
+  {
+    "class": "PlaywrightReadPort",
+    "method": "screenshot_png",
+    "args": "self, context_key: str",
+    "returns": "bytes",
+    "source": "src/agentqa/agent/browser/read_port.py",
+    "line": 138
+  },
+  {
+    "class": "PlaywrightReadPort",
+    "method": "capture_safe_evidence",
+    "args": "self, context_key: str, label: str",
+    "returns": "str",
+    "source": "src/agentqa/agent/browser/read_port.py",
+    "line": 142
+  },
+  {
+    "class": "PlaywrightReadPort",
+    "method": "_evaluate_condition",
+    "args": "self, root, page: Page, condition: Condition",
+    "returns": "bool",
+    "source": "src/agentqa/agent/browser/read_port.py",
+    "line": 147
+  },
+  {
+    "class": "PlaywrightReadPort",
+    "method": "_wire_page",
+    "args": "self, context_key: str, page: Page",
+    "returns": "None",
+    "source": "src/agentqa/agent/browser/read_port.py",
+    "line": 226
+  },
+  {
+    "class": "BrowserSession",
+    "method": "start",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/agent/browser/session.py",
+    "line": 16
+  },
+  {
+    "class": "BrowserSession",
+    "method": "contexts",
+    "args": "self",
+    "returns": "ContextRegistry",
+    "source": "src/agentqa/agent/browser/session.py",
+    "line": 32
+  },
+  {
+    "class": "BrowserSession",
+    "method": "is_started",
+    "args": "self",
+    "returns": "bool",
+    "source": "src/agentqa/agent/browser/session.py",
+    "line": 38
+  },
+  {
+    "class": "BrowserSession",
+    "method": "close",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/agent/browser/session.py",
+    "line": 41
+  },
+  {
+    "class": "CascadeRanker",
+    "method": "rank",
+    "args": "self, descriptor: TargetDescriptor, scene: list[SceneCandidate], context: RankContext",
+    "returns": "HealingRanking",
+    "source": "src/agentqa/agent/healing/cascade.py",
+    "line": 17
+  },
+  {
+    "class": "CandidateFeatures",
+    "method": "coverage",
+    "args": "self, weights: dict[str, float]",
+    "returns": "float",
+    "source": "src/agentqa/agent/healing/features.py",
+    "line": 20
+  },
+  {
+    "class": "CandidateFeatures",
+    "method": "weighted_score",
+    "args": "self, weights: dict[str, float]",
+    "returns": "float",
+    "source": "src/agentqa/agent/healing/features.py",
+    "line": 27
+  },
+  {
+    "class": "RankingPort",
+    "method": "rank",
+    "args": "self, descriptor: TargetDescriptor, scene: list[SceneCandidate], context: RankContext",
+    "returns": "HealingRanking",
+    "source": "src/agentqa/agent/healing/healer.py",
+    "line": 48
+  },
+  {
+    "class": "AsyncHeuristicRanker",
+    "method": "rank",
+    "args": "self, descriptor: TargetDescriptor, scene: list[SceneCandidate], context: RankContext",
+    "returns": "HealingRanking",
+    "source": "src/agentqa/agent/healing/healer.py",
+    "line": 60
+  },
+  {
+    "class": "HealDecision",
+    "method": "recovered",
+    "args": "self",
+    "returns": "bool",
+    "source": "src/agentqa/agent/healing/healer.py",
+    "line": 84
+  },
+  {
+    "class": "Healer",
+    "method": "profile",
+    "args": "self",
+    "returns": "CalibrationProfile",
+    "source": "src/agentqa/agent/healing/healer.py",
+    "line": 118
+  },
+  {
+    "class": "Healer",
+    "method": "recover",
+    "args": "self, descriptor: TargetDescriptor, scene: list[SceneCandidate], context: HealContext",
+    "returns": "HealDecision",
+    "source": "src/agentqa/agent/healing/healer.py",
+    "line": 121
+  },
+  {
+    "class": "Healer",
+    "method": "_refuse",
+    "args": "self, descriptor: TargetDescriptor, context: HealContext, *, ranking: HealingRanking | None, reason: str, error: str | None=None",
+    "returns": "HealDecision",
+    "source": "src/agentqa/agent/healing/healer.py",
+    "line": 179
+  },
+  {
+    "class": "ModelRanker",
+    "method": "rank",
+    "args": "self, descriptor: TargetDescriptor, scene: list[SceneCandidate], context: RankContext",
+    "returns": "HealingRanking",
+    "source": "src/agentqa/agent/healing/model.py",
+    "line": 22
+  },
+  {
+    "class": "ModelRanker",
+    "method": "_refuse",
+    "args": "self, reason: str, detail: str, context: RankContext, kept: int, truncated: bool",
+    "returns": "HealingRanking",
+    "source": "src/agentqa/agent/healing/model.py",
+    "line": 114
+  },
+  {
+    "class": "ModelRanker",
+    "method": "_outcome",
+    "args": "self, outcome: RankingOutcome, reason: str, context: RankContext, kept: int, truncated: bool, scores: list[HealingCandidateScore]",
+    "returns": "HealingRanking",
+    "source": "src/agentqa/agent/healing/model.py",
+    "line": 124
+  },
+  {
+    "class": "HeuristicRanker",
+    "method": "profile",
+    "args": "self",
+    "returns": "CalibrationProfile",
+    "source": "src/agentqa/agent/healing/ranker.py",
+    "line": 120
+  },
+  {
+    "class": "HeuristicRanker",
+    "method": "rank",
+    "args": "self, descriptor: TargetDescriptor, scene: list[SceneCandidate], context: RankContext",
+    "returns": "HealingRanking",
+    "source": "src/agentqa/agent/healing/ranker.py",
+    "line": 123
+  },
+  {
+    "class": "HeuristicRanker",
+    "method": "_decide",
+    "args": "self, scores: list[HealingCandidateScore], views: list[CandidateView], margin: float | None, duplicate_identity: bool",
+    "returns": "tuple[RankingOutcome, str | None]",
+    "source": "src/agentqa/agent/healing/ranker.py",
+    "line": 151
+  },
+  {
+    "class": "ActionHistory",
+    "method": "record",
+    "args": "self, entry: HistoryEntry",
+    "returns": "None",
+    "source": "src/agentqa/agent/history/history.py",
+    "line": 23
+  },
+  {
+    "class": "ActionHistory",
+    "method": "steps",
+    "args": "self",
+    "returns": "int",
+    "source": "src/agentqa/agent/history/history.py",
+    "line": 27
+  },
+  {
+    "class": "ActionHistory",
+    "method": "failure_count",
+    "args": "self, *, operation: str, target_intent: str | None, reason: str | None",
+    "returns": "int",
+    "source": "src/agentqa/agent/history/history.py",
+    "line": 30
+  },
+  {
+    "class": "ActionHistory",
+    "method": "summary",
+    "args": "self",
+    "returns": "list[dict[str, str | int | None]]",
+    "source": "src/agentqa/agent/history/history.py",
+    "line": 40
+  },
+  {
+    "class": "ActionHistory",
+    "method": "text_summary",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/agent/history/history.py",
+    "line": 53
+  },
+  {
+    "class": "GuardContext",
+    "method": "scene_proof_expired",
+    "args": "self",
+    "returns": "bool",
+    "source": "src/agentqa/agent/identity/guard.py",
+    "line": 23
+  },
+  {
+    "class": "GuardProof",
+    "method": "as_dict",
+    "args": "self",
+    "returns": "dict[str, object]",
+    "source": "src/agentqa/agent/identity/guard.py",
+    "line": 37
+  },
+  {
+    "class": "GuardDecision",
+    "method": "as_dict",
+    "args": "self",
+    "returns": "dict[str, object]",
+    "source": "src/agentqa/agent/identity/guard.py",
+    "line": 56
+  },
+  {
+    "class": "TargetGuard",
+    "method": "check",
+    "args": "self, descriptor: TargetDescriptor, scene: list[SceneCandidate], context: GuardContext",
+    "returns": "GuardDecision",
+    "source": "src/agentqa/agent/identity/guard.py",
+    "line": 71
+  },
+  {
+    "class": "TargetGuard",
+    "method": "_state_mismatch",
+    "args": "self, descriptor: TargetDescriptor, candidate: SceneCandidate, context: GuardContext",
+    "returns": "str | None",
+    "source": "src/agentqa/agent/identity/guard.py",
+    "line": 114
+  },
+  {
+    "class": "TargetGuard",
+    "method": "_scope_value",
+    "args": "self, descriptor: TargetDescriptor",
+    "returns": "str | None",
+    "source": "src/agentqa/agent/identity/guard.py",
+    "line": 130
+  },
+  {
+    "class": "SceneCandidate",
+    "method": "stable_signature",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/agent/identity/resolver.py",
+    "line": 30
+  },
+  {
+    "class": "CandidateMatch",
+    "method": "identity_signature",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/agent/identity/resolver.py",
+    "line": 45
+  },
+  {
+    "class": "IdentityResolver",
+    "method": "resolve",
+    "args": "self, descriptor: TargetDescriptor, candidates: list[SceneCandidate], *, frame_key: str | None=None",
+    "returns": "list[CandidateMatch]",
+    "source": "src/agentqa/agent/identity/resolver.py",
+    "line": 53
+  },
+  {
+    "class": "IdentityResolver",
+    "method": "_hard_match",
+    "args": "self, descriptor: TargetDescriptor, candidate: SceneCandidate, *, frame_key: str | None",
+    "returns": "tuple[str, ...] | None",
+    "source": "src/agentqa/agent/identity/resolver.py",
+    "line": 70
+  },
+  {
+    "class": "IdentityResolver",
+    "method": "_soft_score",
+    "args": "self, descriptor: TargetDescriptor, candidate: SceneCandidate",
+    "returns": "tuple[float, tuple[str, ...]]",
+    "source": "src/agentqa/agent/identity/resolver.py",
+    "line": 101
+  },
+  {
+    "class": "IdentityResolver",
+    "method": "_locator_matches",
+    "args": "self, alternative: LocatorAlternative, candidate: SceneCandidate",
+    "returns": "bool",
+    "source": "src/agentqa/agent/identity/resolver.py",
+    "line": 122
+  },
+  {
+    "class": "IdentityResolver",
+    "method": "_name_matches",
+    "args": "self, expected: str, candidate: SceneCandidate",
+    "returns": "bool",
+    "source": "src/agentqa/agent/identity/resolver.py",
+    "line": 140
+  },
+  {
+    "class": "IdentityResolver",
+    "method": "_scope_value",
+    "args": "self, scope: EntityScope | None",
+    "returns": "str | None",
+    "source": "src/agentqa/agent/identity/resolver.py",
+    "line": 146
+  },
+  {
+    "class": "CapabilityGate",
+    "method": "add",
+    "args": "self, receipt: CapabilityReceipt",
+    "returns": "None",
+    "source": "src/agentqa/agent/observation/hybrid.py",
+    "line": 33
+  },
+  {
+    "class": "CapabilityGate",
+    "method": "latest",
+    "args": "self, *, route: ProviderRoute, model: str",
+    "returns": "CapabilityReceipt | None",
+    "source": "src/agentqa/agent/observation/hybrid.py",
+    "line": 36
+  },
+  {
+    "class": "CapabilityGate",
+    "method": "image_status",
+    "args": "self, *, route: ProviderRoute, model: str, now: datetime | None=None",
+    "returns": "CapabilityStatus",
+    "source": "src/agentqa/agent/observation/hybrid.py",
+    "line": 44
+  },
+  {
+    "class": "CapabilityGate",
+    "method": "require_image",
+    "args": "self, *, route: ProviderRoute, model: str, now: datetime | None=None",
+    "returns": "CapabilityReceipt",
+    "source": "src/agentqa/agent/observation/hybrid.py",
+    "line": 53
+  },
+  {
+    "class": "HybridPolicy",
+    "method": "decide",
+    "args": "self, *, target: TargetDescriptor | None, candidates: list[SemanticCandidate], structured_need_context: bool=False, now: datetime | None=None",
+    "returns": "HybridDecision",
+    "source": "src/agentqa/agent/observation/hybrid.py",
+    "line": 72
+  },
+  {
+    "class": "HybridPolicy",
+    "method": "_triggers",
+    "args": "self, target: TargetDescriptor | None, candidates: list[SemanticCandidate], structured_need_context: bool",
+    "returns": "list[HybridTrigger]",
+    "source": "src/agentqa/agent/observation/hybrid.py",
+    "line": 99
+  },
+  {
+    "class": "Redactor",
+    "method": "redact_text",
+    "args": "self, text: str",
+    "returns": "str",
+    "source": "src/agentqa/agent/observation/provenance.py",
+    "line": 31
+  },
+  {
+    "class": "TaintChecks",
+    "method": "find",
+    "args": "self, payload: object",
+    "returns": "list[str]",
+    "source": "src/agentqa/agent/observation/provenance.py",
+    "line": 35
+  },
+  {
+    "class": "TaintChecks",
+    "method": "register",
+    "args": "self, value: str",
+    "returns": "None",
+    "source": "src/agentqa/agent/observation/provenance.py",
+    "line": 37
+  },
+  {
+    "class": "NullRedactor",
+    "method": "redact_text",
+    "args": "self, text: str",
+    "returns": "str",
+    "source": "src/agentqa/agent/observation/provenance.py",
+    "line": 41
+  },
+  {
+    "class": "InputAuditor",
+    "method": "audit",
+    "args": "self, *, observation_id: UUID, modality: Modality, payload: object, image_bytes: bytes | None, scene_version: int",
+    "returns": "ModalityAudit",
+    "source": "src/agentqa/agent/observation/provenance.py",
+    "line": 82
+  },
+  {
+    "class": "InputAuditor",
+    "method": "assert_clean",
+    "args": "self, payload: object, sink: str='observation_input'",
+    "returns": "None",
+    "source": "src/agentqa/agent/observation/provenance.py",
+    "line": 118
+  },
+  {
+    "class": "InputAuditor",
+    "method": "is_stale",
+    "args": "self, audit: ModalityAudit, current_scene_version: int",
+    "returns": "bool",
+    "source": "src/agentqa/agent/observation/provenance.py",
+    "line": 126
+  },
+  {
+    "class": "BudgetSelector",
+    "method": "select",
+    "args": "self, candidates: list[SemanticCandidate], *, subgoal_terms: tuple[str, ...]=(), mandatory_ids: frozenset[str]=frozenset()",
+    "returns": "SelectionResult",
+    "source": "src/agentqa/agent/observation/selection.py",
+    "line": 41
+  },
+  {
+    "class": "BudgetSelector",
+    "method": "expand",
+    "args": "self, snapshot: SemanticSnapshot, extra_candidates: list[SemanticCandidate], *, subgoal_terms: tuple[str, ...]=()",
+    "returns": "SemanticSnapshot",
+    "source": "src/agentqa/agent/observation/selection.py",
+    "line": 92
+  },
+  {
+    "class": "BudgetSelector",
+    "method": "_priority",
+    "args": "self, candidate: SemanticCandidate, index: int, terms: tuple[str, ...], mandatory_ids: frozenset[str]",
+    "returns": "int",
+    "source": "src/agentqa/agent/observation/selection.py",
+    "line": 106
+  },
+  {
+    "class": "SceneSource",
+    "method": "read",
+    "args": "self, context_key: str",
+    "returns": "RawScene",
+    "source": "src/agentqa/agent/observation/semantic.py",
+    "line": 130
+  },
+  {
+    "class": "StaticSceneSource",
+    "method": "read",
+    "args": "self, context_key: str",
+    "returns": "RawScene",
+    "source": "src/agentqa/agent/observation/semantic.py",
+    "line": 138
+  },
+  {
+    "class": "PlaywrightSceneSource",
+    "method": "read",
+    "args": "self, context_key: str",
+    "returns": "RawScene",
+    "source": "src/agentqa/agent/observation/semantic.py",
+    "line": 146
+  },
+  {
+    "class": "SemanticObservationBuilder",
+    "method": "build",
+    "args": "self, scene: RawScene, *, observation_id: UUID, version: int, session_key: str, page_key: str, subgoal_terms: tuple[str, ...]=(), mandatory_ids: frozenset[str]=frozenset()",
+    "returns": "tuple[SemanticSnapshot, ModalityAudit]",
+    "source": "src/agentqa/agent/observation/semantic.py",
+    "line": 196
+  },
+  {
+    "class": "SemanticObservationBuilder",
+    "method": "_map_candidate",
+    "args": "self, raw: RawCandidate, index: int",
+    "returns": "SemanticCandidate",
+    "source": "src/agentqa/agent/observation/semantic.py",
+    "line": 234
+  },
+  {
+    "class": "VisionMarkerMap",
+    "method": "resolve",
+    "args": "self, marker_id: str",
+    "returns": "ExecutorHandle",
+    "source": "src/agentqa/agent/observation/vision.py",
+    "line": 42
+  },
+  {
+    "class": "VisionObservationBuilder",
+    "method": "build",
+    "args": "self, scene: RawScene, *, screenshot: bytes, viewport: VisionViewport, observation_id: UUID, version: int, session_key: str, page_key: str, frame_key: str | None=None",
+    "returns": "tuple[VisionSnapshot, VisionMarkerMap, ModalityAudit]",
+    "source": "src/agentqa/agent/observation/vision.py",
+    "line": 53
+  },
+  {
+    "class": "VisionObservationBuilder",
+    "method": "revalidate",
+    "args": "self, *, marker_id: str, layout_digest: str, scene: RawScene",
+    "returns": "bool",
+    "source": "src/agentqa/agent/observation/vision.py",
+    "line": 107
+  },
+  {
+    "class": "VisionFirstHistory",
+    "method": "entries",
+    "args": "self",
+    "returns": "list[dict[str, str | None]]",
+    "source": "src/agentqa/agent/observation/vision.py",
+    "line": 118
+  },
+  {
+    "class": "VisionFirstHistory",
+    "method": "record",
+    "args": "self, *, operation: str, marker_id: str | None, outcome_code: str",
+    "returns": "None",
+    "source": "src/agentqa/agent/observation/vision.py",
+    "line": 121
+  },
+  {
+    "class": "VisionFirstHistory",
+    "method": "checkpoint_feedback",
+    "args": "self, outcome_code: str",
+    "returns": "str",
+    "source": "src/agentqa/agent/observation/vision.py",
+    "line": 130
+  },
+  {
+    "class": "VisionFirstHistory",
+    "method": "error_text",
+    "args": "self, error_code: str",
+    "returns": "str",
+    "source": "src/agentqa/agent/observation/vision.py",
+    "line": 133
+  },
+  {
+    "class": "VisionFirstHistory",
+    "method": "payload",
+    "args": "self",
+    "returns": "list[dict[str, str | None]]",
+    "source": "src/agentqa/agent/observation/vision.py",
+    "line": 136
+  },
+  {
+    "class": "AgentObservation",
+    "method": "candidate",
+    "args": "self, candidate_id: str",
+    "returns": "SemanticCandidate | None",
+    "source": "src/agentqa/agent/planning/observation.py",
+    "line": 20
+  },
+  {
+    "class": "AgentHooks",
+    "method": "observe",
+    "args": "self",
+    "returns": "AgentObservation",
+    "source": "src/agentqa/agent/planning/runner.py",
+    "line": 34
+  },
+  {
+    "class": "AgentHooks",
+    "method": "dispatch",
+    "args": "self, action: ActionNode, scene_version: int",
+    "returns": "ActionOutcomeView",
+    "source": "src/agentqa/agent/planning/runner.py",
+    "line": 36
+  },
+  {
+    "class": "AgentHooks",
+    "method": "evaluate_checkpoints",
+    "args": "self",
+    "returns": "list[tuple[str, list[AssertionResult]]]",
+    "source": "src/agentqa/agent/planning/runner.py",
+    "line": 38
+  },
+  {
+    "class": "AgentHooks",
+    "method": "record_trace",
+    "args": "self, label: str",
+    "returns": "str",
+    "source": "src/agentqa/agent/planning/runner.py",
+    "line": 40
+  },
+  {
+    "class": "AgentPolicy",
+    "method": "propose",
+    "args": "self, *, observation: AgentObservation, plan: PlanningPlan, history: ActionHistory",
+    "returns": "PolicyOutcome",
+    "source": "src/agentqa/agent/planning/runner.py",
+    "line": 44
+  },
+  {
+    "class": "AgentRunner",
+    "method": "history",
+    "args": "self",
+    "returns": "ActionHistory",
+    "source": "src/agentqa/agent/planning/runner.py",
+    "line": 92
+  },
+  {
+    "class": "AgentRunner",
+    "method": "run",
+    "args": "self",
+    "returns": "AgentRunOutcome",
+    "source": "src/agentqa/agent/planning/runner.py",
+    "line": 95
+  },
+  {
+    "class": "AgentRunner",
+    "method": "_apply_stop",
+    "args": "self, outcome: AgentRunOutcome, result: PolicyOutcome",
+    "returns": "str | None",
+    "source": "src/agentqa/agent/planning/runner.py",
+    "line": 209
+  },
+  {
+    "class": "AgentRunner",
+    "method": "_resolve_value",
+    "args": "self, node: ActionNode | None, proposal, candidate",
+    "returns": null,
+    "source": "src/agentqa/agent/planning/runner.py",
+    "line": 227
+  },
+  {
+    "class": "AgentRunner",
+    "method": "_collect_checkpoints",
+    "args": "self, outcome: AgentRunOutcome",
+    "returns": "bool",
+    "source": "src/agentqa/agent/planning/runner.py",
+    "line": 254
+  },
+  {
+    "class": "AgentRunner",
+    "method": "_finalize",
+    "args": "self, outcome: AgentRunOutcome, evaluated_any: bool",
+    "returns": "AgentRunOutcome",
+    "source": "src/agentqa/agent/planning/runner.py",
+    "line": 268
+  },
+  {
+    "class": "JevCascadePolicy",
+    "method": "propose",
+    "args": "self, *, observation: AgentObservation, plan: PlanningPlan, history: ActionHistory",
+    "returns": "PolicyOutcome",
+    "source": "src/agentqa/agent/policies/cascade.py",
+    "line": 84
+  },
+  {
+    "class": "JevCascadePolicy",
+    "method": "_escalate",
+    "args": "self, reason: str, detail: str, observation: AgentObservation, plan: PlanningPlan, history: ActionHistory",
+    "returns": "PolicyOutcome",
+    "source": "src/agentqa/agent/policies/cascade.py",
+    "line": 204
+  },
+  {
+    "class": "LLMPolicy",
+    "method": "propose",
+    "args": "self, *, observation: AgentObservation, plan: PlanningPlan, history: ActionHistory",
+    "returns": "PolicyOutcome",
+    "source": "src/agentqa/agent/policies/llm.py",
+    "line": 159
+  },
+  {
+    "class": "LLMPolicy",
+    "method": "_parse",
+    "args": "self, structured: dict | None, raw_text: str",
+    "returns": "ParsedDecision",
+    "source": "src/agentqa/agent/policies/llm.py",
+    "line": 186
+  },
+  {
+    "class": "LLMPolicy",
+    "method": "_repair",
+    "args": "self, request: GenerationRequest, raw_text: str, error: ProposalParseError",
+    "returns": "ParsedDecision | PolicyOutcome",
+    "source": "src/agentqa/agent/policies/llm.py",
+    "line": 193
+  },
+  {
+    "class": "LLMPolicy",
+    "method": "_to_outcome",
+    "args": "self, parsed: ParsedDecision, observation: AgentObservation",
+    "returns": "PolicyOutcome",
+    "source": "src/agentqa/agent/policies/llm.py",
+    "line": 248
+  },
+  {
+    "class": "LLMPolicy",
+    "method": "_build_request",
+    "args": "self, observation: AgentObservation, plan: PlanningPlan, history: ActionHistory",
+    "returns": "GenerationRequest",
+    "source": "src/agentqa/agent/policies/llm.py",
+    "line": 313
+  },
+  {
+    "class": "ValueResolver",
+    "method": "resolve",
+    "args": "self, *, node_value: ValueExpr | None, proposal_value: ValueExpr | None, parameters: dict[str, str], captures: dict[str, str], target_intent: str | None",
+    "returns": "ResolutionReceipt",
+    "source": "src/agentqa/agent/policies/values.py",
+    "line": 40
+  },
+  {
+    "class": "ValueResolver",
+    "method": "_validate_known",
+    "args": "self, expr: ValueExpr, parameters: dict[str, str], captures: dict[str, str]",
+    "returns": "None",
+    "source": "src/agentqa/agent/policies/values.py",
+    "line": 78
+  },
+  {
+    "class": "ConditionProbePort",
+    "method": "probe_condition",
+    "args": "self, condition: ComparisonCondition",
+    "returns": "bool | None",
+    "source": "src/agentqa/agent/replay/branches.py",
+    "line": 17
+  },
+  {
+    "class": "CapabilityReport",
+    "method": "as_dict",
+    "args": "self",
+    "returns": "dict[str, object]",
+    "source": "src/agentqa/agent/replay/capabilities.py",
+    "line": 30
+  },
+  {
+    "class": "CaptureProbePort",
+    "method": "capture_probe",
+    "args": "self, probe: ComparisonCondition",
+    "returns": "tuple[bool, str | None]",
+    "source": "src/agentqa/agent/replay/captures.py",
+    "line": 11
+  },
+  {
+    "class": "RuntimeContext",
+    "method": "record_capture",
+    "args": "self, name: str, value: object, taint: Taint",
+    "returns": "None",
+    "source": "src/agentqa/agent/replay/contexts.py",
+    "line": 17
+  },
+  {
+    "class": "RuntimeContext",
+    "method": "current_instance",
+    "args": "self, node_id: str",
+    "returns": "str",
+    "source": "src/agentqa/agent/replay/contexts.py",
+    "line": 21
+  },
+  {
+    "class": "RuntimeContext",
+    "method": "resolve_value",
+    "args": "self, value: ValueExpr | None",
+    "returns": "ValueExpr | None",
+    "source": "src/agentqa/agent/replay/contexts.py",
+    "line": 25
+  },
+  {
+    "class": "ActionOutcomeView",
+    "method": "succeeded",
+    "args": "self",
+    "returns": "bool",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 39
+  },
+  {
+    "class": "ReplayHooks",
+    "method": "current_scene_version",
+    "args": "self",
+    "returns": "int",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 69
+  },
+  {
+    "class": "ReplayHooks",
+    "method": "scene",
+    "args": "self",
+    "returns": "list[SceneCandidate]",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 71
+  },
+  {
+    "class": "ReplayHooks",
+    "method": "dispatch_action",
+    "args": "self, node: ActionNode, scene_version: int",
+    "returns": "ActionOutcomeView",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 73
+  },
+  {
+    "class": "ReplayHooks",
+    "method": "evaluate_checkpoint",
+    "args": "self, node: CheckpointNode",
+    "returns": "list[AssertionResult]",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 75
+  },
+  {
+    "class": "ReplayHooks",
+    "method": "evaluate_postcondition",
+    "args": "self, node: ActionNode, name: str",
+    "returns": "bool | None",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 77
+  },
+  {
+    "class": "ReplayHooks",
+    "method": "probe_condition",
+    "args": "self, condition: ComparisonCondition",
+    "returns": "bool | None",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 79
+  },
+  {
+    "class": "ReplayHooks",
+    "method": "capture_probe",
+    "args": "self, probe: ComparisonCondition",
+    "returns": "tuple[bool, str | None]",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 81
+  },
+  {
+    "class": "ReplayHooks",
+    "method": "sync_captures",
+    "args": "self, captures: dict[str, object]",
+    "returns": "None",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 83
+  },
+  {
+    "class": "ReplayHooks",
+    "method": "record_healing",
+    "args": "self, record: HealingRecord",
+    "returns": "None",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 85
+  },
+  {
+    "class": "ReplayHooks",
+    "method": "record_trace",
+    "args": "self, label: str",
+    "returns": "str",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 87
+  },
+  {
+    "class": "ReplayRunner",
+    "method": "run",
+    "args": "self",
+    "returns": "ReplayOutcome",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 106
+  },
+  {
+    "class": "ReplayRunner",
+    "method": "_run_node",
+    "args": "self, node: CaseNode, outcome: ReplayOutcome, ctx: RuntimeContext",
+    "returns": "bool",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 121
+  },
+  {
+    "class": "ReplayRunner",
+    "method": "_run_capture_node",
+    "args": "self, node: CaptureNode, outcome: ReplayOutcome, ctx: RuntimeContext",
+    "returns": "bool",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 136
+  },
+  {
+    "class": "ReplayRunner",
+    "method": "_run_branch",
+    "args": "self, node: BranchNode, outcome: ReplayOutcome, ctx: RuntimeContext",
+    "returns": "bool",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 156
+  },
+  {
+    "class": "ReplayRunner",
+    "method": "_run_loop_node",
+    "args": "self, node: LoopNode, outcome: ReplayOutcome, ctx: RuntimeContext",
+    "returns": "bool",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 170
+  },
+  {
+    "class": "ReplayRunner",
+    "method": "_run_action",
+    "args": "self, node: ActionNode, outcome: ReplayOutcome, ctx: RuntimeContext",
+    "returns": "bool",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 177
+  },
+  {
+    "class": "ReplayRunner",
+    "method": "_attempt_recovery",
+    "args": "self, node: ActionNode, scene: list[SceneCandidate], scene_version: int, outcome: ReplayOutcome",
+    "returns": "HealDecision | None",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 289
+  },
+  {
+    "class": "ReplayRunner",
+    "method": "_evaluate_postconditions",
+    "args": "self, node: ActionNode",
+    "returns": "dict[str, bool]",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 314
+  },
+  {
+    "class": "ReplayRunner",
+    "method": "_run_checkpoint",
+    "args": "self, node: CheckpointNode, outcome: ReplayOutcome",
+    "returns": "bool",
+    "source": "src/agentqa/agent/replay/runner.py",
+    "line": 321
+  },
+  {
+    "class": "PlaywrightSceneProvider",
+    "method": "scene",
+    "args": "self, context_key: str",
+    "returns": "list[SceneCandidate]",
+    "source": "src/agentqa/agent/replay/scene.py",
+    "line": 64
+  },
+  {
+    "class": "_UnavailableRunner",
+    "method": "run_slot",
+    "args": "self, slot, arm_payload: dict[str, Any]",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/api/experiments.py",
+    "line": 58
+  },
+  {
+    "class": "RuntimeProfile",
+    "method": "local",
+    "args": "cls",
+    "returns": "RuntimeProfile",
+    "source": "src/agentqa/platform/api/runtime.py",
+    "line": 59
+  },
+  {
+    "class": "RuntimeProfile",
+    "method": "shared",
+    "args": "cls, allowed_origins: frozenset[str]",
+    "returns": "RuntimeProfile",
+    "source": "src/agentqa/platform/api/runtime.py",
+    "line": 63
+  },
+  {
+    "class": "RuntimeProfile",
+    "method": "origin_policy",
+    "args": "self",
+    "returns": "OriginPolicy",
+    "source": "src/agentqa/platform/api/runtime.py",
+    "line": 68
+  },
+  {
+    "class": "PlatformRuntime",
+    "method": "build",
+    "args": "cls, *, profile: RuntimeProfile, dsn_by_role: Mapping[str, str], master_keyring: MasterKeyring | None=None, taint: TaintRegistry | None=None, session_ttl: timedelta=DEFAULT_SESSION_TTL, provider_endpoints: Mapping[ProviderRoute, str] | None=None, artifact_store: FileSystemBlobStore | None=None, generative_model: GenerativeModelPort | None=None, exploration_port: ExplorationPort | None=None, browser_frames: BrowserFramePort | None=None",
+    "returns": "PlatformRuntime",
+    "source": "src/agentqa/platform/api/runtime.py",
+    "line": 109
+  },
+  {
+    "class": "PlatformRuntime",
+    "method": "aclose",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/api/runtime.py",
+    "line": 187
+  },
+  {
+    "class": "SpaStaticFiles",
+    "method": "get_response",
+    "args": "self, path: str, scope",
+    "returns": null,
+    "source": "src/agentqa/platform/api/webapp.py",
+    "line": 11
+  },
+  {
+    "class": "ArtifactService",
+    "method": "store",
+    "args": "self",
+    "returns": "FileSystemBlobStore",
+    "source": "src/agentqa/platform/artifacts/service.py",
+    "line": 77
+  },
+  {
+    "class": "ArtifactService",
+    "method": "assert_safe_payload",
+    "args": "self, payload: bytes",
+    "returns": "None",
+    "source": "src/agentqa/platform/artifacts/service.py",
+    "line": 80
+  },
+  {
+    "class": "ArtifactService",
+    "method": "stage",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, kind: str, media_type: str, payload: bytes, retention: str='run', run_id: UUID | None=None, redacted: bool=True",
+    "returns": "ArtifactView",
+    "source": "src/agentqa/platform/artifacts/service.py",
+    "line": 84
+  },
+  {
+    "class": "ArtifactService",
+    "method": "get_authorized",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, artifact_id: UUID",
+    "returns": "ArtifactView",
+    "source": "src/agentqa/platform/artifacts/service.py",
+    "line": 145
+  },
+  {
+    "class": "ArtifactService",
+    "method": "open_bytes",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, artifact_id: UUID",
+    "returns": "bytes",
+    "source": "src/agentqa/platform/artifacts/service.py",
+    "line": 160
+  },
+  {
+    "class": "ArtifactService",
+    "method": "mark_unavailable",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, artifact_id: UUID, reason: str",
+    "returns": "ArtifactView",
+    "source": "src/agentqa/platform/artifacts/service.py",
+    "line": 166
+  },
+  {
+    "class": "ArtifactService",
+    "method": "tombstone",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, artifact_id: UUID, reason: str",
+    "returns": "ArtifactView",
+    "source": "src/agentqa/platform/artifacts/service.py",
+    "line": 186
+  },
+  {
+    "class": "ArtifactService",
+    "method": "reconcile",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID",
+    "returns": "ReconcileReport",
+    "source": "src/agentqa/platform/artifacts/service.py",
+    "line": 210
+  },
+  {
+    "class": "FileSystemBlobStore",
+    "method": "root",
+    "args": "self",
+    "returns": "Path",
+    "source": "src/agentqa/platform/artifacts/store.py",
+    "line": 29
+  },
+  {
+    "class": "FileSystemBlobStore",
+    "method": "_resolve",
+    "args": "self, key: str",
+    "returns": "Path",
+    "source": "src/agentqa/platform/artifacts/store.py",
+    "line": 32
+  },
+  {
+    "class": "FileSystemBlobStore",
+    "method": "write",
+    "args": "self, key: str, payload: bytes",
+    "returns": "None",
+    "source": "src/agentqa/platform/artifacts/store.py",
+    "line": 44
+  },
+  {
+    "class": "FileSystemBlobStore",
+    "method": "read",
+    "args": "self, key: str",
+    "returns": "bytes",
+    "source": "src/agentqa/platform/artifacts/store.py",
+    "line": 51
+  },
+  {
+    "class": "FileSystemBlobStore",
+    "method": "exists",
+    "args": "self, key: str",
+    "returns": "bool",
+    "source": "src/agentqa/platform/artifacts/store.py",
+    "line": 57
+  },
+  {
+    "class": "FileSystemBlobStore",
+    "method": "delete",
+    "args": "self, key: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/artifacts/store.py",
+    "line": 63
+  },
+  {
+    "class": "FaultBlobStore",
+    "method": "write",
+    "args": "self, key: str, payload: bytes",
+    "returns": "None",
+    "source": "src/agentqa/platform/artifacts/store.py",
+    "line": 75
+  },
+  {
+    "class": "FaultBlobStore",
+    "method": "read",
+    "args": "self, key: str",
+    "returns": "bytes",
+    "source": "src/agentqa/platform/artifacts/store.py",
+    "line": 80
+  },
+  {
+    "class": "AuthoringService",
+    "method": "create_job",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, goal: str, url: str | None, expectations: list[str], requirement_keys: list[str], sources: list[dict], model_requested: str | None=None",
+    "returns": "JobView",
+    "source": "src/agentqa/platform/authoring/service.py",
+    "line": 166
+  },
+  {
+    "class": "AuthoringService",
+    "method": "get_job",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, job_id: UUID",
+    "returns": "JobView",
+    "source": "src/agentqa/platform/authoring/service.py",
+    "line": 312
+  },
+  {
+    "class": "AuthoringService",
+    "method": "apply_proposal",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, proposal_id: UUID, case_id: UUID, expected_edit_version: int | None",
+    "returns": "ApplyOutcome",
+    "source": "src/agentqa/platform/authoring/service.py",
+    "line": 360
+  },
+  {
+    "class": "AuthoringService",
+    "method": "confirm_sources",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, case_id: UUID, source_names: list[str], expected_edit_version: int | None",
+    "returns": "DraftState",
+    "source": "src/agentqa/platform/authoring/service.py",
+    "line": 416
+  },
+  {
+    "class": "AuthoringService",
+    "method": "_load_sources",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, sources: list[dict]",
+    "returns": "list[SourcePin]",
+    "source": "src/agentqa/platform/authoring/service.py",
+    "line": 456
+  },
+  {
+    "class": "AuthoringService",
+    "method": "_require_requirement_keys",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, keys: list[str]",
+    "returns": "None",
+    "source": "src/agentqa/platform/authoring/service.py",
+    "line": 505
+  },
+  {
+    "class": "AuthoringService",
+    "method": "_build_request",
+    "args": "self, *, goal: str, url: str | None, expectations: list[str], requirement_keys: list[str], pins: list[SourcePin]",
+    "returns": "GenerationRequest",
+    "source": "src/agentqa/platform/authoring/service.py",
+    "line": 531
+  },
+  {
+    "class": "AuthoringService",
+    "method": "_start_call",
+    "args": "self, *, workspace_id: UUID, model_requested: str",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/authoring/service.py",
+    "line": 575
+  },
+  {
+    "class": "AuthoringService",
+    "method": "_settle_call",
+    "args": "self, *, workspace_id: UUID, call_id: UUID, outcome: ModelCallOutcome, usage, resolved_model: str | None=None, error_code: str | None=None",
+    "returns": "None",
+    "source": "src/agentqa/platform/authoring/service.py",
+    "line": 586
+  },
+  {
+    "class": "AuthoringService",
+    "method": "_fail_job",
+    "args": "self, *, workspace_id: UUID, job_id: UUID, reason: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/authoring/service.py",
+    "line": 608
+  },
+  {
+    "class": "BackupService",
+    "method": "create",
+    "args": "self, target_dir: Path",
+    "returns": "BackupManifest",
+    "source": "src/agentqa/platform/backup/service.py",
+    "line": 95
+  },
+  {
+    "class": "BackupService",
+    "method": "verify",
+    "args": "self, backup_dir: Path",
+    "returns": "BackupManifest",
+    "source": "src/agentqa/platform/backup/service.py",
+    "line": 158
+  },
+  {
+    "class": "BackupService",
+    "method": "restore",
+    "args": "self, backup_dir: Path, *, database: str, migrate_dsn: str, admin_dsn: str | None=None",
+    "returns": "RestoreReport",
+    "source": "src/agentqa/platform/backup/service.py",
+    "line": 185
+  },
+  {
+    "class": "BundleService",
+    "method": "export_workspace",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, kinds: list[str] | None=None",
+    "returns": "dict",
+    "source": "src/agentqa/platform/bundles/service.py",
+    "line": 42
+  },
+  {
+    "class": "BundleService",
+    "method": "export_text",
+    "args": "self, bundle: dict, *, format: str='yaml'",
+    "returns": "str",
+    "source": "src/agentqa/platform/bundles/service.py",
+    "line": 55
+  },
+  {
+    "class": "BundleService",
+    "method": "import_text",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, text: str",
+    "returns": "list[PromotionReceipt]",
+    "source": "src/agentqa/platform/bundles/service.py",
+    "line": 62
+  },
+  {
+    "class": "BundleService",
+    "method": "_parse",
+    "args": "self, text: str",
+    "returns": "dict",
+    "source": "src/agentqa/platform/bundles/service.py",
+    "line": 94
+  },
+  {
+    "class": "BundleService",
+    "method": "_validate_item",
+    "args": "self, kind: str, item: object",
+    "returns": "None",
+    "source": "src/agentqa/platform/bundles/service.py",
+    "line": 111
+  },
+  {
+    "class": "BundleService",
+    "method": "_check_bind",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, planned: dict[str, list[dict]]",
+    "returns": "None",
+    "source": "src/agentqa/platform/bundles/service.py",
+    "line": 130
+  },
+  {
+    "class": "CacheKeyParts",
+    "method": "digest",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/platform/cache/service.py",
+    "line": 37
+  },
+  {
+    "class": "DecisionCacheService",
+    "method": "lookup",
+    "args": "self, session: AsyncSession, parts: CacheKeyParts, *, bypass: bool=False, run_id: UUID | None=None, reason: str | None=None",
+    "returns": "CacheOutcome",
+    "source": "src/agentqa/platform/cache/service.py",
+    "line": 66
+  },
+  {
+    "class": "DecisionCacheService",
+    "method": "store",
+    "args": "self, session: AsyncSession, parts: CacheKeyParts, payload: dict[str, Any]",
+    "returns": "None",
+    "source": "src/agentqa/platform/cache/service.py",
+    "line": 99
+  },
+  {
+    "class": "DecisionCacheService",
+    "method": "receipts_for_run",
+    "args": "self, session: AsyncSession, run_id: UUID",
+    "returns": "list[dict[str, Any]]",
+    "source": "src/agentqa/platform/cache/service.py",
+    "line": 132
+  },
+  {
+    "class": "DecisionCacheService",
+    "method": "_record_receipt",
+    "args": "self, session: AsyncSession, parts: CacheKeyParts, *, key_digest: str, state: CacheState, run_id: UUID | None, reason: str | None",
+    "returns": "None",
+    "source": "src/agentqa/platform/cache/service.py",
+    "line": 145
+  },
+  {
+    "class": "CalibrationRunner",
+    "method": "run_trial",
+    "args": "self, *, candidate: CandidateResult, case_key: str, family: str, split: str",
+    "returns": "TrialLabels",
+    "source": "src/agentqa/platform/calibration/jobs.py",
+    "line": 21
+  },
+  {
+    "class": "SuiteCalibrationRunner",
+    "method": "run_trial",
+    "args": "self, *, candidate: CandidateResult, case_key: str, family: str, split: str",
+    "returns": "TrialLabels",
+    "source": "src/agentqa/platform/calibration/jobs.py",
+    "line": 36
+  },
+  {
+    "class": "LiveApp",
+    "method": "fixture_ref",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 73
+  },
+  {
+    "class": "SupervisorClient",
+    "method": "request",
+    "args": "self, payload: dict[str, Any]",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 95
+  },
+  {
+    "class": "SupervisorClient",
+    "method": "close_socket",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 103
+  },
+  {
+    "class": "RemoteCoordinator",
+    "method": "execute",
+    "args": "self, spec: ExecutionSpec",
+    "returns": "ExecutionOutcome",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 113
+  },
+  {
+    "class": "RemoteCoordinator",
+    "method": "apply_control",
+    "args": "self, control_id: UUID",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 117
+  },
+  {
+    "class": "ProfileWorker",
+    "method": "_load",
+    "args": "self, execution_id: UUID",
+    "returns": "ExecutionSpec",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 156
+  },
+  {
+    "class": "ProfileWorker",
+    "method": "_finalize",
+    "args": "self, spec: ExecutionSpec, outcome: ExecutionOutcome",
+    "returns": "None",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 162
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "start",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 184
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "_seed_workspace",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 198
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "_start_supervisor",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 219
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "_start_worker",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 262
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "seed_case",
+    "args": "self, *, logical_key: str, document: dict[str, Any]",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 286
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "seed_environment",
+    "args": "self, *, app: LiveApp, namespace: str, parameters: dict[str, Any], fixture_seed: str | None=None",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 322
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "prepare_namespace",
+    "args": "self, app: LiveApp, namespace: str, seed: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 365
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "apply_mutation",
+    "args": "self, app: LiveApp, namespace: str, operator: str, params: dict[str, Any]",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 377
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "arm_mutation",
+    "args": "self, app: LiveApp, namespace: str, operator: str, params: dict[str, Any]",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 380
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "_control",
+    "args": "self, app: LiveApp, method: str, path: str, payload: dict[str, Any] | None=None",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 385
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "run_case",
+    "args": "self, *, case_revision_id: UUID, environment_revision_id: UUID, policy: str, observation: str, healing_profile: CalibrationProfile | None=None, gate_profile: str='strict'",
+    "returns": "LiveCaseRun",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 396
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "_seed_attempt",
+    "args": "self, run_id: UUID",
+    "returns": "None",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 436
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "abort_reason",
+    "args": "self, run_id: UUID",
+    "returns": "str | None",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 459
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "final_gate",
+    "args": "self, run_id: UUID",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 479
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "run_state",
+    "args": "self, run_id: UUID",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 503
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "usage_snapshot",
+    "args": "self, run_id: UUID",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 515
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "score_run",
+    "args": "self, run_id: UUID, oracle: dict[str, Any]",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 561
+  },
+  {
+    "class": "LiveResearchHarness",
+    "method": "stop",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 596
+  },
+  {
+    "class": "_NullRecorder",
+    "method": "record",
+    "args": "self, **kwargs: Any",
+    "returns": "None",
+    "source": "src/agentqa/platform/calibration/live.py",
+    "line": 618
+  },
+  {
+    "class": "QualityPolicy",
+    "method": "validate_policy",
+    "args": "self",
+    "returns": "QualityPolicy",
+    "source": "src/agentqa/platform/calibration/models.py",
+    "line": 27
+  },
+  {
+    "class": "VerificationPlan",
+    "method": "validate_plan",
+    "args": "self",
+    "returns": "VerificationPlan",
+    "source": "src/agentqa/platform/calibration/models.py",
+    "line": 58
+  },
+  {
+    "class": "VerificationPlan",
+    "method": "trial_count",
+    "args": "self",
+    "returns": "int",
+    "source": "src/agentqa/platform/calibration/models.py",
+    "line": 73
+  },
+  {
+    "class": "Budgets",
+    "method": "validate_pair",
+    "args": "self",
+    "returns": "Budgets",
+    "source": "src/agentqa/platform/calibration/models.py",
+    "line": 84
+  },
+  {
+    "class": "CalibrationManifest",
+    "method": "validate_splits",
+    "args": "self",
+    "returns": "CalibrationManifest",
+    "source": "src/agentqa/platform/calibration/models.py",
+    "line": 112
+  },
+  {
+    "class": "CalibrationManifest",
+    "method": "digest",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/platform/calibration/models.py",
+    "line": 136
+  },
+  {
+    "class": "CalibrationReceipt",
+    "method": "as_dict",
+    "args": "self",
+    "returns": "dict",
+    "source": "src/agentqa/platform/calibration/models.py",
+    "line": 183
+  },
+  {
+    "class": "CalibrationService",
+    "method": "validate",
+    "args": "self",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/calibration/service.py",
+    "line": 25
+  },
+  {
+    "class": "CalibrationService",
+    "method": "receipt_path",
+    "args": "self",
+    "returns": "Path",
+    "source": "src/agentqa/platform/calibration/service.py",
+    "line": 36
+  },
+  {
+    "class": "CalibrationService",
+    "method": "load_receipt",
+    "args": "self",
+    "returns": "CalibrationReceipt | None",
+    "source": "src/agentqa/platform/calibration/service.py",
+    "line": 39
+  },
+  {
+    "class": "CalibrationService",
+    "method": "save_receipt",
+    "args": "self, receipt: CalibrationReceipt",
+    "returns": "Path",
+    "source": "src/agentqa/platform/calibration/service.py",
+    "line": 45
+  },
+  {
+    "class": "CalibrationService",
+    "method": "status",
+    "args": "self",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/calibration/service.py",
+    "line": 53
+  },
+  {
+    "class": "CalibrationService",
+    "method": "execute",
+    "args": "self, runner: CalibrationRunner",
+    "returns": "CalibrationReceipt",
+    "source": "src/agentqa/platform/calibration/service.py",
+    "line": 79
+  },
+  {
+    "class": "_Parser",
+    "method": "error",
+    "args": "self, message: str",
+    "returns": "NoReturn",
+    "source": "src/agentqa/platform/cli/__init__.py",
+    "line": 36
+  },
+  {
+    "class": "ComparisonService",
+    "method": "compare",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, run_a: UUID, run_b: UUID",
+    "returns": "dict[str, Any] | None",
+    "source": "src/agentqa/platform/comparison/service.py",
+    "line": 20
+  },
+  {
+    "class": "ComparisonService",
+    "method": "_denominators",
+    "args": "self, session, *, workspace_id: UUID, run_id: UUID",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/comparison/service.py",
+    "line": 45
+  },
+  {
+    "class": "ComparisonService",
+    "method": "_provenance",
+    "args": "self, session, *, workspace_id: UUID, run_id: UUID",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/comparison/service.py",
+    "line": 88
+  },
+  {
+    "class": "ControlRecord",
+    "method": "as_dict",
+    "args": "self",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/controls/controls.py",
+    "line": 36
+  },
+  {
+    "class": "ControlService",
+    "method": "_transaction",
+    "args": "self",
+    "returns": "Any",
+    "source": "src/agentqa/platform/controls/controls.py",
+    "line": 60
+  },
+  {
+    "class": "ControlService",
+    "method": "request",
+    "args": "self, *, run_id: UUID, action: str, requested_by: str, reason: str | None=None",
+    "returns": "ControlRecord",
+    "source": "src/agentqa/platform/controls/controls.py",
+    "line": 82
+  },
+  {
+    "class": "ControlService",
+    "method": "mark_effective",
+    "args": "self, control_id: UUID, *, reason: str",
+    "returns": "ControlRecord",
+    "source": "src/agentqa/platform/controls/controls.py",
+    "line": 126
+  },
+  {
+    "class": "ControlService",
+    "method": "latest",
+    "args": "self, run_id: UUID",
+    "returns": "ControlRecord | None",
+    "source": "src/agentqa/platform/controls/controls.py",
+    "line": 150
+  },
+  {
+    "class": "ControlService",
+    "method": "_record",
+    "args": "self, row: Any",
+    "returns": "ControlRecord",
+    "source": "src/agentqa/platform/controls/controls.py",
+    "line": 168
+  },
+  {
+    "class": "DatasetService",
+    "method": "rows",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, dataset_revision_id: UUID",
+    "returns": "list[DatasetRowView]",
+    "source": "src/agentqa/platform/datasets/service.py",
+    "line": 28
+  },
+  {
+    "class": "DiagnosticService",
+    "method": "create",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, run_id: UUID",
+    "returns": "DiagnosticView",
+    "source": "src/agentqa/platform/diagnostics/service.py",
+    "line": 77
+  },
+  {
+    "class": "DiagnosticService",
+    "method": "list_for_run",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, run_id: UUID",
+    "returns": "list[DiagnosticView] | None",
+    "source": "src/agentqa/platform/diagnostics/service.py",
+    "line": 176
+  },
+  {
+    "class": "EvaluationService",
+    "method": "_collect_input",
+    "args": "self, session, *, workspace_id: UUID, run_id: UUID, scheduled: bool",
+    "returns": "EvaluationInput",
+    "source": "src/agentqa/platform/evaluation/service.py",
+    "line": 49
+  },
+  {
+    "class": "EvaluationService",
+    "method": "evaluate_run",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, run_id: UUID, oracle: OracleRecord, scheduled: bool=True",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/evaluation/service.py",
+    "line": 156
+  },
+  {
+    "class": "EvaluationService",
+    "method": "list_results",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, run_id: UUID",
+    "returns": "list[dict[str, Any]]",
+    "source": "src/agentqa/platform/evaluation/service.py",
+    "line": 242
+  },
+  {
+    "class": "EvaluationService",
+    "method": "_view",
+    "args": "self, row",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/evaluation/service.py",
+    "line": 257
+  },
+  {
+    "class": "EventService",
+    "method": "append",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, run_id: UUID, event_type: str, actor: str, payload: dict | None=None, phase: str | None=None, execution_id: UUID | None=None, payload_doc: dict | None=None, recorded_at: datetime | None=None",
+    "returns": "AppendedEvent",
+    "source": "src/agentqa/platform/events/service.py",
+    "line": 40
+  },
+  {
+    "class": "EventService",
+    "method": "enqueue_outbox",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, topic: str, dedupe_key: str, payload: dict | None=None",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/events/service.py",
+    "line": 116
+  },
+  {
+    "class": "EventService",
+    "method": "query_durable",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, run_id: UUID, after_run_seq: int=0, limit: int=200",
+    "returns": "list[dict]",
+    "source": "src/agentqa/platform/events/service.py",
+    "line": 139
+  },
+  {
+    "class": "Slot",
+    "method": "as_payload",
+    "args": "self",
+    "returns": "dict",
+    "source": "src/agentqa/platform/experiments/compiler.py",
+    "line": 18
+  },
+  {
+    "class": "LiveSlotRunner",
+    "method": "_prepare",
+    "args": "self, arm_payload: dict[str, Any], slot",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/experiments/live.py",
+    "line": 150
+  },
+  {
+    "class": "LiveSlotRunner",
+    "method": "_case_revision",
+    "args": "self, document: dict[str, Any]",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/experiments/live.py",
+    "line": 265
+  },
+  {
+    "class": "LiveSlotRunner",
+    "method": "run_slot",
+    "args": "self, slot, arm_payload: dict[str, Any]",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/experiments/live.py",
+    "line": 271
+  },
+  {
+    "class": "Budgets",
+    "method": "validate_pair",
+    "args": "self",
+    "returns": "Budgets",
+    "source": "src/agentqa/platform/experiments/manifests.py",
+    "line": 49
+  },
+  {
+    "class": "ExperimentManifest",
+    "method": "validate_arms",
+    "args": "self",
+    "returns": "ExperimentManifest",
+    "source": "src/agentqa/platform/experiments/manifests.py",
+    "line": 95
+  },
+  {
+    "class": "ExperimentManifest",
+    "method": "digest",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/platform/experiments/manifests.py",
+    "line": 117
+  },
+  {
+    "class": "SlotRunner",
+    "method": "run_slot",
+    "args": "self, slot: Slot, arm_payload: dict[str, Any]",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/experiments/runner.py",
+    "line": 18
+  },
+  {
+    "class": "ExperimentService",
+    "method": "create_revision",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, logical_key: str, content: dict[str, Any]",
+    "returns": "RevisionView",
+    "source": "src/agentqa/platform/experiments/runner.py",
+    "line": 41
+  },
+  {
+    "class": "ExperimentService",
+    "method": "list_revisions",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID",
+    "returns": "list[RevisionView]",
+    "source": "src/agentqa/platform/experiments/runner.py",
+    "line": 105
+  },
+  {
+    "class": "ExperimentService",
+    "method": "execute",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, revision_id: UUID, slot_runner: SlotRunner",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/experiments/runner.py",
+    "line": 139
+  },
+  {
+    "class": "ExperimentService",
+    "method": "results",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, revision_id: UUID",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/experiments/runner.py",
+    "line": 232
+  },
+  {
+    "class": "ExplorationPort",
+    "method": "open",
+    "args": "self, base_url: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/exploration/service.py",
+    "line": 20
+  },
+  {
+    "class": "ExplorationPort",
+    "method": "snapshot",
+    "args": "self, url: str",
+    "returns": "dict",
+    "source": "src/agentqa/platform/exploration/service.py",
+    "line": 22
+  },
+  {
+    "class": "ExplorationPort",
+    "method": "attempt_write",
+    "args": "self, url: str",
+    "returns": "bool",
+    "source": "src/agentqa/platform/exploration/service.py",
+    "line": 24
+  },
+  {
+    "class": "ExplorationService",
+    "method": "create_job",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, environment_revision_id: UUID, goal: str, max_pages: int=20, max_depth: int=2",
+    "returns": "ExplorationOutcome",
+    "source": "src/agentqa/platform/exploration/service.py",
+    "line": 50
+  },
+  {
+    "class": "ExplorationService",
+    "method": "get_job",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, job_id: UUID",
+    "returns": "ExplorationOutcome",
+    "source": "src/agentqa/platform/exploration/service.py",
+    "line": 200
+  },
+  {
+    "class": "ExtractionService",
+    "method": "run",
+    "args": "self, *, kind: str, payload: bytes",
+    "returns": "RunnerResult",
+    "source": "src/agentqa/platform/extraction/service.py",
+    "line": 70
+  },
+  {
+    "class": "CanvasdeskFixture",
+    "method": "definition",
+    "args": "self",
+    "returns": "FixtureDefinition",
+    "source": "src/agentqa/platform/fixtures/canvasdesk.py",
+    "line": 38
+  },
+  {
+    "class": "CanvasdeskFixture",
+    "method": "_control",
+    "args": "self, method: str, path: str, payload: dict[str, Any] | None=None",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/fixtures/canvasdesk.py",
+    "line": 41
+  },
+  {
+    "class": "CanvasdeskFixture",
+    "method": "version",
+    "args": "self",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/fixtures/canvasdesk.py",
+    "line": 48
+  },
+  {
+    "class": "CanvasdeskFixture",
+    "method": "prepare",
+    "args": "self, namespace: str, seed: str | None=None",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/canvasdesk.py",
+    "line": 51
+  },
+  {
+    "class": "CanvasdeskFixture",
+    "method": "reset",
+    "args": "self, namespace: str",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/canvasdesk.py",
+    "line": 85
+  },
+  {
+    "class": "CanvasdeskFixture",
+    "method": "cleanup",
+    "args": "self, namespace: str",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/canvasdesk.py",
+    "line": 104
+  },
+  {
+    "class": "CanvasdeskFixture",
+    "method": "probe",
+    "args": "self, namespace: str",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/fixtures/canvasdesk.py",
+    "line": 114
+  },
+  {
+    "class": "CanvasdeskFixture",
+    "method": "state",
+    "args": "self, namespace: str",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/fixtures/canvasdesk.py",
+    "line": 117
+  },
+  {
+    "class": "FixtureDefinition",
+    "method": "ref",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/platform/fixtures/definitions.py",
+    "line": 16
+  },
+  {
+    "class": "FixtureDefinition",
+    "method": "digest",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/platform/fixtures/definitions.py",
+    "line": 19
+  },
+  {
+    "class": "FixtureHandler",
+    "method": "definition",
+    "args": "self",
+    "returns": "FixtureDefinition",
+    "source": "src/agentqa/platform/fixtures/registry.py",
+    "line": 10
+  },
+  {
+    "class": "FixtureHandler",
+    "method": "prepare",
+    "args": "self, namespace: str, seed: str | None=None",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/registry.py",
+    "line": 12
+  },
+  {
+    "class": "FixtureHandler",
+    "method": "reset",
+    "args": "self, namespace: str",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/registry.py",
+    "line": 14
+  },
+  {
+    "class": "FixtureHandler",
+    "method": "cleanup",
+    "args": "self, namespace: str",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/registry.py",
+    "line": 16
+  },
+  {
+    "class": "FixtureHandler",
+    "method": "probe",
+    "args": "self, namespace: str",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/fixtures/registry.py",
+    "line": 18
+  },
+  {
+    "class": "FixtureHandler",
+    "method": "state",
+    "args": "self, namespace: str",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/fixtures/registry.py",
+    "line": 20
+  },
+  {
+    "class": "FixtureRegistry",
+    "method": "register",
+    "args": "self, handler: FixtureHandler",
+    "returns": "None",
+    "source": "src/agentqa/platform/fixtures/registry.py",
+    "line": 27
+  },
+  {
+    "class": "FixtureRegistry",
+    "method": "_resolve",
+    "args": "self, fixture_ref: str",
+    "returns": "tuple[FixtureHandler, str] | None",
+    "source": "src/agentqa/platform/fixtures/registry.py",
+    "line": 31
+  },
+  {
+    "class": "FixtureRegistry",
+    "method": "_unknown_ref",
+    "args": "self, fixture_ref: str, namespace: str, action: str",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/registry.py",
+    "line": 41
+  },
+  {
+    "class": "FixtureRegistry",
+    "method": "definition",
+    "args": "self, fixture_ref: str",
+    "returns": "FixtureDefinition | None",
+    "source": "src/agentqa/platform/fixtures/registry.py",
+    "line": 50
+  },
+  {
+    "class": "FixtureRegistry",
+    "method": "handler",
+    "args": "self, fixture_ref: str",
+    "returns": "FixtureHandler | None",
+    "source": "src/agentqa/platform/fixtures/registry.py",
+    "line": 56
+  },
+  {
+    "class": "FixtureRegistry",
+    "method": "prepare",
+    "args": "self, fixture_ref: str, namespace: str, seed: str | None=None",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/registry.py",
+    "line": 60
+  },
+  {
+    "class": "FixtureRegistry",
+    "method": "reset",
+    "args": "self, fixture_ref: str, namespace: str",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/registry.py",
+    "line": 66
+  },
+  {
+    "class": "FixtureRegistry",
+    "method": "cleanup",
+    "args": "self, fixture_ref: str, namespace: str",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/registry.py",
+    "line": 72
+  },
+  {
+    "class": "FixtureRegistry",
+    "method": "probe",
+    "args": "self, fixture_ref: str, namespace: str",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/fixtures/registry.py",
+    "line": 78
+  },
+  {
+    "class": "FixtureRunService",
+    "method": "record_lifecycle",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, run_id: UUID | None, execution_id: UUID | None, attempt_id: UUID | None, receipt: FixtureReceipt, seed: str | None=None",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/fixtures/runs.py",
+    "line": 48
+  },
+  {
+    "class": "FixtureRunService",
+    "method": "enqueue_cleanup",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, run_id: UUID | None, execution_id: UUID | None, attempt_id: UUID | None, fixture_ref: str, namespace: str",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/fixtures/runs.py",
+    "line": 86
+  },
+  {
+    "class": "FixtureRunService",
+    "method": "claim_due",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, worker_id: str, limit: int=10, lease_seconds: float=30.0",
+    "returns": "list[FixtureRunClaim]",
+    "source": "src/agentqa/platform/fixtures/runs.py",
+    "line": 131
+  },
+  {
+    "class": "FixtureRunService",
+    "method": "settle",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, claim: FixtureRunClaim, receipt: FixtureReceipt",
+    "returns": "str",
+    "source": "src/agentqa/platform/fixtures/runs.py",
+    "line": 193
+  },
+  {
+    "class": "FixtureRunService",
+    "method": "process_due",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, worker_id: str, limit: int=10, lease_seconds: float=30.0",
+    "returns": "list[dict[str, Any]]",
+    "source": "src/agentqa/platform/fixtures/runs.py",
+    "line": 243
+  },
+  {
+    "class": "ShopflowFixture",
+    "method": "definition",
+    "args": "self",
+    "returns": "FixtureDefinition",
+    "source": "src/agentqa/platform/fixtures/shopflow.py",
+    "line": 38
+  },
+  {
+    "class": "ShopflowFixture",
+    "method": "_control",
+    "args": "self, method: str, path: str, payload: dict[str, Any] | None=None",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/fixtures/shopflow.py",
+    "line": 41
+  },
+  {
+    "class": "ShopflowFixture",
+    "method": "version",
+    "args": "self",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/fixtures/shopflow.py",
+    "line": 48
+  },
+  {
+    "class": "ShopflowFixture",
+    "method": "prepare",
+    "args": "self, namespace: str, seed: str | None=None",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/shopflow.py",
+    "line": 51
+  },
+  {
+    "class": "ShopflowFixture",
+    "method": "reset",
+    "args": "self, namespace: str",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/shopflow.py",
+    "line": 85
+  },
+  {
+    "class": "ShopflowFixture",
+    "method": "cleanup",
+    "args": "self, namespace: str",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/shopflow.py",
+    "line": 104
+  },
+  {
+    "class": "ShopflowFixture",
+    "method": "probe",
+    "args": "self, namespace: str",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/fixtures/shopflow.py",
+    "line": 114
+  },
+  {
+    "class": "ShopflowFixture",
+    "method": "state",
+    "args": "self, namespace: str",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/fixtures/shopflow.py",
+    "line": 117
+  },
+  {
+    "class": "TaskboardFixture",
+    "method": "definition",
+    "args": "self",
+    "returns": "FixtureDefinition",
+    "source": "src/agentqa/platform/fixtures/taskboard.py",
+    "line": 38
+  },
+  {
+    "class": "TaskboardFixture",
+    "method": "_control",
+    "args": "self, method: str, path: str, payload: dict[str, Any] | None=None",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/fixtures/taskboard.py",
+    "line": 41
+  },
+  {
+    "class": "TaskboardFixture",
+    "method": "version",
+    "args": "self",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/fixtures/taskboard.py",
+    "line": 48
+  },
+  {
+    "class": "TaskboardFixture",
+    "method": "prepare",
+    "args": "self, namespace: str, seed: str | None=None",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/taskboard.py",
+    "line": 51
+  },
+  {
+    "class": "TaskboardFixture",
+    "method": "reset",
+    "args": "self, namespace: str",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/taskboard.py",
+    "line": 86
+  },
+  {
+    "class": "TaskboardFixture",
+    "method": "cleanup",
+    "args": "self, namespace: str",
+    "returns": "FixtureReceipt",
+    "source": "src/agentqa/platform/fixtures/taskboard.py",
+    "line": 105
+  },
+  {
+    "class": "TaskboardFixture",
+    "method": "probe",
+    "args": "self, namespace: str",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/fixtures/taskboard.py",
+    "line": 115
+  },
+  {
+    "class": "TaskboardFixture",
+    "method": "state",
+    "args": "self, namespace: str",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/fixtures/taskboard.py",
+    "line": 118
+  },
+  {
+    "class": "HealingService",
+    "method": "list_for_run",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, run_id: UUID",
+    "returns": "list[dict[str, Any]] | None",
+    "source": "src/agentqa/platform/healing/service.py",
+    "line": 18
+  },
+  {
+    "class": "HealthService",
+    "method": "ready",
+    "args": "self",
+    "returns": "ReadinessReport",
+    "source": "src/agentqa/platform/health/service.py",
+    "line": 38
+  },
+  {
+    "class": "HealthService",
+    "method": "check_database",
+    "args": "self",
+    "returns": "CheckResult",
+    "source": "src/agentqa/platform/health/service.py",
+    "line": 54
+  },
+  {
+    "class": "HealthService",
+    "method": "check_schema",
+    "args": "self",
+    "returns": "CheckResult",
+    "source": "src/agentqa/platform/health/service.py",
+    "line": 65
+  },
+  {
+    "class": "HealthService",
+    "method": "check_storage",
+    "args": "self",
+    "returns": "CheckResult",
+    "source": "src/agentqa/platform/health/service.py",
+    "line": 84
+  },
+  {
+    "class": "HealthService",
+    "method": "check_queue",
+    "args": "self",
+    "returns": "CheckResult",
+    "source": "src/agentqa/platform/health/service.py",
+    "line": 97
+  },
+  {
+    "class": "PermissionCache",
+    "method": "get",
+    "args": "self, workspace_id: UUID, user_id: UUID",
+    "returns": "MembershipRecord | None",
+    "source": "src/agentqa/platform/identity/authorization.py",
+    "line": 34
+  },
+  {
+    "class": "PermissionCache",
+    "method": "put",
+    "args": "self, record: MembershipRecord",
+    "returns": "None",
+    "source": "src/agentqa/platform/identity/authorization.py",
+    "line": 37
+  },
+  {
+    "class": "PermissionCache",
+    "method": "invalidate_workspace",
+    "args": "self, workspace_id: UUID",
+    "returns": "None",
+    "source": "src/agentqa/platform/identity/authorization.py",
+    "line": 40
+  },
+  {
+    "class": "PermissionCache",
+    "method": "invalidate_user",
+    "args": "self, workspace_id: UUID, user_id: UUID",
+    "returns": "None",
+    "source": "src/agentqa/platform/identity/authorization.py",
+    "line": 44
+  },
+  {
+    "class": "AuthorizationService",
+    "method": "cache",
+    "args": "self",
+    "returns": "PermissionCache",
+    "source": "src/agentqa/platform/identity/authorization.py",
+    "line": 54
+  },
+  {
+    "class": "AuthorizationService",
+    "method": "membership",
+    "args": "self, *, workspace_id: UUID, user_id: UUID",
+    "returns": "MembershipRecord | None",
+    "source": "src/agentqa/platform/identity/authorization.py",
+    "line": 57
+  },
+  {
+    "class": "AuthorizationService",
+    "method": "require",
+    "args": "self, *, workspace_id: UUID, user_id: UUID, permission: Permission",
+    "returns": "MembershipRecord",
+    "source": "src/agentqa/platform/identity/authorization.py",
+    "line": 87
+  },
+  {
+    "class": "AuthorizationService",
+    "method": "create_workspace",
+    "args": "self, *, actor_id: UUID, slug: str, name: str",
+    "returns": "WorkspaceRecord",
+    "source": "src/agentqa/platform/identity/authorization.py",
+    "line": 91
+  },
+  {
+    "class": "AuthorizationService",
+    "method": "list_workspaces",
+    "args": "self, *, user_id: UUID",
+    "returns": "list[WorkspaceRecord]",
+    "source": "src/agentqa/platform/identity/authorization.py",
+    "line": 101
+  },
+  {
+    "class": "AuthorizationService",
+    "method": "list_memberships",
+    "args": "self, *, workspace_id: UUID, user_id: UUID",
+    "returns": "list[MembershipRecord]",
+    "source": "src/agentqa/platform/identity/authorization.py",
+    "line": 121
+  },
+  {
+    "class": "AuthorizationService",
+    "method": "rename_workspace",
+    "args": "self, *, workspace_id: UUID, user_id: UUID, name: str",
+    "returns": "WorkspaceRecord",
+    "source": "src/agentqa/platform/identity/authorization.py",
+    "line": 144
+  },
+  {
+    "class": "AuthorizationService",
+    "method": "add_membership",
+    "args": "self, *, workspace_id: UUID, actor_id: UUID, user_id: UUID, role: Role, permission_flags: tuple[str, ...]=()",
+    "returns": "MembershipRecord",
+    "source": "src/agentqa/platform/identity/authorization.py",
+    "line": 160
+  },
+  {
+    "class": "AuthorizationService",
+    "method": "change_role",
+    "args": "self, *, workspace_id: UUID, actor_id: UUID, user_id: UUID, role: Role",
+    "returns": "MembershipRecord",
+    "source": "src/agentqa/platform/identity/authorization.py",
+    "line": 185
+  },
+  {
+    "class": "AuthorizationService",
+    "method": "remove_membership",
+    "args": "self, *, workspace_id: UUID, actor_id: UUID, user_id: UUID",
+    "returns": "None",
+    "source": "src/agentqa/platform/identity/authorization.py",
+    "line": 204
+  },
+  {
+    "class": "AuthorizationService",
+    "method": "_ensure_other_owner",
+    "args": "self, session, *, workspace_id: UUID, user_id: UUID",
+    "returns": "None",
+    "source": "src/agentqa/platform/identity/authorization.py",
+    "line": 219
+  },
+  {
+    "class": "LocalBootstrapService",
+    "method": "policy",
+    "args": "self",
+    "returns": "OriginPolicy",
+    "source": "src/agentqa/platform/identity/bootstrap.py",
+    "line": 37
+  },
+  {
+    "class": "LocalBootstrapService",
+    "method": "issue_nonce",
+    "args": "self",
+    "returns": "BootstrapTicket",
+    "source": "src/agentqa/platform/identity/bootstrap.py",
+    "line": 40
+  },
+  {
+    "class": "LocalBootstrapService",
+    "method": "exchange",
+    "args": "self, *, nonce: str, origin: str | None, request_host: str | None, client_host: str | None, owner_user_id: UUID, owner_username: str",
+    "returns": "LoginResult",
+    "source": "src/agentqa/platform/identity/bootstrap.py",
+    "line": 48
+  },
+  {
+    "class": "MembershipRecord",
+    "method": "permissions",
+    "args": "self",
+    "returns": "frozenset[Permission]",
+    "source": "src/agentqa/platform/identity/models.py",
+    "line": 102
+  },
+  {
+    "class": "SessionService",
+    "method": "login",
+    "args": "self, *, username: str, password: str",
+    "returns": "LoginResult",
+    "source": "src/agentqa/platform/identity/sessions.py",
+    "line": 46
+  },
+  {
+    "class": "SessionService",
+    "method": "create_for_user",
+    "args": "self, *, user_id: UUID, username: str",
+    "returns": "LoginResult",
+    "source": "src/agentqa/platform/identity/sessions.py",
+    "line": 57
+  },
+  {
+    "class": "SessionService",
+    "method": "_create_session",
+    "args": "self, session, *, user_id: UUID, username: str",
+    "returns": "LoginResult",
+    "source": "src/agentqa/platform/identity/sessions.py",
+    "line": 61
+  },
+  {
+    "class": "SessionService",
+    "method": "authenticate",
+    "args": "self, raw_token: str",
+    "returns": "Principal",
+    "source": "src/agentqa/platform/identity/sessions.py",
+    "line": 84
+  },
+  {
+    "class": "SessionService",
+    "method": "rotate",
+    "args": "self, raw_token: str",
+    "returns": "LoginResult",
+    "source": "src/agentqa/platform/identity/sessions.py",
+    "line": 104
+  },
+  {
+    "class": "SessionService",
+    "method": "refresh_csrf",
+    "args": "self, raw_token: str",
+    "returns": "str",
+    "source": "src/agentqa/platform/identity/sessions.py",
+    "line": 114
+  },
+  {
+    "class": "SessionService",
+    "method": "logout",
+    "args": "self, raw_token: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/identity/sessions.py",
+    "line": 125
+  },
+  {
+    "class": "TokenService",
+    "method": "create",
+    "args": "self, *, user_id: UUID, name: str, scopes: tuple[str, ...]=(), permission_flags: tuple[str, ...]=(), expires_at: datetime | None=None",
+    "returns": "IssuedToken",
+    "source": "src/agentqa/platform/identity/sessions.py",
+    "line": 139
+  },
+  {
+    "class": "TokenService",
+    "method": "authenticate",
+    "args": "self, raw_token: str",
+    "returns": "Principal",
+    "source": "src/agentqa/platform/identity/sessions.py",
+    "line": 173
+  },
+  {
+    "class": "TokenService",
+    "method": "revoke",
+    "args": "self, *, token_id: UUID, user_id: UUID, reason: str | None=None",
+    "returns": "None",
+    "source": "src/agentqa/platform/identity/sessions.py",
+    "line": 193
+  },
+  {
+    "class": "TokenService",
+    "method": "list_for_user",
+    "args": "self, user_id: UUID",
+    "returns": "list[TokenRecord]",
+    "source": "src/agentqa/platform/identity/sessions.py",
+    "line": 207
+  },
+  {
+    "class": "UserService",
+    "method": "create",
+    "args": "self, *, username: str, password: str, display_name: str | None=None",
+    "returns": "UserRecord",
+    "source": "src/agentqa/platform/identity/users.py",
+    "line": 19
+  },
+  {
+    "class": "UserService",
+    "method": "find_by_username",
+    "args": "self, username: str",
+    "returns": "UserRecord | None",
+    "source": "src/agentqa/platform/identity/users.py",
+    "line": 39
+  },
+  {
+    "class": "UserService",
+    "method": "get",
+    "args": "self, user_id: UUID",
+    "returns": "UserRecord | None",
+    "source": "src/agentqa/platform/identity/users.py",
+    "line": 48
+  },
+  {
+    "class": "UserService",
+    "method": "first_user",
+    "args": "self",
+    "returns": "UserRecord | None",
+    "source": "src/agentqa/platform/identity/users.py",
+    "line": 53
+  },
+  {
+    "class": "UserService",
+    "method": "_to_record",
+    "args": "self, row",
+    "returns": "UserRecord",
+    "source": "src/agentqa/platform/identity/users.py",
+    "line": 62
+  },
+  {
+    "class": "CapabilityReceiptStore",
+    "method": "root",
+    "args": "self",
+    "returns": "Path",
+    "source": "src/agentqa/platform/models/capabilities.py",
+    "line": 69
+  },
+  {
+    "class": "CapabilityReceiptStore",
+    "method": "save",
+    "args": "self, receipt: CapabilityReceipt",
+    "returns": "Path",
+    "source": "src/agentqa/platform/models/capabilities.py",
+    "line": 72
+  },
+  {
+    "class": "CapabilityReceiptStore",
+    "method": "load_all",
+    "args": "self",
+    "returns": "list[CapabilityReceipt]",
+    "source": "src/agentqa/platform/models/capabilities.py",
+    "line": 82
+  },
+  {
+    "class": "CapabilityReceiptStore",
+    "method": "latest",
+    "args": "self, *, route: ProviderRoute, model: str",
+    "returns": "CapabilityReceipt | None",
+    "source": "src/agentqa/platform/models/capabilities.py",
+    "line": 91
+  },
+  {
+    "class": "CapabilityReceiptStore",
+    "method": "status",
+    "args": "self, *, route: ProviderRoute, model: str, kind: CapabilityKind, now: datetime | None=None",
+    "returns": "CapabilityStatus",
+    "source": "src/agentqa/platform/models/capabilities.py",
+    "line": 99
+  },
+  {
+    "class": "CapabilityReceiptStore",
+    "method": "image_gate",
+    "args": "self, *, route: ProviderRoute, model: str, now: datetime | None=None",
+    "returns": "CapabilityStatus",
+    "source": "src/agentqa/platform/models/capabilities.py",
+    "line": 115
+  },
+  {
+    "class": "OutboxService",
+    "method": "register_endpoint",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, url: str, secret: str",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/outbox/service.py",
+    "line": 59
+  },
+  {
+    "class": "OutboxService",
+    "method": "enqueue_with_session",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, endpoint_id: UUID, topic: str, payload: dict[str, Any], dedupe_key: str",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/outbox/service.py",
+    "line": 97
+  },
+  {
+    "class": "OutboxService",
+    "method": "enqueue",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, endpoint_id: UUID, topic: str, payload: dict[str, Any], dedupe_key: str",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/outbox/service.py",
+    "line": 144
+  },
+  {
+    "class": "OutboxService",
+    "method": "deliver_due",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, worker_id: str, limit: int=10, now: datetime | None=None, transport: httpx.AsyncBaseTransport | None=None",
+    "returns": "list[DeliveryResult]",
+    "source": "src/agentqa/platform/outbox/service.py",
+    "line": 165
+  },
+  {
+    "class": "OutboxService",
+    "method": "_settle",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, delivery_id: UUID, attempts: int, max_attempts: int, ok: bool, detail: str | None",
+    "returns": "DeliveryResult",
+    "source": "src/agentqa/platform/outbox/service.py",
+    "line": 259
+  },
+  {
+    "class": "OutboxService",
+    "method": "list_deliveries",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID",
+    "returns": "list[dict[str, Any]]",
+    "source": "src/agentqa/platform/outbox/service.py",
+    "line": 299
+  },
+  {
+    "class": "ResourceKey",
+    "method": "as_dict",
+    "args": "self",
+    "returns": "dict[str, str]",
+    "source": "src/agentqa/platform/queue/admission.py",
+    "line": 25
+  },
+  {
+    "class": "JobQueue",
+    "method": "_transaction",
+    "args": "self",
+    "returns": "Any",
+    "source": "src/agentqa/platform/queue/leases.py",
+    "line": 60
+  },
+  {
+    "class": "JobQueue",
+    "method": "claim",
+    "args": "self, worker_id: str, *, lease_seconds: float=30.0, require_slot: bool=True, job_kind: str='browser_run'",
+    "returns": "ClaimResult | None",
+    "source": "src/agentqa/platform/queue/leases.py",
+    "line": 82
+  },
+  {
+    "class": "JobQueue",
+    "method": "heartbeat",
+    "args": "self, lease_id: UUID, *, lease_seconds: float=30.0",
+    "returns": "bool",
+    "source": "src/agentqa/platform/queue/leases.py",
+    "line": 191
+  },
+  {
+    "class": "JobQueue",
+    "method": "release",
+    "args": "self, lease_id: UUID, *, job_state: str='succeeded'",
+    "returns": "None",
+    "source": "src/agentqa/platform/queue/leases.py",
+    "line": 223
+  },
+  {
+    "class": "JobQueue",
+    "method": "quarantine",
+    "args": "self, lease_id: UUID, *, reason: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/queue/leases.py",
+    "line": 226
+  },
+  {
+    "class": "JobQueue",
+    "method": "admission_available",
+    "args": "self",
+    "returns": "bool",
+    "source": "src/agentqa/platform/queue/leases.py",
+    "line": 229
+  },
+  {
+    "class": "JobQueue",
+    "method": "slot_state",
+    "args": "self",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/queue/leases.py",
+    "line": 237
+  },
+  {
+    "class": "JobQueue",
+    "method": "_capacity_for",
+    "args": "self, scope: str",
+    "returns": "int",
+    "source": "src/agentqa/platform/queue/leases.py",
+    "line": 254
+  },
+  {
+    "class": "JobQueue",
+    "method": "_lock_or_create_slot",
+    "args": "self, session: AsyncSession, key: ResourceKey",
+    "returns": null,
+    "source": "src/agentqa/platform/queue/leases.py",
+    "line": 259
+  },
+  {
+    "class": "JobQueue",
+    "method": "_reserve_keys",
+    "args": "self, session: AsyncSession, keys: Sequence[ResourceKey]",
+    "returns": null,
+    "source": "src/agentqa/platform/queue/leases.py",
+    "line": 296
+  },
+  {
+    "class": "JobQueue",
+    "method": "_finish_lease",
+    "args": "self, lease_id: UUID, *, job_state: str, quarantine_reason: str | None",
+    "returns": "None",
+    "source": "src/agentqa/platform/queue/leases.py",
+    "line": 311
+  },
+  {
+    "class": "RecoveryService",
+    "method": "_transaction",
+    "args": "self",
+    "returns": "Any",
+    "source": "src/agentqa/platform/recovery/recovery.py",
+    "line": 50
+  },
+  {
+    "class": "RecoveryService",
+    "method": "reconcile_attempt",
+    "args": "self, attempt_id: UUID",
+    "returns": "ReconcileReport",
+    "source": "src/agentqa/platform/recovery/recovery.py",
+    "line": 72
+  },
+  {
+    "class": "RecoveryService",
+    "method": "retry_decision",
+    "args": "self, attempt_id: UUID, *, fixture_reset_ok: bool",
+    "returns": "RetryDecision",
+    "source": "src/agentqa/platform/recovery/recovery.py",
+    "line": 115
+  },
+  {
+    "class": "ReportService",
+    "method": "create",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, run_id: UUID, format: str",
+    "returns": "ReportView",
+    "source": "src/agentqa/platform/reports/service.py",
+    "line": 76
+  },
+  {
+    "class": "ReportService",
+    "method": "list_for_run",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, run_id: UUID",
+    "returns": "list[ReportView] | None",
+    "source": "src/agentqa/platform/reports/service.py",
+    "line": 111
+  },
+  {
+    "class": "ReportService",
+    "method": "download",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, report_id: UUID",
+    "returns": "tuple[ReportView, bytes]",
+    "source": "src/agentqa/platform/reports/service.py",
+    "line": 132
+  },
+  {
+    "class": "ReportService",
+    "method": "create_issue_package",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, run_id: UUID",
+    "returns": "IssuePackageView",
+    "source": "src/agentqa/platform/reports/service.py",
+    "line": 151
+  },
+  {
+    "class": "ReportService",
+    "method": "download_issue_package",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, package_id: UUID",
+    "returns": "tuple[UUID, bytes]",
+    "source": "src/agentqa/platform/reports/service.py",
+    "line": 190
+  },
+  {
+    "class": "ReportService",
+    "method": "_run_detail",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, run_id: UUID",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/reports/service.py",
+    "line": 212
+  },
+  {
+    "class": "RequirementImpactService",
+    "method": "impact",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, requirement_id: UUID",
+    "returns": "RequirementImpactView",
+    "source": "src/agentqa/platform/requirements/impact.py",
+    "line": 68
+  },
+  {
+    "class": "RetentionService",
+    "method": "expire_due",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, now: datetime | None=None",
+    "returns": "int",
+    "source": "src/agentqa/platform/retention/service.py",
+    "line": 39
+  },
+  {
+    "class": "RetentionService",
+    "method": "sweep_tombstones",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID",
+    "returns": "int",
+    "source": "src/agentqa/platform/retention/service.py",
+    "line": 63
+  },
+  {
+    "class": "RetentionService",
+    "method": "scan_orphans",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID",
+    "returns": "list[str]",
+    "source": "src/agentqa/platform/retention/service.py",
+    "line": 85
+  },
+  {
+    "class": "RetentionService",
+    "method": "count_failed_writes",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID",
+    "returns": "int",
+    "source": "src/agentqa/platform/retention/service.py",
+    "line": 106
+  },
+  {
+    "class": "RevisionService",
+    "method": "create_entity",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, kind: str, logical_key: str, name: str | None=None",
+    "returns": "EntityView",
+    "source": "src/agentqa/platform/revisions/service.py",
+    "line": 135
+  },
+  {
+    "class": "RevisionService",
+    "method": "list_entities",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, kind: str, logical_key: str | None=None, limit: int=50",
+    "returns": "list[EntityView]",
+    "source": "src/agentqa/platform/revisions/service.py",
+    "line": 163
+  },
+  {
+    "class": "RevisionService",
+    "method": "get_draft",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, case_id: UUID",
+    "returns": "DraftState | None",
+    "source": "src/agentqa/platform/revisions/service.py",
+    "line": 182
+  },
+  {
+    "class": "RevisionService",
+    "method": "save_draft",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, case_id: UUID, content: dict, expected_edit_version: int | None",
+    "returns": "DraftState",
+    "source": "src/agentqa/platform/revisions/service.py",
+    "line": 203
+  },
+  {
+    "class": "RevisionService",
+    "method": "promote_draft",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, case_id: UUID, expected_edit_version: int | None",
+    "returns": "PromotionReceipt",
+    "source": "src/agentqa/platform/revisions/service.py",
+    "line": 273
+  },
+  {
+    "class": "RevisionService",
+    "method": "promote_content",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, kind: str, entity_id: UUID, content: dict",
+    "returns": "PromotionReceipt",
+    "source": "src/agentqa/platform/revisions/service.py",
+    "line": 299
+  },
+  {
+    "class": "RevisionService",
+    "method": "_promote_content",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, kind: str, entity_id: UUID, content: dict",
+    "returns": "PromotionReceipt",
+    "source": "src/agentqa/platform/revisions/service.py",
+    "line": 319
+  },
+  {
+    "class": "RevisionService",
+    "method": "list_revisions",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, kind: str, entity_id: UUID",
+    "returns": "list[RevisionView]",
+    "source": "src/agentqa/platform/revisions/service.py",
+    "line": 421
+  },
+  {
+    "class": "RevisionService",
+    "method": "get_revision",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, kind: str, entity_id: UUID, revision_no: int",
+    "returns": "RevisionView",
+    "source": "src/agentqa/platform/revisions/service.py",
+    "line": 464
+  },
+  {
+    "class": "RevisionService",
+    "method": "archive_revision",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, kind: str, revision_id: UUID",
+    "returns": "RevisionView",
+    "source": "src/agentqa/platform/revisions/service.py",
+    "line": 475
+  },
+  {
+    "class": "RevisionService",
+    "method": "export_bundle",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, kind: str",
+    "returns": "dict",
+    "source": "src/agentqa/platform/revisions/service.py",
+    "line": 511
+  },
+  {
+    "class": "RevisionService",
+    "method": "import_bundle",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, bundle: dict",
+    "returns": "list[PromotionReceipt]",
+    "source": "src/agentqa/platform/revisions/service.py",
+    "line": 552
+  },
+  {
+    "class": "LedgeredGenerative",
+    "method": "generate",
+    "args": "self, request: GenerationRequest",
+    "returns": "GenerationResult",
+    "source": "src/agentqa/platform/runs/composition.py",
+    "line": 55
+  },
+  {
+    "class": "LedgeredDecision",
+    "method": "decide",
+    "args": "self, request: DecisionRequest",
+    "returns": "DecisionResult",
+    "source": "src/agentqa/platform/runs/composition.py",
+    "line": 96
+  },
+  {
+    "class": "CoordinatorHooksPort",
+    "method": "current_scene_version",
+    "args": "self",
+    "returns": "int",
+    "source": "src/agentqa/platform/runs/composition.py",
+    "line": 165
+  },
+  {
+    "class": "CoordinatorHooksPort",
+    "method": "scene",
+    "args": "self",
+    "returns": "list[Any]",
+    "source": "src/agentqa/platform/runs/composition.py",
+    "line": 167
+  },
+  {
+    "class": "CoordinatorHooksPort",
+    "method": "dispatch_action",
+    "args": "self, node: ActionNode, scene_version: int",
+    "returns": "ActionOutcomeView",
+    "source": "src/agentqa/platform/runs/composition.py",
+    "line": 169
+  },
+  {
+    "class": "CoordinatorHooksPort",
+    "method": "evaluate_checkpoint",
+    "args": "self, node: CheckpointNode",
+    "returns": "list[AssertionResult]",
+    "source": "src/agentqa/platform/runs/composition.py",
+    "line": 171
+  },
+  {
+    "class": "CoordinatorHooksPort",
+    "method": "record_trace",
+    "args": "self, label: str",
+    "returns": "str",
+    "source": "src/agentqa/platform/runs/composition.py",
+    "line": 173
+  },
+  {
+    "class": "_AgentHooks",
+    "method": "observe",
+    "args": "self",
+    "returns": "AgentObservation",
+    "source": "src/agentqa/platform/runs/composition.py",
+    "line": 194
+  },
+  {
+    "class": "_AgentHooks",
+    "method": "dispatch",
+    "args": "self, action: ActionNode, scene_version: int",
+    "returns": "ActionOutcomeView",
+    "source": "src/agentqa/platform/runs/composition.py",
+    "line": 234
+  },
+  {
+    "class": "_AgentHooks",
+    "method": "evaluate_checkpoints",
+    "args": "self",
+    "returns": "list[tuple[str, list[AssertionResult]]]",
+    "source": "src/agentqa/platform/runs/composition.py",
+    "line": 237
+  },
+  {
+    "class": "_AgentHooks",
+    "method": "record_trace",
+    "args": "self, label: str",
+    "returns": "str",
+    "source": "src/agentqa/platform/runs/composition.py",
+    "line": 245
+  },
+  {
+    "class": "BridgedRunEventRecorder",
+    "method": "_ensure",
+    "args": "self",
+    "returns": "RunEventRecorder",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 114
+  },
+  {
+    "class": "BridgedRunEventRecorder",
+    "method": "record",
+    "args": "self, **kwargs: Any",
+    "returns": "None",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 121
+  },
+  {
+    "class": "BridgedFixtureRuns",
+    "method": "_ensure",
+    "args": "self",
+    "returns": "Any",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 139
+  },
+  {
+    "class": "BridgedFixtureRuns",
+    "method": "record_lifecycle",
+    "args": "self, **kwargs: Any",
+    "returns": "Any",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 153
+  },
+  {
+    "class": "BridgedFixtureRuns",
+    "method": "enqueue_cleanup",
+    "args": "self, **kwargs: Any",
+    "returns": "Any",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 157
+  },
+  {
+    "class": "BridgedFixtureRuns",
+    "method": "process_due",
+    "args": "self, **kwargs: Any",
+    "returns": "Any",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 161
+  },
+  {
+    "class": "RunEventRecorder",
+    "method": "record",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, run_id: UUID, event_type: str, actor: str, payload: dict[str, Any] | None=None, execution_id: UUID | None=None",
+    "returns": "None",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 176
+  },
+  {
+    "class": "_CoordinatorHooks",
+    "method": "current_scene_version",
+    "args": "self",
+    "returns": "int",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 218
+  },
+  {
+    "class": "_CoordinatorHooks",
+    "method": "sync_captures",
+    "args": "self, captures: dict[str, object]",
+    "returns": "None",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 222
+  },
+  {
+    "class": "_CoordinatorHooks",
+    "method": "probe_condition",
+    "args": "self, condition",
+    "returns": "bool | None",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 225
+  },
+  {
+    "class": "_CoordinatorHooks",
+    "method": "capture_probe",
+    "args": "self, probe",
+    "returns": "tuple[bool, str | None]",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 235
+  },
+  {
+    "class": "_CoordinatorHooks",
+    "method": "scene",
+    "args": "self",
+    "returns": null,
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 270
+  },
+  {
+    "class": "_CoordinatorHooks",
+    "method": "record_healing",
+    "args": "self, record: HealingRecord",
+    "returns": "None",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 273
+  },
+  {
+    "class": "_CoordinatorHooks",
+    "method": "evaluate_postcondition",
+    "args": "self, node: ActionNode, name: str",
+    "returns": "bool | None",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 298
+  },
+  {
+    "class": "_CoordinatorHooks",
+    "method": "_recover_evidence_targets",
+    "args": "self, node: CheckpointNode, initial_facts: Any, observation: Observation",
+    "returns": "dict[str, TargetDescriptor]",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 311
+  },
+  {
+    "class": "_CoordinatorHooks",
+    "method": "dispatch_action",
+    "args": "self, node: ActionNode, scene_version: int",
+    "returns": "ActionOutcomeView",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 353
+  },
+  {
+    "class": "_CoordinatorHooks",
+    "method": "evaluate_checkpoint",
+    "args": "self, node: CheckpointNode",
+    "returns": "list[AssertionResult]",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 401
+  },
+  {
+    "class": "_CoordinatorHooks",
+    "method": "record_trace",
+    "args": "self, label: str",
+    "returns": "str",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 493
+  },
+  {
+    "class": "RunCoordinator",
+    "method": "apply_control",
+    "args": "self, control_id: UUID",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 533
+  },
+  {
+    "class": "RunCoordinator",
+    "method": "execute",
+    "args": "self, spec: ExecutionSpec",
+    "returns": "ExecutionOutcome",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 546
+  },
+  {
+    "class": "RunCoordinator",
+    "method": "_build_healer",
+    "args": "self, spec: ExecutionSpec, models: AgentModels",
+    "returns": "Healer | None",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 805
+  },
+  {
+    "class": "RunCoordinator",
+    "method": "_healing_guards_ok",
+    "args": "records: list[HealingRecord]",
+    "returns": "bool",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 811
+  },
+  {
+    "class": "RunCoordinator",
+    "method": "_terminal",
+    "args": "self, spec: ExecutionSpec, status: ExecutionStatus, verdict: str | None, gate: str | None, reasons: list[str], capability: dict[str, Any], steps: list[dict[str, Any]], completion: CompletionOutcome, assertion_results: list[AssertionResult], trace_refs: list[str]",
+    "returns": "ExecutionOutcome",
+    "source": "src/agentqa/platform/runs/coordinator.py",
+    "line": 824
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "url",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 49
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "count",
+    "args": "self, target: TargetDescriptor",
+    "returns": "int",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 52
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "text",
+    "args": "self, target: TargetDescriptor",
+    "returns": "str | None",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 55
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "value",
+    "args": "self, target: TargetDescriptor",
+    "returns": "str | None",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 58
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "visible",
+    "args": "self, target: TargetDescriptor",
+    "returns": "bool",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 61
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "hidden",
+    "args": "self, target: TargetDescriptor",
+    "returns": "bool",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 64
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "attribute",
+    "args": "self, target: TargetDescriptor, name: str",
+    "returns": "str | None",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 69
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "checked",
+    "args": "self, target: TargetDescriptor",
+    "returns": "bool | None",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 72
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "enabled",
+    "args": "self, target: TargetDescriptor",
+    "returns": "bool | None",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 75
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "evidence_status",
+    "args": "self, assertion_id: str",
+    "returns": "EvidenceStatus",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 78
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "capture",
+    "args": "self, name: str",
+    "returns": "object | None",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 81
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "parameter",
+    "args": "self, name: str",
+    "returns": "object | None",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 84
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "network",
+    "args": "self, filter: NetworkFilter",
+    "returns": "list[NetworkEntry]",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 87
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "downloads",
+    "args": "self",
+    "returns": "list[DownloadEntry]",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 101
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "baseline",
+    "args": "self, ref: str",
+    "returns": "bytes | None",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 104
+  },
+  {
+    "class": "FactsSnapshot",
+    "method": "screenshot",
+    "args": "self",
+    "returns": "bytes | None",
+    "source": "src/agentqa/platform/runs/facts.py",
+    "line": 107
+  },
+  {
+    "class": "RunReadModel",
+    "method": "run_state",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, run_id: UUID",
+    "returns": "dict[str, Any] | None",
+    "source": "src/agentqa/platform/runs/read_models.py",
+    "line": 46
+  },
+  {
+    "class": "RunReadModel",
+    "method": "run_result",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, run_id: UUID",
+    "returns": "dict[str, Any] | None",
+    "source": "src/agentqa/platform/runs/read_models.py",
+    "line": 116
+  },
+  {
+    "class": "RunReadModel",
+    "method": "run_list",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, status: str | None=None, verdict: str | None=None, healed: bool | None=None, policy: str | None=None, environment_revision_id: UUID | None=None, case_logical_key: str | None=None, date_from: str | None=None, date_to: str | None=None, after: tuple[str, str] | None=None, limit: int=20",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/runs/read_models.py",
+    "line": 130
+  },
+  {
+    "class": "RunReadModel",
+    "method": "run_detail",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, run_id: UUID",
+    "returns": "dict[str, Any] | None",
+    "source": "src/agentqa/platform/runs/read_models.py",
+    "line": 264
+  },
+  {
+    "class": "RunReadModel",
+    "method": "run_comparison",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, run_a: UUID, run_b: UUID",
+    "returns": "dict[str, Any] | None",
+    "source": "src/agentqa/platform/runs/read_models.py",
+    "line": 400
+  },
+  {
+    "class": "SubmitRequest",
+    "method": "portable",
+    "args": "self",
+    "returns": "dict",
+    "source": "src/agentqa/platform/runs/service.py",
+    "line": 63
+  },
+  {
+    "class": "DraftSubmitRequest",
+    "method": "portable",
+    "args": "self",
+    "returns": "dict",
+    "source": "src/agentqa/platform/runs/service.py",
+    "line": 90
+  },
+  {
+    "class": "RunService",
+    "method": "submit",
+    "args": "self, request: SubmitRequest",
+    "returns": "SubmitOutcome",
+    "source": "src/agentqa/platform/runs/service.py",
+    "line": 132
+  },
+  {
+    "class": "RunService",
+    "method": "submit_draft",
+    "args": "self, request: DraftSubmitRequest",
+    "returns": "SubmitOutcome",
+    "source": "src/agentqa/platform/runs/service.py",
+    "line": 139
+  },
+  {
+    "class": "RunService",
+    "method": "_replay",
+    "args": "self, request, *, operation: str=SUBMIT_OPERATION",
+    "returns": "SubmitOutcome",
+    "source": "src/agentqa/platform/runs/service.py",
+    "line": 149
+  },
+  {
+    "class": "RunService",
+    "method": "_submit_transaction",
+    "args": "self, request: SubmitRequest, request_digest: str",
+    "returns": "SubmitOutcome",
+    "source": "src/agentqa/platform/runs/service.py",
+    "line": 175
+  },
+  {
+    "class": "RunService",
+    "method": "_submit_draft_transaction",
+    "args": "self, request: DraftSubmitRequest, request_digest: str, capabilities: list[str]",
+    "returns": "SubmitOutcome",
+    "source": "src/agentqa/platform/runs/service.py",
+    "line": 456
+  },
+  {
+    "class": "RunService",
+    "method": "_resolve_case_revisions",
+    "args": "self, session, request: SubmitRequest",
+    "returns": "tuple[list[CaseRevisionInfo], list[str]]",
+    "source": "src/agentqa/platform/runs/service.py",
+    "line": 616
+  },
+  {
+    "class": "RunService",
+    "method": "request_control",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, run_id: UUID, action: ControlAction, reason: str | None=None, expected_control_revision: int | None=None",
+    "returns": "ControlReceipt",
+    "source": "src/agentqa/platform/runs/service.py",
+    "line": 663
+  },
+  {
+    "class": "WorkerSummary",
+    "method": "as_dict",
+    "args": "self",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/runs/worker.py",
+    "line": 35
+  },
+  {
+    "class": "RunWorker",
+    "method": "run_once",
+    "args": "self",
+    "returns": "WorkerSummary | None",
+    "source": "src/agentqa/platform/runs/worker.py",
+    "line": 63
+  },
+  {
+    "class": "RunWorker",
+    "method": "run_until_idle",
+    "args": "self, *, max_jobs: int=10",
+    "returns": "list[WorkerSummary]",
+    "source": "src/agentqa/platform/runs/worker.py",
+    "line": 86
+  },
+  {
+    "class": "RunWorker",
+    "method": "_load",
+    "args": "self, execution_id: UUID",
+    "returns": "ExecutionSpec",
+    "source": "src/agentqa/platform/runs/worker.py",
+    "line": 95
+  },
+  {
+    "class": "RunWorker",
+    "method": "_skip_pending_executions",
+    "args": "self, session, spec: ExecutionSpec",
+    "returns": "list[tuple[UUID, str]]",
+    "source": "src/agentqa/platform/runs/worker.py",
+    "line": 172
+  },
+  {
+    "class": "RunWorker",
+    "method": "_pending_control",
+    "args": "self, workspace_id: UUID, run_id: UUID",
+    "returns": "UUID | None",
+    "source": "src/agentqa/platform/runs/worker.py",
+    "line": 213
+  },
+  {
+    "class": "RunWorker",
+    "method": "_finalize",
+    "args": "self, spec: ExecutionSpec, outcome: ExecutionOutcome",
+    "returns": "None",
+    "source": "src/agentqa/platform/runs/worker.py",
+    "line": 230
+  },
+  {
+    "class": "SupervisorClient",
+    "method": "_exchange",
+    "args": "self, payload: dict[str, Any]",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/runs/worker_daemon.py",
+    "line": 42
+  },
+  {
+    "class": "SupervisorClient",
+    "method": "request",
+    "args": "self, payload: dict[str, Any]",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/runs/worker_daemon.py",
+    "line": 50
+  },
+  {
+    "class": "SupervisorClient",
+    "method": "close_socket",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/runs/worker_daemon.py",
+    "line": 53
+  },
+  {
+    "class": "LocalSupervisor",
+    "method": "token",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/platform/runs/worker_daemon.py",
+    "line": 113
+  },
+  {
+    "class": "LocalSupervisor",
+    "method": "stop",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/runs/worker_daemon.py",
+    "line": 116
+  },
+  {
+    "class": "RemoteCoordinator",
+    "method": "execute",
+    "args": "self, spec: ExecutionSpec",
+    "returns": "ExecutionOutcome",
+    "source": "src/agentqa/platform/runs/worker_daemon.py",
+    "line": 130
+  },
+  {
+    "class": "RemoteCoordinator",
+    "method": "_execute_sync",
+    "args": "self, spec: ExecutionSpec",
+    "returns": "ExecutionOutcome",
+    "source": "src/agentqa/platform/runs/worker_daemon.py",
+    "line": 133
+  },
+  {
+    "class": "RemoteCoordinator",
+    "method": "apply_control",
+    "args": "self, control_id: UUID",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/runs/worker_daemon.py",
+    "line": 168
+  },
+  {
+    "class": "WorkerDaemon",
+    "method": "request_stop",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/runs/worker_daemon.py",
+    "line": 200
+  },
+  {
+    "class": "WorkerDaemon",
+    "method": "start",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/runs/worker_daemon.py",
+    "line": 203
+  },
+  {
+    "class": "WorkerDaemon",
+    "method": "close",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/runs/worker_daemon.py",
+    "line": 231
+  },
+  {
+    "class": "WorkerDaemon",
+    "method": "schema_ready",
+    "args": "self",
+    "returns": "bool",
+    "source": "src/agentqa/platform/runs/worker_daemon.py",
+    "line": 239
+  },
+  {
+    "class": "WorkerDaemon",
+    "method": "quarantine_stale",
+    "args": "self, *, reason: str=QUARANTINE_REASON",
+    "returns": "list[UUID]",
+    "source": "src/agentqa/platform/runs/worker_daemon.py",
+    "line": 245
+  },
+  {
+    "class": "WorkerDaemon",
+    "method": "run_forever",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/runs/worker_daemon.py",
+    "line": 304
+  },
+  {
+    "class": "WorkerDaemon",
+    "method": "drain",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/runs/worker_daemon.py",
+    "line": 322
+  },
+  {
+    "class": "SchedulerDaemon",
+    "method": "request_stop",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/scheduler/daemon.py",
+    "line": 37
+  },
+  {
+    "class": "SchedulerDaemon",
+    "method": "close",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/scheduler/daemon.py",
+    "line": 40
+  },
+  {
+    "class": "SchedulerDaemon",
+    "method": "run_forever",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/scheduler/daemon.py",
+    "line": 43
+  },
+  {
+    "class": "SchedulerService",
+    "method": "now",
+    "args": "self",
+    "returns": "datetime",
+    "source": "src/agentqa/platform/scheduler/service.py",
+    "line": 103
+  },
+  {
+    "class": "SchedulerService",
+    "method": "create_schedule",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, logical_key: str",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/scheduler/service.py",
+    "line": 109
+  },
+  {
+    "class": "SchedulerService",
+    "method": "add_revision",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, schedule_id: UUID, content: dict",
+    "returns": "tuple[UUID, int]",
+    "source": "src/agentqa/platform/scheduler/service.py",
+    "line": 131
+  },
+  {
+    "class": "SchedulerService",
+    "method": "set_enabled",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, schedule_id: UUID, enabled: bool",
+    "returns": "None",
+    "source": "src/agentqa/platform/scheduler/service.py",
+    "line": 177
+  },
+  {
+    "class": "SchedulerService",
+    "method": "list_schedules",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID",
+    "returns": "list[dict[str, Any]]",
+    "source": "src/agentqa/platform/scheduler/service.py",
+    "line": 191
+  },
+  {
+    "class": "SchedulerService",
+    "method": "list_occurrences",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, schedule_id: UUID | None=None, limit: int=100",
+    "returns": "list[ScheduleOccurrence]",
+    "source": "src/agentqa/platform/scheduler/service.py",
+    "line": 238
+  },
+  {
+    "class": "SchedulerService",
+    "method": "_latest_revision_for",
+    "args": "self, revisions: list[Any], schedule_id: UUID",
+    "returns": "Any",
+    "source": "src/agentqa/platform/scheduler/service.py",
+    "line": 268
+  },
+  {
+    "class": "SchedulerService",
+    "method": "materialize_due",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, now: datetime | None=None",
+    "returns": "list[ScheduleOccurrence]",
+    "source": "src/agentqa/platform/scheduler/service.py",
+    "line": 274
+  },
+  {
+    "class": "SchedulerService",
+    "method": "_active_run_exists",
+    "args": "self, session, schedule_id: UUID",
+    "returns": "bool",
+    "source": "src/agentqa/platform/scheduler/service.py",
+    "line": 383
+  },
+  {
+    "class": "SchedulerService",
+    "method": "claim_due",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, worker_id: str, actor: str='scheduler', now: datetime | None=None, limit: int=10",
+    "returns": "list[ScheduleOccurrence]",
+    "source": "src/agentqa/platform/scheduler/service.py",
+    "line": 405
+  },
+  {
+    "class": "SchedulerService",
+    "method": "_revision_content",
+    "args": "self, session, row: Any",
+    "returns": "dict",
+    "source": "src/agentqa/platform/scheduler/service.py",
+    "line": 500
+  },
+  {
+    "class": "SchedulerService",
+    "method": "_dispatch",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, row: Any, content: ScheduleContent",
+    "returns": "tuple[ScheduleOccurrence, UUID | None]",
+    "source": "src/agentqa/platform/scheduler/service.py",
+    "line": 509
+  },
+  {
+    "class": "MasterKeyring",
+    "method": "synthetic",
+    "args": "cls, label: str='agentqa-master', version: int=1",
+    "returns": "MasterKeyring",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 57
+  },
+  {
+    "class": "MasterKeyring",
+    "method": "key",
+    "args": "self, version: int",
+    "returns": "bytes",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 62
+  },
+  {
+    "class": "MasterKeyring",
+    "method": "with_new_version",
+    "args": "self, version: int",
+    "returns": "MasterKeyring",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 68
+  },
+  {
+    "class": "NonceRegistry",
+    "method": "register",
+    "args": "self, master_key_version: int, nonce: bytes",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 78
+  },
+  {
+    "class": "DbNonceRegistry",
+    "method": "register",
+    "args": "self, master_key_version: int, nonce: bytes, *, credential_id: UUID, credential_version: int",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 89
+  },
+  {
+    "class": "EnvelopeService",
+    "method": "keyring",
+    "args": "self",
+    "returns": "MasterKeyring",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 118
+  },
+  {
+    "class": "EnvelopeService",
+    "method": "aad",
+    "args": "workspace_id: UUID, credential_id: UUID, version: int",
+    "returns": "bytes",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 122
+  },
+  {
+    "class": "EnvelopeService",
+    "method": "seal",
+    "args": "self, *, workspace_id: UUID, credential_id: UUID, version: int, plaintext: str | bytes",
+    "returns": "EncryptedEnvelope",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 125
+  },
+  {
+    "class": "EnvelopeService",
+    "method": "open_with_record",
+    "args": "self, *, workspace_id: UUID, credential_id: UUID, version: int, master_key_version: int, wrap_nonce: bytes, wrapped_data_key: bytes, value_nonce: bytes, ciphertext: bytes",
+    "returns": "SensitiveValue",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 151
+  },
+  {
+    "class": "CredentialService",
+    "method": "envelope",
+    "args": "self",
+    "returns": "EnvelopeService",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 188
+  },
+  {
+    "class": "CredentialService",
+    "method": "_next_version",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, credential_ref: str",
+    "returns": "int",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 191
+  },
+  {
+    "class": "CredentialService",
+    "method": "create_env_reference",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, credential_ref: str, env_var_name: str, actor: str",
+    "returns": "CredentialVersion",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 202
+  },
+  {
+    "class": "CredentialService",
+    "method": "create_envelope",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, credential_ref: str, plaintext: str, actor: str",
+    "returns": "CredentialVersion",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 236
+  },
+  {
+    "class": "CredentialService",
+    "method": "rotate",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, credential_ref: str, plaintext: str, actor: str",
+    "returns": "CredentialVersion",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 250
+  },
+  {
+    "class": "CredentialService",
+    "method": "revoke_reference",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, credential_ref: str, reason: str, actor: str",
+    "returns": "int",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 299
+  },
+  {
+    "class": "CredentialService",
+    "method": "_revoke_grants",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, credential_ids: list[UUID], reason: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 337
+  },
+  {
+    "class": "CredentialService",
+    "method": "_write_envelope",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, credential_ref: str, version: int, plaintext: str, actor: str, rotated_from: UUID | None",
+    "returns": "CredentialVersion",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 352
+  },
+  {
+    "class": "CredentialService",
+    "method": "revoke",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, credential_id: UUID, reason: str, actor: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 416
+  },
+  {
+    "class": "CredentialService",
+    "method": "soft_delete",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, credential_id: UUID, actor: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 429
+  },
+  {
+    "class": "CredentialService",
+    "method": "_set_status",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, credential_id: UUID, status: str, reason: str, actor: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 439
+  },
+  {
+    "class": "CredentialService",
+    "method": "resolve",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, credential_id: UUID, version: int",
+    "returns": "SensitiveValue",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 469
+  },
+  {
+    "class": "CredentialService",
+    "method": "public_metadata",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, credential_id: UUID",
+    "returns": "dict",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 494
+  },
+  {
+    "class": "CredentialService",
+    "method": "_audit",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, actor: str, action: str, subject_id: str, reason: str | None, metadata: dict",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/credentials.py",
+    "line": 521
+  },
+  {
+    "class": "EgressPolicy",
+    "method": "_record",
+    "args": "self, target: str, allowed: bool, reason: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/egress.py",
+    "line": 54
+  },
+  {
+    "class": "EgressPolicy",
+    "method": "_match",
+    "args": "self, host: str, port: int",
+    "returns": "AllowedEndpoint | None",
+    "source": "src/agentqa/platform/security/egress.py",
+    "line": 57
+  },
+  {
+    "class": "EgressPolicy",
+    "method": "_resolved_addresses",
+    "args": "self, host: str, port: int",
+    "returns": "list[str]",
+    "source": "src/agentqa/platform/security/egress.py",
+    "line": 63
+  },
+  {
+    "class": "EgressPolicy",
+    "method": "check_target",
+    "args": "self, scheme: str, host: str, port: int, display: str",
+    "returns": "AllowedEndpoint",
+    "source": "src/agentqa/platform/security/egress.py",
+    "line": 71
+  },
+  {
+    "class": "EgressPolicy",
+    "method": "check_url",
+    "args": "self, url: str",
+    "returns": "AllowedEndpoint",
+    "source": "src/agentqa/platform/security/egress.py",
+    "line": 87
+  },
+  {
+    "class": "EgressPolicy",
+    "method": "check_connect",
+    "args": "self, host: str, port: int",
+    "returns": "AllowedEndpoint",
+    "source": "src/agentqa/platform/security/egress.py",
+    "line": 95
+  },
+  {
+    "class": "EgressPolicy",
+    "method": "check_redirect",
+    "args": "self, to_url: str",
+    "returns": "AllowedEndpoint",
+    "source": "src/agentqa/platform/security/egress.py",
+    "line": 98
+  },
+  {
+    "class": "GrantService",
+    "method": "_ensure_active",
+    "args": "self, grant: SecretGrant, now: datetime",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/grants.py",
+    "line": 44
+  },
+  {
+    "class": "GrantService",
+    "method": "authorize_provider_header",
+    "args": "self, grant: SecretGrant, *, route: ProviderRoute, origin: str, now: datetime | None=None",
+    "returns": "SensitiveValue",
+    "source": "src/agentqa/platform/security/grants.py",
+    "line": 50
+  },
+  {
+    "class": "GrantService",
+    "method": "authorize_fill_target",
+    "args": "self, grant: SecretGrant, *, target_identity: str, context_key: str, now: datetime | None=None",
+    "returns": "SensitiveValue",
+    "source": "src/agentqa/platform/security/grants.py",
+    "line": 61
+  },
+  {
+    "class": "GrantService",
+    "method": "_resolve",
+    "args": "self, grant: SecretGrant",
+    "returns": "SensitiveValue",
+    "source": "src/agentqa/platform/security/grants.py",
+    "line": 78
+  },
+  {
+    "class": "OriginPolicy",
+    "method": "local",
+    "args": "cls",
+    "returns": "OriginPolicy",
+    "source": "src/agentqa/platform/security/origin.py",
+    "line": 45
+  },
+  {
+    "class": "OriginPolicy",
+    "method": "shared",
+    "args": "cls, allowed_origins: Iterable[str]",
+    "returns": "OriginPolicy",
+    "source": "src/agentqa/platform/security/origin.py",
+    "line": 49
+  },
+  {
+    "class": "OriginPolicy",
+    "method": "secure_cookies",
+    "args": "self",
+    "returns": "bool",
+    "source": "src/agentqa/platform/security/origin.py",
+    "line": 62
+  },
+  {
+    "class": "OriginPolicy",
+    "method": "check",
+    "args": "self, origin: str | None, *, request_host: str | None",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/origin.py",
+    "line": 65
+  },
+  {
+    "class": "EgressProxy",
+    "method": "start",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/platform/security/proxy.py",
+    "line": 23
+  },
+  {
+    "class": "EgressProxy",
+    "method": "url",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/platform/security/proxy.py",
+    "line": 30
+  },
+  {
+    "class": "EgressProxy",
+    "method": "stop",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/proxy.py",
+    "line": 33
+  },
+  {
+    "class": "EgressProxy",
+    "method": "_handle_client",
+    "args": "self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/proxy.py",
+    "line": 39
+  },
+  {
+    "class": "EgressProxy",
+    "method": "_handle_connect",
+    "args": "self, target: str, reader: asyncio.StreamReader, writer: asyncio.StreamWriter",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/proxy.py",
+    "line": 65
+  },
+  {
+    "class": "EgressProxy",
+    "method": "_handle_http",
+    "args": "self, method: str, target: str, headers: dict[str, str], reader: asyncio.StreamReader, writer: asyncio.StreamWriter",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/proxy.py",
+    "line": 87
+  },
+  {
+    "class": "EgressProxy",
+    "method": "_pipe",
+    "args": "self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, upstream_reader: asyncio.StreamReader, upstream_writer: asyncio.StreamWriter",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/proxy.py",
+    "line": 131
+  },
+  {
+    "class": "RedactionService",
+    "method": "register",
+    "args": "self, value: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/redaction.py",
+    "line": 16
+  },
+  {
+    "class": "RedactionService",
+    "method": "redact_text",
+    "args": "self, text: str",
+    "returns": "str",
+    "source": "src/agentqa/platform/security/redaction.py",
+    "line": 19
+  },
+  {
+    "class": "RedactionService",
+    "method": "redact_structure",
+    "args": "self, value: Any",
+    "returns": "Any",
+    "source": "src/agentqa/platform/security/redaction.py",
+    "line": 25
+  },
+  {
+    "class": "RedactionService",
+    "method": "safe_error_message",
+    "args": "self, error: BaseException",
+    "returns": "str",
+    "source": "src/agentqa/platform/security/redaction.py",
+    "line": 40
+  },
+  {
+    "class": "SandboxProfile",
+    "method": "enforce",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/sandbox.py",
+    "line": 15
+  },
+  {
+    "class": "TaintRegistry",
+    "method": "register",
+    "args": "self, value: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/taint.py",
+    "line": 24
+  },
+  {
+    "class": "TaintRegistry",
+    "method": "unregister",
+    "args": "self, value: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/taint.py",
+    "line": 28
+  },
+  {
+    "class": "TaintRegistry",
+    "method": "values",
+    "args": "self",
+    "returns": "frozenset[str]",
+    "source": "src/agentqa/platform/security/taint.py",
+    "line": 32
+  },
+  {
+    "class": "TaintRegistry",
+    "method": "find",
+    "args": "self, payload: object",
+    "returns": "list[str]",
+    "source": "src/agentqa/platform/security/taint.py",
+    "line": 35
+  },
+  {
+    "class": "TaintRegistry",
+    "method": "assert_clean",
+    "args": "self, payload: object, sink: str='unspecified'",
+    "returns": "None",
+    "source": "src/agentqa/platform/security/taint.py",
+    "line": 42
+  },
+  {
+    "class": "TaintRegistry",
+    "method": "_contains",
+    "args": "self, payload: object, value: str",
+    "returns": "bool",
+    "source": "src/agentqa/platform/security/taint.py",
+    "line": 47
+  },
+  {
+    "class": "SourceService",
+    "method": "create_source",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, logical_key: str",
+    "returns": "SourceEntityView",
+    "source": "src/agentqa/platform/sources/service.py",
+    "line": 82
+  },
+  {
+    "class": "SourceService",
+    "method": "list_sources",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID",
+    "returns": "list[SourceEntityView]",
+    "source": "src/agentqa/platform/sources/service.py",
+    "line": 104
+  },
+  {
+    "class": "SourceService",
+    "method": "upload_revision",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, actor: str, source_id: UUID, filename: str, media_type: str, payload: bytes",
+    "returns": "UploadOutcome",
+    "source": "src/agentqa/platform/sources/service.py",
+    "line": 116
+  },
+  {
+    "class": "SourceService",
+    "method": "extract_pending",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, source_id: UUID",
+    "returns": "UploadOutcome",
+    "source": "src/agentqa/platform/sources/service.py",
+    "line": 181
+  },
+  {
+    "class": "SourceService",
+    "method": "list_revisions",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, source_id: UUID",
+    "returns": "list[SourceRevisionView]",
+    "source": "src/agentqa/platform/sources/service.py",
+    "line": 216
+  },
+  {
+    "class": "SourceService",
+    "method": "get_revision",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, source_id: UUID, revision_no: int",
+    "returns": "tuple[SourceRevisionView, list[SourceSegmentView]]",
+    "source": "src/agentqa/platform/sources/service.py",
+    "line": 269
+  },
+  {
+    "class": "SourceService",
+    "method": "_process_revision",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, source_id: UUID, revision_id: UUID, payload: bytes",
+    "returns": "UploadOutcome",
+    "source": "src/agentqa/platform/sources/service.py",
+    "line": 331
+  },
+  {
+    "class": "SourceService",
+    "method": "_settle_revision",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, source_id: UUID, revision_id: UUID, result: RunnerResult",
+    "returns": "UploadOutcome",
+    "source": "src/agentqa/platform/sources/service.py",
+    "line": 394
+  },
+  {
+    "class": "SourceService",
+    "method": "_fail_revision",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, revision_id: UUID, state: SourceRevisionState, reason: str, job_state: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/sources/service.py",
+    "line": 493
+  },
+  {
+    "class": "SourceService",
+    "method": "_revision_no",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, revision_id: UUID",
+    "returns": "int",
+    "source": "src/agentqa/platform/sources/service.py",
+    "line": 522
+  },
+  {
+    "class": "SampleSizeReport",
+    "method": "as_dict",
+    "args": "self",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/statistics/samples.py",
+    "line": 20
+  },
+  {
+    "class": "WorkspaceRepository",
+    "method": "create",
+    "args": "self, *, slug: str, name: str",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/storage/repositories.py",
+    "line": 15
+  },
+  {
+    "class": "WorkspaceRepository",
+    "method": "add_member",
+    "args": "self, *, workspace_id: UUID, user_id: UUID, role: str, permission_flags: tuple[str, ...]=()",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/storage/repositories.py",
+    "line": 21
+  },
+  {
+    "class": "WorkspaceRepository",
+    "method": "role_of",
+    "args": "self, *, workspace_id: UUID, user_id: UUID",
+    "returns": "str | None",
+    "source": "src/agentqa/platform/storage/repositories.py",
+    "line": 36
+  },
+  {
+    "class": "RevisionRepository",
+    "method": "insert_ready",
+    "args": "self, table: sa.Table, *, workspace_id: UUID, entity_column: str, entity_id: UUID, revision_no: int, content: dict, content_digest: str, author: str, promoted_by: str | None=None",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/storage/repositories.py",
+    "line": 50
+  },
+  {
+    "class": "RevisionRepository",
+    "method": "archive",
+    "args": "self, table: sa.Table, *, revision_id: UUID",
+    "returns": "None",
+    "source": "src/agentqa/platform/storage/repositories.py",
+    "line": 80
+  },
+  {
+    "class": "SequenceRepository",
+    "method": "allocate_run_seq",
+    "args": "self, run_id: UUID",
+    "returns": "int",
+    "source": "src/agentqa/platform/storage/repositories.py",
+    "line": 90
+  },
+  {
+    "class": "SequenceRepository",
+    "method": "allocate_execution_seq",
+    "args": "self, execution_id: UUID",
+    "returns": "int",
+    "source": "src/agentqa/platform/storage/repositories.py",
+    "line": 99
+  },
+  {
+    "class": "SuiteService",
+    "method": "bind",
+    "args": "self, *, workspace_id: UUID, principal_id: UUID, suite_revision_id: UUID",
+    "returns": "SuiteBindResult",
+    "source": "src/agentqa/platform/suites/service.py",
+    "line": 35
+  },
+  {
+    "class": "CommandReceiptRecord",
+    "method": "as_dict",
+    "args": "self",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/supervisor/commands.py",
+    "line": 52
+  },
+  {
+    "class": "SelectorJournalBridge",
+    "method": "start",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/supervisor/db_bridge.py",
+    "line": 54
+  },
+  {
+    "class": "SelectorJournalBridge",
+    "method": "stop",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/supervisor/db_bridge.py",
+    "line": 79
+  },
+  {
+    "class": "SelectorJournalBridge",
+    "method": "_call_impl",
+    "args": "self, method: str, *args: Any, **kwargs: Any",
+    "returns": "Any",
+    "source": "src/agentqa/platform/supervisor/db_bridge.py",
+    "line": 93
+  },
+  {
+    "class": "SelectorJournalBridge",
+    "method": "call",
+    "args": "self, method: str, *args: Any, **kwargs: Any",
+    "returns": "Any",
+    "source": "src/agentqa/platform/supervisor/db_bridge.py",
+    "line": 105
+  },
+  {
+    "class": "SelectorJournalBridge",
+    "method": "call_factory_sync",
+    "args": "self, factory: Any",
+    "returns": "Any",
+    "source": "src/agentqa/platform/supervisor/db_bridge.py",
+    "line": 109
+  },
+  {
+    "class": "SelectorJournalBridge",
+    "method": "call_factory",
+    "args": "self, factory: Any",
+    "returns": "Any",
+    "source": "src/agentqa/platform/supervisor/db_bridge.py",
+    "line": 115
+  },
+  {
+    "class": "NullRedactor",
+    "method": "redact_text",
+    "args": "self, text: str",
+    "returns": "str",
+    "source": "src/agentqa/platform/supervisor/entrypoint.py",
+    "line": 45
+  },
+  {
+    "class": "NullRedactor",
+    "method": "redact_structure",
+    "args": "self, value: Any",
+    "returns": "Any",
+    "source": "src/agentqa/platform/supervisor/entrypoint.py",
+    "line": 48
+  },
+  {
+    "class": "MemorySink",
+    "method": "put",
+    "args": "self, label: str, payload: bytes, media_type: str",
+    "returns": "str",
+    "source": "src/agentqa/platform/supervisor/entrypoint.py",
+    "line": 63
+  },
+  {
+    "class": "MemorySink",
+    "method": "get",
+    "args": "self, ref: str",
+    "returns": "MemoryArtifact",
+    "source": "src/agentqa/platform/supervisor/entrypoint.py",
+    "line": 69
+  },
+  {
+    "class": "FaultSink",
+    "method": "put",
+    "args": "self, label: str, payload: bytes, media_type: str",
+    "returns": "str",
+    "source": "src/agentqa/platform/supervisor/entrypoint.py",
+    "line": 77
+  },
+  {
+    "class": "FixtureSecretBroker",
+    "method": "set_namespace",
+    "args": "self, namespace: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/supervisor/entrypoint.py",
+    "line": 85
+  },
+  {
+    "class": "FixtureSecretBroker",
+    "method": "resolve",
+    "args": "self, grant_ref: str",
+    "returns": "SensitiveValue",
+    "source": "src/agentqa/platform/supervisor/entrypoint.py",
+    "line": 88
+  },
+  {
+    "class": "LossExecutor",
+    "method": "dispatch",
+    "args": "self, command: ActionCommand",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/platform/supervisor/entrypoint.py",
+    "line": 126
+  },
+  {
+    "class": "LazyContextExecutor",
+    "method": "dispatch",
+    "args": "self, command: ActionCommand",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/platform/supervisor/entrypoint.py",
+    "line": 142
+  },
+  {
+    "class": "CommandJournal",
+    "method": "_transaction",
+    "args": "self",
+    "returns": "Any",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 46
+  },
+  {
+    "class": "CommandJournal",
+    "method": "open_session",
+    "args": "self, *, run_id: UUID, attempt_id: UUID, session_key: str, fence_epoch: int, scene_version: int=1",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 68
+  },
+  {
+    "class": "CommandJournal",
+    "method": "session_view",
+    "args": "self, session_key: str",
+    "returns": "dict[str, Any] | None",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 99
+  },
+  {
+    "class": "CommandJournal",
+    "method": "prepare",
+    "args": "self, request: CommandRequest",
+    "returns": "CommandReceiptRecord",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 107
+  },
+  {
+    "class": "CommandJournal",
+    "method": "admit",
+    "args": "self, command_id: UUID, *, fence_epoch: int, control_revision: int, expected_observation_version: int",
+    "returns": "CommandReceiptRecord",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 139
+  },
+  {
+    "class": "CommandJournal",
+    "method": "mark_dispatched",
+    "args": "self, command_id: UUID, *, fence_epoch: int",
+    "returns": "CommandReceiptRecord",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 211
+  },
+  {
+    "class": "CommandJournal",
+    "method": "settle",
+    "args": "self, command_id: UUID, *, fence_epoch: int, outcome: str, evidence: list[str], reason: str | None=None",
+    "returns": "CommandReceiptRecord",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 223
+  },
+  {
+    "class": "CommandJournal",
+    "method": "mark_unknown",
+    "args": "self, command_id: UUID, *, fence_epoch: int, reason: str",
+    "returns": "CommandReceiptRecord",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 243
+  },
+  {
+    "class": "CommandJournal",
+    "method": "heartbeat",
+    "args": "self, session_key: str",
+    "returns": "bool",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 255
+  },
+  {
+    "class": "CommandJournal",
+    "method": "close_session",
+    "args": "self, session_key: str, *, reason: str, quarantine: bool=False",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 273
+  },
+  {
+    "class": "CommandJournal",
+    "method": "set_scene_version",
+    "args": "self, session_key: str, *, scene_version: int",
+    "returns": "None",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 291
+  },
+  {
+    "class": "CommandJournal",
+    "method": "mark_control_effective",
+    "args": "self, control_id: UUID, *, reason: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 305
+  },
+  {
+    "class": "CommandJournal",
+    "method": "receipts",
+    "args": "self, attempt_id: UUID",
+    "returns": "list[CommandReceiptRecord]",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 320
+  },
+  {
+    "class": "CommandJournal",
+    "method": "session_snapshots",
+    "args": "self, attempt_id: UUID",
+    "returns": "list[dict[str, Any]]",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 342
+  },
+  {
+    "class": "CommandJournal",
+    "method": "_transition",
+    "args": "self, command_id: UUID, *, fence_epoch: int, from_states: tuple[str, ...], to_state: str, outcome: str, evidence: list[str], reason: str | None, terminal: str",
+    "returns": "CommandReceiptRecord",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 357
+  },
+  {
+    "class": "CommandJournal",
+    "method": "_admission_reason",
+    "args": "self, session: AsyncSession, command: Any, session_row: Any, *, fence_epoch: int, control_revision: int, expected_observation_version: int",
+    "returns": "str | None",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 405
+  },
+  {
+    "class": "CommandJournal",
+    "method": "_control_barrier",
+    "args": "self, session: AsyncSession, run_id: UUID",
+    "returns": "str | None",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 433
+  },
+  {
+    "class": "CommandJournal",
+    "method": "_insert_receipt",
+    "args": "self, session: AsyncSession, *, command_id: UUID, session_id: UUID, state: str, outcome: str, fence_epoch: int, input_digest: str, evidence: list[str], reason: str | None",
+    "returns": "CommandReceiptRecord",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 451
+  },
+  {
+    "class": "CommandJournal",
+    "method": "_receipt_for_state",
+    "args": "self, session: AsyncSession, command_id: UUID, state: str",
+    "returns": "CommandReceiptRecord",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 490
+  },
+  {
+    "class": "CommandJournal",
+    "method": "_latest_receipt",
+    "args": "self, session: AsyncSession, command_id: UUID, command: Any | None=None",
+    "returns": "CommandReceiptRecord",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 502
+  },
+  {
+    "class": "CommandJournal",
+    "method": "_command_row",
+    "args": "self, session: AsyncSession, command_id: UUID, *, lock: bool",
+    "returns": "Any | None",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 520
+  },
+  {
+    "class": "CommandJournal",
+    "method": "_session_row",
+    "args": "self, session: AsyncSession, session_key: str, *, lock: bool",
+    "returns": "Any | None",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 529
+  },
+  {
+    "class": "CommandJournal",
+    "method": "_session_row_by_id",
+    "args": "self, session: AsyncSession, session_id: UUID, *, lock: bool",
+    "returns": "Any | None",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 538
+  },
+  {
+    "class": "CommandJournal",
+    "method": "_input_digest",
+    "args": "self, request: CommandRequest",
+    "returns": "str",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 547
+  },
+  {
+    "class": "CommandJournal",
+    "method": "_prepared_receipt",
+    "args": "self, command: Any",
+    "returns": "CommandReceiptRecord",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 557
+  },
+  {
+    "class": "CommandJournal",
+    "method": "_record",
+    "args": "self, row: Any",
+    "returns": "CommandReceiptRecord",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 570
+  },
+  {
+    "class": "CommandJournal",
+    "method": "_session_view",
+    "args": "self, row: Any",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/supervisor/journal.py",
+    "line": 583
+  },
+  {
+    "class": "ActionExecutor",
+    "method": "dispatch",
+    "args": "self, command: ActionCommand",
+    "returns": "ActionReceipt",
+    "source": "src/agentqa/platform/supervisor/runtime.py",
+    "line": 22
+  },
+  {
+    "class": "SupervisorRuntime",
+    "method": "config",
+    "args": "self",
+    "returns": "RuntimeConfig",
+    "source": "src/agentqa/platform/supervisor/runtime.py",
+    "line": 54
+  },
+  {
+    "class": "SupervisorRuntime",
+    "method": "journal",
+    "args": "self",
+    "returns": "Any",
+    "source": "src/agentqa/platform/supervisor/runtime.py",
+    "line": 58
+  },
+  {
+    "class": "SupervisorRuntime",
+    "method": "receipts",
+    "args": "self, attempt_id: UUID",
+    "returns": "list[dict[str, Any]]",
+    "source": "src/agentqa/platform/supervisor/runtime.py",
+    "line": 61
+  },
+  {
+    "class": "SupervisorRuntime",
+    "method": "session_view",
+    "args": "self, session_key: str",
+    "returns": "dict[str, Any] | None",
+    "source": "src/agentqa/platform/supervisor/runtime.py",
+    "line": 64
+  },
+  {
+    "class": "SupervisorRuntime",
+    "method": "open_session",
+    "args": "self, *, run_id: UUID, attempt_id: UUID, session_key: str, fence_epoch: int, scene_version: int=1",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/supervisor/runtime.py",
+    "line": 67
+  },
+  {
+    "class": "SupervisorRuntime",
+    "method": "execute",
+    "args": "self, request: CommandRequest",
+    "returns": "CommandReceiptRecord",
+    "source": "src/agentqa/platform/supervisor/runtime.py",
+    "line": 86
+  },
+  {
+    "class": "SupervisorRuntime",
+    "method": "heartbeat",
+    "args": "self, session_key: str",
+    "returns": "bool",
+    "source": "src/agentqa/platform/supervisor/runtime.py",
+    "line": 144
+  },
+  {
+    "class": "SupervisorRuntime",
+    "method": "close_session",
+    "args": "self, session_key: str, *, reason: str, quarantine: bool=False",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/supervisor/runtime.py",
+    "line": 154
+  },
+  {
+    "class": "SupervisorRuntime",
+    "method": "apply_control",
+    "args": "self, control_id: UUID, *, reason: str='barrier_applied'",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/supervisor/runtime.py",
+    "line": 158
+  },
+  {
+    "class": "SupervisorRuntime",
+    "method": "monitor",
+    "args": "self, stop: asyncio.Event",
+    "returns": "None",
+    "source": "src/agentqa/platform/supervisor/runtime.py",
+    "line": 181
+  },
+  {
+    "class": "SupervisorRuntime",
+    "method": "_mark_unknown",
+    "args": "self, request: CommandRequest, reason: str",
+    "returns": "CommandReceiptRecord",
+    "source": "src/agentqa/platform/supervisor/runtime.py",
+    "line": 190
+  },
+  {
+    "class": "SupervisorRuntime",
+    "method": "_action_command",
+    "args": "self, request: CommandRequest",
+    "returns": "ActionCommand",
+    "source": "src/agentqa/platform/supervisor/runtime.py",
+    "line": 196
+  },
+  {
+    "class": "SupervisorServer",
+    "method": "port",
+    "args": "self",
+    "returns": "int",
+    "source": "src/agentqa/platform/supervisor/server.py",
+    "line": 41
+  },
+  {
+    "class": "SupervisorServer",
+    "method": "runtime",
+    "args": "self",
+    "returns": "SupervisorRuntime",
+    "source": "src/agentqa/platform/supervisor/server.py",
+    "line": 45
+  },
+  {
+    "class": "SupervisorServer",
+    "method": "start",
+    "args": "self",
+    "returns": "int",
+    "source": "src/agentqa/platform/supervisor/server.py",
+    "line": 48
+  },
+  {
+    "class": "SupervisorServer",
+    "method": "stop",
+    "args": "self",
+    "returns": "None",
+    "source": "src/agentqa/platform/supervisor/server.py",
+    "line": 55
+  },
+  {
+    "class": "SupervisorServer",
+    "method": "_handle_client",
+    "args": "self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter",
+    "returns": "None",
+    "source": "src/agentqa/platform/supervisor/server.py",
+    "line": 66
+  },
+  {
+    "class": "SupervisorServer",
+    "method": "_dispatch",
+    "args": "self, payload: dict[str, Any]",
+    "returns": "dict[str, Any]",
+    "source": "src/agentqa/platform/supervisor/server.py",
+    "line": 101
+  },
+  {
+    "class": "JsonLogFormatter",
+    "method": "format",
+    "args": "self, record: logging.LogRecord",
+    "returns": "str",
+    "source": "src/agentqa/platform/telemetry/logging.py",
+    "line": 13
+  },
+  {
+    "class": "UsageLedgerService",
+    "method": "start_call",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, route: ProviderRoute, purpose: MessagePurpose, requested_model: str, run_id: UUID | None=None, execution_id: UUID | None=None, group_id: UUID | None=None, attempt: int=1, payload_month=None",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/usage/service.py",
+    "line": 37
+  },
+  {
+    "class": "UsageLedgerService",
+    "method": "settle_call",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, call_id: UUID, outcome: ModelCallOutcome, usage: Usage | None, resolved_model: str | None=None, error_code: str | None=None",
+    "returns": "None",
+    "source": "src/agentqa/platform/usage/service.py",
+    "line": 69
+  },
+  {
+    "class": "UsageLedgerService",
+    "method": "mark_unknown",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, call_id: UUID, reason: str",
+    "returns": "None",
+    "source": "src/agentqa/platform/usage/service.py",
+    "line": 125
+  },
+  {
+    "class": "UsageLedgerService",
+    "method": "record_cost",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, basis: str, coverage: str, record_state: str, currency: str | None=None, amount: Decimal | str | None=None, call_id: UUID | None=None, run_id: UUID | None=None, execution_id: UUID | None=None, price_snapshot_id: UUID | None=None",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/usage/service.py",
+    "line": 137
+  },
+  {
+    "class": "UsageLedgerService",
+    "method": "aggregate_run",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, run_id: UUID",
+    "returns": "CostAggregate",
+    "source": "src/agentqa/platform/usage/service.py",
+    "line": 173
+  },
+  {
+    "class": "UsageLedgerService",
+    "method": "record_price_snapshot",
+    "args": "self, session: AsyncSession, *, route: ProviderRoute, model: str, currency: str, basis: str, input_per_million: Decimal | str | None=None, output_per_million: Decimal | str | None=None, source: str | None=None",
+    "returns": "UUID",
+    "source": "src/agentqa/platform/usage/service.py",
+    "line": 239
+  },
+  {
+    "class": "UsageLedgerService",
+    "method": "price_at",
+    "args": "self, session: AsyncSession, *, route: ProviderRoute, model: str, at: datetime",
+    "returns": "dict | None",
+    "source": "src/agentqa/platform/usage/service.py",
+    "line": 266
+  },
+  {
+    "class": "UsageLedgerService",
+    "method": "usage_by_phase",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, run_id: UUID",
+    "returns": "dict[str, dict]",
+    "source": "src/agentqa/platform/usage/service.py",
+    "line": 297
+  },
+  {
+    "class": "UsageLedgerService",
+    "method": "wall_time_seconds",
+    "args": "self, session: AsyncSession, *, workspace_id: UUID, run_id: UUID",
+    "returns": "dict",
+    "source": "src/agentqa/platform/usage/service.py",
+    "line": 328
+  },
+  {
+    "class": "SceneFacts",
+    "method": "url",
+    "args": "self",
+    "returns": "str",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 39
+  },
+  {
+    "class": "SceneFacts",
+    "method": "count",
+    "args": "self, target: TargetDescriptor",
+    "returns": "int",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 41
+  },
+  {
+    "class": "SceneFacts",
+    "method": "text",
+    "args": "self, target: TargetDescriptor",
+    "returns": "str | None",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 43
+  },
+  {
+    "class": "SceneFacts",
+    "method": "value",
+    "args": "self, target: TargetDescriptor",
+    "returns": "str | None",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 45
+  },
+  {
+    "class": "SceneFacts",
+    "method": "visible",
+    "args": "self, target: TargetDescriptor",
+    "returns": "bool",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 47
+  },
+  {
+    "class": "SceneFacts",
+    "method": "hidden",
+    "args": "self, target: TargetDescriptor",
+    "returns": "bool",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 49
+  },
+  {
+    "class": "SceneFacts",
+    "method": "attribute",
+    "args": "self, target: TargetDescriptor, name: str",
+    "returns": "str | None",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 51
+  },
+  {
+    "class": "SceneFacts",
+    "method": "checked",
+    "args": "self, target: TargetDescriptor",
+    "returns": "bool | None",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 53
+  },
+  {
+    "class": "SceneFacts",
+    "method": "enabled",
+    "args": "self, target: TargetDescriptor",
+    "returns": "bool | None",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 55
+  },
+  {
+    "class": "SceneFacts",
+    "method": "evidence_status",
+    "args": "self, assertion_id: str",
+    "returns": "EvidenceStatus",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 57
+  },
+  {
+    "class": "SceneFacts",
+    "method": "capture",
+    "args": "self, name: str",
+    "returns": "object | None",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 59
+  },
+  {
+    "class": "SceneFacts",
+    "method": "parameter",
+    "args": "self, name: str",
+    "returns": "object | None",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 61
+  },
+  {
+    "class": "SceneFacts",
+    "method": "network",
+    "args": "self, filter: NetworkFilter",
+    "returns": "list[NetworkEntry]",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 63
+  },
+  {
+    "class": "SceneFacts",
+    "method": "downloads",
+    "args": "self",
+    "returns": "list[DownloadEntry]",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 65
+  },
+  {
+    "class": "SceneFacts",
+    "method": "baseline",
+    "args": "self, ref: str",
+    "returns": "bytes | None",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 67
+  },
+  {
+    "class": "SceneFacts",
+    "method": "screenshot",
+    "args": "self",
+    "returns": "bytes | None",
+    "source": "src/agentqa/verify/evaluators/__init__.py",
+    "line": 69
+  }
+]

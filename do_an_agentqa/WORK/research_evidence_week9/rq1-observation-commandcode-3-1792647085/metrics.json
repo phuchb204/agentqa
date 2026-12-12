@@ -1,0 +1,196 @@
+{
+  "analysis_settings": {
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261010,
+    "comparisons": [
+      [
+        "agent_llm_hybrid",
+        "agent_llm_vision_first"
+      ]
+    ],
+    "multiple_comparison": "holm",
+    "primary_endpoints": [
+      "oracle_task_success"
+    ]
+  },
+  "arms": {
+    "agent_llm_hybrid": {
+      "blocked": 0,
+      "completed": 25,
+      "confounds": {
+        "cost_bases": [],
+        "cost_basis_mixed": false,
+        "provider_cache_observed": true,
+        "unverified_model_alias": [
+          "deepseek/deepseek-v4.1-flash"
+        ]
+      },
+      "detection": {
+        "detected": 0,
+        "detection_ratio": 0.0,
+        "missed": 5,
+        "not_applicable": false,
+        "precision_denominator": 5
+      },
+      "errors": 0,
+      "false_passes": 0,
+      "healing": {
+        "attempt_denominator": {
+          "missing": 0,
+          "n": 0,
+          "not_applicable": true,
+          "reason": "empty_denominator"
+        },
+        "attempts": 0,
+        "correct_heals": 0,
+        "false_heals": 0,
+        "refusals": 0
+      },
+      "oracle": {
+        "coverage": 1.0,
+        "known_false": 9,
+        "known_true": 16,
+        "success_lower_bound": 0.64,
+        "success_upper_bound": 0.64,
+        "unscorable": 0,
+        "unscorable_ratio": 0.0
+      },
+      "product_denominator": {
+        "missing": 0,
+        "n": 25,
+        "not_applicable": false,
+        "reason": null
+      },
+      "product_pass_rate": 0.28,
+      "slots_total": 25,
+      "usage": {
+        "calls": 222,
+        "input_tokens": 340906,
+        "output_tokens": 50587,
+        "wall_time_seconds": 2.028
+      },
+      "valid_scheduled": 25
+    },
+    "agent_llm_vision_first": {
+      "blocked": 0,
+      "completed": 25,
+      "confounds": {
+        "cost_bases": [],
+        "cost_basis_mixed": false,
+        "provider_cache_observed": true,
+        "unverified_model_alias": [
+          "deepseek/deepseek-v4.1-flash"
+        ]
+      },
+      "detection": {
+        "detected": 0,
+        "detection_ratio": 0.0,
+        "missed": 5,
+        "not_applicable": false,
+        "precision_denominator": 5
+      },
+      "errors": 0,
+      "false_passes": 0,
+      "healing": {
+        "attempt_denominator": {
+          "missing": 0,
+          "n": 0,
+          "not_applicable": true,
+          "reason": "empty_denominator"
+        },
+        "attempts": 0,
+        "correct_heals": 0,
+        "false_heals": 0,
+        "refusals": 0
+      },
+      "oracle": {
+        "coverage": 1.0,
+        "known_false": 6,
+        "known_true": 19,
+        "success_lower_bound": 0.76,
+        "success_upper_bound": 0.76,
+        "unscorable": 0,
+        "unscorable_ratio": 0.0
+      },
+      "product_denominator": {
+        "missing": 0,
+        "n": 25,
+        "not_applicable": false,
+        "reason": null
+      },
+      "product_pass_rate": 0.24,
+      "slots_total": 25,
+      "usage": {
+        "calls": 246,
+        "input_tokens": 377413,
+        "output_tokens": 52374,
+        "wall_time_seconds": 2.293
+      },
+      "valid_scheduled": 25
+    }
+  },
+  "charts": {
+    "false_heals": [
+      {
+        "arm": "agent_llm_hybrid",
+        "false_heals": 0
+      },
+      {
+        "arm": "agent_llm_vision_first",
+        "false_heals": 0
+      }
+    ],
+    "oracle_success": [
+      {
+        "arm": "agent_llm_hybrid",
+        "lower": 0.64,
+        "upper": 0.64
+      },
+      {
+        "arm": "agent_llm_vision_first",
+        "lower": 0.76,
+        "upper": 0.76
+      }
+    ],
+    "wall_time": [
+      {
+        "arm": "agent_llm_hybrid",
+        "wall_time_seconds": 2.028
+      },
+      {
+        "arm": "agent_llm_vision_first",
+        "wall_time_seconds": 2.293
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "confidence": 0.95,
+      "estimate": 0.2,
+      "exploratory": false,
+      "holm_adjusted_p": 0.6498,
+      "holm_rejected": false,
+      "left": "agent_llm_hybrid",
+      "lower": 0.0,
+      "non_inferior": true,
+      "non_inferiority_margin": 0.05,
+      "p_value": 0.6498,
+      "pairs": 5,
+      "reason": null,
+      "replicates": 10000,
+      "right": "agent_llm_vision_first",
+      "seed": 20261010,
+      "sufficient_support": true,
+      "upper": 0.6
+    }
+  ],
+  "manifest_digest": "8d7cd6d26057942f63ff0355da76243d7316173e751e49f581d4f666279fb023",
+  "metric_definitions": {
+    "detection_ratio": "detected / (detected + missed) trên oracle opportunities",
+    "false_pass": "product passed và oracle false trên cùng slot",
+    "oracle_task_success": "known_true / valid_scheduled (lower) và (known_true+unscorable)/valid_scheduled (upper)"
+  },
+  "seeds": [
+    20261010
+  ]
+}

@@ -1,0 +1,54 @@
+{
+ "type": "class",
+ "options": {
+  "ascii": true
+ },
+ "layout": "auto",
+ "classes": [
+  {
+   "id": "GDBienThe",
+   "name": "GDBienThe",
+   "attrs": [
+    "-subSinh,-outDeXuat"
+   ]
+  },
+  {
+   "id": "Mutation",
+   "name": "Mutation",
+   "attrs": [
+    "-loai : String"
+   ]
+  },
+  {
+   "id": "HealingRecord",
+   "name": "HealingRecord",
+   "attrs": [
+    "-ketQua : String"
+   ]
+  },
+  {
+   "id": "IdentityPort",
+   "name": "IdentityPort",
+   "attrs": [
+    " +giaiQuyet()"
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "type": "assoc",
+   "from": "GDBienThe",
+   "to": "Mutation"
+  },
+  {
+   "type": "assoc",
+   "from": "Mutation",
+   "to": "HealingRecord"
+  },
+  {
+   "type": "assoc",
+   "from": "HealingRecord",
+   "to": "IdentityPort"
+  }
+ ]
+}

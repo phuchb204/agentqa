@@ -1,0 +1,48 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 3,
+    "connectors": 2,
+    "texts": 17,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 0,
+    "straight_connectors": 2,
+    "turnbacks": 0
+  },
+  "line_jumps": 0,
+  "semantic_equal": true,
+  "source_sha256": "14c4de11eaf48b5312dcd5853c935eef74fc7cd6ea4074998a5b6621747a6e59",
+  "edges": [
+    [
+      "GDChayCa",
+      "RunDAO",
+      [
+        [
+          140.125,
+          93.5
+        ],
+        [
+          140.125,
+          158.5
+        ]
+      ]
+    ],
+    [
+      "RunDAO",
+      "Run",
+      [
+        [
+          140.125,
+          238.5
+        ],
+        [
+          140.125,
+          303.5
+        ]
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "project": "AgentQA - Hình 3.14e - Sơ đồ tuần tự thiết kế UC-05",
+  "diagrams": [
+    {
+      "type": "sequence",
+      "participants": [
+        {
+          "id": "u",
+          "name": "Kỹ sư",
+          "kind": "actor"
+        },
+        {
+          "id": "g",
+          "name": "GDBienThe",
+          "kind": "boundary"
+        },
+        {
+          "id": "d",
+          "name": "HealingDAO",
+          "kind": "control"
+        },
+        {
+          "id": "r",
+          "name": "HealingRecord",
+          "kind": "entity"
+        }
+      ],
+      "messages": [
+        {
+          "from": "u",
+          "to": "g",
+          "kind": "sync",
+          "name": "ghi(result)"
+        },
+        {
+          "from": "g",
+          "to": "d",
+          "kind": "sync",
+          "name": "ghiHeal(result)"
+        },
+        {
+          "from": "d",
+          "to": "r",
+          "kind": "sync",
+          "name": "ganDuLieu(result)"
+        },
+        {
+          "from": "r",
+          "to": "d",
+          "kind": "return",
+          "name": "None"
+        },
+        {
+          "from": "d",
+          "to": "r",
+          "kind": "sync",
+          "name": "kiemTra()"
+        },
+        {
+          "from": "r",
+          "to": "d",
+          "kind": "return",
+          "name": "validation: ValidationResult"
+        },
+        {
+          "from": "d",
+          "to": "d",
+          "kind": "self",
+          "name": "luu(record)"
+        },
+        {
+          "from": "d",
+          "to": "g",
+          "kind": "return",
+          "name": "id: UUID"
+        },
+        {
+          "from": "g",
+          "to": "g",
+          "kind": "self",
+          "name": "hienThi(id)"
+        },
+        {
+          "from": "g",
+          "to": "u",
+          "kind": "return",
+          "name": "Mã bản ghi phục hồi"
+        }
+      ],
+      "layout": {
+        "messageStep": 44,
+        "messageStart": 120,
+        "margin": 60
+      },
+      "name": "Hình 3.14e - Sơ đồ tuần tự thiết kế UC-05"
+    }
+  ]
+}

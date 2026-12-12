@@ -1,0 +1,134 @@
+{
+  "project": "AgentQA - Hình 3.14c - Sơ đồ giao tiếp phân tích UC-05",
+  "diagrams": [
+    {
+      "type": "communication",
+      "actors": [
+        {
+          "id": "u",
+          "name": "Kỹ sư",
+          "x": 205,
+          "y": 25,
+          "w": 80,
+          "h": 100
+        }
+      ],
+      "objects": [
+        {
+          "id": "g",
+          "name": "GDBienThe",
+          "stereotype": "boundary",
+          "x": 210,
+          "y": 255,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "id": "d",
+          "name": "Mutation",
+          "stereotype": "entity",
+          "x": 615,
+          "y": 255,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "id": "r",
+          "name": "HealingRecord",
+          "stereotype": "entity",
+          "x": 615,
+          "y": 525,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "id": "h",
+          "name": "Healer",
+          "stereotype": "control",
+          "x": 210,
+          "y": 525,
+          "w": 70,
+          "h": 70
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": "u",
+          "to": "g"
+        },
+        {
+          "id": "l2",
+          "from": "g",
+          "to": "d"
+        },
+        {
+          "id": "l3",
+          "from": "g",
+          "to": "r"
+        },
+        {
+          "id": "l4",
+          "from": "r",
+          "to": "r"
+        },
+        {
+          "id": "l5",
+          "from": "g",
+          "to": "h"
+        }
+      ],
+      "messages": [
+        {
+          "from": "u",
+          "to": "g",
+          "name": "sinh(request)",
+          "kind": "sync"
+        },
+        {
+          "from": "g",
+          "to": "d",
+          "name": "sinh(request)",
+          "kind": "sync"
+        },
+        {
+          "from": "d",
+          "to": "g",
+          "name": "mutation: Mutation",
+          "kind": "return"
+        },
+        {
+          "from": "g",
+          "to": "h",
+          "name": "phucHoi(request)",
+          "kind": "sync"
+        },
+        {
+          "from": "h",
+          "to": "g",
+          "name": "result: HealingResult",
+          "kind": "return"
+        },
+        {
+          "from": "g",
+          "to": "r",
+          "name": "ganDuLieu(result)",
+          "kind": "sync"
+        },
+        {
+          "from": "r",
+          "to": "r",
+          "name": "kiemTra()",
+          "kind": "sync"
+        },
+        {
+          "from": "r",
+          "to": "g",
+          "name": "validation: ValidationResult",
+          "kind": "return"
+        }
+      ],
+      "name": "Hình 3.14c - Sơ đồ giao tiếp phân tích UC-05"
+    }
+  ]
+}

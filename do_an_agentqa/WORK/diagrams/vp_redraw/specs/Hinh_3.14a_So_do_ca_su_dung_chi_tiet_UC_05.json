@@ -1,0 +1,95 @@
+{
+  "project": "AgentQA - Hình 3.14a - Sơ đồ ca sử dụng chi tiết UC-05",
+  "diagrams": [
+    {
+      "type": "usecase",
+      "system": {
+        "none": true
+      },
+      "systemName": "",
+      "actors": [
+        {
+          "id": "k",
+          "name": "Kỹ sư nền tảng",
+          "x": 40,
+          "y": 140,
+          "w": 80,
+          "h": 100
+        },
+        {
+          "id": "b",
+          "name": "Ứng dụng benchmark",
+          "x": 40,
+          "y": 300,
+          "w": 80,
+          "h": 100
+        }
+      ],
+      "usecases": [
+        {
+          "id": "u",
+          "name": "Đánh giá phục hồi",
+          "x": 230,
+          "y": 200,
+          "w": 150,
+          "h": 62
+        },
+        {
+          "id": "a",
+          "name": "Sinh biến thể",
+          "x": 450,
+          "y": 90,
+          "w": 130,
+          "h": 62
+        },
+        {
+          "id": "b2",
+          "name": "Chạy phục hồi",
+          "x": 450,
+          "y": 200,
+          "w": 130,
+          "h": 62
+        },
+        {
+          "id": "c",
+          "name": "Chấm oracle",
+          "x": 450,
+          "y": 310,
+          "w": 130,
+          "h": 62
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "k",
+          "to": "u"
+        },
+        {
+          "type": "association",
+          "from": "b",
+          "to": "u"
+        },
+        {
+          "type": "include",
+          "from": "u",
+          "to": "a"
+        },
+        {
+          "type": "include",
+          "from": "u",
+          "to": "b2"
+        },
+        {
+          "type": "include",
+          "from": "u",
+          "to": "c"
+        }
+      ],
+      "layout": {
+        "engine": "manual"
+      },
+      "name": "Hình 3.14a - Sơ đồ ca sử dụng chi tiết UC-05"
+    }
+  ]
+}

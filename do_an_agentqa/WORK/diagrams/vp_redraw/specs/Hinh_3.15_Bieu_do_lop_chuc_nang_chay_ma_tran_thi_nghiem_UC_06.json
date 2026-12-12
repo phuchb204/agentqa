@@ -1,0 +1,140 @@
+{
+  "project": "AgentQA - Hình 3.15 - Biểu đồ lớp chức năng chạy ma trận thí nghiệm (UC-06)",
+  "diagrams": [
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDMaTran",
+          "name": "GDMaTran",
+          "attributes": [
+            {
+              "name": "inManifest",
+              "type": "Manifest",
+              "visibility": "-"
+            },
+            {
+              "name": "outBundle",
+              "type": "Bundle",
+              "visibility": "-"
+            },
+            {
+              "name": "subChay",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "chay",
+              "visibility": "+",
+              "returnType": "Bundle",
+              "params": [
+                {
+                  "name": "manifest",
+                  "type": "Manifest"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Manifest",
+          "name": "Manifest",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "seed",
+              "type": "Integer",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "ValidationResult",
+              "params": []
+            }
+          ]
+        },
+        {
+          "id": "MatrixRun",
+          "name": "MatrixRun",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "slots",
+              "type": "Slot[]",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "chay",
+              "visibility": "+",
+              "returnType": "Bundle",
+              "params": [
+                {
+                  "name": "manifest",
+                  "type": "Manifest"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Scheduler",
+          "name": "Scheduler",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "lapLich",
+              "visibility": "+",
+              "returnType": "Slot[]",
+              "params": [
+                {
+                  "name": "manifest",
+                  "type": "Manifest"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDMaTran",
+          "to": "Manifest"
+        },
+        {
+          "type": "association",
+          "from": "Manifest",
+          "to": "Scheduler"
+        },
+        {
+          "type": "association",
+          "from": "Scheduler",
+          "to": "MatrixRun"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.15 - Biểu đồ lớp chức năng chạy ma trận thí nghiệm (UC-06)"
+    }
+  ]
+}

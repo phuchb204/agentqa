@@ -1,0 +1,175 @@
+{
+  "project": "AgentQA - Hình 3.8d - Biểu đồ lớp thiết kế UC-02 (có DAO)",
+  "diagrams": [
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDChayCa",
+          "name": "GDChayCa",
+          "attributes": [
+            {
+              "name": "inThamSo",
+              "type": "SubmitRequest",
+              "visibility": "-"
+            },
+            {
+              "name": "outKetQua",
+              "type": "RunResult",
+              "visibility": "-"
+            },
+            {
+              "name": "subChay",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "submit",
+              "visibility": "+",
+              "returnType": "SubmitOutcome",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "SubmitRequest"
+                }
+              ]
+            },
+            {
+              "name": "hienThi",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "outcome",
+                  "type": "SubmitOutcome"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 30,
+          "w": 360,
+          "h": 130
+        },
+        {
+          "id": "RunDAO",
+          "name": "RunDAO",
+          "attributes": [
+            {
+              "name": "connection",
+              "type": "Connection",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "submitRun",
+              "visibility": "+",
+              "returnType": "SubmitOutcome",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "SubmitRequest"
+                }
+              ]
+            },
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "ValidationResult",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "SubmitRequest"
+                }
+              ]
+            },
+            {
+              "name": "luu",
+              "visibility": "+",
+              "returnType": "UUID",
+              "params": [
+                {
+                  "name": "run",
+                  "type": "Run"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 230,
+          "w": 360,
+          "h": 112
+        },
+        {
+          "id": "Run",
+          "name": "Run",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "revisionId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "status",
+              "type": "ExecutionStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "ganDuLieu",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "SubmitRequest"
+                }
+              ]
+            },
+            {
+              "name": "getTrace",
+              "visibility": "+",
+              "returnType": "RunTrace",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 412,
+          "w": 360,
+          "h": 130
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDChayCa",
+          "to": "RunDAO"
+        },
+        {
+          "type": "association",
+          "from": "RunDAO",
+          "to": "Run"
+        }
+      ],
+      "layout": {
+        "engine": "manual"
+      },
+      "name": "Hình 3.8d - Biểu đồ lớp thiết kế UC-02 (có DAO)"
+    }
+  ]
+}

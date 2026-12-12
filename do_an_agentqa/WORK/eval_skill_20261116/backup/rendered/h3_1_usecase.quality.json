@@ -1,0 +1,16 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 11,
+    "connectors": 11,
+    "texts": 13,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 20,
+    "straight_connectors": 7
+  },
+  "layout_candidates": [],
+  "line_jump_count": 0
+}

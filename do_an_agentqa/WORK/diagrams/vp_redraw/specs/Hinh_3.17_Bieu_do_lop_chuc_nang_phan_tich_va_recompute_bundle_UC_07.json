@@ -1,0 +1,148 @@
+{
+  "project": "AgentQA - Hình 3.17 - Biểu đồ lớp chức năng phân tích và recompute bundle (UC-07)",
+  "diagrams": [
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDPhanTich",
+          "name": "GDPhanTich",
+          "attributes": [
+            {
+              "name": "inBundle",
+              "type": "Bundle",
+              "visibility": "-"
+            },
+            {
+              "name": "outSoSanh",
+              "type": "Comparison",
+              "visibility": "-"
+            },
+            {
+              "name": "subRecompute",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "tinhLai",
+              "visibility": "+",
+              "returnType": "Metrics",
+              "params": [
+                {
+                  "name": "bundle",
+                  "type": "Bundle"
+                }
+              ]
+            },
+            {
+              "name": "soSanh",
+              "visibility": "+",
+              "returnType": "Comparison",
+              "params": [
+                {
+                  "name": "old",
+                  "type": "Metrics"
+                },
+                {
+                  "name": "new",
+                  "type": "Metrics"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Bundle",
+          "name": "Bundle",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "digest",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "kiemTraDigest",
+              "visibility": "+",
+              "returnType": "Boolean",
+              "params": []
+            }
+          ]
+        },
+        {
+          "id": "Scoring",
+          "name": "Scoring",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "tinhDiem",
+              "visibility": "+",
+              "returnType": "Metrics",
+              "params": [
+                {
+                  "name": "bundle",
+                  "type": "Bundle"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Oracle",
+          "name": "Oracle",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "OracleResult",
+              "params": [
+                {
+                  "name": "trace",
+                  "type": "RunTrace"
+                },
+                {
+                  "name": "truth",
+                  "type": "OracleSpec"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDPhanTich",
+          "to": "Bundle"
+        },
+        {
+          "type": "association",
+          "from": "GDPhanTich",
+          "to": "Scoring"
+        },
+        {
+          "type": "association",
+          "from": "Scoring",
+          "to": "Oracle"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.17 - Biểu đồ lớp chức năng phân tích và recompute bundle (UC-07)"
+    }
+  ]
+}

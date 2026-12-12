@@ -1,0 +1,93 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 6,
+    "connectors": 5,
+    "texts": 10,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 0,
+    "straight_connectors": 5,
+    "turnbacks": 0,
+    "endpoint_gaps": 0
+  },
+  "line_jumps": 0,
+  "semantic_equal": true,
+  "source_sha256": "dde00589afafb6f0e8d303b2e88e6ec5cfd00c21cbc6c952ed479676f65664d1",
+  "edges": [
+    [
+      "k",
+      "u",
+      [
+        [
+          100,
+          205.0
+        ],
+        [
+          230.2185132866042,
+          207.45270044927688
+        ]
+      ]
+    ],
+    [
+      "b",
+      "u",
+      [
+        [
+          100,
+          315.0
+        ],
+        [
+          248.4332139387287,
+          225.3209359848675
+        ]
+      ]
+    ],
+    [
+      "u",
+      "a",
+      [
+        [
+          314.9569607741779,
+          187.33693154952667
+        ],
+        [
+          473.14826913316347,
+          109.62892042581443
+        ]
+      ]
+    ],
+    [
+      "u",
+      "b2",
+      [
+        [
+          328.0,
+          205.0
+        ],
+        [
+          458.0,
+          205.0
+        ]
+      ]
+    ],
+    [
+      "u",
+      "c",
+      [
+        [
+          314.9569607741779,
+          222.66306845047333
+        ],
+        [
+          473.14826913316347,
+          300.37107957418556
+        ]
+      ]
+    ]
+  ],
+  "roundtrip_equal": true,
+  "original_source_sha256": "dde00589afafb6f0e8d303b2e88e6ec5cfd00c21cbc6c952ed479676f65664d1"
+}

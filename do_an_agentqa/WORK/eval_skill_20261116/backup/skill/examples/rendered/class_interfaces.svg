@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="741" height="442" viewBox="-20.0 -20.0 740.6 442.0" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-20.0" width="740.6" height="442.0" fill="#FFFFFF"/>
+<polyline points="190.19,156.00 190.19,94.00 122.98,94.00 122.98,79.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 3"/>
+<polygon points="122.98,66.00 129.48,79.00 116.48,79.00" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="45.00,330.75 45.00,273.25 208.42,273.25 208.42,235.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="208.42,222.50 214.92,235.50 201.92,235.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="205.00,324.00 205.00,273.25 208.42,273.25 208.42,235.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="208.42,222.50 214.92,235.50 201.92,235.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="293.85,77.75 293.85,128.00 226.64,128.00 226.64,156.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="293.85,57.75 299.35,67.75 293.85,77.75 288.35,67.75" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="282.85" y="75.75" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="210.52" y="138.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<text x="252.14" y="138.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">shapes</text>
+<polyline points="232.72,222.50 232.72,284.50 375.25,284.50 375.25,312.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="222.59" y="240.50" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">*</text>
+<text x="364.25" y="294.50" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="388.50" y="294.50" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">fill</text>
+<rect x="67.10" y="0.00" width="111.75" height="66.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="122.98" y="9.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;interface&gt;&gt;</text>
+<text x="122.98" y="21.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Shape</text>
+<polyline points="67.10,31.00 178.85,31.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="67.10,35.00 178.85,35.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="70.10" y="43.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+area() : double</text>
+<text x="70.10" y="57.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+perimeter() : double</text>
+<rect x="157.79" y="156.00" width="101.25" height="66.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="208.42" y="165.00" font-size="11" font-weight="bold" font-style="italic" text-anchor="middle" dominant-baseline="central" fill="#000000">AbstractShape</text>
+<polyline points="157.79,174.00 259.04,174.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="160.79" y="182.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : int</text>
+<polyline points="157.79,191.50 259.04,191.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="160.79" y="200.25" font-size="11" font-style="italic" text-anchor="start" dominant-baseline="central" fill="#000000">+draw()</text>
+<text x="160.79" y="213.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+count() : int</text>
+<polyline points="160.79,220.57 221.79,220.57" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="0.00" y="330.75" width="90.00" height="53.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="45.00" y="339.75" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Circle</text>
+<polyline points="0.00,348.75 90.00,348.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="357.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-r : double</text>
+<polyline points="0.00,366.25 90.00,366.25" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="375.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+area() : double</text>
+<rect x="160.00" y="324.00" width="90.00" height="66.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="205.00" y="333.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Rectangle</text>
+<polyline points="160.00,342.00 250.00,342.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="163.00" y="350.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-w : double</text>
+<text x="163.00" y="364.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-h : double</text>
+<polyline points="160.00,373.00 250.00,373.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="163.00" y="381.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+area() : double</text>
+<rect x="320.00" y="312.50" width="110.50" height="89.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="375.25" y="321.50" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;enumeration&gt;&gt;</text>
+<text x="375.25" y="333.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Color</text>
+<polyline points="320.00,343.50 430.50,343.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="323.00" y="352.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">RED</text>
+<text x="323.00" y="365.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">GREEN</text>
+<text x="323.00" y="379.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">BLUE</text>
+<rect x="248.85" y="8.25" width="90.00" height="49.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="293.85" y="17.25" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Canvas</text>
+<polyline points="248.85,26.25 338.85,26.25" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="251.85" y="35.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-shapes : List</text>
+<polyline points="602.97,265.00 430.50,334.87" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 3"/>
+<polygon points="579.38,235.00 688.62,235.00 700.62,247.00 700.62,265.00 579.38,265.00" fill="#FFFFCC" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="688.62,235.00 688.62,247.00 700.62,247.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="586.38" y="247.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">Moi hinh co mot mau</text>
+</svg>

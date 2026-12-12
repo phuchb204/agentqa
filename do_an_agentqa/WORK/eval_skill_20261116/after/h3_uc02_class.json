@@ -1,0 +1,97 @@
+{
+  "type": "class",
+  "layout": "auto",
+  "direction": "TB",
+  "gap_layer": 65,
+  "gap_node": 55,
+  "classes": [
+    {
+      "id": "GDChayCa",
+      "name": "GDChayCa",
+      "attrs": [
+        "-inThamSo : SubmitRequest",
+        "-outKetQua : RunResult",
+        "-subChay : Button"
+      ],
+      "ops": [
+        "+submit(request: SubmitRequest) : SubmitOutcome",
+        "+hienThi(outcome: SubmitOutcome) : None"
+      ]
+    },
+    {
+      "id": "RunService",
+      "name": "RunService",
+      "attrs": [],
+      "ops": [
+        "+submit(request: SubmitRequest) : SubmitOutcome"
+      ]
+    },
+    {
+      "id": "RunWorker",
+      "name": "RunWorker",
+      "attrs": [],
+      "ops": [
+        "+run_once() : WorkerSummary | None"
+      ]
+    },
+    {
+      "id": "AgentRunner",
+      "name": "AgentRunner",
+      "attrs": [],
+      "ops": [
+        "+run() : AgentRunOutcome"
+      ]
+    },
+    {
+      "id": "Run",
+      "name": "Run",
+      "attrs": [
+        "-id : UUID",
+        "-revisionId : UUID",
+        "-status : ExecutionStatus"
+      ],
+      "ops": [
+        "+ganDuLieu(request: SubmitRequest) : None",
+        "+getTrace(id: UUID) : RunTrace"
+      ]
+    },
+    {
+      "id": "Verdict",
+      "name": "Verdict",
+      "kind": "enum",
+      "literals": [
+        "PASSED",
+        "FAILED",
+        "INCONCLUSIVE"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "assoc",
+      "from": "GDChayCa",
+      "to": "RunService"
+    },
+    {
+      "type": "assoc",
+      "from": "RunService",
+      "to": "Run"
+    },
+    {
+      "type": "assoc",
+      "from": "RunWorker",
+      "to": "Run"
+    },
+    {
+      "type": "assoc",
+      "from": "RunWorker",
+      "to": "AgentRunner"
+    },
+    {
+      "type": "assoc",
+      "from": "Run",
+      "to": "Verdict"
+    }
+  ],
+  "options": {}
+}

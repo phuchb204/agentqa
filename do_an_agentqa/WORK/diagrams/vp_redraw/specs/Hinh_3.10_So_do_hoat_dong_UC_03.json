@@ -1,0 +1,116 @@
+{
+  "project": "AgentQA - Hình 3.10 - Sơ đồ hoạt động UC-03",
+  "diagrams": [
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 125,
+          "y": 18,
+          "w": 30,
+          "h": 30
+        },
+        {
+          "id": "a0",
+          "kind": "action",
+          "name": "GDBanGhi.xem(runId)",
+          "x": 18,
+          "y": 77,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a1",
+          "kind": "action",
+          "name": "RunTrace.nap(runId)",
+          "x": 18,
+          "y": 152,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a2",
+          "kind": "action",
+          "name": "Evidence.doc(ref)",
+          "x": 18,
+          "y": 278,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a3",
+          "kind": "action",
+          "name": "ArtifactStore.docVatChung(ref)",
+          "x": 18,
+          "y": 352,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "d",
+          "kind": "decision",
+          "x": 116,
+          "y": 206,
+          "w": 48,
+          "h": 48
+        },
+        {
+          "id": "x",
+          "kind": "action",
+          "name": "Thông báo lỗi; giữ dữ liệu cũ",
+          "x": 325,
+          "y": 209,
+          "w": 190,
+          "h": 42
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 123,
+          "y": 431,
+          "w": 34,
+          "h": 34
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "a0"
+        },
+        {
+          "from": "a0",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "d"
+        },
+        {
+          "from": "d",
+          "to": "a2",
+          "name": "hợp lệ"
+        },
+        {
+          "from": "d",
+          "to": "x",
+          "name": "không hợp lệ"
+        },
+        {
+          "from": "x",
+          "to": "e"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a3",
+          "to": "e"
+        }
+      ],
+      "name": "Hình 3.10 - Sơ đồ hoạt động UC-03"
+    }
+  ]
+}

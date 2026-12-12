@@ -1,0 +1,97 @@
+{
+  "project": "AgentQA - Hình 3.8c - Sơ đồ giao tiếp phân tích UC-02",
+  "diagrams": [
+    {
+      "type": "communication",
+      "actors": [
+        {
+          "id": "u",
+          "name": "Người kiểm thử",
+          "x": 205,
+          "y": 25,
+          "w": 80,
+          "h": 100
+        }
+      ],
+      "objects": [
+        {
+          "id": "g",
+          "name": "GDChayCa",
+          "stereotype": "boundary",
+          "x": 210,
+          "y": 255,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "id": "d",
+          "name": "RunService",
+          "stereotype": "control",
+          "x": 615,
+          "y": 255,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "id": "r",
+          "name": "Run",
+          "stereotype": "entity",
+          "x": 615,
+          "y": 525,
+          "w": 70,
+          "h": 70
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": "u",
+          "to": "g"
+        },
+        {
+          "id": "l2",
+          "from": "g",
+          "to": "d"
+        },
+        {
+          "id": "l3",
+          "from": "d",
+          "to": "r"
+        }
+      ],
+      "messages": [
+        {
+          "from": "u",
+          "to": "g",
+          "name": "submit(request)",
+          "kind": "sync"
+        },
+        {
+          "from": "g",
+          "to": "d",
+          "name": "submit(request)",
+          "kind": "sync"
+        },
+        {
+          "from": "d",
+          "to": "r",
+          "name": "ganDuLieu(request)",
+          "kind": "sync"
+        },
+        {
+          "from": "r",
+          "to": "d",
+          "name": "None",
+          "kind": "return"
+        },
+        {
+          "from": "d",
+          "to": "g",
+          "name": "outcome: SubmitOutcome",
+          "kind": "return"
+        }
+      ],
+      "name": "Hình 3.8c - Sơ đồ giao tiếp phân tích UC-02"
+    }
+  ]
+}

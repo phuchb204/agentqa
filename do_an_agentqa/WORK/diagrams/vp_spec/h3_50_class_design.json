@@ -1,0 +1,76 @@
+{
+ "type": "class",
+ "options": {
+  "ascii": true
+ },
+ "layout": "auto",
+ "classes": [
+  {
+   "id": "tc",
+   "name": "TestCase",
+   "attrs": [
+    "-id : integer",
+    "-maCa : String"
+   ],
+   "ops": [
+    "+getRevision()"
+   ]
+  },
+  {
+   "id": "run",
+   "name": "Run",
+   "attrs": [
+    "-id : integer",
+    "-maRun : String"
+   ],
+   "ops": [
+    "+getTrace()"
+   ]
+  },
+  {
+   "id": "trace",
+   "name": "RunTrace",
+   "attrs": [
+    "-id : integer",
+    "-buoc : String"
+   ]
+  },
+  {
+   "id": "ver",
+   "name": "Verifier",
+   "ops": [
+    "+danhGia()"
+   ]
+  },
+  {
+   "id": "pol",
+   "name": "PolicyProfile",
+   "attrs": [
+    "-id : integer",
+    "-confidenceMin : float"
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "type": "aggregation",
+   "from": "run",
+   "to": "tc"
+  },
+  {
+   "type": "aggregation",
+   "from": "run",
+   "to": "trace"
+  },
+  {
+   "type": "assoc",
+   "from": "ver",
+   "to": "run"
+  },
+  {
+   "type": "assoc",
+   "from": "run",
+   "to": "pol"
+  }
+ ]
+}

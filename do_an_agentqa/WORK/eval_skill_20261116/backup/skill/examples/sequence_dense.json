@@ -1,0 +1,208 @@
+{
+  "type": "sequence",
+  "numbered": true,
+  "gap": 130,
+  "participants": [
+    {
+      "id": "a",
+      "name": "Manager6",
+      "kind": "actor"
+    },
+    {
+      "id": "m",
+      "name": "GDManagerMain6.jsp",
+      "kind": "boundary"
+    },
+    {
+      "id": "s1",
+      "name": "GDSelectStatistics6.jsp",
+      "kind": "boundary"
+    },
+    {
+      "id": "s2",
+      "name": "GDSelectStatisticsPeriod6.jsp",
+      "kind": "boundary"
+    },
+    {
+      "id": "s3",
+      "name": "GDCustomerRevenueList6.jsp",
+      "kind": "boundary"
+    },
+    {
+      "id": "s4",
+      "name": "GDCustomerTransactions6.jsp",
+      "kind": "boundary"
+    },
+    {
+      "id": "d1",
+      "name": "CustomerRevenueStatistics6DAO",
+      "kind": "control"
+    },
+    {
+      "id": "d2",
+      "name": "Customer6DAO",
+      "kind": "control"
+    },
+    {
+      "id": "e1",
+      "name": "CustomerRevenueStatistics6",
+      "kind": "entity"
+    },
+    {
+      "id": "e2",
+      "name": "CustomerTransaction6",
+      "kind": "entity"
+    }
+  ],
+  "messages": [
+    {
+      "from": "a",
+      "to": "m",
+      "text": "chọn menu Xem báo cáo"
+    },
+    {
+      "from": "m",
+      "to": "s1",
+      "text": "gọi"
+    },
+    {
+      "from": "s1",
+      "to": "a",
+      "text": "hiển thị danh sách loại thống kê",
+      "kind": "return"
+    },
+    {
+      "from": "a",
+      "to": "s1",
+      "text": "chọn Xem thống kê khách hàng theo doanh thu"
+    },
+    {
+      "from": "s1",
+      "to": "s2",
+      "text": "gọi"
+    },
+    {
+      "from": "s2",
+      "to": "a",
+      "text": "hiển thị giao diện chọn khoảng thời gian",
+      "kind": "return"
+    },
+    {
+      "from": "a",
+      "to": "s2",
+      "text": "chọn ngày bắt đầu, ngày kết thúc và click Xem thống kê"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "text": "gọi"
+    },
+    {
+      "from": "s3",
+      "to": "d1",
+      "text": "gọi"
+    },
+    {
+      "from": "d1",
+      "to": "d1",
+      "text": "getCustomerRevenueStatistics(startDate, endDate)"
+    },
+    {
+      "from": "d1",
+      "to": "e1",
+      "text": "gọi"
+    },
+    {
+      "from": "e1",
+      "to": "e1",
+      "text": "CustomerRevenueStatistics6()"
+    },
+    {
+      "from": "e1",
+      "to": "d1",
+      "text": "trả kết quả",
+      "kind": "return"
+    },
+    {
+      "from": "d1",
+      "to": "s3",
+      "text": "trả kết quả",
+      "kind": "return"
+    },
+    {
+      "from": "s3",
+      "to": "a",
+      "text": "hiển thị danh sách khách hàng kèm tổng doanh thu",
+      "kind": "return"
+    },
+    {
+      "from": "a",
+      "to": "s3",
+      "text": "click một khách hàng"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "text": "gọi"
+    },
+    {
+      "from": "s4",
+      "to": "d2",
+      "text": "gọi"
+    },
+    {
+      "from": "d2",
+      "to": "d2",
+      "text": "getCustomerTransactions(customerCode, startDate, endDate)"
+    },
+    {
+      "from": "d2",
+      "to": "e2",
+      "text": "gọi"
+    },
+    {
+      "from": "e2",
+      "to": "e2",
+      "text": "CustomerTransaction6()"
+    },
+    {
+      "from": "e2",
+      "to": "d2",
+      "text": "trả kết quả",
+      "kind": "return"
+    },
+    {
+      "from": "d2",
+      "to": "s4",
+      "text": "trả kết quả",
+      "kind": "return"
+    },
+    {
+      "from": "s4",
+      "to": "a",
+      "text": "hiển thị các lần giao dịch",
+      "kind": "return"
+    },
+    {
+      "from": "a",
+      "to": "s4",
+      "text": "click Quay lại"
+    },
+    {
+      "from": "s4",
+      "to": "s3",
+      "text": "gọi"
+    },
+    {
+      "from": "s3",
+      "to": "a",
+      "text": "hiển thị lại danh sách khách hàng",
+      "kind": "return"
+    }
+  ],
+  "layout": "manual",
+  "quality": {
+    "max_crossings": 0,
+    "max_overlaps": 0
+  }
+}

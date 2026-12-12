@@ -1,0 +1,95 @@
+{
+ "type": "erd",
+ "layout": "auto",
+ "tables": [
+  {
+   "id": "tc",
+   "name": "tblTestCase",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "pk": true
+    },
+    {
+     "name": "maCa",
+     "type": "varchar(64)"
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "name": "tblRun",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "pk": true
+    },
+    {
+     "name": "maRun",
+     "type": "varchar(64)"
+    },
+    {
+     "name": "tblTestCaseid",
+     "type": "integer",
+     "fk": true
+    }
+   ]
+  },
+  {
+   "id": "trace",
+   "name": "tblRunTrace",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "pk": true
+    },
+    {
+     "name": "buoc",
+     "type": "text"
+    },
+    {
+     "name": "tblRunid",
+     "type": "integer",
+     "fk": true
+    }
+   ]
+  },
+  {
+   "id": "heal",
+   "name": "tblHealing",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "pk": true
+    },
+    {
+     "name": "ketQua",
+     "type": "varchar(32)"
+    },
+    {
+     "name": "tblRunid",
+     "type": "integer",
+     "fk": true
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": "tc",
+   "to": "run"
+  },
+  {
+   "from": "run",
+   "to": "trace"
+  },
+  {
+   "from": "run",
+   "to": "heal"
+  }
+ ]
+}

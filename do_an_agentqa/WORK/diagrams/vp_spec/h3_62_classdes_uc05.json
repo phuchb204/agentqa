@@ -1,0 +1,42 @@
+{
+ "type": "class",
+ "options": {
+  "ascii": true
+ },
+ "layout": "auto",
+ "classes": [
+  {
+   "id": "g",
+   "name": "GDBienThe",
+   "attrs": [
+    "-subSinh"
+   ]
+  },
+  {
+   "id": "d",
+   "name": "HealingDAO",
+   "ops": [
+    "+ghiHeal()"
+   ]
+  },
+  {
+   "id": "h",
+   "name": "HealingRecord",
+   "attrs": [
+    "-ketQua : String"
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "type": "assoc",
+   "from": "g",
+   "to": "d"
+  },
+  {
+   "type": "assoc",
+   "from": "d",
+   "to": "h"
+  }
+ ]
+}

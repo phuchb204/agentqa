@@ -1,0 +1,90 @@
+{
+  "project": "AgentQA - Hình 2.3 - Vòng lặp quan sát - quyết định - hành động - kiểm chứng",
+  "diagrams": [
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 325,
+          "y": 30
+        },
+        {
+          "id": "o",
+          "kind": "action",
+          "name": "Quan sát",
+          "x": 245,
+          "y": 100
+        },
+        {
+          "id": "p",
+          "kind": "action",
+          "name": "Quyết định",
+          "x": 245,
+          "y": 200
+        },
+        {
+          "id": "a",
+          "kind": "action",
+          "name": "Thực thi hành động",
+          "x": 245,
+          "y": 300
+        },
+        {
+          "id": "d",
+          "kind": "decision",
+          "name": "Tiếp tục?",
+          "x": 305,
+          "y": 400
+        },
+        {
+          "id": "v",
+          "kind": "action",
+          "name": "Kiểm chứng và áp gate độc lập",
+          "x": 245,
+          "y": 500
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 323,
+          "y": 610
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "o"
+        },
+        {
+          "from": "o",
+          "to": "p"
+        },
+        {
+          "from": "p",
+          "to": "a"
+        },
+        {
+          "from": "a",
+          "to": "d"
+        },
+        {
+          "from": "d",
+          "to": "o",
+          "name": "chưa xong, còn ngân sách"
+        },
+        {
+          "from": "d",
+          "to": "v",
+          "name": "kết thúc hoặc hết ngân sách"
+        },
+        {
+          "from": "v",
+          "to": "e"
+        }
+      ],
+      "name": "Hình 2.3 - Vòng lặp quan sát - quyết định - hành động - kiểm chứng"
+    }
+  ]
+}

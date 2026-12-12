@@ -1,0 +1,87 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 5,
+    "connectors": 4,
+    "texts": 19,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 2,
+    "straight_connectors": 3,
+    "turnbacks": 0,
+    "endpoint_gaps": 0
+  },
+  "line_jumps": 0,
+  "semantic_equal": true,
+  "source_sha256": "e248069c2282db4b40102ea4076a3acb799f41ec92c24d61c96d986d84dd9000",
+  "edges": [
+    [
+      "GDChinh",
+      "GDSoanCa",
+      [
+        [
+          219.10791015625,
+          53.0
+        ],
+        [
+          219.10791015625,
+          118.0
+        ]
+      ]
+    ],
+    [
+      "GDSoanCa",
+      "Validator",
+      [
+        [
+          184.09791015625,
+          198.0
+        ],
+        [
+          184.09791015625,
+          283.0
+        ]
+      ]
+    ],
+    [
+      "GDSoanCa",
+      "Revision",
+      [
+        [
+          254.11791015625002,
+          198.0
+        ],
+        [
+          254.11791015625002,
+          235.0
+        ],
+        [
+          373.72046875,
+          235.0
+        ],
+        [
+          373.72046875,
+          263.0
+        ]
+      ]
+    ],
+    [
+      "TestCase",
+      "Revision",
+      [
+        [
+          458.10791015625,
+          191.25
+        ],
+        [
+          458.10791015625,
+          263.0
+        ]
+      ]
+    ]
+  ],
+  "roundtrip_equal": true,
+  "original_source_sha256": "e248069c2282db4b40102ea4076a3acb799f41ec92c24d61c96d986d84dd9000"
+}

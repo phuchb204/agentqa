@@ -1,0 +1,186 @@
+{
+  "project": "AgentQA - Hình 3.14d - Biểu đồ lớp thiết kế UC-05 (có DAO)",
+  "diagrams": [
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDBienThe",
+          "name": "GDBienThe",
+          "attributes": [
+            {
+              "name": "inApp",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "inToanTu",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "outDeXuat",
+              "type": "HealingRecord",
+              "visibility": "-"
+            },
+            {
+              "name": "subSinh",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "sinh",
+              "visibility": "+",
+              "returnType": "Mutation",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "MutationRequest"
+                }
+              ]
+            },
+            {
+              "name": "ghi",
+              "visibility": "+",
+              "returnType": "UUID",
+              "params": [
+                {
+                  "name": "result",
+                  "type": "HealingResult"
+                }
+              ]
+            },
+            {
+              "name": "hienThi",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "UUID"
+                }
+              ]
+            },
+            {
+              "name": "danhGia",
+              "visibility": "+",
+              "returnType": "HealingResult",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "HealingRequest"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 30,
+          "w": 360,
+          "h": 184
+        },
+        {
+          "id": "HealingDAO",
+          "name": "HealingDAO",
+          "attributes": [
+            {
+              "name": "connection",
+              "type": "Connection",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "ghiHeal",
+              "visibility": "+",
+              "returnType": "UUID",
+              "params": [
+                {
+                  "name": "result",
+                  "type": "HealingResult"
+                }
+              ]
+            },
+            {
+              "name": "luu",
+              "visibility": "+",
+              "returnType": "UUID",
+              "params": [
+                {
+                  "name": "record",
+                  "type": "HealingRecord"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 284,
+          "w": 337,
+          "h": 94
+        },
+        {
+          "id": "HealingRecord",
+          "name": "HealingRecord",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "runId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "ketQua",
+              "type": "HealingStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "ganDuLieu",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "result",
+                  "type": "HealingResult"
+                }
+              ]
+            },
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "ValidationResult",
+              "params": []
+            }
+          ],
+          "x": 60,
+          "y": 448,
+          "w": 352,
+          "h": 130
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDBienThe",
+          "to": "HealingDAO"
+        },
+        {
+          "type": "association",
+          "from": "HealingDAO",
+          "to": "HealingRecord"
+        }
+      ],
+      "layout": {
+        "engine": "manual"
+      },
+      "name": "Hình 3.14d - Biểu đồ lớp thiết kế UC-05 (có DAO)"
+    }
+  ]
+}

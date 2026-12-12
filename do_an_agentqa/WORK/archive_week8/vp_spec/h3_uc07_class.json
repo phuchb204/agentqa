@@ -1,0 +1,54 @@
+{
+ "type": "class",
+ "options": {
+  "ascii": true
+ },
+ "layout": "auto",
+ "classes": [
+  {
+   "id": "GDPhanTich",
+   "name": "GDPhanTich",
+   "attrs": [
+    "-outSoSanh,-subRecompute"
+   ]
+  },
+  {
+   "id": "Bundle",
+   "name": "Bundle",
+   "attrs": [
+    "-digest : String"
+   ]
+  },
+  {
+   "id": "Scoring",
+   "name": "Scoring",
+   "attrs": [
+    " +tinhDiem()"
+   ]
+  },
+  {
+   "id": "Oracle",
+   "name": "Oracle",
+   "attrs": [
+    " +kiemTra()"
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "type": "assoc",
+   "from": "GDPhanTich",
+   "to": "Bundle"
+  },
+  {
+   "type": "assoc",
+   "from": "GDPhanTich",
+   "to": "Scoring"
+  },
+  {
+   "type": "assoc",
+   "from": "Scoring",
+   "to": "Oracle"
+  }
+ ]
+}

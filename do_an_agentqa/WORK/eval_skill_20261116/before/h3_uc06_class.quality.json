@@ -1,0 +1,62 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 4,
+    "connectors": 3,
+    "texts": 15,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 0,
+    "straight_connectors": 3,
+    "turnbacks": 0
+  },
+  "line_jumps": 0,
+  "semantic_equal": true,
+  "source_sha256": "c683a2debc57f047fe48f56a1e25e23ba97cd66963437de28b464bf7d4db86d6",
+  "edges": [
+    [
+      "GDMaTran",
+      "Manifest",
+      [
+        [
+          90.375,
+          80.0
+        ],
+        [
+          90.375,
+          145.0
+        ]
+      ]
+    ],
+    [
+      "Manifest",
+      "Scheduler",
+      [
+        [
+          90.375,
+          211.5
+        ],
+        [
+          90.375,
+          276.5
+        ]
+      ]
+    ],
+    [
+      "Scheduler",
+      "MatrixRun",
+      [
+        [
+          90.375,
+          316.5
+        ],
+        [
+          90.375,
+          381.5
+        ]
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "type": "communication",
+  "nodes": [
+    {
+      "id": "u",
+      "name": "Kỹ sư",
+      "kind": "actor",
+      "at": [
+        85,
+        75
+      ]
+    },
+    {
+      "id": "g",
+      "name": "GDCauHinh",
+      "kind": "boundary",
+      "at": [
+        85,
+        290
+      ]
+    },
+    {
+      "id": "d",
+      "name": "PolicyProfile",
+      "kind": "entity",
+      "at": [
+        490,
+        230
+      ]
+    },
+    {
+      "id": "r",
+      "name": "RouteModel",
+      "kind": "entity",
+      "at": [
+        490,
+        570
+      ]
+    }
+  ],
+  "links": [
+    {
+      "a": "u",
+      "b": "g",
+      "messages": [
+        {
+          "text": "1: luu(config)",
+          "dir": "fwd"
+        }
+      ]
+    },
+    {
+      "a": "g",
+      "b": "r",
+      "messages": [
+        {
+          "text": "2: kiemTra(routeId)",
+          "dir": "fwd"
+        }
+      ]
+    },
+    {
+      "a": "g",
+      "b": "d",
+      "messages": [
+        {
+          "text": "3: capNhat(config)",
+          "dir": "fwd"
+        },
+        {
+          "text": "5: validation: ValidationResult",
+          "dir": "back"
+        }
+      ],
+      "from_side": "right",
+      "to_side": "top",
+      "via": [
+        [
+          280,
+          290
+        ],
+        [
+          280,
+          130
+        ],
+        [
+          490,
+          130
+        ]
+      ]
+    },
+    {
+      "a": "d",
+      "b": "d",
+      "messages": [
+        {
+          "text": "4: kiemTra()",
+          "dir": "fwd"
+        }
+      ]
+    }
+  ],
+  "options": {}
+}

@@ -1,0 +1,55 @@
+{
+ "type": "sequence",
+ "options": {},
+ "participants": [
+  {
+   "id": "u",
+   "name": "Kỹ sư",
+   "kind": "actor"
+  },
+  {
+   "id": "g",
+   "name": "GDBienThe",
+   "kind": "boundary"
+  },
+  {
+   "id": "d",
+   "name": "HealingDAO",
+   "kind": "control"
+  },
+  {
+   "id": "h",
+   "name": "HealingRecord",
+   "kind": "entity"
+  }
+ ],
+ "messages": [
+  {
+   "from": "u",
+   "to": "g",
+   "text": "1: sinh biến thể"
+  },
+  {
+   "from": "g",
+   "to": "d",
+   "text": "2: ghiHeal()"
+  },
+  {
+   "from": "d",
+   "to": "h",
+   "text": "3: đóng gói"
+  },
+  {
+   "from": "h",
+   "to": "d",
+   "text": "4: trả về",
+   "kind": "return"
+  },
+  {
+   "from": "d",
+   "to": "g",
+   "text": "5: trả về",
+   "kind": "return"
+  }
+ ]
+}

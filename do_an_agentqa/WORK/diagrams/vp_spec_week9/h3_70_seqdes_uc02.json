@@ -1,0 +1,84 @@
+{
+  "type": "sequence",
+  "numbered": true,
+  "gap": 145,
+  "participants": [
+    {
+      "id": "u",
+      "name": "Người kiểm thử",
+      "kind": "actor"
+    },
+    {
+      "id": "g",
+      "name": "GDChayCa",
+      "kind": "boundary"
+    },
+    {
+      "id": "d",
+      "name": "RunDAO",
+      "kind": "control"
+    },
+    {
+      "id": "r",
+      "name": "Run",
+      "kind": "entity"
+    }
+  ],
+  "messages": [
+    {
+      "from": "u",
+      "to": "g",
+      "text": "submit(request)",
+      "kind": "call"
+    },
+    {
+      "from": "g",
+      "to": "d",
+      "text": "submitRun(request)",
+      "kind": "call"
+    },
+    {
+      "from": "d",
+      "to": "d",
+      "text": "kiemTra(request)",
+      "kind": "self"
+    },
+    {
+      "from": "d",
+      "to": "r",
+      "text": "ganDuLieu(request)",
+      "kind": "call"
+    },
+    {
+      "from": "r",
+      "to": "d",
+      "text": "None",
+      "kind": "return"
+    },
+    {
+      "from": "d",
+      "to": "d",
+      "text": "luu(run)",
+      "kind": "self"
+    },
+    {
+      "from": "d",
+      "to": "g",
+      "text": "outcome: SubmitOutcome",
+      "kind": "return"
+    },
+    {
+      "from": "g",
+      "to": "g",
+      "text": "hienThi(outcome)",
+      "kind": "self"
+    },
+    {
+      "from": "g",
+      "to": "u",
+      "text": "Mã run và trạng thái chờ",
+      "kind": "return"
+    }
+  ],
+  "options": {}
+}

@@ -1,0 +1,63 @@
+{
+ "type": "activity",
+ "options": {},
+ "layout": "auto",
+ "nodes": [
+  {
+   "id": "s",
+   "kind": "initial",
+   "name": "Bắt đầu"
+  },
+  {
+   "id": "a1",
+   "name": "Thu thập yêu cầu"
+  },
+  {
+   "id": "a2",
+   "name": "Thiết kế"
+  },
+  {
+   "id": "a3",
+   "name": "Lập trình"
+  },
+  {
+   "id": "a4",
+   "name": "Kiểm thử E2E"
+  },
+  {
+   "id": "a5",
+   "name": "Triển khai"
+  },
+  {
+   "id": "e",
+   "kind": "final",
+   "name": "Kết thúc"
+  }
+ ],
+ "edges": [
+  {
+   "from": "s",
+   "to": "a1"
+  },
+  {
+   "from": "a1",
+   "to": "a2"
+  },
+  {
+   "from": "a2",
+   "to": "a3"
+  },
+  {
+   "from": "a3",
+   "to": "a4"
+  },
+  {
+   "from": "a4",
+   "to": "a5"
+  },
+  {
+   "from": "a5",
+   "to": "e"
+  }
+ ]
+}

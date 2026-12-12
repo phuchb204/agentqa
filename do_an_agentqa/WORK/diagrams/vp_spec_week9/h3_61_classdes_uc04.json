@@ -1,0 +1,61 @@
+{
+  "type": "class",
+  "layout": "auto",
+  "direction": "TB",
+  "gap_layer": 65,
+  "gap_node": 55,
+  "classes": [
+    {
+      "id": "GDCauHinh",
+      "name": "GDCauHinh",
+      "attrs": [
+        "-inNguong : PolicyConfig",
+        "-outLoi : String",
+        "-subLuu : Button"
+      ],
+      "ops": [
+        "+luu(config: PolicyConfig) : PolicyProfile",
+        "+hienThi(profile: PolicyProfile) : None"
+      ]
+    },
+    {
+      "id": "PolicyDAO",
+      "name": "PolicyDAO",
+      "attrs": [
+        "-connection : Connection"
+      ],
+      "ops": [
+        "+luuCauHinh(config: PolicyConfig) : PolicyProfile",
+        "+luu(profile: PolicyProfile) : UUID"
+      ]
+    },
+    {
+      "id": "PolicyProfile",
+      "name": "PolicyProfile",
+      "attrs": [
+        "-id : UUID",
+        "-confidenceMin : Float",
+        "-pMaxMin : Float",
+        "-marginMin : Float"
+      ],
+      "ops": [
+        "+capNhat(config: PolicyConfig) : None",
+        "+kiemTra() : ValidationResult",
+        "+getNguong(id: UUID) : PolicyConfig"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "assoc",
+      "from": "GDCauHinh",
+      "to": "PolicyDAO"
+    },
+    {
+      "type": "assoc",
+      "from": "PolicyDAO",
+      "to": "PolicyProfile"
+    }
+  ],
+  "options": {}
+}

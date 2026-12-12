@@ -1,0 +1,289 @@
+{
+  "type": "communication",
+  "nodes": [
+    {
+      "id": "mgr",
+      "name": "Manager6",
+      "kind": "actor",
+      "at": [
+        900,
+        60
+      ]
+    },
+    {
+      "id": "m",
+      "name": "GDManagerMain6",
+      "kind": "boundary",
+      "at": [
+        150,
+        430
+      ]
+    },
+    {
+      "id": "s1",
+      "name": "GDSelectStatistics6",
+      "kind": "boundary",
+      "at": [
+        500,
+        430
+      ]
+    },
+    {
+      "id": "s2",
+      "name": "GDSelectStatisticsPeriod6",
+      "kind": "boundary",
+      "at": [
+        850,
+        430
+      ]
+    },
+    {
+      "id": "s3",
+      "name": "GDCustomerRevenueList6",
+      "kind": "boundary",
+      "at": [
+        1200,
+        430
+      ]
+    },
+    {
+      "id": "s4",
+      "name": "GDCustomerTransactions6",
+      "kind": "boundary",
+      "at": [
+        1550,
+        430
+      ]
+    },
+    {
+      "id": "e1",
+      "name": "CustomerRevenueStatistics6",
+      "kind": "entity",
+      "at": [
+        1150,
+        850
+      ]
+    },
+    {
+      "id": "e2",
+      "name": "Customer6",
+      "kind": "entity",
+      "at": [
+        1600,
+        850
+      ]
+    }
+  ],
+  "links": [
+    {
+      "a": "mgr",
+      "b": "m",
+      "messages": [
+        {
+          "text": "1: chọn báo cáo"
+        }
+      ]
+    },
+    {
+      "a": "m",
+      "b": "s1",
+      "messages": [
+        {
+          "text": "2: gọi"
+        }
+      ]
+    },
+    {
+      "a": "s1",
+      "b": "mgr",
+      "messages": [
+        {
+          "text": "3: hiển thị",
+          "dir": "back",
+          "t": 0.2
+        }
+      ]
+    },
+    {
+      "a": "mgr",
+      "b": "s1",
+      "messages": [
+        {
+          "text": "4: chọn thống kê KH",
+          "t": 0.8
+        }
+      ]
+    },
+    {
+      "a": "s1",
+      "b": "s2",
+      "messages": [
+        {
+          "text": "5: gọi"
+        }
+      ]
+    },
+    {
+      "a": "s2",
+      "b": "mgr",
+      "messages": [
+        {
+          "text": "6: hiển thị",
+          "dir": "back",
+          "t": 0.2
+        }
+      ]
+    },
+    {
+      "a": "mgr",
+      "b": "s2",
+      "messages": [
+        {
+          "text": "7: chọn kỳ, xem",
+          "t": 0.8
+        }
+      ]
+    },
+    {
+      "a": "s2",
+      "b": "s3",
+      "messages": [
+        {
+          "text": "8: gọi"
+        }
+      ]
+    },
+    {
+      "a": "s3",
+      "b": "e1",
+      "messages": [
+        {
+          "text": "9: gọi",
+          "t": 0.5
+        }
+      ]
+    },
+    {
+      "a": "e1",
+      "b": "e1",
+      "messages": [
+        {
+          "text": "10: getCustomerRevenueStatistics()"
+        }
+      ]
+    },
+    {
+      "a": "e1",
+      "b": "s3",
+      "messages": [
+        {
+          "text": "11: trả về",
+          "dir": "back",
+          "t": 0.5
+        }
+      ]
+    },
+    {
+      "a": "s3",
+      "b": "mgr",
+      "messages": [
+        {
+          "text": "12: hiển thị DS KH",
+          "dir": "back",
+          "t": 0.15
+        },
+        {
+          "text": "21: hiển thị lại DS",
+          "dir": "back",
+          "t": 0.85
+        }
+      ]
+    },
+    {
+      "a": "mgr",
+      "b": "s3",
+      "messages": [
+        {
+          "text": "13: click KH",
+          "t": 0.5
+        }
+      ]
+    },
+    {
+      "a": "s3",
+      "b": "s4",
+      "messages": [
+        {
+          "text": "14: gọi",
+          "t": 0.5
+        }
+      ]
+    },
+    {
+      "a": "s4",
+      "b": "e2",
+      "messages": [
+        {
+          "text": "15: gọi",
+          "t": 0.5
+        }
+      ]
+    },
+    {
+      "a": "e2",
+      "b": "e2",
+      "messages": [
+        {
+          "text": "16: getCustomerTransactions()"
+        }
+      ]
+    },
+    {
+      "a": "e2",
+      "b": "s4",
+      "messages": [
+        {
+          "text": "17: trả về",
+          "dir": "back",
+          "t": 0.5
+        }
+      ]
+    },
+    {
+      "a": "s4",
+      "b": "mgr",
+      "messages": [
+        {
+          "text": "18: hiển thị giao dịch",
+          "dir": "back",
+          "t": 0.2
+        }
+      ]
+    },
+    {
+      "a": "mgr",
+      "b": "s4",
+      "messages": [
+        {
+          "text": "19: click quay lại",
+          "t": 0.8
+        }
+      ]
+    },
+    {
+      "a": "s4",
+      "b": "s3",
+      "messages": [
+        {
+          "text": "20: gọi",
+          "t": 0.5
+        }
+      ]
+    }
+  ],
+  "layout": "manual",
+  "quality": {
+    "max_crossings": 0,
+    "max_overlaps": 0
+  }
+}

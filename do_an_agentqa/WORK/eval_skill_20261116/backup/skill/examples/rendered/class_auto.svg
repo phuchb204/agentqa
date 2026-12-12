@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="643" viewBox="-20.0 -43.0 579.6 642.5" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-43.0" width="579.6" height="642.5" fill="#FFFFFF"/>
+<polyline points="75.32,76.50 75.32,193.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="149.77,270.00 149.77,360.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="193.76,436.50 193.76,498.50 173.60,498.50 173.60,526.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="218.51,526.50 218.51,498.50 288.16,498.50 288.16,269.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="288.16,256.50 294.66,269.50 281.66,269.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="244.45,118.50 244.45,179.00 268.36,179.00 268.36,207.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="244.45,98.50 249.95,108.50 244.45,118.50 238.95,108.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="286.21,-15.00 286.21,-23.00 539.58,-23.00 539.58,391.05 456.88,391.05" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="286.21,5.00 280.71,-5.00 286.21,-15.00 291.71,-5.00" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="288.16,207.00 288.16,151.88 452.46,151.88 452.46,116.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="452.46,103.50 458.96,116.50 445.96,116.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="470.26,200.25 470.26,151.88 452.46,151.88 452.46,116.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="452.46,103.50 458.96,116.50 445.96,116.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="413.44,378.25 413.44,291.25 470.26,291.25 470.26,276.25" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="470.26,263.25 476.76,276.25 463.76,276.25" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="0.00" y="27.00" width="110.49" height="49.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="55.25" y="36.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">GDTrangChu678</text>
+<polyline points="0.00,45.00 110.49,45.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="53.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-subTimTaiLieu</text>
+<rect x="40.16" y="193.50" width="123.00" height="76.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="101.66" y="202.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">GDXemBaoCao678</text>
+<polyline points="40.16,211.50 163.16,211.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="43.16" y="220.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-subTKBanDoc</text>
+<text x="43.16" y="233.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-subTKNhaCungCap</text>
+<text x="43.16" y="247.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-subTKTaiLieu</text>
+<rect x="136.39" y="360.00" width="114.75" height="76.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="193.76" y="369.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">GDTKBanDoc678</text>
+<polyline points="136.39,378.00 251.14,378.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="139.39" y="386.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-inNgayBatDau</text>
+<text x="139.39" y="400.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-inNgayKetThuc</text>
+<text x="139.39" y="413.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-outsubDSTKBanDoc</text>
+<rect x="133.68" y="526.50" width="124.75" height="53.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="196.05" y="535.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">TKBanDoc678</text>
+<polyline points="133.68,544.50 258.43,544.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="136.68" y="553.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-soLuongMuon : integer</text>
+<polyline points="133.68,562.00 258.43,562.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="136.68" y="570.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+getDSTKBanDoc()</text>
+<rect x="233.16" y="207.00" width="110.00" height="49.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="288.16" y="216.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">BanDoc678</text>
+<polyline points="233.16,225.00 343.16,225.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="236.16" y="233.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-maBanDoc : integer</text>
+<rect x="207.33" y="5.00" width="116.00" height="93.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="265.33" y="14.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">PhieuMuon678</text>
+<polyline points="207.33,23.00 323.33,23.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="210.33" y="31.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-maPhieuMuon : Date</text>
+<text x="210.33" y="45.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-thoiGianMuon : Date</text>
+<text x="210.33" y="58.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-thoiHanTra : Date</text>
+<polyline points="207.33,67.50 323.33,67.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="210.33" y="76.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+getDSPhieuMuon()</text>
+<text x="210.33" y="89.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+getPhieuMuon()</text>
+<rect x="393.33" y="0.00" width="118.25" height="103.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="452.46" y="9.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">ThanhVien678</text>
+<polyline points="393.33,18.00 511.58,18.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="396.33" y="26.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-ten : String</text>
+<text x="396.33" y="40.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-tenDangNhap : String</text>
+<text x="396.33" y="53.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-matKhau : String</text>
+<text x="396.33" y="67.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-ngaySinh : Date</text>
+<text x="396.33" y="80.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-sdt : String</text>
+<rect x="424.01" y="200.25" width="92.50" height="63.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="470.26" y="209.25" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">NhanVien678</text>
+<polyline points="424.01,218.25 516.51,218.25" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="427.01" y="227.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-maNV : integer</text>
+<text x="427.01" y="240.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-chucVu : String</text>
+<rect x="321.14" y="378.25" width="135.74" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="389.01" y="387.25" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">NhanVienThuVien678</text>
+<polyline points="321.14,396.25 456.88,396.25" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+</svg>

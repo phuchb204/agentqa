@@ -1,0 +1,64 @@
+{
+  "project": "AgentQA - Hình 3.14b - Sơ đồ trạng thái UC-05",
+  "diagrams": [
+    {
+      "type": "state",
+      "states": [
+        {
+          "id": "init",
+          "kind": "start"
+        },
+        {
+          "id": "s0",
+          "kind": "state",
+          "name": "Mở giao diện"
+        },
+        {
+          "id": "s1",
+          "kind": "state",
+          "name": "Đã sinh biến thể"
+        },
+        {
+          "id": "s2",
+          "kind": "state",
+          "name": "Đang chạy"
+        },
+        {
+          "id": "s3",
+          "kind": "state",
+          "name": "Đã chấm"
+        },
+        {
+          "id": "end",
+          "kind": "end"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "init",
+          "to": "s0"
+        },
+        {
+          "from": "s0",
+          "to": "s1",
+          "name": "sinh"
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "name": "chạy"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "name": "chấm oracle"
+        },
+        {
+          "from": "s3",
+          "to": "end"
+        }
+      ],
+      "name": "Hình 3.14b - Sơ đồ trạng thái UC-05"
+    }
+  ]
+}

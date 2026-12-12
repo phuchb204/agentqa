@@ -1,0 +1,442 @@
+{
+  "analysis_settings": {
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261010,
+    "comparisons": [
+      [
+        "llm_agent",
+        "static_baseline"
+      ],
+      [
+        "cascade_agent",
+        "llm_agent"
+      ],
+      [
+        "healing_replay",
+        "strict_replay"
+      ]
+    ],
+    "multiple_comparison": "holm",
+    "primary_endpoints": [
+      "oracle_task_success",
+      "wall_time_seconds",
+      "cost"
+    ]
+  },
+  "arms": {
+    "cascade_agent": {
+      "blocked": 0,
+      "completed": 10,
+      "confounds": {
+        "cost_bases": [],
+        "cost_basis_mixed": false,
+        "provider_cache_observed": true,
+        "unverified_model_alias": [
+          "deepseek/deepseek-v4.1-flash,typesafe/jev"
+        ]
+      },
+      "detection": {
+        "detected": 0,
+        "detection_ratio": 0.0,
+        "missed": 5,
+        "not_applicable": false,
+        "precision_denominator": 5
+      },
+      "errors": 0,
+      "false_passes": 0,
+      "healing": {
+        "attempt_denominator": {
+          "missing": 0,
+          "n": 0,
+          "not_applicable": true,
+          "reason": "empty_denominator"
+        },
+        "attempts": 0,
+        "correct_heals": 0,
+        "false_heals": 0,
+        "refusals": 0
+      },
+      "oracle": {
+        "coverage": 1.0,
+        "known_false": 0,
+        "known_true": 10,
+        "success_lower_bound": 1.0,
+        "success_upper_bound": 1.0,
+        "unscorable": 0,
+        "unscorable_ratio": 0.0
+      },
+      "product_denominator": {
+        "missing": 0,
+        "n": 10,
+        "not_applicable": false,
+        "reason": null
+      },
+      "product_pass_rate": 0.0,
+      "slots_total": 10,
+      "usage": {
+        "calls": 85,
+        "input_tokens": 105813,
+        "output_tokens": 12224,
+        "wall_time_seconds": 1.606
+      },
+      "valid_scheduled": 10
+    },
+    "healing_replay": {
+      "blocked": 0,
+      "completed": 10,
+      "confounds": {
+        "cost_bases": [],
+        "cost_basis_mixed": false,
+        "provider_cache_observed": false,
+        "unverified_model_alias": []
+      },
+      "detection": {
+        "detected": 5,
+        "detection_ratio": 1.0,
+        "missed": 0,
+        "not_applicable": false,
+        "precision_denominator": 5
+      },
+      "errors": 0,
+      "false_passes": 0,
+      "healing": {
+        "attempt_denominator": {
+          "missing": 0,
+          "n": 5,
+          "not_applicable": false,
+          "reason": null
+        },
+        "attempts": 5,
+        "correct_heals": 5,
+        "false_heals": 0,
+        "refusals": 0
+      },
+      "oracle": {
+        "coverage": 1.0,
+        "known_false": 0,
+        "known_true": 10,
+        "success_lower_bound": 1.0,
+        "success_upper_bound": 1.0,
+        "unscorable": 0,
+        "unscorable_ratio": 0.0
+      },
+      "product_denominator": {
+        "missing": 0,
+        "n": 10,
+        "not_applicable": false,
+        "reason": null
+      },
+      "product_pass_rate": 0.5,
+      "slots_total": 10,
+      "usage": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "wall_time_seconds": 0.0
+      },
+      "valid_scheduled": 10
+    },
+    "llm_agent": {
+      "blocked": 0,
+      "completed": 10,
+      "confounds": {
+        "cost_bases": [],
+        "cost_basis_mixed": false,
+        "provider_cache_observed": true,
+        "unverified_model_alias": [
+          "deepseek/deepseek-v4.1-flash"
+        ]
+      },
+      "detection": {
+        "detected": 0,
+        "detection_ratio": 0.0,
+        "missed": 5,
+        "not_applicable": false,
+        "precision_denominator": 5
+      },
+      "errors": 0,
+      "false_passes": 0,
+      "healing": {
+        "attempt_denominator": {
+          "missing": 0,
+          "n": 0,
+          "not_applicable": true,
+          "reason": "empty_denominator"
+        },
+        "attempts": 0,
+        "correct_heals": 0,
+        "false_heals": 0,
+        "refusals": 0
+      },
+      "oracle": {
+        "coverage": 1.0,
+        "known_false": 6,
+        "known_true": 4,
+        "success_lower_bound": 0.4,
+        "success_upper_bound": 0.4,
+        "unscorable": 0,
+        "unscorable_ratio": 0.0
+      },
+      "product_denominator": {
+        "missing": 0,
+        "n": 10,
+        "not_applicable": false,
+        "reason": null
+      },
+      "product_pass_rate": 0.1,
+      "slots_total": 10,
+      "usage": {
+        "calls": 96,
+        "input_tokens": 118894,
+        "output_tokens": 35976,
+        "wall_time_seconds": 1.792
+      },
+      "valid_scheduled": 10
+    },
+    "static_baseline": {
+      "blocked": 0,
+      "completed": 10,
+      "confounds": {
+        "cost_bases": [],
+        "cost_basis_mixed": false,
+        "provider_cache_observed": false,
+        "unverified_model_alias": []
+      },
+      "detection": {
+        "detected": 0,
+        "detection_ratio": 0.0,
+        "missed": 5,
+        "not_applicable": false,
+        "precision_denominator": 5
+      },
+      "errors": 0,
+      "false_passes": 5,
+      "healing": {
+        "attempt_denominator": {
+          "missing": 0,
+          "n": 0,
+          "not_applicable": true,
+          "reason": "empty_denominator"
+        },
+        "attempts": 0,
+        "correct_heals": 0,
+        "false_heals": 0,
+        "refusals": 0
+      },
+      "oracle": {
+        "coverage": 1.0,
+        "known_false": 5,
+        "known_true": 5,
+        "success_lower_bound": 0.5,
+        "success_upper_bound": 0.5,
+        "unscorable": 0,
+        "unscorable_ratio": 0.0
+      },
+      "product_denominator": {
+        "missing": 0,
+        "n": 10,
+        "not_applicable": false,
+        "reason": null
+      },
+      "product_pass_rate": 1.0,
+      "slots_total": 10,
+      "usage": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "wall_time_seconds": 0.0
+      },
+      "valid_scheduled": 10
+    },
+    "strict_replay": {
+      "blocked": 0,
+      "completed": 10,
+      "confounds": {
+        "cost_bases": [],
+        "cost_basis_mixed": false,
+        "provider_cache_observed": false,
+        "unverified_model_alias": []
+      },
+      "detection": {
+        "detected": 0,
+        "detection_ratio": 0.0,
+        "missed": 5,
+        "not_applicable": false,
+        "precision_denominator": 5
+      },
+      "errors": 0,
+      "false_passes": 0,
+      "healing": {
+        "attempt_denominator": {
+          "missing": 0,
+          "n": 0,
+          "not_applicable": true,
+          "reason": "empty_denominator"
+        },
+        "attempts": 0,
+        "correct_heals": 0,
+        "false_heals": 0,
+        "refusals": 0
+      },
+      "oracle": {
+        "coverage": 1.0,
+        "known_false": 5,
+        "known_true": 5,
+        "success_lower_bound": 0.5,
+        "success_upper_bound": 0.5,
+        "unscorable": 0,
+        "unscorable_ratio": 0.0
+      },
+      "product_denominator": {
+        "missing": 0,
+        "n": 10,
+        "not_applicable": false,
+        "reason": null
+      },
+      "product_pass_rate": 0.5,
+      "slots_total": 10,
+      "usage": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "wall_time_seconds": 0.0
+      },
+      "valid_scheduled": 10
+    }
+  },
+  "charts": {
+    "false_heals": [
+      {
+        "arm": "cascade_agent",
+        "false_heals": 0
+      },
+      {
+        "arm": "healing_replay",
+        "false_heals": 0
+      },
+      {
+        "arm": "llm_agent",
+        "false_heals": 0
+      },
+      {
+        "arm": "static_baseline",
+        "false_heals": 0
+      },
+      {
+        "arm": "strict_replay",
+        "false_heals": 0
+      }
+    ],
+    "oracle_success": [
+      {
+        "arm": "cascade_agent",
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      {
+        "arm": "healing_replay",
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      {
+        "arm": "llm_agent",
+        "lower": 0.4,
+        "upper": 0.4
+      },
+      {
+        "arm": "static_baseline",
+        "lower": 0.5,
+        "upper": 0.5
+      },
+      {
+        "arm": "strict_replay",
+        "lower": 0.5,
+        "upper": 0.5
+      }
+    ],
+    "wall_time": [
+      {
+        "arm": "cascade_agent",
+        "wall_time_seconds": 1.606
+      },
+      {
+        "arm": "healing_replay",
+        "wall_time_seconds": 0.0
+      },
+      {
+        "arm": "llm_agent",
+        "wall_time_seconds": 1.792
+      },
+      {
+        "arm": "static_baseline",
+        "wall_time_seconds": 0.0
+      },
+      {
+        "arm": "strict_replay",
+        "wall_time_seconds": 0.0
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "confidence": 0.95,
+      "estimate": -0.5,
+      "exploratory": true,
+      "holm_adjusted_p": 0.9728,
+      "holm_rejected": false,
+      "left": "llm_agent",
+      "lower": -1.0,
+      "p_value": 0.4864,
+      "pairs": 2,
+      "reason": null,
+      "replicates": 10000,
+      "right": "static_baseline",
+      "seed": 20261010,
+      "sufficient_support": true,
+      "upper": 0.0
+    },
+    {
+      "confidence": 0.95,
+      "estimate": 1.0,
+      "exploratory": true,
+      "holm_adjusted_p": 0.00030000000000000003,
+      "holm_rejected": true,
+      "left": "cascade_agent",
+      "lower": 1.0,
+      "p_value": 0.0001,
+      "pairs": 2,
+      "reason": null,
+      "replicates": 10000,
+      "right": "llm_agent",
+      "seed": 20261010,
+      "sufficient_support": true,
+      "upper": 1.0
+    },
+    {
+      "confidence": 0.95,
+      "estimate": 0.5,
+      "exploratory": true,
+      "holm_adjusted_p": 0.9728,
+      "holm_rejected": false,
+      "left": "healing_replay",
+      "lower": 0.0,
+      "p_value": 0.5252,
+      "pairs": 2,
+      "reason": null,
+      "replicates": 10000,
+      "right": "strict_replay",
+      "seed": 20261010,
+      "sufficient_support": true,
+      "upper": 1.0
+    }
+  ],
+  "manifest_digest": "5375130449c70478a78b1b132211953cce53069f8cf2c0c9624ecf43acacadcf",
+  "metric_definitions": {
+    "detection_ratio": "detected / (detected + missed) trên oracle opportunities",
+    "false_pass": "product passed và oracle false trên cùng slot",
+    "oracle_task_success": "known_true / valid_scheduled (lower) và (known_true+unscorable)/valid_scheduled (upper)"
+  },
+  "seeds": [
+    20261010
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "blocked": [],
+  "calls_used": 181,
+  "image_capability_verified": true,
+  "summary": {
+    "attempt_no": 1,
+    "blocked": 0,
+    "completed": 50,
+    "errors": 0,
+    "slots": 50
+  }
+}

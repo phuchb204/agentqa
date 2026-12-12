@@ -1,0 +1,41 @@
+{
+ "type": "package",
+ "options": {},
+ "layout": "auto",
+ "packages": [
+  {
+   "id": "ui",
+   "name": "Giao diện web"
+  },
+  {
+   "id": "api",
+   "name": "API"
+  },
+  {
+   "id": "wk",
+   "name": "Worker"
+  },
+  {
+   "id": "db",
+   "name": "Lưu trữ"
+  }
+ ],
+ "relations": [
+  {
+   "from": "ui",
+   "to": "api"
+  },
+  {
+   "from": "api",
+   "to": "wk"
+  },
+  {
+   "from": "wk",
+   "to": "db"
+  },
+  {
+   "from": "api",
+   "to": "db"
+  }
+ ]
+}

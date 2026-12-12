@@ -1,0 +1,109 @@
+{
+ "type": "activity",
+ "nodes": [
+  {
+   "id": "s",
+   "kind": "initial",
+   "name": "Bat dau"
+  },
+  {
+   "id": "c1",
+   "kind": "container",
+   "name": "Xử lý tại gdTrangChu678.jsp",
+   "children": [
+    {
+     "id": "n1",
+     "name": "Nhận thông tin bạn đọc",
+     "size": [
+      140,
+      38
+     ]
+    },
+    {
+     "id": "n2",
+     "name": "Hiện GD",
+     "size": [
+      100,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "kind": "container",
+   "name": "Xử lý tại gdTimTaiLieu678.jsp",
+   "children": [
+    {
+     "id": "m1",
+     "name": "Nhận thông tin bạn đọc",
+     "size": [
+      140,
+      38
+     ]
+    },
+    {
+     "id": "m2",
+     "name": "Lấy danh sách tài liệu",
+     "size": [
+      140,
+      38
+     ]
+    },
+    {
+     "id": "m3",
+     "name": "Hiện GD",
+     "size": [
+      100,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dao",
+   "name": "TaiLieuDAO678: getDSTaiLieu()",
+   "size": [
+    110,
+    50
+   ]
+  },
+  {
+   "id": "e",
+   "kind": "final",
+   "name": "Ket thuc"
+  }
+ ],
+ "edges": [
+  {
+   "from": "s",
+   "to": "n1"
+  },
+  {
+   "from": "n1",
+   "to": "n2"
+  },
+  {
+   "from": "n1",
+   "to": "m1",
+   "guard": "click tìm tài liệu"
+  },
+  {
+   "from": "m1",
+   "to": "m2",
+   "guard": "nhập tên tài liệu và chọn tìm kiếm",
+   "from_side": "right",
+   "to_side": "right"
+  },
+  {
+   "from": "m2",
+   "to": "m3",
+   "guard": "lấy xong dữ liệu"
+  },
+  {
+   "from": "m3",
+   "to": "e"
+  }
+ ],
+ "layout": "auto"
+}

@@ -1,0 +1,104 @@
+{
+  "type": "package",
+  "layout": "manual",
+  "packages": [
+    {
+      "id": "c",
+      "name": "Contracts",
+      "at": [
+        275.0,
+        315.0
+      ],
+      "size": [
+        150,
+        70
+      ]
+    },
+    {
+      "id": "m",
+      "name": "Models",
+      "at": [
+        75.0,
+        175.0
+      ],
+      "size": [
+        150,
+        70
+      ]
+    },
+    {
+      "id": "a",
+      "name": "Agent",
+      "at": [
+        275.0,
+        175.0
+      ],
+      "size": [
+        150,
+        70
+      ]
+    },
+    {
+      "id": "v",
+      "name": "Verify",
+      "at": [
+        475.0,
+        175.0
+      ],
+      "size": [
+        150,
+        70
+      ]
+    },
+    {
+      "id": "p",
+      "name": "Platform",
+      "at": [
+        275.0,
+        35.0
+      ],
+      "size": [
+        150,
+        70
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "m",
+      "to": "c",
+      "type": "dependency"
+    },
+    {
+      "from": "a",
+      "to": "c",
+      "type": "dependency"
+    },
+    {
+      "from": "v",
+      "to": "c",
+      "type": "dependency"
+    },
+    {
+      "from": "p",
+      "to": "c",
+      "type": "dependency"
+    },
+    {
+      "from": "p",
+      "to": "m",
+      "type": "dependency"
+    },
+    {
+      "from": "p",
+      "to": "a",
+      "type": "dependency"
+    },
+    {
+      "from": "p",
+      "to": "v",
+      "type": "dependency"
+    }
+  ],
+  "options": {}
+}

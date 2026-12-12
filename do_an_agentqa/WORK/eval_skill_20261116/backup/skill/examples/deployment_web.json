@@ -1,0 +1,61 @@
+{
+ "type": "deployment",
+ "options": {
+  "ascii": true
+ },
+ "nodes": [
+  {
+   "id": "cl",
+   "name": "May khach",
+   "kind": "device",
+   "children": [
+    {
+     "id": "br",
+     "kind": "component",
+     "name": "Trinh duyet"
+    }
+   ]
+  },
+  {
+   "id": "ws",
+   "name": "May chu ung dung",
+   "kind": "execution_environment",
+   "children": [
+    {
+     "id": "tc",
+     "kind": "component",
+     "name": "Tomcat"
+    },
+    {
+     "id": "war",
+     "kind": "artifact",
+     "name": "thuvien.war"
+    }
+   ]
+  },
+  {
+   "id": "db",
+   "name": "May chu CSDL",
+   "kind": "device",
+   "children": [
+    {
+     "id": "my",
+     "kind": "component",
+     "name": "MySQL"
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": "cl",
+   "to": "ws",
+   "label": "<<HTTP>>"
+  },
+  {
+   "from": "ws",
+   "to": "db",
+   "label": "<<JDBC>>"
+  }
+ ]
+}

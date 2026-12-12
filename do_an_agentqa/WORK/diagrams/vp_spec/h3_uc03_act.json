@@ -1,0 +1,58 @@
+{
+ "type": "activity",
+ "options": {},
+ "layout": "auto",
+ "nodes": [
+  {
+   "id": "s",
+   "kind": "initial",
+   "name": "Bắt đầu"
+  },
+  {
+   "id": "a0",
+   "name": "Mở giao diện bản ghi"
+  },
+  {
+   "id": "a1",
+   "name": "Chọn run"
+  },
+  {
+   "id": "a2",
+   "name": "Hiển thị từng bước"
+  },
+  {
+   "id": "a3",
+   "name": "Xem vật chứng"
+  },
+  {
+   "id": "e",
+   "kind": "final",
+   "name": "Kết thúc"
+  }
+ ],
+ "edges": [
+  {
+   "from": "s",
+   "to": "a0"
+  },
+  {
+   "from": "a0",
+   "to": "a1",
+   "guard": "chọn xong"
+  },
+  {
+   "from": "a1",
+   "to": "a2",
+   "guard": "có bước"
+  },
+  {
+   "from": "a2",
+   "to": "a3",
+   "guard": "mở xong"
+  },
+  {
+   "from": "a3",
+   "to": "e"
+  }
+ ]
+}

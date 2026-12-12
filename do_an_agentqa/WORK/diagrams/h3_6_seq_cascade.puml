@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam SequenceLifeLineBorderColor #2C3E50
+skinparam SequenceGroupBorderColor #2C3E50
+hide footbox
+
+participant "AgentRunner" as loop <<class>>
+participant "JevCascadePolicy" as cascade <<class>>
+participant "DecisionModelPort" as dport <<interface>>
+participant "GenerativeModelPort" as gport <<interface>>
+
+loop -> cascade : decide(goal,\nsnapshot, history)
+activate cascade
+cascade -> dport : decide(questions)
+activate dport
+dport --> cascade : DecisionResult\n(confidence, p_max, margin)
+deactivate dport
+
+alt guard đạt\n(conf ≥ 0,6; p_max ≥ 0,5;\nmargin ≥ 0,2; progress ≤ 0,9)
+  cascade --> loop : PolicyResult\n(action, receipt)
+else thiếu tự tin hoặc lỗi (fail-closed)
+  cascade -> gport : generate(request)
+  activate gport
+  gport --> cascade : GeneratedText
+  deactivate gport
+  cascade --> loop : PolicyResult\n(action, receipt, escalated)
+end
+deactivate cascade
+@enduml

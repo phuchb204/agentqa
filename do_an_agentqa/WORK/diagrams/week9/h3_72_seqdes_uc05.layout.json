@@ -1,0 +1,91 @@
+{
+  "type": "sequence",
+  "numbered": true,
+  "gap": 145,
+  "participants": [
+    {
+      "id": "u",
+      "name": "Kỹ sư",
+      "kind": "actor"
+    },
+    {
+      "id": "g",
+      "name": "GDBienThe",
+      "kind": "boundary"
+    },
+    {
+      "id": "d",
+      "name": "HealingDAO",
+      "kind": "control"
+    },
+    {
+      "id": "r",
+      "name": "HealingRecord",
+      "kind": "entity"
+    }
+  ],
+  "messages": [
+    {
+      "from": "u",
+      "to": "g",
+      "text": "ghi(result)",
+      "kind": "call"
+    },
+    {
+      "from": "g",
+      "to": "d",
+      "text": "ghiHeal(result)",
+      "kind": "call"
+    },
+    {
+      "from": "d",
+      "to": "r",
+      "text": "ganDuLieu(result)",
+      "kind": "call"
+    },
+    {
+      "from": "r",
+      "to": "d",
+      "text": "None",
+      "kind": "return"
+    },
+    {
+      "from": "d",
+      "to": "r",
+      "text": "kiemTra()",
+      "kind": "call"
+    },
+    {
+      "from": "r",
+      "to": "d",
+      "text": "validation: ValidationResult",
+      "kind": "return"
+    },
+    {
+      "from": "d",
+      "to": "d",
+      "text": "luu(record)",
+      "kind": "self"
+    },
+    {
+      "from": "d",
+      "to": "g",
+      "text": "id: UUID",
+      "kind": "return"
+    },
+    {
+      "from": "g",
+      "to": "g",
+      "text": "hienThi(id)",
+      "kind": "self"
+    },
+    {
+      "from": "g",
+      "to": "u",
+      "text": "Mã bản ghi phục hồi",
+      "kind": "return"
+    }
+  ],
+  "options": {},
+  "layout": "manual"
+}

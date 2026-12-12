@@ -1,0 +1,254 @@
+{
+  "project": "AgentQA - Hình 3.3a - Biểu đồ lớp thực thể pha thiết kế",
+  "diagrams": [
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "TestCase",
+          "name": "TestCase",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "moTa",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "Revision",
+          "name": "Revision",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "lifecycle",
+              "type": "RevisionLifecycle",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "Run",
+          "name": "Run",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "revisionId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "status",
+              "type": "ExecutionStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "RunTrace",
+          "name": "RunTrace",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "runId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "buoc",
+              "type": "StepResult[]",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "Evidence",
+          "name": "Evidence",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "artifactRef",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "HealingRecord",
+          "name": "HealingRecord",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "runId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "ketQua",
+              "type": "HealingStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "PolicyProfile",
+          "name": "PolicyProfile",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "confidenceMin",
+              "type": "Float",
+              "visibility": "-"
+            },
+            {
+              "name": "pMaxMin",
+              "type": "Float",
+              "visibility": "-"
+            },
+            {
+              "name": "marginMin",
+              "type": "Float",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "Manifest",
+          "name": "Manifest",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "seed",
+              "type": "Integer",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "Bundle",
+          "name": "Bundle",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "digest",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        }
+      ],
+      "relations": [
+        {
+          "type": "composition",
+          "from": "TestCase",
+          "to": "Revision",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "Revision",
+          "to": "Run",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "composition",
+          "from": "Run",
+          "to": "RunTrace",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..1"
+        },
+        {
+          "type": "association",
+          "from": "RunTrace",
+          "to": "Evidence",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "Run",
+          "to": "HealingRecord",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "PolicyProfile",
+          "to": "Run",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "Manifest",
+          "to": "Run",
+          "fromMultiplicity": "0..1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "Manifest",
+          "to": "Bundle",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.3a - Biểu đồ lớp thực thể pha thiết kế"
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "project": "AgentQA - Hình 3.4 - Sơ đồ trạng thái vòng đời một lần chạy",
+  "diagrams": [
+    {
+      "type": "state",
+      "states": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 335,
+          "y": 5,
+          "w": 30,
+          "h": 30
+        },
+        {
+          "id": "q",
+          "kind": "state",
+          "name": "queued",
+          "x": 285,
+          "y": 80,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "r",
+          "kind": "state",
+          "name": "running",
+          "x": 285,
+          "y": 240,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "w",
+          "kind": "state",
+          "name": "waiting",
+          "x": 585,
+          "y": 240,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "c",
+          "kind": "state",
+          "name": "cancel_requested",
+          "x": 585,
+          "y": 80,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "z",
+          "kind": "state",
+          "name": "cancelled",
+          "x": 855,
+          "y": 80,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "ok",
+          "kind": "state",
+          "name": "succeeded",
+          "x": 35,
+          "y": 130,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "f",
+          "kind": "state",
+          "name": "failed",
+          "x": 35,
+          "y": 240,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "sk",
+          "kind": "state",
+          "name": "skipped",
+          "x": 35,
+          "y": 20,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "err",
+          "kind": "state",
+          "name": "error",
+          "x": 35,
+          "y": 350,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "inc",
+          "kind": "state",
+          "name": "inconclusive",
+          "x": 35,
+          "y": 460,
+          "w": 130,
+          "h": 40
+        }
+      ],
+      "transitions": [
+        {
+          "from": "s",
+          "to": "q",
+          "name": "submit"
+        },
+        {
+          "from": "q",
+          "to": "r",
+          "name": "claim và execute"
+        },
+        {
+          "from": "q",
+          "to": "sk",
+          "name": "bỏ qua"
+        },
+        {
+          "from": "r",
+          "to": "w",
+          "name": "pause"
+        },
+        {
+          "from": "w",
+          "to": "r",
+          "name": "resume"
+        },
+        {
+          "from": "r",
+          "to": "c",
+          "name": "cancel"
+        },
+        {
+          "from": "q",
+          "to": "c",
+          "name": "cancel"
+        },
+        {
+          "from": "w",
+          "to": "c",
+          "name": "cancel"
+        },
+        {
+          "from": "c",
+          "to": "z",
+          "name": "ack cancel"
+        },
+        {
+          "from": "r",
+          "to": "ok",
+          "name": "hoàn thành thực thi"
+        },
+        {
+          "from": "r",
+          "to": "f",
+          "name": "thất bại"
+        },
+        {
+          "from": "r",
+          "to": "err",
+          "name": "lỗi hạ tầng"
+        },
+        {
+          "from": "r",
+          "to": "inc",
+          "name": "chưa kết luận được"
+        }
+      ],
+      "name": "Hình 3.4 - Sơ đồ trạng thái vòng đời một lần chạy"
+    }
+  ]
+}

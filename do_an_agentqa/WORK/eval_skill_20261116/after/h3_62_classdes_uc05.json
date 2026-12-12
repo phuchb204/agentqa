@@ -1,0 +1,62 @@
+{
+  "type": "class",
+  "layout": "auto",
+  "direction": "TB",
+  "gap_layer": 65,
+  "gap_node": 55,
+  "classes": [
+    {
+      "id": "GDBienThe",
+      "name": "GDBienThe",
+      "attrs": [
+        "-inApp : String",
+        "-inToanTu : String",
+        "-outDeXuat : HealingRecord",
+        "-subSinh : Button"
+      ],
+      "ops": [
+        "+sinh(request: MutationRequest) : Mutation",
+        "+ghi(result: HealingResult) : UUID",
+        "+hienThi(id: UUID) : None",
+        "+danhGia(request: HealingRequest) : HealingResult"
+      ]
+    },
+    {
+      "id": "HealingDAO",
+      "name": "HealingDAO",
+      "attrs": [
+        "-connection : Connection"
+      ],
+      "ops": [
+        "+ghiHeal(result: HealingResult) : UUID",
+        "+luu(record: HealingRecord) : UUID"
+      ]
+    },
+    {
+      "id": "HealingRecord",
+      "name": "HealingRecord",
+      "attrs": [
+        "-id : UUID",
+        "-runId : UUID",
+        "-ketQua : HealingStatus"
+      ],
+      "ops": [
+        "+ganDuLieu(result: HealingResult) : None",
+        "+kiemTra() : ValidationResult"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "assoc",
+      "from": "GDBienThe",
+      "to": "HealingDAO"
+    },
+    {
+      "type": "assoc",
+      "from": "HealingDAO",
+      "to": "HealingRecord"
+    }
+  ],
+  "options": {}
+}

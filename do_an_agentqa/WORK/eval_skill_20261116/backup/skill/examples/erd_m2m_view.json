@@ -1,0 +1,99 @@
+{
+ "type": "erd",
+ "options": {
+  "suffix": ""
+ },
+ "tables": [
+  {
+   "id": "sv",
+   "name": "tblSinhVien",
+   "columns": [
+    {
+     "name": "maSV",
+     "type": "integer(10)",
+     "pk": true
+    },
+    {
+     "name": "hoTen",
+     "type": "varchar(255)"
+    }
+   ]
+  },
+  {
+   "id": "mh",
+   "name": "tblMonHoc",
+   "columns": [
+    {
+     "name": "maMH",
+     "type": "integer(10)",
+     "pk": true
+    },
+    {
+     "name": "tenMH",
+     "type": "varchar(255)"
+    },
+    {
+     "name": "soTC",
+     "type": "integer(10)"
+    }
+   ]
+  },
+  {
+   "id": "kh",
+   "name": "tblKhoa",
+   "columns": [
+    {
+     "name": "maKhoa",
+     "type": "integer(10)",
+     "pk": true
+    },
+    {
+     "name": "tenKhoa",
+     "type": "varchar(255)",
+     "unique": true
+    }
+   ]
+  },
+  {
+   "id": "v1",
+   "name": "vwBangDiem",
+   "kind": "view",
+   "columns": [
+    {
+     "name": "hoTen",
+     "type": "varchar(255)"
+    },
+    {
+     "name": "tenMH",
+     "type": "varchar(255)"
+    },
+    {
+     "name": "diem",
+     "type": "float(10)"
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "type": "many_to_many",
+   "from": "sv",
+   "to": "mh",
+   "via": {
+    "name": "tblDangKy",
+    "columns": [
+     {
+      "name": "diem",
+      "type": "float(10)"
+     }
+    ]
+   }
+  },
+  {
+   "from": "kh",
+   "to": "sv",
+   "from_card": "one",
+   "to_card": "zero_many"
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+  "type": "class",
+  "layout": "auto",
+  "direction": "TB",
+  "gap_layer": 65,
+  "gap_node": 55,
+  "classes": [
+    {
+      "id": "GDMaTran",
+      "name": "GDMaTran",
+      "attrs": [
+        "-inManifest : Manifest",
+        "-outBundle : Bundle",
+        "-subChay : Button"
+      ],
+      "ops": [
+        "+chay(manifest: Manifest) : Bundle"
+      ]
+    },
+    {
+      "id": "Manifest",
+      "name": "Manifest",
+      "attrs": [
+        "-id : UUID",
+        "-seed : Integer"
+      ],
+      "ops": [
+        "+kiemTra() : ValidationResult"
+      ]
+    },
+    {
+      "id": "MatrixRun",
+      "name": "MatrixRun",
+      "attrs": [
+        "-id : UUID",
+        "-slots : Slot[]"
+      ],
+      "ops": [
+        "+chay(manifest: Manifest) : Bundle"
+      ]
+    },
+    {
+      "id": "Scheduler",
+      "name": "Scheduler",
+      "attrs": [],
+      "ops": [
+        "+lapLich(manifest: Manifest) : Slot[]"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "assoc",
+      "from": "GDMaTran",
+      "to": "Manifest"
+    },
+    {
+      "type": "assoc",
+      "from": "Manifest",
+      "to": "Scheduler"
+    },
+    {
+      "type": "assoc",
+      "from": "Scheduler",
+      "to": "MatrixRun"
+    }
+  ],
+  "options": {}
+}

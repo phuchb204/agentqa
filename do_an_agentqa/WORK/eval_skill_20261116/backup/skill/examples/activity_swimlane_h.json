@@ -1,0 +1,116 @@
+{
+ "type": "activity",
+ "options": {
+  "ascii": true
+ },
+ "lanes": [
+  {
+   "id": "bd",
+   "name": "Ban doc"
+  },
+  {
+   "id": "nv",
+   "name": "Nhan vien"
+  },
+  {
+   "id": "ht",
+   "name": "He thong"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "s",
+   "kind": "initial",
+   "lane": "bd"
+  },
+  {
+   "id": "a1",
+   "name": "Gui yeu cau muon",
+   "lane": "bd"
+  },
+  {
+   "id": "a2",
+   "name": "Kiem tra the",
+   "lane": "nv"
+  },
+  {
+   "id": "d",
+   "kind": "decision",
+   "lane": "nv"
+  },
+  {
+   "id": "a3",
+   "name": "Lap phieu muon",
+   "lane": "nv"
+  },
+  {
+   "id": "o",
+   "kind": "object",
+   "name": "PhieuMuon",
+   "state": "da tao",
+   "lane": "ht"
+  },
+  {
+   "id": "r",
+   "kind": "receive_signal",
+   "name": "Nhan phieu",
+   "lane": "bd"
+  },
+  {
+   "id": "a4",
+   "name": "Tu choi",
+   "lane": "nv"
+  },
+  {
+   "id": "ff",
+   "kind": "flow_final",
+   "lane": "nv"
+  },
+  {
+   "id": "e",
+   "kind": "final",
+   "lane": "bd"
+  }
+ ],
+ "edges": [
+  {
+   "from": "s",
+   "to": "a1"
+  },
+  {
+   "from": "a1",
+   "to": "a2"
+  },
+  {
+   "from": "a2",
+   "to": "d"
+  },
+  {
+   "from": "d",
+   "to": "a3",
+   "guard": "hop le"
+  },
+  {
+   "from": "d",
+   "to": "a4",
+   "guard": "khong hop le"
+  },
+  {
+   "from": "a3",
+   "to": "o"
+  },
+  {
+   "from": "o",
+   "to": "r"
+  },
+  {
+   "from": "r",
+   "to": "e"
+  },
+  {
+   "from": "a4",
+   "to": "ff"
+  }
+ ],
+ "lane_dir": "horizontal"
+}

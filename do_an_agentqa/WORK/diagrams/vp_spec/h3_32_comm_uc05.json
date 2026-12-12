@@ -1,0 +1,71 @@
+{
+ "type": "communication",
+ "options": {},
+ "nodes": [
+  {
+   "id": "u",
+   "name": "Kỹ sư",
+   "kind": "actor",
+   "at": [
+    400,
+    60
+   ]
+  },
+  {
+   "id": "g",
+   "name": "GDBienThe",
+   "kind": "boundary",
+   "at": [
+    170,
+    260
+   ]
+  },
+  {
+   "id": "m",
+   "name": "Mutation",
+   "kind": "control",
+   "at": [
+    460,
+    260
+   ]
+  },
+  {
+   "id": "h",
+   "name": "HealingRecord",
+   "kind": "entity",
+   "at": [
+    760,
+    260
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "u",
+   "b": "g",
+   "messages": [
+    {
+     "text": "1: sinh biến thể"
+    }
+   ]
+  },
+  {
+   "a": "g",
+   "b": "m",
+   "messages": [
+    {
+     "text": "2: sinh kèm ground truth"
+    }
+   ]
+  },
+  {
+   "a": "m",
+   "b": "h",
+   "messages": [
+    {
+     "text": "3: ghi heal/refuse"
+    }
+   ]
+  }
+ ]
+}

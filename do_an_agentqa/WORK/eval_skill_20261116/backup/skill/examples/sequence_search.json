@@ -1,0 +1,95 @@
+{
+ "type": "sequence",
+ "options": {
+  "ascii": true,
+  "suffix": "678"
+ },
+ "participants": [
+  {
+   "id": "bd",
+   "name": "Ban doc",
+   "kind": "actor"
+  },
+  {
+   "id": "tc",
+   "name": "GDTrangChu",
+   "kind": "boundary"
+  },
+  {
+   "id": "tim",
+   "name": "GDTimTaiLieu",
+   "kind": "boundary"
+  },
+  {
+   "id": "ct",
+   "name": "GDChiTietTaiLieu",
+   "kind": "boundary"
+  },
+  {
+   "id": "tl",
+   "name": "TaiLieu",
+   "kind": "entity"
+  }
+ ],
+ "messages": [
+  {
+   "from": "bd",
+   "to": "tc",
+   "text": "click chon menu tim tai lieu"
+  },
+  {
+   "from": "tc",
+   "to": "tim",
+   "text": "goi"
+  },
+  {
+   "from": "tim",
+   "to": "bd",
+   "text": "hien thi",
+   "kind": "return"
+  },
+  {
+   "from": "bd",
+   "to": "tim",
+   "text": "nhap ten tai lieu"
+  },
+  {
+   "from": "tim",
+   "to": "tl",
+   "text": "goi"
+  },
+  {
+   "from": "tl",
+   "to": "tl",
+   "text": "getDSTaiLieu()"
+  },
+  {
+   "from": "tl",
+   "to": "tim",
+   "text": "tra ve",
+   "kind": "return"
+  },
+  {
+   "from": "tim",
+   "to": "bd",
+   "text": "hien thi",
+   "kind": "return"
+  },
+  {
+   "from": "bd",
+   "to": "tim",
+   "text": "click vao mot tai lieu"
+  },
+  {
+   "from": "tim",
+   "to": "ct",
+   "text": "goi"
+  },
+  {
+   "from": "ct",
+   "to": "bd",
+   "text": "hien thi",
+   "kind": "return"
+  }
+ ]
+}

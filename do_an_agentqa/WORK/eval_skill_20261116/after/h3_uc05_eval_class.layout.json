@@ -1,0 +1,82 @@
+{
+  "type": "class",
+  "layout": "manual",
+  "direction": "TB",
+  "gap_layer": 65,
+  "gap_node": 55,
+  "classes": [
+    {
+      "id": "Healer",
+      "name": "Healer",
+      "attrs": [],
+      "ops": [
+        "+phucHoi(request: HealingRequest) : HealingResult"
+      ],
+      "at": [
+        393.482421875,
+        20.0
+      ]
+    },
+    {
+      "id": "IdentityPort",
+      "name": "IdentityPort",
+      "attrs": [],
+      "ops": [
+        "+resolve(descriptor: TargetDescriptor, context_key: String) : CandidateProof[]",
+        "+rank(candidates: CandidateProof[], descriptor: TargetDescriptor) : CandidateProof[]"
+      ],
+      "kind": "interface",
+      "at": [
+        208.61328125,
+        151.75
+      ]
+    },
+    {
+      "id": "Oracle",
+      "name": "Oracle",
+      "attrs": [],
+      "ops": [
+        "+kiemTra(trace: RunTrace, truth: OracleSpec) : OracleResult"
+      ],
+      "at": [
+        578.3515625,
+        283.5
+      ]
+    },
+    {
+      "id": "HealingRecord",
+      "name": "HealingRecord",
+      "attrs": [
+        "-id : UUID",
+        "-runId : UUID",
+        "-ketQua : HealingStatus"
+      ],
+      "ops": [
+        "+ganDuLieu(result: HealingResult) : None",
+        "+kiemTra() : ValidationResult"
+      ],
+      "at": [
+        578.3515625,
+        151.75
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "assoc",
+      "from": "Healer",
+      "to": "IdentityPort"
+    },
+    {
+      "type": "assoc",
+      "from": "Healer",
+      "to": "HealingRecord"
+    },
+    {
+      "type": "assoc",
+      "from": "HealingRecord",
+      "to": "Oracle"
+    }
+  ],
+  "options": {}
+}

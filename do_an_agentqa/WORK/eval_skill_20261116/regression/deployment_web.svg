@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="692" viewBox="-20.0 -20.0 371.8 692.0" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-20.0" width="371.8" height="692.0" fill="#FFFFFF"/>
+<rect x="75.00" y="12.00" width="169.75" height="138.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polygon points="75.00,12.00 87.00,0.00 256.75,0.00 244.75,12.00" fill="#7ACFF5" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="244.75,12.00 256.75,0.00 256.75,138.00 244.75,150.00" fill="#7ACFF5" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="159.88" y="23.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;device&gt;&gt;</text>
+<text x="159.88" y="36.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">May khach</text>
+<rect x="101.00" y="74.00" width="129.75" height="50.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="94.00" y="84.00" width="14.00" height="7.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="94.00" y="99.00" width="14.00" height="7.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="169.88" y="99.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Trinh duyet</text>
+<rect x="0.00" y="262.00" width="319.75" height="140.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polygon points="0.00,262.00 12.00,250.00 331.75,250.00 319.75,262.00" fill="#7ACFF5" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="319.75,262.00 331.75,250.00 331.75,390.00 319.75,402.00" fill="#7ACFF5" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="159.88" y="273.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;execution environment&gt;&gt;</text>
+<text x="159.88" y="286.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">May chu ung dung</text>
+<rect x="26.00" y="324.00" width="129.75" height="50.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="19.00" y="334.00" width="14.00" height="7.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="19.00" y="349.00" width="14.00" height="7.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="94.88" y="349.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Tomcat</text>
+<polygon points="205.75,324.00 294.75,324.00 305.75,335.00 305.75,376.00 205.75,376.00" fill="#7ACFF5" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="294.75,324.00 294.75,335.00 305.75,335.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="255.75" y="342.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;artifact&gt;&gt;</text>
+<text x="255.75" y="358.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">thuvien.war</text>
+<rect x="75.00" y="514.00" width="169.75" height="138.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polygon points="75.00,514.00 87.00,502.00 256.75,502.00 244.75,514.00" fill="#7ACFF5" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="244.75,514.00 256.75,502.00 256.75,640.00 244.75,652.00" fill="#7ACFF5" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="159.88" y="525.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;device&gt;&gt;</text>
+<text x="159.88" y="538.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">May chu CSDL</text>
+<rect x="101.00" y="576.00" width="129.75" height="50.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="94.00" y="586.00" width="14.00" height="7.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="94.00" y="601.00" width="14.00" height="7.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="169.88" y="601.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">MySQL</text>
+<polyline points="165.88,150.00 165.88,250.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="129.50" y="200.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;HTTP&gt;&gt;</text>
+<polyline points="165.88,402.00 165.88,502.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="129.50" y="452.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;JDBC&gt;&gt;</text>
+</svg>

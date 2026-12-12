@@ -1,0 +1,169 @@
+{
+ "type": "class",
+ "options": {
+  "suffix": "678"
+ },
+ "classes": [
+  {
+   "id": "gdtc",
+   "name": "GDTrangChu",
+   "at": [
+    110,
+    70
+   ],
+   "attrs": [
+    "-subTimTaiLieu"
+   ]
+  },
+  {
+   "id": "gdxbc",
+   "name": "GDXemBaoCao",
+   "at": [
+    330,
+    70
+   ],
+   "attrs": [
+    "-subTKBanDoc",
+    "-subTKNhaCungCap",
+    "-subTKTaiLieu"
+   ]
+  },
+  {
+   "id": "gdtk",
+   "name": "GDTKBanDoc",
+   "at": [
+    560,
+    70
+   ],
+   "attrs": [
+    "-inNgayBatDau",
+    "-inNgayKetThuc",
+    "-outsubDSTKBanDoc"
+   ]
+  },
+  {
+   "id": "tk",
+   "name": "TKBanDoc",
+   "at": [
+    470,
+    260
+   ],
+   "attrs": [
+    "-soLuongMuon : integer"
+   ],
+   "ops": [
+    "+getDSTKBanDoc()"
+   ]
+  },
+  {
+   "id": "bd",
+   "name": "BanDoc",
+   "at": [
+    390,
+    420
+   ],
+   "attrs": [
+    "-maBanDoc : integer"
+   ]
+  },
+  {
+   "id": "pm",
+   "name": "PhieuMuon",
+   "at": [
+    770,
+    420
+   ],
+   "attrs": [
+    "-maPhieuMuon : Date",
+    "-thoiGianMuon : Date",
+    "-thoiHanTra : Date"
+   ],
+   "ops": [
+    "+getDSPhieuMuon()",
+    "+getPhieuMuon()"
+   ]
+  },
+  {
+   "id": "tv",
+   "name": "ThanhVien",
+   "at": [
+    280,
+    600
+   ],
+   "attrs": [
+    "-ten : String",
+    "-tenDangNhap : String",
+    "-matKhau : String",
+    "-ngaySinh : Date",
+    "-sdt : String"
+   ]
+  },
+  {
+   "id": "nv",
+   "name": "NhanVien",
+   "at": [
+    530,
+    600
+   ],
+   "attrs": [
+    "-maNV : integer",
+    "-chucVu : String"
+   ]
+  },
+  {
+   "id": "nvtv",
+   "name": "NhanVienThuVien",
+   "at": [
+    770,
+    600
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "type": "assoc",
+   "from": "gdtc",
+   "to": "gdxbc"
+  },
+  {
+   "type": "assoc",
+   "from": "gdxbc",
+   "to": "gdtk"
+  },
+  {
+   "type": "assoc",
+   "from": "gdtk",
+   "to": "tk"
+  },
+  {
+   "type": "generalize",
+   "from": "tk",
+   "to": "bd"
+  },
+  {
+   "type": "aggregation",
+   "from": "pm",
+   "to": "bd"
+  },
+  {
+   "type": "aggregation",
+   "from": "pm",
+   "to": "nvtv"
+  },
+  {
+   "type": "generalize",
+   "from": "bd",
+   "to": "tv"
+  },
+  {
+   "type": "generalize",
+   "from": "nv",
+   "to": "tv"
+  },
+  {
+   "type": "generalize",
+   "from": "nvtv",
+   "to": "nv"
+  }
+ ]
+}

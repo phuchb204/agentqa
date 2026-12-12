@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="547" height="464" viewBox="11.8 4.5 546.2 463.5" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="11.8" y="4.5" width="546.2" height="463.5" fill="#FFFFFF"/>
+<ellipse cx="70.00" cy="32.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="70.00,39.50 70.00,61.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="56.00,45.00 84.00,45.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="70.00,61.00 59.00,81.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="70.00,61.00 81.00,81.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="70.00" y="94.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Người kiểm thử</text>
+<polyline points="70.00,102.00 70.00,448.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="205.00,30.00 205.00,60.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="205.00,45.00 219.00,45.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="234.00" cy="45.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="227.00" y="78.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">GDChayCa</text>
+<polyline points="220.00,92.00 220.00,448.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<ellipse cx="370.00" cy="45.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="367.00,25.00 373.00,30.00 367.00,35.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="370.00" y="78.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">RunDAO</text>
+<polyline points="370.00,92.00 370.00,448.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<ellipse cx="520.00" cy="45.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="502.00,60.00 538.00,60.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="520.00" y="78.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Run</text>
+<polyline points="520.00,92.00 520.00,448.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<rect x="64.00" y="110.00" width="12.00" height="338.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="214.00" y="108.00" width="12.00" height="290.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="364.00" y="162.00" width="12.00" height="182.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="514.00" y="216.00" width="12.00" height="74.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="76.00,118.00 202.00,118.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="214.00,118.00 202.00,123.00 202.00,113.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="145.00" y="108.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1: 1: submit</text>
+<polyline points="226.00,172.00 352.00,172.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="364.00,172.00 352.00,177.00 352.00,167.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="295.00" y="162.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">2: 2: submitRun()</text>
+<polyline points="376.00,226.00 502.00,226.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="514.00,226.00 502.00,231.00 502.00,221.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="445.00" y="216.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">3: 3: đóng gói</text>
+<polyline points="514.00,280.00 376.00,280.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="386.00,275.50 376.00,280.00 386.00,284.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="445.00" y="270.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">4: 4: trả về</text>
+<polyline points="364.00,334.00 226.00,334.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="236.00,329.50 226.00,334.00 236.00,338.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="295.00" y="324.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">5: 5: trả về</text>
+<polyline points="214.00,388.00 76.00,388.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="86.00,383.50 76.00,388.00 86.00,392.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="145.00" y="378.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">6: 6: hiển thị</text>
+</svg>

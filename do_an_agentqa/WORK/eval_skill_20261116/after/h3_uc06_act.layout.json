@@ -1,0 +1,144 @@
+{
+  "type": "activity",
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial",
+      "name": "Bắt đầu",
+      "at": [
+        140,
+        33.4
+      ]
+    },
+    {
+      "id": "a0",
+      "name": "GDMaTran.chay(manifest)",
+      "at": [
+        140,
+        98.0
+      ],
+      "size": [
+        245,
+        42
+      ]
+    },
+    {
+      "id": "a1",
+      "name": "Manifest.kiemTra()",
+      "at": [
+        140,
+        172.8
+      ],
+      "size": [
+        245,
+        42
+      ]
+    },
+    {
+      "id": "a2",
+      "name": "Scheduler.lapLich(manifest)",
+      "at": [
+        140,
+        298.6
+      ],
+      "size": [
+        245,
+        42
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "MatrixRun.chay(manifest)",
+      "at": [
+        140,
+        373.40000000000003
+      ],
+      "size": [
+        245,
+        42
+      ]
+    },
+    {
+      "id": "d",
+      "kind": "decision",
+      "name": "",
+      "at": [
+        140,
+        230.20000000000002
+      ],
+      "size": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": "x",
+      "name": "Thông báo lỗi; giữ dữ liệu cũ",
+      "at": [
+        420,
+        230.20000000000002
+      ],
+      "size": [
+        190,
+        42
+      ]
+    },
+    {
+      "id": "e",
+      "kind": "final",
+      "name": "Kết thúc",
+      "at": [
+        140,
+        448.20000000000005
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "s",
+      "to": "a0"
+    },
+    {
+      "from": "a0",
+      "to": "a1"
+    },
+    {
+      "from": "a1",
+      "to": "d"
+    },
+    {
+      "from": "d",
+      "to": "a2",
+      "guard": "hợp lệ"
+    },
+    {
+      "from": "d",
+      "to": "x",
+      "guard": "không hợp lệ"
+    },
+    {
+      "from": "x",
+      "to": "e",
+      "via": [
+        [
+          535,
+          230.20000000000002
+        ],
+        [
+          535,
+          448.20000000000005
+        ]
+      ]
+    },
+    {
+      "from": "a2",
+      "to": "a3"
+    },
+    {
+      "from": "a3",
+      "to": "e"
+    }
+  ],
+  "options": {},
+  "layout": "manual"
+}
