@@ -1,153 +1,244 @@
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link, Outlet, useNavigate, useParams } from "@tanstack/react-router";
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { Outlet, useNavigate, useParams, useRouterState } from "@tanstack/react-router";
+
 import { useApi } from "../../api/context";
 import { EmptyView, ErrorView, LoadingView } from "../../components/States";
-import { roleLabel } from "../permissions";
-import { useSession } from "../session-context";
 import { useTheme } from "../theme";
 import { useWorkspaceRole } from "../use-role";
+import { CommandPalette, type CommandItem } from "./CommandPalette";
+import { InspectorPanel } from "./InspectorPanel";
+import { Sidebar } from "./Sidebar";
+import { Titlebar } from "./Titlebar";
 
-function ThemeControls() {
-  const { theme, contrast, setTheme, setContrast } = useTheme();
-  return (
-    <div className="row" role="group" aria-label="Giao diện">
-      <button
-        type="button"
-        aria-pressed={theme === "light"}
-        onClick={() => setTheme("light")}
-        data-variant={theme === "light" ? "primary" : undefined}
-      >
-        Sáng
-      </button>
-      <button
-        type="button"
-        aria-pressed={theme === "dark"}
-        onClick={() => setTheme("dark")}
-        data-variant={theme === "dark" ? "primary" : undefined}
-      >
-        Tối
-      </button>
-      <label className="row" style={{ gap: 4 }}>
-        <input
-          type="checkbox"
-          checked={contrast === "high"}
-          onChange={(event) => setContrast(event.target.checked ? "high" : "normal")}
-        />
-        Tương phản cao
-      </label>
-    </div>
-  );
+function resolveSectionTitle(pathname: string): string {
+  if (pathname.includes("/overview")) {
+    return "Tổng quan";
+  }
+  if (pathname.includes("/requirements")) {
+    return "Yêu cầu";
+  }
+  if (pathname.includes("/cases")) {
+    return "Ca kiểm thử";
+  }
+  if (pathname.includes("/suites")) {
+    return "Bộ ca";
+  }
+  if (pathname.includes("/live/")) {
+    return "Chạy trực tiếp";
+  }
+  if (pathname.includes("/runs")) {
+    return "Lượt chạy";
+  }
+  if (pathname.includes("/compare")) {
+    return "So sánh";
+  }
+  if (pathname.includes("/experiments")) {
+    return "Thực nghiệm";
+  }
+  if (pathname.includes("/settings/providers")) {
+    return "Providers";
+  }
+  if (pathname.includes("/settings")) {
+    return "Cài đặt";
+  }
+  return "Chat";
 }
 
-function UserMenu({ role }: { role: string | undefined }) {
-  const { user, logout } = useSession();
-  return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger asChild>
-        <button type="button" aria-label="Menu người dùng">
-          {user.username} · {roleLabel(role as never)}
-        </button>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content className="panel" sideOffset={4}>
-          <DropdownMenu.Item className="muted" disabled>
-            Vai trò: {roleLabel(role as never)}
-          </DropdownMenu.Item>
-          <DropdownMenu.Item asChild>
-            <button type="button" onClick={() => void logout()}>
-              Đăng xuất
-            </button>
-          </DropdownMenu.Item>
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
-  );
+function isNarrowViewport(): boolean {
+  return typeof window !== "undefined" && window.innerWidth <= 900;
 }
-
-const NAV_ITEMS = [
-  { to: "/w/$workspaceId", label: "Tổng quan", exact: true },
-  { to: "/w/$workspaceId/requirements", label: "Yêu cầu", exact: false },
-  { to: "/w/$workspaceId/cases", label: "Ca kiểm thử", exact: false },
-  { to: "/w/$workspaceId/suites", label: "Bộ ca", exact: false },
-  { to: "/w/$workspaceId/runs", label: "Lượt chạy", exact: false },
-  { to: "/w/$workspaceId/compare", label: "So sánh", exact: false },
-  { to: "/w/$workspaceId/experiments", label: "Thực nghiệm", exact: false },
-] as const;
 
 export function Shell() {
   const api = useApi();
   const navigate = useNavigate();
+  const { theme, contrast, setTheme, setContrast } = useTheme();
   const params = useParams({ strict: false }) as { workspaceId?: string };
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const workspaceId = params.workspaceId;
+
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   const workspacesQuery = useQuery({
     queryKey: ["workspaces"],
     queryFn: () => api.listWorkspaces(),
   });
   const role = useWorkspaceRole(workspaceId);
-
   const workspaces = workspacesQuery.data ?? [];
+  const activeWorkspace = workspaces.find((item) => item.id === workspaceId);
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const commandItems = useMemo<CommandItem[]>(() => {
+    const items: CommandItem[] = [];
+    if (workspaceId) {
+      items.push(
+        {
+          id: "nav-chat",
+          label: "Mở Chat",
+          group: "Điều hướng",
+          keywords: "chat agent mới",
+          onSelect: () => void navigate({ to: "/w/$workspaceId", params: { workspaceId } }),
+        },
+        {
+          id: "nav-overview",
+          label: "Tổng quan workspace",
+          group: "Điều hướng",
+          keywords: "overview dashboard",
+          onSelect: () =>
+            void navigate({ to: "/w/$workspaceId/overview", params: { workspaceId } }),
+        },
+        {
+          id: "nav-requirements",
+          label: "Yêu cầu & nguồn tài liệu",
+          group: "Điều hướng",
+          keywords: "requirements sources",
+          onSelect: () =>
+            void navigate({ to: "/w/$workspaceId/requirements", params: { workspaceId } }),
+        },
+        {
+          id: "nav-cases",
+          label: "Ca kiểm thử",
+          group: "Điều hướng",
+          keywords: "cases editor",
+          onSelect: () => void navigate({ to: "/w/$workspaceId/cases", params: { workspaceId } }),
+        },
+        {
+          id: "nav-suites",
+          label: "Bộ ca & lịch chạy",
+          group: "Điều hướng",
+          keywords: "suites schedules",
+          onSelect: () => void navigate({ to: "/w/$workspaceId/suites", params: { workspaceId } }),
+        },
+        {
+          id: "nav-runs",
+          label: "Lượt chạy",
+          group: "Điều hướng",
+          keywords: "runs live",
+          onSelect: () => void navigate({ to: "/w/$workspaceId/runs", params: { workspaceId } }),
+        },
+        {
+          id: "nav-compare",
+          label: "So sánh lượt chạy",
+          group: "Điều hướng",
+          keywords: "compare diff",
+          onSelect: () =>
+            void navigate({
+              to: "/w/$workspaceId/compare",
+              params: { workspaceId },
+              search: { run_a: undefined, run_b: undefined },
+            }),
+        },
+        {
+          id: "nav-experiments",
+          label: "Thực nghiệm",
+          group: "Điều hướng",
+          keywords: "experiments research",
+          onSelect: () =>
+            void navigate({ to: "/w/$workspaceId/experiments", params: { workspaceId } }),
+        },
+        {
+          id: "nav-providers",
+          label: "Quản lý Providers & BYOK",
+          group: "Cài đặt",
+          keywords: "providers model api key byok",
+          onSelect: () =>
+            void navigate({
+              to: "/w/$workspaceId/settings/$section",
+              params: { workspaceId, section: "providers" },
+            }),
+        },
+        {
+          id: "nav-settings",
+          label: "Cài đặt workspace",
+          group: "Cài đặt",
+          keywords: "settings credentials workers",
+          onSelect: () =>
+            void navigate({
+              to: "/w/$workspaceId/settings/$section",
+              params: { workspaceId, section: "references" },
+            }),
+        },
+      );
+    }
+    items.push(
+      {
+        id: "action-theme",
+        label: theme === "dark" ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối",
+        group: "Giao diện",
+        keywords: "theme light dark",
+        onSelect: () => setTheme(theme === "dark" ? "light" : "dark"),
+      },
+      {
+        id: "action-contrast",
+        label: contrast === "high" ? "Tắt chế độ tương phản cao" : "Bật chế độ tương phản cao",
+        group: "Giao diện",
+        keywords: "contrast accessibility",
+        onSelect: () => setContrast(contrast === "high" ? "normal" : "high"),
+      },
+      {
+        id: "action-inspector",
+        label: inspectorOpen ? "Ẩn Right Inspector" : "Mở Right Inspector",
+        group: "Giao diện",
+        keywords: "inspector browser context evidence",
+        onSelect: () => setInspectorOpen((prev) => !prev),
+      },
+    );
+    return items;
+  }, [contrast, inspectorOpen, navigate, setContrast, setTheme, theme, workspaceId]);
+
+  function handleToggleSidebar() {
+    if (isNarrowViewport()) {
+      setMobileDrawerOpen((prev) => !prev);
+      return;
+    }
+    setSidebarCollapsed((prev) => !prev);
+  }
 
   return (
-    <div className="app-shell">
+    <div
+      className="v2-shell"
+      data-sidebar-collapsed={sidebarCollapsed ? "true" : "false"}
+      data-mobile-drawer={mobileDrawerOpen ? "true" : "false"}
+      data-inspector-open={inspectorOpen ? "true" : "false"}
+    >
       <a className="skip-link" href="#main">
         Bỏ qua điều hướng
       </a>
-      <header className="app-shell__header">
-        <span className="app-shell__brand">AgentQA</span>
-        {workspaces.length > 0 ? (
-          <label className="row">
-            <span className="muted">Workspace</span>
-            <select
-              aria-label="Chọn workspace"
-              value={workspaceId ?? ""}
-              onChange={(event) => {
-                const next = event.target.value;
-                if (next) {
-                  void navigate({ to: "/w/$workspaceId", params: { workspaceId: next } });
-                }
-              }}
-            >
-              {workspaceId ? null : <option value="">—</option>}
-              {workspaces.map((workspace) => (
-                <option key={workspace.id} value={workspace.id}>
-                  {workspace.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-        <div className="app-shell__spacer" />
-        <ThemeControls />
-        <UserMenu role={role} />
-      </header>
-      {workspaceId ? (
-        <nav className="app-shell__nav" aria-label="Điều hướng chính">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              params={{ workspaceId }}
-              activeOptions={{ exact: item.exact }}
-              activeProps={{ "data-status": "active" }}
-            >
-              {item.label}
-            </Link>
-          ))}
-          <Link
-            to="/w/$workspaceId/settings/$section"
-            params={{ workspaceId, section: "references" }}
-            activeOptions={{ exact: false }}
-            activeProps={{ "data-status": "active" }}
-          >
-            Cài đặt
-          </Link>
-        </nav>
-      ) : (
-        <nav className="app-shell__nav" aria-label="Điều hướng chính" />
-      )}
-      <main id="main" className="app-shell__main">
+      <Titlebar
+        workspaceName={activeWorkspace?.name}
+        sectionTitle={resolveSectionTitle(pathname)}
+        sidebarCollapsed={sidebarCollapsed}
+        inspectorOpen={inspectorOpen}
+        onToggleSidebar={handleToggleSidebar}
+        onOpenCommandPalette={() => setPaletteOpen(true)}
+        onToggleInspector={() => setInspectorOpen((prev) => !prev)}
+      />
+      <div
+        className="v2-sidebar-backdrop"
+        aria-hidden="true"
+        onClick={() => setMobileDrawerOpen(false)}
+      />
+      <Sidebar
+        workspaceId={workspaceId}
+        workspaces={workspaces}
+        role={role}
+        collapsed={sidebarCollapsed}
+        onNavigateItem={() => setMobileDrawerOpen(false)}
+      />
+      <main id="main" className="v2-main">
         {workspacesQuery.isLoading ? <LoadingView label="Đang tải workspace" /> : null}
         {workspacesQuery.isError ? (
           <ErrorView
@@ -163,6 +254,8 @@ export function Shell() {
         ) : null}
         <Outlet />
       </main>
+      <InspectorPanel open={inspectorOpen} onClose={() => setInspectorOpen(false)} />
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={commandItems} />
     </div>
   );
 }

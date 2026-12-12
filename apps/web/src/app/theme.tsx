@@ -25,7 +25,7 @@ function readStored(key: string, fallback: string): string {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>(
-    () => readStored(THEME_KEY, "light") as ThemeMode,
+    () => readStored(THEME_KEY, "dark") as ThemeMode,
   );
   const [contrast, setContrastState] = useState<ContrastMode>(
     () => readStored(CONTRAST_KEY, "normal") as ContrastMode,
