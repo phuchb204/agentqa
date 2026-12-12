@@ -39,9 +39,10 @@ class UsageLedgerService:
         session: AsyncSession,
         *,
         workspace_id: UUID,
-        route: ProviderRoute,
+        route: ProviderRoute | str | None,
         purpose: MessagePurpose,
         requested_model: str,
+        provider_id: str | None = None,
         run_id: UUID | None = None,
         execution_id: UUID | None = None,
         group_id: UUID | None = None,
@@ -49,6 +50,11 @@ class UsageLedgerService:
         payload_month=None,
     ) -> UUID:
         call_id = uuid4()
+        route_value = (
+            route.value
+            if isinstance(route, ProviderRoute)
+            else (route.strip() if isinstance(route, str) and route.strip() else (provider_id or "byok"))
+        )
         await session.execute(
             sa.insert(tables.model_calls).values(
                 id=call_id,
@@ -59,7 +65,7 @@ class UsageLedgerService:
                 attempt=attempt,
                 purpose=purpose.value,
                 requested_model=requested_model,
-                route=route.value,
+                route=route_value,
                 record_state="started",
                 payload_month=payload_month or _current_month(),
             )

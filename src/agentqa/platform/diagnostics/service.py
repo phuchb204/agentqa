@@ -24,6 +24,7 @@ from agentqa.contracts.models import (
 from agentqa.contracts.ports import GenerativeModelPort
 from agentqa.models.wire import ModelTransportError
 from agentqa.platform.identity.models import IdentityError
+from agentqa.platform.providers.resolver import ProviderResolver
 from agentqa.platform.runs.read_models import RunReadModel
 from agentqa.platform.storage import tables
 from agentqa.platform.storage.database import create_session_factory
@@ -68,11 +69,13 @@ class DiagnosticService:
         *,
         model: GenerativeModelPort | None = None,
         usage: UsageLedgerService | None = None,
+        provider_resolver: ProviderResolver | None = None,
     ) -> None:
         self._engine = engine
         self._factory = create_session_factory(engine)
         self._model = model
         self._usage = usage or UsageLedgerService()
+        self._provider_resolver = provider_resolver
 
     async def create(self, *, workspace_id: UUID, principal_id: UUID, actor: str, run_id: UUID) -> DiagnosticView:
         detail = await RunReadModel(self._engine).run_detail(
@@ -87,15 +90,30 @@ class DiagnosticService:
         confidence: Decimal | None = None
         call_id: UUID | None = None
         state = "completed"
-        if self._model is not None:
+        active_model = self._model
+        provider_id: str | None = getattr(active_model, "provider_id", None)
+        requested_model = str(getattr(active_model, "_model", "") or "unknown")
+        if active_model is None and self._provider_resolver is not None:
+            try:
+                resolved = await self._provider_resolver.resolve_llm(
+                    workspace_id=workspace_id,
+                    principal_id=principal_id,
+                )
+                active_model = resolved.model
+                provider_id = resolved.provider_id
+                requested_model = resolved.model_id
+            except IdentityError:
+                active_model = None
+        if active_model is not None:
             async with self._factory() as session, session.begin():
                 await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
                 call_id = await self._usage.start_call(
                     session,
                     workspace_id=workspace_id,
-                    route=getattr(self._model, "route", ProviderRoute.OPENCODE_GO),
+                    route=getattr(active_model, "route", None),
                     purpose=MessagePurpose.DIAGNOSTIC,
-                    requested_model=str(getattr(self._model, "_model", "") or "unknown"),
+                    requested_model=requested_model,
+                    provider_id=provider_id or ProviderRoute.OPENCODE_GO.value,
                 )
             request = GenerationRequest(
                 purpose=MessagePurpose.DIAGNOSTIC,
@@ -120,7 +138,7 @@ class DiagnosticService:
                 ],
             )
             try:
-                result = await self._model.generate(request)
+                result = await active_model.generate(request)
                 structured = result.structured or {}
                 explanation = str(structured.get("explanation") or result.raw_text or "")
                 raw_confidence = structured.get("confidence")

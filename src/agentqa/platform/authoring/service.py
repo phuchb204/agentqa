@@ -180,6 +180,8 @@ class AuthoringService:
         model_requested: str | None = None,
     ) -> JobView:
         active_model = self._model
+        provider_id: str | None = getattr(active_model, "provider_id", None)
+        resolved_model_id = model_requested or str(getattr(active_model, "_model", "") or "")
         if active_model is None and self._provider_resolver is not None:
             resolved = await self._provider_resolver.resolve_llm(
                 workspace_id=workspace_id,
@@ -187,6 +189,8 @@ class AuthoringService:
                 model_id=model_requested,
             )
             active_model = resolved.model
+            provider_id = resolved.provider_id
+            resolved_model_id = resolved.model_id
         if active_model is None:
             raise IdentityError(ErrorCode.CAPABILITY_UNAVAILABLE, "Model authoring chưa được cấu hình")
         pins = await self._load_sources(workspace_id=workspace_id, principal_id=principal_id, sources=sources)
@@ -244,7 +248,12 @@ class AuthoringService:
             requirement_keys=requirement_keys,
             pins=pins,
         )
-        call_id = await self._start_call(workspace_id=workspace_id, model_requested=model_requested or "")
+        call_id = await self._start_call(
+            workspace_id=workspace_id,
+            model_requested=resolved_model_id,
+            active_model=active_model,
+            provider_id=provider_id,
+        )
         try:
             result = await active_model.generate(request)
         except Exception as error:
@@ -583,15 +592,24 @@ class AuthoringService:
             ],
         )
 
-    async def _start_call(self, *, workspace_id: UUID, model_requested: str) -> UUID:
+    async def _start_call(
+        self,
+        *,
+        workspace_id: UUID,
+        model_requested: str,
+        active_model: GenerativeModelPort | None = None,
+        provider_id: str | None = None,
+    ) -> UUID:
+        model = active_model or self._model
         async with self._factory() as session, session.begin():
             await set_scope(session, principal_id=uuid4(), workspace_id=workspace_id)
             return await self._usage.start_call(
                 session,
                 workspace_id=workspace_id,
-                route=getattr(self._model, "route", ProviderRoute.OPENCODE_GO),
+                route=getattr(model, "route", None),
                 purpose=MessagePurpose.AUTHORING,
-                requested_model=model_requested or str(getattr(self._model, "_model", "") or "unknown"),
+                requested_model=model_requested or str(getattr(model, "_model", "") or "unknown"),
+                provider_id=provider_id or getattr(model, "provider_id", None) or ProviderRoute.OPENCODE_GO.value,
             )
 
     async def _settle_call(
