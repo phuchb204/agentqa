@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import difflib
 import json
+import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -14,14 +15,19 @@ from agentqa.contracts.agent_runtime import ToolRiskLevel, ToolSource
 from agentqa.contracts.chat import ChatMessagePart
 from agentqa.contracts.compiler import compile_case_document
 from agentqa.contracts.errors import ErrorCode
+from agentqa.contracts.models import ChoiceAnswer, ChoiceQuestion, DecisionRequest, DecisionResult, ToolSchema
+from agentqa.contracts.ports import CallLedgerPort
 from agentqa.contracts.runs import ControlAction
+from agentqa.contracts.values import JsonValue
 from agentqa.platform.artifacts.service import ArtifactService
+from agentqa.platform.cache.service import CacheState, DecisionCacheService, parts_from_decision
 from agentqa.platform.chat.mcp import McpClientService
 from agentqa.platform.chat.output_spill import ToolOutputSpiller
 from agentqa.platform.chat.repository import AgentRuntimeRepository
 from agentqa.platform.chat.skills import merge_workspace_skills
 from agentqa.platform.comparison.service import ComparisonService
 from agentqa.platform.identity.models import IdentityError
+from agentqa.platform.providers.resolver import ProviderResolver
 from agentqa.platform.revisions.service import RevisionService, validate_content
 from agentqa.platform.runs.read_models import RunReadModel
 from agentqa.platform.runs.service import DraftSubmitRequest, RunService, SubmitRequest
@@ -36,6 +42,7 @@ class ToolDefinition:
     description: str
     risk_level: ToolRiskLevel
     source: ToolSource = ToolSource.BUILTIN
+    parameters: dict[str, JsonValue] = field(default_factory=lambda: {"type": "object", "properties": {}})
 
 
 BUILTIN_TOOLS: tuple[ToolDefinition, ...] = (
@@ -43,42 +50,292 @@ BUILTIN_TOOLS: tuple[ToolDefinition, ...] = (
         "list_workspace_resources",
         "Liệt kê ca kiểm thử, yêu cầu, bộ ca và lượt chạy trong workspace.",
         ToolRiskLevel.READ,
+        parameters={"type": "object", "properties": {}},
     ),
-    ToolDefinition("get_requirement", "Đọc chi tiết một yêu cầu theo ID hoặc logical key.", ToolRiskLevel.READ),
-    ToolDefinition("get_case", "Đọc chi tiết ca kiểm thử và bản nháp hiện tại.", ToolRiskLevel.READ),
-    ToolDefinition("get_suite", "Đọc chi tiết bộ ca kiểm thử.", ToolRiskLevel.READ),
     ToolDefinition(
-        "get_run_report", "Đọc trạng thái và verdict độc lập từ Verify của một lượt chạy.", ToolRiskLevel.READ
+        "get_requirement",
+        "Đọc chi tiết một yêu cầu theo ID hoặc logical key.",
+        ToolRiskLevel.READ,
+        parameters={
+            "type": "object",
+            "properties": {"requirement_id": {"type": "string", "description": "UUID hoặc logical_key của yêu cầu"}},
+            "required": ["requirement_id"],
+        },
     ),
-    ToolDefinition("compare_runs", "So sánh 2 lượt chạy để tìm regression.", ToolRiskLevel.READ),
     ToolDefinition(
-        "get_healing_candidates", "Liệt kê các ứng viên self-healing trong workspace hoặc run.", ToolRiskLevel.READ
+        "get_case",
+        "Đọc chi tiết ca kiểm thử và bản nháp hiện tại.",
+        ToolRiskLevel.READ,
+        parameters={
+            "type": "object",
+            "properties": {"case_id": {"type": "string", "description": "UUID hoặc logical_key của ca kiểm thử"}},
+            "required": ["case_id"],
+        },
     ),
-    ToolDefinition("read_artifact_excerpt", "Đọc đoạn trích từ một artifact theo offset/limit.", ToolRiskLevel.READ),
-    ToolDefinition("load_skill", "Nạp nội dung chi tiết của một QA Skill theo slug.", ToolRiskLevel.READ),
+    ToolDefinition(
+        "get_suite",
+        "Đọc chi tiết bộ ca kiểm thử.",
+        ToolRiskLevel.READ,
+        parameters={
+            "type": "object",
+            "properties": {"suite_id": {"type": "string", "description": "UUID hoặc logical_key của bộ ca"}},
+            "required": ["suite_id"],
+        },
+    ),
+    ToolDefinition(
+        "get_run_report",
+        "Đọc trạng thái và verdict độc lập từ Verify của một lượt chạy.",
+        ToolRiskLevel.READ,
+        parameters={
+            "type": "object",
+            "properties": {"run_id": {"type": "string", "description": "UUID của lượt chạy"}},
+            "required": ["run_id"],
+        },
+    ),
+    ToolDefinition(
+        "compare_runs",
+        "So sánh 2 lượt chạy để tìm regression.",
+        ToolRiskLevel.READ,
+        parameters={
+            "type": "object",
+            "properties": {
+                "baseline_run_id": {"type": "string"},
+                "candidate_run_id": {"type": "string"},
+            },
+            "required": ["baseline_run_id", "candidate_run_id"],
+        },
+    ),
+    ToolDefinition(
+        "get_healing_candidates",
+        "Liệt kê các ứng viên self-healing trong workspace hoặc run.",
+        ToolRiskLevel.READ,
+        parameters={"type": "object", "properties": {"run_id": {"type": "string"}}},
+    ),
+    ToolDefinition(
+        "read_artifact_excerpt",
+        "Đọc đoạn trích từ một artifact theo offset/limit.",
+        ToolRiskLevel.READ,
+        parameters={
+            "type": "object",
+            "properties": {
+                "artifact_id": {"type": "string"},
+                "offset": {"type": "integer"},
+                "limit": {"type": "integer"},
+            },
+            "required": ["artifact_id"],
+        },
+    ),
+    ToolDefinition(
+        "load_skill",
+        "Nạp nội dung chi tiết của một QA Skill theo slug.",
+        ToolRiskLevel.READ,
+        parameters={
+            "type": "object",
+            "properties": {"slug": {"type": "string", "description": "Slug của QA Skill"}},
+            "required": ["slug"],
+        },
+    ),
     ToolDefinition(
         "propose_case_create",
         "Kiểm tra bằng Case Compiler và tạo diff proposal để tạo ca kiểm thử mới.",
         ToolRiskLevel.WRITE,
+        parameters={
+            "type": "object",
+            "properties": {
+                "logical_key": {"type": "string"},
+                "content": {"type": "object"},
+            },
+            "required": ["logical_key", "content"],
+        },
     ),
     ToolDefinition(
         "propose_case_patch",
         "Kiểm tra bằng Case Compiler và tạo diff proposal cập nhật ca kiểm thử.",
         ToolRiskLevel.WRITE,
-    ),
-    ToolDefinition("propose_suite_update", "Tạo diff proposal cập nhật bộ ca kiểm thử.", ToolRiskLevel.WRITE),
-    ToolDefinition(
-        "propose_promote_case", "Kiểm tra source anchor và đề xuất promote bản nháp ca kiểm thử.", ToolRiskLevel.WRITE
-    ),
-    ToolDefinition("start_case_run", "Khởi chạy kiểm thử một ca qua RunCoordinator + Verify.", ToolRiskLevel.EXECUTE),
-    ToolDefinition(
-        "start_suite_run", "Khởi chạy kiểm thử một bộ ca qua RunCoordinator + Verify.", ToolRiskLevel.EXECUTE
-    ),
-    ToolDefinition(
-        "start_adhoc_qa_run", "Biên dịch ca tạm và khởi chạy qua RunCoordinator + Verify.", ToolRiskLevel.EXECUTE
+        parameters={
+            "type": "object",
+            "properties": {
+                "case_id": {"type": "string"},
+                "content": {"type": "object"},
+                "expected_edit_version": {"type": "integer"},
+            },
+            "required": ["case_id", "content"],
+        },
     ),
     ToolDefinition(
-        "cancel_active_run", "Gửi lệnh huỷ an toàn cho một lượt chạy đang hoạt động.", ToolRiskLevel.EXECUTE
+        "propose_suite_update",
+        "Tạo diff proposal cập nhật bộ ca kiểm thử.",
+        ToolRiskLevel.WRITE,
+        parameters={
+            "type": "object",
+            "properties": {
+                "suite_id": {"type": "string"},
+                "content": {"type": "object"},
+            },
+            "required": ["suite_id", "content"],
+        },
+    ),
+    ToolDefinition(
+        "propose_promote_case",
+        "Kiểm tra source anchor và đề xuất promote bản nháp ca kiểm thử.",
+        ToolRiskLevel.WRITE,
+        parameters={
+            "type": "object",
+            "properties": {"case_id": {"type": "string"}},
+            "required": ["case_id"],
+        },
+    ),
+    ToolDefinition(
+        "start_case_run",
+        "Khởi chạy kiểm thử một ca qua RunCoordinator + Verify (policy: jev_cascade, replay_healing, replay, llm).",
+        ToolRiskLevel.EXECUTE,
+        parameters={
+            "type": "object",
+            "properties": {
+                "case_id": {"type": "string", "description": "UUID hoặc logical_key của ca kiểm thử"},
+                "case_revision_id": {"type": "string", "description": "UUID revision cụ thể (tuỳ chọn)"},
+                "environment_revision_id": {"type": "string"},
+                "policy": {
+                    "type": "string",
+                    "enum": ["jev_cascade", "replay_healing", "replay", "llm"],
+                    "description": "Chính sách thực thi (mặc định jev_cascade nếu workspace có model hoặc replay)",
+                },
+            },
+        },
+    ),
+    ToolDefinition(
+        "start_suite_run",
+        "Khởi chạy kiểm thử một bộ ca qua RunCoordinator + Verify (policy: jev_cascade, replay_healing, replay, llm).",
+        ToolRiskLevel.EXECUTE,
+        parameters={
+            "type": "object",
+            "properties": {
+                "suite_id": {"type": "string", "description": "UUID hoặc logical_key của bộ ca"},
+                "suite_revision_id": {"type": "string", "description": "UUID revision cụ thể (tuỳ chọn)"},
+                "environment_revision_id": {"type": "string"},
+                "policy": {
+                    "type": "string",
+                    "enum": ["jev_cascade", "replay_healing", "replay", "llm"],
+                },
+            },
+        },
+    ),
+    ToolDefinition(
+        "start_adhoc_qa_run",
+        "Biên dịch ca tạm và khởi chạy qua RunCoordinator + Verify.",
+        ToolRiskLevel.EXECUTE,
+        parameters={
+            "type": "object",
+            "properties": {
+                "content": {"type": "object"},
+                "environment_revision_id": {"type": "string"},
+                "policy": {
+                    "type": "string",
+                    "enum": ["jev_cascade", "replay_healing", "replay", "llm"],
+                },
+            },
+            "required": ["content"],
+        },
+    ),
+    ToolDefinition(
+        "cancel_active_run",
+        "Gửi lệnh huỷ an toàn cho một lượt chạy đang hoạt động.",
+        ToolRiskLevel.EXECUTE,
+        parameters={
+            "type": "object",
+            "properties": {
+                "run_id": {"type": "string"},
+                "reason": {"type": "string"},
+            },
+            "required": ["run_id"],
+        },
+    ),
+    ToolDefinition(
+        "browser_inspect_page",
+        "Đọc URL, tiêu đề và danh sách phần tử tương tác đang hiển thị trên trình duyệt nhúng.",
+        ToolRiskLevel.READ,
+        parameters={"type": "object", "properties": {}},
+    ),
+    ToolDefinition(
+        "browser_decide_action",
+        (
+            "Dùng model Decision/Classifier của workspace (ví dụ gemini-decision-1 hoặc Jev) "
+            "để chọn nhanh phần tử tương tác khớp mục tiêu trên trang trình duyệt nhúng. "
+            "Nếu classifier trả none hoặc need_more_context thì fallback về LLM phân tích."
+        ),
+        ToolRiskLevel.READ,
+        parameters={
+            "type": "object",
+            "properties": {
+                "goal": {
+                    "type": "string",
+                    "description": "Mục tiêu hành động cần chọn phần tử trên trang hiện tại",
+                },
+                "max_candidates": {
+                    "type": "integer",
+                    "description": "Số ứng viên phần tử tối đa gửi sang classifier (mặc định 24, tối đa 40)",
+                },
+            },
+            "required": ["goal"],
+        },
+    ),
+    ToolDefinition(
+        "browser_navigate",
+        "Điều hướng trình duyệt nhúng tới một URL hoặc từ khóa tìm kiếm (hiển thị realtime trên Live Browser).",
+        ToolRiskLevel.EXECUTE,
+        parameters={
+            "type": "object",
+            "properties": {"url": {"type": "string", "description": "URL đích hoặc từ khóa tìm kiếm"}},
+            "required": ["url"],
+        },
+    ),
+    ToolDefinition(
+        "browser_click",
+        "Di chuyển chuột và nhấn vào phần tử trên trình duyệt nhúng theo selector, text, role, test_id hoặc tọa độ.",
+        ToolRiskLevel.EXECUTE,
+        parameters={
+            "type": "object",
+            "properties": {
+                "selector": {"type": "string"},
+                "text": {"type": "string"},
+                "role": {"type": "string"},
+                "name": {"type": "string"},
+                "test_id": {"type": "string"},
+                "x": {"type": "number"},
+                "y": {"type": "number"},
+            },
+        },
+    ),
+    ToolDefinition(
+        "browser_type",
+        "Di chuyển chuột, nhấn và nhập văn bản vào ô nhập liệu trên trình duyệt nhúng.",
+        ToolRiskLevel.EXECUTE,
+        parameters={
+            "type": "object",
+            "properties": {
+                "value": {"type": "string", "description": "Nội dung cần nhập"},
+                "selector": {"type": "string"},
+                "target_text": {"type": "string"},
+                "role": {"type": "string"},
+                "name": {"type": "string"},
+                "test_id": {"type": "string"},
+                "clear": {"type": "boolean"},
+                "submit": {"type": "boolean"},
+            },
+            "required": ["value"],
+        },
+    ),
+    ToolDefinition(
+        "browser_scroll",
+        "Cuộn trang trên trình duyệt nhúng theo delta_x và delta_y.",
+        ToolRiskLevel.EXECUTE,
+        parameters={
+            "type": "object",
+            "properties": {
+                "delta_x": {"type": "number"},
+                "delta_y": {"type": "number"},
+            },
+        },
     ),
 )
 
@@ -116,6 +373,10 @@ class ChatToolRuntime:
         spiller: ToolOutputSpiller,
         mcp: McpClientService,
         adhoc_verify_hook: AdhocVerifyHook | None = None,
+        browser_engine: Any | None = None,
+        provider_resolver: ProviderResolver | None = None,
+        ledger: CallLedgerPort | None = None,
+        cache: DecisionCacheService | None = None,
     ) -> None:
         self._engine = engine
         self._factory = create_session_factory(engine)
@@ -127,6 +388,10 @@ class ChatToolRuntime:
         self._spiller = spiller
         self._mcp = mcp
         self._adhoc_verify_hook = adhoc_verify_hook
+        self._browser_engine = browser_engine
+        self._provider_resolver = provider_resolver
+        self._ledger = ledger
+        self._cache = cache
         self._read_model = RunReadModel(engine)
 
     def resolve_tool_meta(self, tool_name: str) -> tuple[ToolRiskLevel, ToolSource]:
@@ -137,6 +402,34 @@ class ChatToolRuntime:
             return ToolRiskLevel.EXTERNAL, ToolSource.MCP
         raise IdentityError(ErrorCode.NOT_FOUND, f"Công cụ '{tool_name}' không tồn tại")
 
+    async def list_tool_schemas(self, *, workspace_id: UUID, principal_id: UUID) -> list[ToolSchema]:
+        schemas = [
+            ToolSchema(
+                name=tool.name,
+                description=tool.description,
+                parameters=dict(tool.parameters),
+            )
+            for tool in BUILTIN_TOOLS
+        ]
+        try:
+            servers = await self._repo.list_mcp_servers(workspace_id=workspace_id, principal_id=principal_id)
+        except Exception:
+            servers = []
+        for server in servers:
+            if not server.enabled:
+                continue
+            for discovered in server.discovered_tools:
+                schemas.append(
+                    ToolSchema(
+                        name=f"mcp.{server.name}.{discovered.name}",
+                        description=discovered.description or f"MCP tool {discovered.name}",
+                        parameters=dict(discovered.input_schema)
+                        if isinstance(discovered.input_schema, dict)
+                        else {"type": "object", "properties": {}},
+                    )
+                )
+        return schemas
+
     async def execute(
         self,
         *,
@@ -145,6 +438,8 @@ class ChatToolRuntime:
         actor: str,
         tool_name: str,
         arguments: dict[str, Any],
+        decision_connection_id: UUID | None = None,
+        decision_model_id: str | None = None,
     ) -> ToolExecutionOutcome:
         risk_level, tool_source = self.resolve_tool_meta(tool_name)
         extra_parts: list[ChatMessagePart] = []
@@ -164,6 +459,8 @@ class ChatToolRuntime:
                 actor=actor,
                 tool_name=tool_name,
                 arguments=arguments,
+                decision_connection_id=decision_connection_id,
+                decision_model_id=decision_model_id,
             )
 
         spill = await self._spiller.process(
@@ -288,6 +585,76 @@ class ChatToolRuntime:
 
         raise IdentityError(ErrorCode.INPUT_INVALID, f"Loại proposal '{kind}' không được hỗ trợ")
 
+    async def _resolve_entity_id(
+        self,
+        *,
+        workspace_id: UUID,
+        principal_id: UUID,
+        kind: str,
+        raw_value: Any,
+        field_name: str,
+    ) -> UUID:
+        text = str(raw_value or "").strip()
+        if not text:
+            raise IdentityError(ErrorCode.INPUT_INVALID, f"Thiếu tham số '{field_name}'")
+        try:
+            return UUID(text)
+        except ValueError:
+            pass
+        entities = await self._revisions.list_entities(
+            workspace_id=workspace_id,
+            principal_id=principal_id,
+            kind=kind,
+            limit=200,
+        )
+        for item in entities:
+            if item.logical_key == text:
+                return item.id
+        raise IdentityError(ErrorCode.NOT_FOUND, f"Không tìm thấy {kind} '{text}'")
+
+    def _require_uuid(self, raw_value: Any, field_name: str) -> UUID:
+        text = str(raw_value or "").strip()
+        if not text:
+            raise IdentityError(ErrorCode.INPUT_INVALID, f"Thiếu tham số '{field_name}'")
+        try:
+            return UUID(text)
+        except ValueError as exc:
+            raise IdentityError(ErrorCode.INPUT_INVALID, f"Tham số '{field_name}' phải là UUID hợp lệ") from exc
+
+    async def _resolve_revision_id(
+        self,
+        *,
+        workspace_id: UUID,
+        principal_id: UUID,
+        kind: str,
+        revision_raw: Any,
+        entity_raw: Any,
+        field_name: str,
+    ) -> UUID:
+        if revision_raw is not None and str(revision_raw).strip():
+            return self._require_uuid(revision_raw, f"{kind}_revision_id")
+        entity_id = await self._resolve_entity_id(
+            workspace_id=workspace_id,
+            principal_id=principal_id,
+            kind=kind,
+            raw_value=entity_raw,
+            field_name=field_name,
+        )
+        revs = await self._revisions.list_revisions(
+            workspace_id=workspace_id,
+            principal_id=principal_id,
+            kind=kind,
+            entity_id=entity_id,
+        )
+        ready = [rev for rev in revs if getattr(rev, "lifecycle", "") == "ready"]
+        chosen = ready[-1] if ready else (revs[-1] if revs else None)
+        if chosen is None:
+            raise IdentityError(
+                ErrorCode.NOT_FOUND,
+                f"{kind} '{entity_raw}' chưa có revision sẵn sàng để khởi chạy",
+            )
+        return chosen.id
+
     async def _execute_builtin(
         self,
         *,
@@ -296,6 +663,8 @@ class ChatToolRuntime:
         actor: str,
         tool_name: str,
         arguments: dict[str, Any],
+        decision_connection_id: UUID | None = None,
+        decision_model_id: str | None = None,
     ) -> tuple[dict[str, Any], list[ChatMessagePart], str | None]:
         if tool_name == "list_workspace_resources":
             cases = await self._revisions.list_entities(
@@ -329,7 +698,13 @@ class ChatToolRuntime:
             )
 
         if tool_name == "get_requirement":
-            req_id = UUID(str(arguments["requirement_id"]))
+            req_id = await self._resolve_entity_id(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                kind="requirement",
+                raw_value=arguments.get("requirement_id") or arguments.get("logical_key") or arguments.get("id"),
+                field_name="requirement_id",
+            )
             revs = await self._revisions.list_revisions(
                 workspace_id=workspace_id, principal_id=principal_id, kind="requirement", entity_id=req_id
             )
@@ -345,7 +720,13 @@ class ChatToolRuntime:
             )
 
         if tool_name == "get_case":
-            case_id = UUID(str(arguments["case_id"]))
+            case_id = await self._resolve_entity_id(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                kind="case",
+                raw_value=arguments.get("case_id") or arguments.get("logical_key") or arguments.get("id"),
+                field_name="case_id",
+            )
             draft = await self._revisions.get_draft(
                 workspace_id=workspace_id, principal_id=principal_id, case_id=case_id
             )
@@ -367,7 +748,13 @@ class ChatToolRuntime:
             )
 
         if tool_name == "get_suite":
-            suite_id = UUID(str(arguments["suite_id"]))
+            suite_id = await self._resolve_entity_id(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                kind="suite",
+                raw_value=arguments.get("suite_id") or arguments.get("logical_key") or arguments.get("id"),
+                field_name="suite_id",
+            )
             revs = await self._revisions.list_revisions(
                 workspace_id=workspace_id, principal_id=principal_id, kind="suite", entity_id=suite_id
             )
@@ -383,7 +770,7 @@ class ChatToolRuntime:
             )
 
         if tool_name == "get_run_report":
-            run_id = UUID(str(arguments["run_id"]))
+            run_id = self._require_uuid(arguments.get("run_id"), "run_id")
             state = await self._read_model.run_state(
                 workspace_id=workspace_id, principal_id=principal_id, run_id=run_id
             )
@@ -421,35 +808,42 @@ class ChatToolRuntime:
             return result, parts, None
 
         if tool_name == "compare_runs":
-            baseline_id = UUID(str(arguments["baseline_run_id"]))
-            candidate_id = UUID(str(arguments["candidate_run_id"]))
+            baseline_id = self._require_uuid(
+                arguments.get("baseline_run_id") or arguments.get("run_a"), "baseline_run_id"
+            )
+            candidate_id = self._require_uuid(
+                arguments.get("candidate_run_id") or arguments.get("run_b"), "candidate_run_id"
+            )
             report = await self._comparison.compare(
                 workspace_id=workspace_id,
                 principal_id=principal_id,
-                baseline_run_id=baseline_id,
-                candidate_run_id=candidate_id,
+                run_a=baseline_id,
+                run_b=candidate_id,
             )
             return {"comparison": report}, [], None
 
         if tool_name == "get_healing_candidates":
             run_id_raw = arguments.get("run_id")
+            run_id_filter = self._require_uuid(run_id_raw, "run_id") if run_id_raw else None
             async with self._factory() as session, session.begin():
                 await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
                 stmt = (
                     sa.select(
                         tables.healing_records.c.id,
                         tables.healing_records.c.run_id,
-                        tables.healing_records.c.status,
+                        tables.healing_records.c.execution_id,
+                        tables.healing_records.c.decision,
                         tables.healing_records.c.original_target,
-                        tables.healing_records.c.healed_target,
-                        tables.healing_records.c.reason,
+                        tables.healing_records.c.actual_target,
+                        tables.healing_records.c.refusal_reason,
+                        tables.healing_records.c.recorded_at,
                     )
                     .where(tables.healing_records.c.workspace_id == workspace_id)
-                    .order_by(tables.healing_records.c.created_at.desc())
+                    .order_by(tables.healing_records.c.recorded_at.desc())
                     .limit(30)
                 )
-                if run_id_raw:
-                    stmt = stmt.where(tables.healing_records.c.run_id == UUID(str(run_id_raw)))
+                if run_id_filter is not None:
+                    stmt = stmt.where(tables.healing_records.c.run_id == run_id_filter)
                 rows = (await session.execute(stmt)).all()
             return (
                 {
@@ -457,10 +851,12 @@ class ChatToolRuntime:
                         {
                             "id": str(row.id),
                             "run_id": str(row.run_id),
-                            "status": row.status,
+                            "execution_id": str(row.execution_id),
+                            "decision": row.decision,
                             "original_target": row.original_target,
-                            "healed_target": row.healed_target,
-                            "reason": row.reason,
+                            "actual_target": row.actual_target,
+                            "refusal_reason": row.refusal_reason,
+                            "recorded_at": row.recorded_at.isoformat() if row.recorded_at else None,
                         }
                         for row in rows
                     ]
@@ -470,7 +866,7 @@ class ChatToolRuntime:
             )
 
         if tool_name == "read_artifact_excerpt":
-            artifact_id = UUID(str(arguments["artifact_id"]))
+            artifact_id = self._require_uuid(arguments.get("artifact_id"), "artifact_id")
             offset = max(0, int(arguments.get("offset", 0)))
             limit = min(8000, max(100, int(arguments.get("limit", 4000))))
             raw_bytes = await self._artifacts.open_bytes(
@@ -544,7 +940,13 @@ class ChatToolRuntime:
             )
 
         if tool_name == "propose_case_patch":
-            case_id = UUID(str(arguments["case_id"]))
+            case_id = await self._resolve_entity_id(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                kind="case",
+                raw_value=arguments.get("case_id") or arguments.get("logical_key"),
+                field_name="case_id",
+            )
             content = arguments.get("content") or arguments.get("case_document")
             if not isinstance(content, dict):
                 raise IdentityError(ErrorCode.INPUT_INVALID, "propose_case_patch cần content hợp lệ")
@@ -580,7 +982,13 @@ class ChatToolRuntime:
             )
 
         if tool_name == "propose_suite_update":
-            suite_id = UUID(str(arguments["suite_id"]))
+            suite_id = await self._resolve_entity_id(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                kind="suite",
+                raw_value=arguments.get("suite_id") or arguments.get("logical_key"),
+                field_name="suite_id",
+            )
             content = arguments.get("content") or arguments.get("case_document")
             if not isinstance(content, dict):
                 raise IdentityError(ErrorCode.INPUT_INVALID, "propose_suite_update cần content hợp lệ")
@@ -608,7 +1016,13 @@ class ChatToolRuntime:
             )
 
         if tool_name == "propose_promote_case":
-            case_id = UUID(str(arguments["case_id"]))
+            case_id = await self._resolve_entity_id(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                kind="case",
+                raw_value=arguments.get("case_id") or arguments.get("logical_key"),
+                field_name="case_id",
+            )
             draft = await self._revisions.get_draft(
                 workspace_id=workspace_id, principal_id=principal_id, case_id=case_id
             )
@@ -651,10 +1065,20 @@ class ChatToolRuntime:
             )
 
         if tool_name == "start_case_run":
-            rev_id = UUID(str(arguments["case_revision_id"]))
-            env_rev_id = (
-                UUID(str(arguments["environment_revision_id"])) if arguments.get("environment_revision_id") else None
+            rev_id = await self._resolve_revision_id(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                kind="case",
+                revision_raw=arguments.get("case_revision_id"),
+                entity_raw=arguments.get("case_id") or arguments.get("logical_key"),
+                field_name="case_id",
             )
+            env_rev_id = (
+                self._require_uuid(arguments.get("environment_revision_id"), "environment_revision_id")
+                if arguments.get("environment_revision_id")
+                else None
+            )
+            policy_value = str(arguments.get("policy") or "default").strip() or "default"
             outcome = await self._runs.submit(
                 SubmitRequest(
                     workspace_id=workspace_id,
@@ -663,11 +1087,13 @@ class ChatToolRuntime:
                     idempotency_key=f"chat-case-{uuid4()}",
                     case_revision_ids=(rev_id,),
                     environment_revision_id=env_rev_id,
+                    policy=policy_value,
                 )
             )
             card_data = {
                 "run_id": str(outcome.run_id),
                 "status": outcome.status,
+                "policy": policy_value,
                 "blocked": outcome.blocked,
                 "blocked_reasons": list(outcome.blocked_reasons),
                 "planned_executions": outcome.planned_executions,
@@ -681,10 +1107,20 @@ class ChatToolRuntime:
             )
 
         if tool_name == "start_suite_run":
-            suite_rev_id = UUID(str(arguments["suite_revision_id"]))
-            env_rev_id = (
-                UUID(str(arguments["environment_revision_id"])) if arguments.get("environment_revision_id") else None
+            suite_rev_id = await self._resolve_revision_id(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                kind="suite",
+                revision_raw=arguments.get("suite_revision_id"),
+                entity_raw=arguments.get("suite_id") or arguments.get("logical_key"),
+                field_name="suite_id",
             )
+            env_rev_id = (
+                self._require_uuid(arguments.get("environment_revision_id"), "environment_revision_id")
+                if arguments.get("environment_revision_id")
+                else None
+            )
+            policy_value = str(arguments.get("policy") or "default").strip() or "default"
             outcome = await self._runs.submit(
                 SubmitRequest(
                     workspace_id=workspace_id,
@@ -693,11 +1129,13 @@ class ChatToolRuntime:
                     idempotency_key=f"chat-suite-{uuid4()}",
                     suite_revision_id=suite_rev_id,
                     environment_revision_id=env_rev_id,
+                    policy=policy_value,
                 )
             )
             card_data = {
                 "run_id": str(outcome.run_id),
                 "status": outcome.status,
+                "policy": policy_value,
                 "blocked": outcome.blocked,
                 "blocked_reasons": list(outcome.blocked_reasons),
                 "planned_executions": outcome.planned_executions,
@@ -723,8 +1161,11 @@ class ChatToolRuntime:
                 logical_key=logical_key,
             )
             env_rev_id = (
-                UUID(str(arguments["environment_revision_id"])) if arguments.get("environment_revision_id") else None
+                self._require_uuid(arguments.get("environment_revision_id"), "environment_revision_id")
+                if arguments.get("environment_revision_id")
+                else None
             )
+            policy_value = str(arguments.get("policy") or "replay").strip() or "replay"
             outcome = await self._runs.submit_draft(
                 DraftSubmitRequest(
                     workspace_id=workspace_id,
@@ -734,6 +1175,7 @@ class ChatToolRuntime:
                     case_id=entity.id,
                     content=content,
                     environment_revision_id=env_rev_id,
+                    policy=policy_value,
                 )
             )
             parts: list[ChatMessagePart] = []
@@ -741,6 +1183,7 @@ class ChatToolRuntime:
                 "run_id": str(outcome.run_id),
                 "case_id": str(entity.id),
                 "status": outcome.status,
+                "policy": policy_value,
                 "blocked": outcome.blocked,
                 "blocked_reasons": list(outcome.blocked_reasons),
                 "planned_executions": outcome.planned_executions,
@@ -775,7 +1218,7 @@ class ChatToolRuntime:
             return card_data, parts, None
 
         if tool_name == "cancel_active_run":
-            run_id = UUID(str(arguments["run_id"]))
+            run_id = self._require_uuid(arguments.get("run_id"), "run_id")
             reason = str(arguments.get("reason") or "Huỷ từ phiên chat")
             receipt = await self._runs.request_control(
                 workspace_id=workspace_id,
@@ -796,7 +1239,226 @@ class ChatToolRuntime:
                 None,
             )
 
+        if tool_name in {
+            "browser_inspect_page",
+            "browser_decide_action",
+            "browser_navigate",
+            "browser_click",
+            "browser_type",
+            "browser_scroll",
+        }:
+            if self._browser_engine is None:
+                raise IdentityError(
+                    ErrorCode.CAPABILITY_UNAVAILABLE,
+                    "Trình duyệt nhúng chưa được bật trên server hiện tại",
+                )
+            ws_key = str(workspace_id)
+            if tool_name == "browser_inspect_page":
+                return await self._browser_engine.agent_snapshot(ws_key), [], None
+            if tool_name == "browser_decide_action":
+                return (
+                    await self._run_browser_decision(
+                        workspace_id=workspace_id,
+                        principal_id=principal_id,
+                        ws_key=ws_key,
+                        arguments=arguments,
+                        decision_connection_id=decision_connection_id,
+                        decision_model_id=decision_model_id,
+                    ),
+                    [],
+                    None,
+                )
+            if tool_name == "browser_navigate":
+                raw_url = str(arguments.get("url") or "").strip()
+                if not raw_url:
+                    raise IdentityError(ErrorCode.INPUT_INVALID, "browser_navigate cần tham số url")
+                return await self._browser_engine.agent_navigate(ws_key, raw_url), [], None
+            if tool_name == "browser_click":
+                return (
+                    await self._browser_engine.agent_click(
+                        ws_key,
+                        selector=str(arguments["selector"]) if arguments.get("selector") else None,
+                        text=str(arguments["text"]) if arguments.get("text") else None,
+                        role=str(arguments["role"]) if arguments.get("role") else None,
+                        name=str(arguments["name"]) if arguments.get("name") else None,
+                        test_id=str(arguments["test_id"]) if arguments.get("test_id") else None,
+                        x=float(arguments["x"]) if arguments.get("x") is not None else None,
+                        y=float(arguments["y"]) if arguments.get("y") is not None else None,
+                    ),
+                    [],
+                    None,
+                )
+            if tool_name == "browser_type":
+                val = str(arguments.get("value") if arguments.get("value") is not None else arguments.get("text") or "")
+                return (
+                    await self._browser_engine.agent_type(
+                        ws_key,
+                        value=val,
+                        selector=str(arguments["selector"]) if arguments.get("selector") else None,
+                        text=str(arguments["target_text"]) if arguments.get("target_text") else None,
+                        role=str(arguments["role"]) if arguments.get("role") else None,
+                        name=str(arguments["name"]) if arguments.get("name") else None,
+                        test_id=str(arguments["test_id"]) if arguments.get("test_id") else None,
+                        clear=bool(arguments.get("clear", True)),
+                        submit=bool(arguments.get("submit", False)),
+                    ),
+                    [],
+                    None,
+                )
+            if tool_name == "browser_scroll":
+                return (
+                    await self._browser_engine.agent_scroll(
+                        ws_key,
+                        delta_x=float(arguments.get("delta_x", 0.0)),
+                        delta_y=float(arguments.get("delta_y", 400.0)),
+                    ),
+                    [],
+                    None,
+                )
+
         raise IdentityError(ErrorCode.NOT_FOUND, f"Công cụ '{tool_name}' chưa được hỗ trợ")
+
+    async def _run_browser_decision(
+        self,
+        *,
+        workspace_id: UUID,
+        principal_id: UUID,
+        ws_key: str,
+        arguments: dict[str, Any],
+        decision_connection_id: UUID | None,
+        decision_model_id: str | None,
+    ) -> dict[str, Any]:
+        goal = str(arguments.get("goal") or "").strip()
+        if not goal:
+            raise IdentityError(ErrorCode.INPUT_INVALID, "browser_decide_action cần tham số goal")
+        if self._provider_resolver is None:
+            raise IdentityError(
+                ErrorCode.CAPABILITY_UNAVAILABLE,
+                "Chưa cấu hình ProviderResolver cho model Decision/Classifier",
+            )
+        raw_max = arguments.get("max_candidates", 24)
+        max_candidates = max(1, min(40, int(raw_max)))
+        snapshot = await self._browser_engine.agent_snapshot(ws_key)
+        elements = list(snapshot.get("elements") or [])[:max_candidates]
+        if not elements:
+            return {
+                "goal": goal,
+                "url": snapshot.get("url", ""),
+                "title": snapshot.get("title", ""),
+                "choice": "none",
+                "fallback_to_llm": True,
+                "selected_element": None,
+                "candidates_count": 0,
+                "reason": "Không tìm thấy phần tử tương tác nào trên trang hiện tại",
+            }
+        criteria: dict[str, JsonValue] = {}
+        candidate_by_key: dict[str, dict[str, Any]] = {}
+        compact_candidates: list[dict[str, JsonValue]] = []
+        for idx, elem in enumerate(elements):
+            if not isinstance(elem, dict):
+                continue
+            key = f"c{idx}"
+            tag = str(elem.get("tag") or "el")
+            role = str(elem.get("role") or tag)
+            name = str(elem.get("name") or "").strip()
+            selector = str(elem.get("selector") or "")
+            label = f"[{role}] {name or '(không nhãn)'}"
+            if selector:
+                label = f"{label} ({selector})"
+            criteria[key] = label[:160]
+            candidate_by_key[key] = elem
+            compact_candidates.append(
+                {
+                    "id": key,
+                    "role": role,
+                    "name": name[:80],
+                    "selector": selector[:80],
+                }
+            )
+        criteria["none"] = "Không có phần tử nào trên trang khớp với mục tiêu."
+        criteria["need_more_context"] = "Mơ hồ hoặc cần LLM phân tích thêm ngữ cảnh trang."
+        resolved = await self._provider_resolver.resolve_decision(
+            workspace_id=workspace_id,
+            principal_id=principal_id,
+            connection_id=decision_connection_id,
+            model_id=decision_model_id,
+            ledger=self._ledger,
+        )
+        decision_request = DecisionRequest(
+            state={
+                "url": str(snapshot.get("url") or ""),
+                "title": str(snapshot.get("title") or ""),
+                "goal": goal,
+                "candidates": compact_candidates,
+            },
+            questions=[
+                ChoiceQuestion(
+                    question_id="next_element",
+                    instructions=(
+                        f"Chọn đúng một phần tử ứng viên phù hợp nhất cho mục tiêu: {goal}. "
+                        "Nếu không có phần tử khớp hoặc cần thêm ngữ cảnh, chọn none hoặc need_more_context."
+                    ),
+                    criteria=criteria,
+                )
+            ],
+        )
+        started = time.monotonic()
+        cache_hit = False
+        cache_parts = None
+        decision_result: DecisionResult | None = None
+        if self._cache is not None:
+            cache_parts = parts_from_decision(
+                workspace_id=workspace_id,
+                route=resolved.provider_id,
+                requested_model=resolved.model_id,
+                resolved_model=None,
+                question_digest_material=[question.model_dump(mode="json") for question in decision_request.questions],
+                input_digest_material=decision_request.state,
+                prompt_ref="chat/browser-decide@1",
+                profile_version="chat-browser/1",
+                settings={"decision_mode": resolved.decision_mode.value},
+            )
+            async with self._factory() as session, session.begin():
+                await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
+                cached = await self._cache.lookup(session, cache_parts)
+            if cached.state is CacheState.HIT and cached.payload is not None:
+                decision_result = DecisionResult.model_validate(cached.payload)
+                cache_hit = True
+        if decision_result is None:
+            decision_result = await resolved.model.decide(decision_request)
+        elapsed_ms = round((time.monotonic() - started) * 1000)
+        answer = decision_result.answers.get("next_element")
+        choice = answer.choice if isinstance(answer, ChoiceAnswer) else "need_more_context"
+        confidence = answer.confidence if isinstance(answer, ChoiceAnswer) else None
+        selected = candidate_by_key.get(choice)
+        fallback = choice in {"none", "need_more_context"} or selected is None
+        if self._cache is not None and cache_parts is not None and not cache_hit and not fallback:
+            async with self._factory() as session, session.begin():
+                await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
+                await self._cache.store(session, cache_parts, decision_result.model_dump(mode="json"))
+        return {
+            "goal": goal,
+            "url": snapshot.get("url", ""),
+            "title": snapshot.get("title", ""),
+            "choice": choice,
+            "confidence": confidence,
+            "fallback_to_llm": fallback,
+            "cache_hit": cache_hit,
+            "selected_element": selected,
+            "candidates_count": len(candidate_by_key),
+            "model": decision_result.model,
+            "provider_id": resolved.provider_id,
+            "decision_mode": resolved.decision_mode.value,
+            "elapsed_ms": elapsed_ms,
+            "usage": (
+                {
+                    "input_tokens": decision_result.usage.input_tokens,
+                    "output_tokens": decision_result.usage.output_tokens,
+                }
+                if decision_result.usage is not None
+                else None
+            ),
+        }
 
 
 def _unified_diff(before: dict[str, Any], after: dict[str, Any], *, label: str) -> str:

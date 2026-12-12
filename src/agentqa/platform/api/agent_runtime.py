@@ -16,9 +16,10 @@ from agentqa.contracts.agent_runtime import (
     SlashCommandSpec,
     WorkspaceAgentSettings,
 )
-from agentqa.contracts.errors import ErrorCode
+from agentqa.contracts.errors import AgentQAValidationError, ErrorCode
 from agentqa.contracts.values import StrictModel
 from agentqa.platform.api.deps import authenticate, enforce_browser_guard, get_runtime, to_api_error
+from agentqa.platform.api.error_models import ApiError
 from agentqa.platform.chat.commands import list_all_commands
 from agentqa.platform.chat.profiles import merge_workspace_profiles
 from agentqa.platform.chat.skills import export_skill_markdown, merge_workspace_skills, parse_skill_markdown
@@ -208,8 +209,8 @@ async def create_agent_skill(request: Request, workspace_id: UUID, body: SkillCr
 @router.post("/workspaces/{workspace_id}/agent/skills/import", response_model=SkillSpec, status_code=201)
 async def import_agent_skill(request: Request, workspace_id: UUID, body: SkillImportRequest) -> SkillSpec:
     principal, runtime = await _require(request, workspace_id, permission=Permission.WORKSPACE_MANAGE, mutating=True)
-    slug, name, description, allowed_tools, body_markdown = parse_skill_markdown(body.skill_markdown)
     try:
+        slug, name, description, allowed_tools, body_markdown = parse_skill_markdown(body.skill_markdown)
         return await runtime.agent_repo.create_skill(
             workspace_id=workspace_id,
             principal_id=principal.user_id,
@@ -221,6 +222,8 @@ async def import_agent_skill(request: Request, workspace_id: UUID, body: SkillIm
             enabled=body.enabled,
             source=SkillSource.CUSTOM,
         )
+    except AgentQAValidationError as error:
+        raise ApiError(status_code=400, code=ErrorCode.INPUT_INVALID, message=str(error)) from error
     except IdentityError as error:
         raise to_api_error(error) from error
 

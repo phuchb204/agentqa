@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
 import type { PermissionEffect } from "../../api/types";
+import { SelectMenu } from "../../components/SelectMenu";
 
 const DEFAULT_PATTERNS: Array<{ pattern: string; label: string; defaultEffect: PermissionEffect }> =
   [
@@ -109,17 +110,18 @@ export function PermissionsMatrix({
               <td className="mono">{pattern}</td>
               <td className="muted">{labelByPattern.get(pattern) ?? "Quy tắc tùy chỉnh"}</td>
               <td>
-                <select
-                  aria-label={`Quyền cho ${pattern}`}
-                  data-testid={`permission-select-${pattern}`}
+                <SelectMenu
+                  ariaLabel={`Quyền cho ${pattern}`}
+                  testId={`permission-select-${pattern}`}
                   disabled={!canManage}
                   value={effect}
-                  onChange={(event) => updateRule(pattern, event.target.value as PermissionEffect)}
-                >
-                  <option value="allow">allow (Tự động cho phép)</option>
-                  <option value="ask">ask (Hỏi duyệt)</option>
-                  <option value="deny">deny (Chặn)</option>
-                </select>
+                  options={[
+                    { value: "allow", label: "allow (Tự động cho phép)", dotColor: "success" },
+                    { value: "ask", label: "ask (Hỏi duyệt)", dotColor: "warning" },
+                    { value: "deny", label: "deny (Chặn)", dotColor: "danger" },
+                  ]}
+                  onChange={(next) => updateRule(pattern, next as PermissionEffect)}
+                />
               </td>
               <td>
                 {canManage && !labelByPattern.has(pattern) ? (
@@ -143,16 +145,17 @@ export function PermissionsMatrix({
               value={newPattern}
               onChange={(event) => setNewPattern(event.target.value)}
             />
-            <select
-              aria-label="Hiệu lực quy tắc mới"
-              data-testid="new-permission-effect"
+            <SelectMenu
+              ariaLabel="Hiệu lực quy tắc mới"
+              testId="new-permission-effect"
               value={newEffect}
-              onChange={(event) => setNewEffect(event.target.value as PermissionEffect)}
-            >
-              <option value="allow">allow</option>
-              <option value="ask">ask</option>
-              <option value="deny">deny</option>
-            </select>
+              options={[
+                { value: "allow", label: "allow", dotColor: "success" },
+                { value: "ask", label: "ask", dotColor: "warning" },
+                { value: "deny", label: "deny", dotColor: "danger" },
+              ]}
+              onChange={(next) => setNewEffect(next as PermissionEffect)}
+            />
             <button
               type="button"
               data-testid="add-permission-pattern-button"

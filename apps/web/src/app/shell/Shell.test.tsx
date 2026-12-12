@@ -116,4 +116,86 @@ describe("Shell", () => {
       params: { workspaceId: "w1", section: "providers" },
     });
   });
+
+  it("nhóm phiên theo dự án, thêm dự án chọn thư mục, xóa dự án và thu gọn/mở rộng", async () => {
+    window.localStorage.clear();
+    navigateMock.mockClear();
+    const createWorkspace = vi.fn(
+      async (slug: string, name: string, _folderPath?: string | null) => {
+        void _folderPath;
+        return {
+          id: "w3",
+          slug,
+          name,
+        };
+      },
+    );
+    const deleteWorkspace = vi.fn(async (workspaceId: string) => ({
+      workspace_id: workspaceId,
+      deleted: true,
+    }));
+    const pickWorkspaceFolder = vi.fn(async () => ({
+      path: "D:\\WORK\\MISA_V2",
+      name: "MISA V2",
+    }));
+    const client = makeFakeClient({
+      listWorkspaces: vi.fn(async () => [
+        { id: "w1", slug: "ws", name: "Workspace 1" },
+        { id: "w2", slug: "ws-2", name: "Workspace 2" },
+      ]),
+      createWorkspace: createWorkspace as never,
+      deleteWorkspace: deleteWorkspace as never,
+      pickWorkspaceFolder: pickWorkspaceFolder as never,
+      listChatSessions: vi.fn(async (wsId: string) =>
+        wsId === "w1"
+          ? [
+              {
+                session_id: "s1",
+                workspace_id: "w1",
+                title: "Kiểm thử đăng nhập",
+                profile_slug: "build",
+                mode: "build" as const,
+                status: "idle" as const,
+                pinned_context: [],
+                active_skills: [],
+                permission_overrides: {},
+                compacted_up_to_seq: 0,
+                context_tokens_used: 0,
+                context_tokens_limit: 128000,
+                created_at: new Date().toISOString(),
+              },
+            ]
+          : [],
+      ),
+    });
+    renderWithProviders(<Shell />, { client });
+    expect(await screen.findByText("Kiểm thử đăng nhập")).toBeTruthy();
+
+    await userEvent.click(screen.getByRole("button", { name: "Workspace 1" }));
+    expect(screen.queryByText("Kiểm thử đăng nhập")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Workspace 1" }));
+    expect(await screen.findByText("Kiểm thử đăng nhập")).toBeTruthy();
+
+    await userEvent.click(screen.getByTestId("sidebar-projects-toggle"));
+    expect(screen.queryByTestId("sidebar-project-w1")).toBeNull();
+    await userEvent.click(screen.getByTestId("sidebar-projects-toggle"));
+    expect(await screen.findByTestId("sidebar-project-w1")).toBeTruthy();
+
+    await userEvent.click(screen.getByTestId("sidebar-qa-toggle"));
+    expect(screen.queryByRole("link", { name: "Yêu cầu" })).toBeNull();
+    await userEvent.click(screen.getByTestId("sidebar-qa-toggle"));
+    expect(screen.getByRole("link", { name: "Yêu cầu" })).toBeTruthy();
+
+    await userEvent.click(screen.getByTestId("sidebar-add-project"));
+    await userEvent.click(screen.getByTestId("pick-project-folder"));
+    expect(await screen.findByTestId("selected-project-folder")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Tạo dự án" }));
+    await waitFor(() => expect(createWorkspace).toHaveBeenCalledTimes(1));
+    expect(createWorkspace.mock.calls[0][1]).toBe("MISA V2");
+    expect(createWorkspace.mock.calls[0][2]).toBe("D:\\WORK\\MISA_V2");
+
+    await userEvent.click(screen.getByTestId("sidebar-delete-project-w2"));
+    await userEvent.click(screen.getByTestId("confirm-delete-project"));
+    await waitFor(() => expect(deleteWorkspace).toHaveBeenCalledWith("w2"));
+  });
 });

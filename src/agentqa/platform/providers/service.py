@@ -185,7 +185,9 @@ class ProviderService:
             ) from exc
         if not label.strip():
             raise IdentityError(ErrorCode.INPUT_INVALID, "Tên kết nối không được rỗng")
-        if not api_key.strip():
+
+        resolved_auth = auth_scheme or definition.auth_scheme
+        if resolved_auth is not AuthScheme.NONE and not api_key.strip():
             raise IdentityError(ErrorCode.INPUT_INVALID, "API key không được rỗng")
 
         resolved_driver = driver or definition.default_driver
@@ -207,7 +209,6 @@ class ProviderService:
         except EgressDenied as exc:
             raise IdentityError(ErrorCode.PERMISSION_DENIED, exc.reason) from exc
 
-        resolved_auth = auth_scheme or definition.auth_scheme
         resolved_header = auth_header_name or (
             definition.auth_header if resolved_auth is AuthScheme.CUSTOM_HEADER else None
         )
@@ -218,8 +219,9 @@ class ProviderService:
 
         connection_id = uuid4()
         credential_ref = f"provider:{connection_id}"
-        key_hint = format_key_hint(api_key)
-        if self._taint is not None:
+        secret_plaintext = api_key if resolved_auth is not AuthScheme.NONE else (api_key.strip() or "ollama-local")
+        key_hint = format_key_hint(api_key) if resolved_auth is not AuthScheme.NONE else "local"
+        if self._taint is not None and resolved_auth is not AuthScheme.NONE:
             self._taint.register(api_key)
 
         async with self._factory() as session, session.begin():
@@ -229,7 +231,7 @@ class ProviderService:
                     session,
                     workspace_id=workspace_id,
                     credential_ref=credential_ref,
-                    plaintext=api_key,
+                    plaintext=secret_plaintext,
                     actor=actor,
                 )
             except SecurityError as exc:

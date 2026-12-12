@@ -323,3 +323,135 @@ def test_browser_stream_ws_rejects_control_on_research_run_and_read_only_role(mo
                 rejected = msg
                 break
         assert rejected == {"type": "control_rejected", "reason": "insufficient_role"}
+
+
+def test_browser_stream_ws_fails_closed_when_provenance_write_fails(monkeypatch) -> None:
+    port = FakeLiveBrowserPort()
+    app, _ = _build_ws_app(monkeypatch, can_run=True, is_research=False, browser_frames=port)
+
+    async def _failing_record(runtime: Any, **kwargs: Any) -> None:
+        raise RuntimeError("db unavailable")
+
+    monkeypatch.setattr(streams, "_record_human_intervention", _failing_record)
+    client = TestClient(app)
+    ws_id = uuid4()
+    run_id = uuid4()
+    with client.websocket_connect(
+        f"/api/v1/workspaces/{ws_id}/runs/{run_id}/browser-stream",
+        cookies={SESSION_COOKIE: "session-token"},
+    ) as ws:
+        ws.receive_json()
+        ws.send_json({"type": "control", "op": "take_control"})
+        rejected = None
+        for _ in range(6):
+            msg = ws.receive_json()
+            if msg["type"] == "control_rejected":
+                rejected = msg
+                break
+        assert rejected == {"type": "control_rejected", "reason": "provenance_record_failed"}
+        assert port.takeover_active is False
+
+
+def test_workspace_browser_url_normalization_and_stream(monkeypatch) -> None:
+    import pytest
+
+    from agentqa.platform.browser_engine import normalize_browser_url
+
+    assert normalize_browser_url("example.com", allow_local=True) == "https://example.com"
+    assert normalize_browser_url("127.0.0.1:5173/w/1", allow_local=True) == "http://127.0.0.1:5173/w/1"
+    assert normalize_browser_url("playwright docs", allow_local=True) == "https://duckduckgo.com/?q=playwright+docs"
+    assert normalize_browser_url("about:blank", allow_local=False) == "about:blank"
+    with pytest.raises(ValueError):
+        normalize_browser_url("file:///etc/passwd", allow_local=True)
+    with pytest.raises(ValueError):
+        normalize_browser_url("javascript:alert(1)", allow_local=True)
+    with pytest.raises(ValueError):
+        normalize_browser_url("http://127.0.0.1:5173", allow_local=False)
+
+    class _FakeBrowserEngine:
+        def __init__(self) -> None:
+            self.navs: list[tuple[str, str | None]] = []
+
+        async def capture_frame(self, workspace_key: str, *, force: bool = False, quality: int = 72) -> dict | None:
+            if not force:
+                return None
+            return {
+                "type": "frame",
+                "seq": 1,
+                "format": "jpeg",
+                "media_type": "image/jpeg",
+                "data_b64": "/9j/4AAQ",
+                "viewport": {"width": 1280, "height": 800},
+                "dpr": 1.0,
+                "url": "about:blank",
+                "title": "Tab mới",
+                "tabs": [{"tab_id": "tab-0", "url": "about:blank", "title": "Tab mới", "active": True}],
+                "active_tab_id": "tab-0",
+            }
+
+        async def navigate(
+            self, workspace_key: str, op: str, *, url: str | None = None, tab_id: str | None = None
+        ) -> dict:
+            self.navs.append((op, url))
+            return {
+                "type": "frame",
+                "seq": 2,
+                "format": "jpeg",
+                "media_type": "image/jpeg",
+                "data_b64": "/9j/4AAQ",
+                "viewport": {"width": 1280, "height": 800},
+                "dpr": 1.0,
+                "url": url or "https://example.com",
+                "title": "Example",
+                "tabs": [{"tab_id": "tab-0", "url": url or "https://example.com", "title": "Example", "active": True}],
+                "active_tab_id": "tab-0",
+            }
+
+        def latest_overlay(self, workspace_key: str) -> dict | None:
+            return {
+                "overlay_seq": 1,
+                "step_seq": 1,
+                "action_kind": "click",
+                "label": "click Đăng nhập",
+                "cursor": {"x": 140.0, "y": 66.0},
+                "target_box": {"x": 100.0, "y": 50.0, "w": 80.0, "h": 32.0},
+                "status": "acting",
+            }
+
+        async def inspect_element(self, workspace_key: str, x: float, y: float) -> dict:
+            return {
+                "descriptor": {"intent": "button: Lưu", "role": "button", "name": "Lưu", "locators": []},
+                "preview_text": "button · Lưu",
+                "selector_label": "button.primary",
+                "role": "button",
+                "name": "Lưu",
+                "focusable": True,
+                "box": {"x": x, "y": y, "w": 80.0, "h": 32.0},
+            }
+
+    fake_engine = _FakeBrowserEngine()
+    app, _ = _build_ws_app(monkeypatch, can_run=True, is_research=False, browser_frames=None)
+    app.state.runtime.browser_engine = fake_engine
+    client = TestClient(app)
+    ws_id = uuid4()
+    with client.websocket_connect(
+        f"/api/v1/workspaces/{ws_id}/browser/stream",
+        cookies={SESSION_COOKIE: "session-token"},
+    ) as ws:
+        initial = ws.receive_json()
+        assert initial["type"] == "frame"
+        overlay_msg = ws.receive_json()
+        assert overlay_msg["type"] == "action_overlay"
+        assert overlay_msg["status"] == "acting"
+        assert overlay_msg["cursor"] == {"x": 140.0, "y": 66.0}
+        ws.send_json({"type": "navigate", "op": "goto", "url": "https://example.com"})
+        nav_frame = ws.receive_json()
+        assert nav_frame["url"] == "https://example.com"
+        ws.send_json({"type": "inspect_hover", "x": 100, "y": 50})
+        hl = ws.receive_json()
+        assert hl["type"] == "inspect_highlight"
+        assert hl["element"]["selector_label"] == "button.primary"
+        ws.send_json({"type": "inspect_pick", "x": 100, "y": 50})
+        picked = ws.receive_json()
+        assert picked["type"] == "picked_element"
+        assert picked["descriptor"]["role"] == "button"

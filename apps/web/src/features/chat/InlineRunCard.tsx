@@ -14,43 +14,44 @@ export function InlineRunCard({
   const runId = typeof data.run_id === "string" ? data.run_id : null;
   const verdict = typeof data.verdict === "string" ? data.verdict : null;
   const status = typeof data.status === "string" ? data.status : null;
+  const passed = verdict === "pass" || verdict === "passed";
+
+  const toneClass = isVerdict ? (passed ? "oc-card--success" : "oc-card--danger") : "oc-card--info";
 
   return (
     <div
-      className="panel"
+      className={`oc-card ${toneClass}`}
       data-testid={isVerdict ? "verdict-card" : "inline-run-card"}
-      style={{
-        padding: 12,
-        borderLeft: `3px solid ${
-          isVerdict
-            ? verdict === "pass" || verdict === "passed"
-              ? "var(--success, #22c55e)"
-              : "var(--danger, #ef4444)"
-            : "var(--accent, #3b82f6)"
-        }`,
-      }}
     >
       <div className="stack" style={{ gap: 6 }}>
-        <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-          <strong>
+        <div className="oc-card__head">
+          <strong className="oc-card__title">
             {isVerdict ? "Kết luận độc lập từ Verify" : "Lượt chạy QA (RunCoordinator)"}
           </strong>
           {isVerdict && verdict ? (
-            <span className="mono" style={{ fontWeight: 700 }}>
+            <span className={`badge ${passed ? "badge--passed" : "badge--danger"} mono`}>
               {verdict.toUpperCase()}
             </span>
           ) : status ? (
-            <span className="muted mono">{status}</span>
+            <span className="badge mono">{status}</span>
           ) : null}
         </div>
         {part.text ? <p style={{ margin: 0 }}>{part.text}</p> : null}
         {runId ? (
-          <div className="row" style={{ gap: 12, fontSize: "0.85rem" }}>
-            <span className="mono muted">Run: {runId.slice(0, 8)}</span>
-            <Link to="/w/$workspaceId/runs/$runId" params={{ workspaceId, runId }}>
+          <div className="row" style={{ gap: 8, fontSize: "12.5px" }}>
+            <span className="mono muted">Run {runId.slice(0, 8)}</span>
+            <Link
+              to="/w/$workspaceId/runs/$runId"
+              params={{ workspaceId, runId }}
+              className="oc-table-action"
+            >
               Xem báo cáo chi tiết
             </Link>
-            <Link to="/w/$workspaceId/live/$runId" params={{ workspaceId, runId }}>
+            <Link
+              to="/w/$workspaceId/live/$runId"
+              params={{ workspaceId, runId }}
+              className="oc-table-action"
+            >
               Mở Live Browser
             </Link>
           </div>

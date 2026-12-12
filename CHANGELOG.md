@@ -2,6 +2,20 @@
 
 Mọi thay đổi đáng chú ý của dự án được ghi tại đây, viết từ hành vi đã triển khai và kiểm chứng.
 
+## [0.2.1] — Rà soát toàn diện Wave 10 & Nâng cấp giao diện chuẩn OpenCode Desktop
+
+### Sửa lỗi Backend, Bảo mật & Độ tin cậy
+
+- **Chat RBAC & Plan mode**: Bắt buộc `Permission.RUN_SUBMIT` / `Permission.RUN_CONTROL` trên mọi endpoint ghi của Chat (chặn `VIEWER`); `PATCH /chat/sessions/{id}` tự đồng bộ `mode` theo `profile_slug`; thêm `follow=true` cho SSE pub/sub trực tiếp; giới hạn bộ nhớ `ChatEventBus`; khôi phục trạng thái `ERROR` khi vòng lặp agent lỗi; tự hydrate `@case`/`@req`/`@suite`/`@run` bằng công cụ workspace; hỗ trợ `logical_key` trên `get_requirement`/`get_case`/`get_suite`.
+- **Permissions, Commands, Skills & MCP**: Sửa đánh giá rule glob (`list_*`, `get_*`, `propose_*`, `start_*`, `mcp.*`) trong `PermissionEvaluator`; hỗ trợ biến `$ARGUMENTS`/`$1`/`$2` song song `{{args}}`; trả HTTP 400 khi frontmatter `SKILL.md` không hợp lệ; kiểm tra DNS egress trên mọi `_rpc_call` của MCP.
+- **Browser Stream & Windows Server**: Chế độ fail-closed + rollback `take_control` khi ghi provenance `human_intervention` thất bại; giải phóng takeover khi WebSocket ngắt đột ngột; cấu hình `SelectorEventLoop` trên Windows cho `agentqa.platform.api.server` để tương thích `psycopg` async; bổ sung proxy `/health` trong Vite dev/preview.
+
+### Sửa lỗi Frontend & Nâng cấp giao diện OpenCode Desktop
+
+- **Đồng bộ contract & sửa crash Chat**: Sửa lỗi crash `ChatTimeline` do đọc `message.attachments` không tồn tại; đồng bộ schema `ContextWindowMeter`, `ContextPin` (`ref_id`, `kind="req"`), `SlashCommandSpec` (`is_system`); hydrate model mặc định từ `getModelBindings`; giữ nguyên nội dung khung chat khi gửi thất bại; gắn `useChatStream` nhận sự kiện SSE trực tiếp; bổ sung trình hiển thị Markdown an toàn (`MarkdownContent`).
+- **Hệ thống token, Modal & Contrast**: Khai báo đầy đủ `.modal__overlay`/`.modal__content`, sửa nút `.btn-primary` mất chữ trên nền tối, khử toàn bộ biến CSS rỗng, thêm `white-space: nowrap` cho `.badge` và `.table-wrap` chống tràn bảng trên `ComparePage`.
+- **Thiết kế OpenCode Desktop**: Bố cục inset floating panel cho Shell; giao diện New Session tối giản kèm Composer nổi với `@`/`/` popover lọc trực tiếp và điều hướng bàn phím; hộp thoại chọn model kiểu OpenCode; Settings 2 cột kèm tìm kiếm; danh sách Providers gọn kiểu Tích hợp; Monaco `YamlEditor` đồng bộ theme Dark/Light và sửa race mất nội dung; bố cục `LiveRunPage` ưu tiên khung `Live Browser Viewport` 2/3 chiều rộng kèm thanh địa chỉ dạng pill và throttle `mouse_move` bằng `requestAnimationFrame`; sửa `WorkersSection`, khóa nút xuất báo cáo khi run chưa kết thúc, và tối ưu Titlebar trên màn hình di động.
+
 ## [0.2.0] — Gói 10: AgentQA Workspace v2 & Live Browser Viewport (Wave 10A–10D, P33–P46)
 
 ### Wave 10A (`P33`–`P35`) — Multi-Provider BYOK

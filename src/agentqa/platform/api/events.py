@@ -115,8 +115,14 @@ def _snapshot_state(state: dict | None) -> dict | None:
         "reasons": list(state.get("reasons", [])),
         "snapshot_digest": state.get("snapshot_digest"),
         "last_run_seq": state["last_run_seq"],
+        "tainted_by_human": bool(state.get("tainted_by_human", False)),
         "executions": [
-            {"execution_id": str(item["execution_id"]), "status": item["status"], "verdict": item["verdict"]}
+            {
+                "execution_id": str(item["execution_id"]),
+                "logical_key": str(item.get("logical_key") or ""),
+                "status": item["status"],
+                "verdict": item["verdict"],
+            }
             for item in state["executions"]
         ],
         "controls": [

@@ -33,7 +33,7 @@ class ProviderConnectionListResponse(StrictModel):
 class ProviderConnectionCreateRequest(StrictModel):
     provider_id: str
     label: str
-    api_key: str
+    api_key: str = ""
     driver: WireProtocol | None = None
     roles: list[ProviderRole] | None = None
     base_url: str | None = None
@@ -298,6 +298,25 @@ async def get_workspace_model_bindings(
     )
 
 
+class ProviderOAuthStartRequest(StrictModel):
+    provider_id: str
+    method_id: str
+    label: str | None = None
+
+
+class ProviderOAuthFlowResponse(StrictModel):
+    flow_id: str
+    provider_id: str
+    method_id: str
+    mode: str
+    status: str
+    authorize_url: str
+    instructions: str
+    user_code: str | None = None
+    error: str | None = None
+    connection: ProviderConnectionSpec | None = None
+
+
 @router.put("/workspaces/{workspace_id}/providers/bindings", response_model=WorkspaceModelBinding)
 async def update_workspace_model_bindings(
     request: Request,
@@ -321,3 +340,82 @@ async def update_workspace_model_bindings(
         )
     except IdentityError as error:
         raise to_api_error(error) from error
+
+
+def _oauth_response(flow) -> ProviderOAuthFlowResponse:
+    return ProviderOAuthFlowResponse(
+        flow_id=flow.flow_id,
+        provider_id=flow.provider_id,
+        method_id=flow.method_id,
+        mode=flow.mode,
+        status=flow.status,
+        authorize_url=flow.authorize_url,
+        instructions=flow.instructions,
+        user_code=flow.user_code,
+        error=flow.error,
+        connection=flow.connection,
+    )
+
+
+@router.post("/workspaces/{workspace_id}/providers/oauth/start", response_model=ProviderOAuthFlowResponse)
+async def start_provider_oauth(
+    request: Request,
+    workspace_id: UUID,
+    body: ProviderOAuthStartRequest,
+) -> ProviderOAuthFlowResponse:
+    principal, runtime = await _require_permission(
+        request,
+        workspace_id,
+        permission=Permission.SETTINGS_MANAGE,
+        mutating=True,
+    )
+    try:
+        flow = await runtime.provider_oauth.start_flow(
+            workspace_id=workspace_id,
+            principal_id=principal.user_id,
+            actor=str(principal.user_id),
+            provider_id=body.provider_id,
+            method_id=body.method_id,
+            label=body.label,
+        )
+    except IdentityError as error:
+        raise to_api_error(error) from error
+    return _oauth_response(flow)
+
+
+@router.get("/workspaces/{workspace_id}/providers/oauth/{flow_id}", response_model=ProviderOAuthFlowResponse)
+async def get_provider_oauth_status(
+    request: Request,
+    workspace_id: UUID,
+    flow_id: str,
+) -> ProviderOAuthFlowResponse:
+    _, runtime = await _require_permission(
+        request,
+        workspace_id,
+        permission=Permission.SETTINGS_MANAGE,
+        mutating=False,
+    )
+    try:
+        flow = runtime.provider_oauth.get_flow(workspace_id=workspace_id, flow_id=flow_id)
+    except IdentityError as error:
+        raise to_api_error(error) from error
+    return _oauth_response(flow)
+
+
+@router.post("/workspaces/{workspace_id}/providers/oauth/{flow_id}/cancel", response_model=ProviderOAuthFlowResponse)
+async def cancel_provider_oauth(
+    request: Request,
+    workspace_id: UUID,
+    flow_id: str,
+) -> ProviderOAuthFlowResponse:
+    _, runtime = await _require_permission(
+        request,
+        workspace_id,
+        permission=Permission.SETTINGS_MANAGE,
+        mutating=True,
+    )
+    try:
+        flow = runtime.provider_oauth.cancel_flow(workspace_id=workspace_id, flow_id=flow_id)
+    except IdentityError as error:
+        raise to_api_error(error) from error
+    return _oauth_response(flow)

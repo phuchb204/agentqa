@@ -5,7 +5,20 @@ import { Link } from "@tanstack/react-router";
 import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
 import { canManageSettings } from "../../app/permissions";
+import { useSession } from "../../app/session-context";
+import { UserMenu } from "../../app/shell/Sidebar";
+import { useTheme } from "../../app/theme";
 import { useWorkspaceRole } from "../../app/use-role";
+import {
+  CheckIcon,
+  CheckSquareIcon,
+  LayersIcon,
+  MessageSquareIcon,
+  PlugIcon,
+  SearchIcon,
+  SettingsIcon,
+  TerminalIcon,
+} from "../../components/Icons";
 import { AgentSkillsTab, McpPermissionsTab } from "../agent-config/AgentSettingsPage";
 import { ProvidersPage } from "../providers/ProvidersPage";
 
@@ -13,60 +26,407 @@ function errorMessage(error: unknown): string {
   return error instanceof ApiClientError ? error.message : "Thao tác thất bại";
 }
 
+function readBoolPref(key: string, fallback = false): boolean {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (raw === null) return fallback;
+    return raw === "true";
+  } catch {
+    return fallback;
+  }
+}
+
+function writeBoolPref(key: string, value: boolean): void {
+  try {
+    window.localStorage.setItem(key, value ? "true" : "false");
+  } catch {
+    return;
+  }
+}
+
 const SECTIONS = [
-  { key: "providers", label: "Providers" },
-  { key: "agent", label: "Agent & Skills" },
-  { key: "mcp", label: "MCP & Quyền" },
-  { key: "references", label: "Credentials" },
-  { key: "workers", label: "Workers & Health" },
-  { key: "retention", label: "Retention" },
+  {
+    key: "general",
+    label: "Tùy chọn",
+    subtitle: "Tùy chỉnh giao diện, chủ đề và hành vi mặc định của AgentQA.",
+    group: "ai",
+    Icon: SettingsIcon,
+  },
+  {
+    key: "providers",
+    label: "Nhà cung cấp",
+    subtitle: "Cài đặt nhà cung cấp AI (BYOK) và model mặc định cho workspace.",
+    group: "ai",
+    Icon: PlugIcon,
+  },
+  {
+    key: "agent",
+    label: "Agent & Skills",
+    subtitle: "Cấu hình Workspace Instructions, Skills, Agent Profiles và Slash Commands.",
+    group: "ai",
+    Icon: MessageSquareIcon,
+  },
+  {
+    key: "mcp",
+    label: "MCP & Quyền",
+    subtitle: "Kết nối Remote MCP Server và thiết lập ma trận phân quyền công cụ.",
+    group: "ai",
+    Icon: TerminalIcon,
+  },
+  {
+    key: "references",
+    label: "Credentials",
+    subtitle: "Quản lý metadata credential references, xoay vòng version và thu hồi an toàn.",
+    group: "ops",
+    Icon: CheckSquareIcon,
+  },
+  {
+    key: "workers",
+    label: "Workers & Health",
+    subtitle: "Theo dõi trạng thái sẵn sàng của API và các tiến trình vận hành.",
+    group: "ops",
+    Icon: LayersIcon,
+  },
+  {
+    key: "retention",
+    label: "Retention",
+    subtitle: "Chính sách lưu giữ artifact và vòng đời dữ liệu kiểm thử.",
+    group: "ops",
+    Icon: LayersIcon,
+  },
 ] as const;
 
 export function SettingsPage({ workspaceId, section }: { workspaceId: string; section: string }) {
+  const { user } = useSession();
   const role = useWorkspaceRole(workspaceId);
   const canManage = canManageSettings(role);
-  const active = SECTIONS.some((item) => item.key === section) ? section : "providers";
+  const [filter, setFilter] = useState("");
+  const activeSection =
+    SECTIONS.find((item) => item.key === section) ??
+    SECTIONS.find((item) => item.key === "providers") ??
+    SECTIONS[0];
+  const active = activeSection.key;
+
+  const query = filter.trim().toLowerCase();
+  const visibleSections = query
+    ? SECTIONS.filter((item) => `${item.label} ${item.subtitle}`.toLowerCase().includes(query))
+    : SECTIONS;
+
+  const aiSections = visibleSections.filter((s) => s.group === "ai");
+  const opsSections = visibleSections.filter((s) => s.group === "ops");
 
   return (
-    <div className="stack">
-      <section className="panel">
-        <div className="page-header">
-          <div>
-            <h2 className="panel__title">Cài đặt Workspace</h2>
-            <p className="muted">
-              Quản lý nhà cung cấp AI, cấu hình agent, credentials và trạng thái vận hành.
+    <div className="oc-settings">
+      <aside className="oc-settings__rail" aria-label="Mục cài đặt">
+        <Link to="/w/$workspaceId" params={{ workspaceId }} className="oc-settings__back">
+          ← Quay lại ứng dụng
+        </Link>
+        <div className="oc-settings__search">
+          <SearchIcon size={13} className="muted" />
+          <input
+            type="search"
+            aria-label="Tìm mục cài đặt"
+            placeholder="Tìm kiếm"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+          />
+        </div>
+        <nav className="settings-tabs oc-settings__nav" aria-label="Điều hướng cài đặt">
+          {aiSections.length > 0 ? (
+            <div className="oc-settings__group">
+              {aiSections.map(({ key, label, Icon }) => (
+                <Link
+                  key={key}
+                  to="/w/$workspaceId/settings/$section"
+                  params={{ workspaceId, section: key }}
+                  className="settings-tabs__link oc-settings__link"
+                  data-status={active === key ? "active" : undefined}
+                  data-testid={`settings-tab-${key}`}
+                >
+                  <Icon size={15} />
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </div>
+          ) : null}
+          {opsSections.length > 0 ? (
+            <div className="oc-settings__group oc-settings__group--spaced">
+              {opsSections.map(({ key, label, Icon }) => (
+                <Link
+                  key={key}
+                  to="/w/$workspaceId/settings/$section"
+                  params={{ workspaceId, section: key }}
+                  className="settings-tabs__link oc-settings__link"
+                  data-status={active === key ? "active" : undefined}
+                  data-testid={`settings-tab-${key}`}
+                >
+                  <Icon size={15} />
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </nav>
+        {!user.local_mode ? (
+          <div className="oc-settings__group oc-settings__group--spaced">
+            <UserMenu role={role} collapsed={false} />
+          </div>
+        ) : null}
+      </aside>
+
+      <div className="oc-settings__content stack">
+        <header className="oc-settings__header">
+          <h2 className="oc-settings__title">{activeSection.label}</h2>
+          <p className="oc-settings__subtitle">{activeSection.subtitle}</p>
+        </header>
+
+        {active === "general" ? (
+          <GeneralPreferencesSection workspaceId={workspaceId} canManage={canManage} />
+        ) : null}
+        {active === "providers" ? (
+          <ProvidersPage workspaceId={workspaceId} canManage={canManage} />
+        ) : null}
+        {active === "agent" ? (
+          <AgentSkillsTab workspaceId={workspaceId} canManage={canManage} />
+        ) : null}
+        {active === "mcp" ? (
+          <McpPermissionsTab workspaceId={workspaceId} canManage={canManage} />
+        ) : null}
+        {active === "references" ? (
+          <ReferencesSection workspaceId={workspaceId} canManage={canManage} />
+        ) : null}
+        {active === "workers" ? <WorkersSection /> : null}
+        {active === "retention" ? <RetentionSection /> : null}
+      </div>
+    </div>
+  );
+}
+
+function ToggleSwitch({
+  checked,
+  label,
+  onChange,
+}: {
+  checked: boolean;
+  label: string;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      className="oc-switch"
+      data-checked={checked ? "true" : "false"}
+      onClick={() => onChange(!checked)}
+    >
+      <span className="oc-switch__thumb" />
+    </button>
+  );
+}
+
+function GeneralPreferencesSection({
+  workspaceId,
+  canManage,
+}: {
+  workspaceId: string;
+  canManage: boolean;
+}) {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  const { theme, contrast, setTheme, setContrast } = useTheme();
+  const [keepInspector, setKeepInspector] = useState(() =>
+    readBoolPref("agentqa.keepInspectorOpen", false),
+  );
+  const [resetNote, setResetNote] = useState<string | null>(null);
+  const workspacesQuery = useQuery({
+    queryKey: ["workspaces"],
+    queryFn: () => api.listWorkspaces(),
+  });
+  const currentWorkspace = (workspacesQuery.data ?? []).find((item) => item.id === workspaceId);
+  const [workspaceName, setWorkspaceName] = useState("");
+  const [workspaceDraftDirty, setWorkspaceDraftDirty] = useState(false);
+  const [workspaceStatus, setWorkspaceStatus] = useState<string | null>(null);
+  const effectiveWorkspaceName = workspaceDraftDirty
+    ? workspaceName
+    : (currentWorkspace?.name ?? "");
+
+  const renameMutation = useMutation({
+    mutationFn: async () => {
+      if (!api.renameWorkspace) {
+        throw new Error("Không hỗ trợ đổi tên không gian làm việc");
+      }
+      return api.renameWorkspace(workspaceId, effectiveWorkspaceName.trim());
+    },
+    onSuccess: async () => {
+      setWorkspaceDraftDirty(false);
+      setWorkspaceStatus("Đã lưu tên không gian làm việc.");
+      await queryClient.invalidateQueries({ queryKey: ["workspaces"] });
+    },
+    onError: (err) => {
+      setWorkspaceStatus(
+        err instanceof ApiClientError ? err.message : "Không thể đổi tên không gian làm việc.",
+      );
+    },
+  });
+
+  return (
+    <div className="stack" style={{ gap: 22 }} data-testid="settings-general">
+      {canManage && api.renameWorkspace ? (
+        <section className="oc-settings-section">
+          <h3 className="oc-settings-section__title">Không gian làm việc</h3>
+          <div className="oc-settings-group">
+            <div className="oc-settings-row">
+              <div className="oc-settings-row__meta">
+                <span className="oc-settings-row__label">Tên hiển thị</span>
+                <span className="oc-settings-row__desc">
+                  Tên không gian làm việc hiển thị trên thanh điều hướng và tiêu đề.
+                </span>
+              </div>
+              <div className="row" style={{ gap: 8 }}>
+                <input
+                  aria-label="Tên không gian làm việc"
+                  value={effectiveWorkspaceName}
+                  onChange={(event) => {
+                    setWorkspaceName(event.target.value);
+                    setWorkspaceDraftDirty(true);
+                  }}
+                  placeholder="Tên không gian làm việc"
+                  style={{ width: 220 }}
+                />
+                <button
+                  type="button"
+                  className="oc-inline-action"
+                  disabled={renameMutation.isPending || !effectiveWorkspaceName.trim()}
+                  onClick={() => renameMutation.mutate()}
+                >
+                  Lưu tên
+                </button>
+              </div>
+            </div>
+          </div>
+          {workspaceStatus ? (
+            <p role="status" className="muted" style={{ margin: "6px 2px 0", fontSize: "12.5px" }}>
+              {workspaceStatus}
             </p>
+          ) : null}
+        </section>
+      ) : null}
+      <section className="oc-settings-section">
+        <h3 className="oc-settings-section__title">Tổng quan</h3>
+        <div className="oc-settings-group">
+          <div className="oc-settings-row oc-settings-row--top">
+            <div className="oc-settings-row__meta">
+              <span className="oc-settings-row__label">Chủ đề hiển thị</span>
+              <span className="oc-settings-row__desc">
+                Chọn giao diện tối hoặc sáng cho toàn bộ workspace AgentQA.
+              </span>
+            </div>
+            <div className="oc-theme-cards" role="radiogroup" aria-label="Chủ đề hiển thị">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={theme === "dark"}
+                className="oc-theme-card"
+                data-active={theme === "dark" ? "true" : "false"}
+                onClick={() => setTheme("dark")}
+              >
+                {theme === "dark" ? (
+                  <span className="oc-theme-card__check" aria-hidden="true">
+                    <CheckIcon size={10} />
+                  </span>
+                ) : null}
+                <span className="oc-theme-card__preview oc-theme-card__preview--dark">
+                  <span className="oc-theme-card__bar" />
+                  <span className="oc-theme-card__body" />
+                </span>
+                <span className="oc-theme-card__name">Tối</span>
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={theme === "light"}
+                className="oc-theme-card"
+                data-active={theme === "light" ? "true" : "false"}
+                onClick={() => setTheme("light")}
+              >
+                {theme === "light" ? (
+                  <span className="oc-theme-card__check" aria-hidden="true">
+                    <CheckIcon size={10} />
+                  </span>
+                ) : null}
+                <span className="oc-theme-card__preview oc-theme-card__preview--light">
+                  <span className="oc-theme-card__bar" />
+                  <span className="oc-theme-card__body" />
+                </span>
+                <span className="oc-theme-card__name">Sáng</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="oc-settings-row">
+            <div className="oc-settings-row__meta">
+              <span className="oc-settings-row__label">Độ tương phản cao</span>
+              <span className="oc-settings-row__desc">
+                Tăng độ rõ của viền, chữ phụ và trạng thái tập trung cho khả năng đọc tốt hơn.
+              </span>
+            </div>
+            <ToggleSwitch
+              checked={contrast === "high"}
+              label="Độ tương phản cao"
+              onChange={(next) => setContrast(next ? "high" : "normal")}
+            />
+          </div>
+
+          <div className="oc-settings-row">
+            <div className="oc-settings-row__meta">
+              <span className="oc-settings-row__label">Giữ thanh Inspector mở giữa các phiên</span>
+              <span className="oc-settings-row__desc">
+                Tự động mở sẵn khung Live Browser & Ngữ cảnh khi khởi động ứng dụng.
+              </span>
+            </div>
+            <ToggleSwitch
+              checked={keepInspector}
+              label="Giữ thanh Inspector mở giữa các phiên"
+              onChange={(next) => {
+                setKeepInspector(next);
+                writeBoolPref("agentqa.keepInspectorOpen", next);
+              }}
+            />
+          </div>
+
+          <div className="oc-settings-row">
+            <div className="oc-settings-row__meta">
+              <span className="oc-settings-row__label">Kích thước thanh bên</span>
+              <span className="oc-settings-row__desc">
+                Khôi phục độ rộng mặc định cho thanh điều hướng trái và bảng Inspector phải.
+              </span>
+            </div>
+            <button
+              type="button"
+              className="oc-inline-action"
+              onClick={() => {
+                try {
+                  window.localStorage.removeItem("agentqa.sidebarWidth");
+                  window.localStorage.removeItem("agentqa.inspectorWidth");
+                } catch {
+                  return;
+                }
+                window.dispatchEvent(new Event("agentqa:reset-pane-widths"));
+                setResetNote("Đã đặt lại độ rộng mặc định.");
+              }}
+            >
+              Đặt lại mặc định
+            </button>
           </div>
         </div>
-        <nav className="settings-tabs" aria-label="Mục cài đặt">
-          {SECTIONS.map((item) => (
-            <Link
-              key={item.key}
-              to="/w/$workspaceId/settings/$section"
-              params={{ workspaceId, section: item.key }}
-              className="settings-tabs__link"
-              data-status={active === item.key ? "active" : undefined}
-              data-testid={`settings-tab-${item.key}`}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        {resetNote ? (
+          <p role="status" className="muted" style={{ margin: "6px 2px 0", fontSize: "12px" }}>
+            {resetNote}
+          </p>
+        ) : null}
       </section>
-      {active === "providers" ? (
-        <ProvidersPage workspaceId={workspaceId} canManage={canManage} />
-      ) : null}
-      {active === "agent" ? (
-        <AgentSkillsTab workspaceId={workspaceId} canManage={canManage} />
-      ) : null}
-      {active === "mcp" ? (
-        <McpPermissionsTab workspaceId={workspaceId} canManage={canManage} />
-      ) : null}
-      {active === "references" ? (
-        <ReferencesSection workspaceId={workspaceId} canManage={canManage} />
-      ) : null}
-      {active === "workers" ? <WorkersSection /> : null}
-      {active === "retention" ? <RetentionSection /> : null}
     </div>
   );
 }
@@ -122,170 +482,222 @@ function ReferencesSection({
   const references = referencesQuery.data ?? [];
 
   return (
-    <section className="panel" data-testid="settings-references">
-      <h3 className="panel__title">Credential references</h3>
-      <p className="muted">
-        Chỉ metadata được hiển thị; không có endpoint đọc giá trị credential. Rotation tạo version
-        mới và vô hiệu grant cũ.
-      </p>
-      {referencesQuery.isLoading ? <p className="muted">Đang tải credential references…</p> : null}
-      {referencesQuery.isError && canManage ? (
-        <p className="muted">Không tải được credential references.</p>
-      ) : null}
-      {referencesQuery.isError && !canManage ? (
-        <p className="muted" data-testid="settings-permission-note">
-          Vai trò hiện tại không có quyền xem cấu hình credential; liên hệ chủ sở hữu workspace.
-        </p>
-      ) : null}
-      {referencesQuery.isSuccess && references.length === 0 ? (
-        <p className="muted">Chưa có credential reference nào.</p>
-      ) : null}
-      {referencesQuery.isSuccess && references.length > 0 ? (
-        <table>
-          <thead>
-            <tr>
-              <th>Reference</th>
-              <th>Version</th>
-              <th>Kind</th>
-              <th>Status</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {references.map((item) => (
-              <tr key={`${item.credential_ref}-${item.version}`}>
-                <td className="mono">{item.credential_ref}</td>
-                <td className="mono">v{item.version}</td>
-                <td>{item.kind}</td>
-                <td data-credential-status={item.status}>{item.status}</td>
-                <td>
+    <div className="stack" style={{ gap: 22 }} data-testid="settings-references">
+      <section className="oc-settings-section">
+        <h3 className="oc-settings-section__title">Credential references</h3>
+        <div className="oc-settings-group">
+          {referencesQuery.isLoading ? (
+            <div className="oc-settings-row">
+              <span className="oc-settings-row__desc">Đang tải credential references…</span>
+            </div>
+          ) : null}
+          {referencesQuery.isError && canManage ? (
+            <div className="oc-settings-row">
+              <span className="oc-settings-row__desc">Không tải được credential references.</span>
+            </div>
+          ) : null}
+          {referencesQuery.isError && !canManage ? (
+            <div className="oc-settings-row">
+              <p className="oc-settings-row__desc" data-testid="settings-permission-note">
+                Vai trò hiện tại không có quyền xem cấu hình credential; liên hệ chủ sở hữu
+                workspace.
+              </p>
+            </div>
+          ) : null}
+          {referencesQuery.isSuccess && references.length === 0 ? (
+            <div className="oc-settings-row">
+              <span className="oc-settings-row__desc">Chưa có credential reference nào.</span>
+            </div>
+          ) : null}
+          {referencesQuery.isSuccess && references.length > 0
+            ? references.map((item) => (
+                <div
+                  key={`${item.credential_ref}-${item.version}`}
+                  className="oc-settings-row"
+                  data-credential-status={item.status}
+                >
+                  <div className="oc-settings-row__meta">
+                    <div className="row" style={{ gap: 8 }}>
+                      <span className="oc-settings-row__label mono">{item.credential_ref}</span>
+                      <span className="oc-subtle-tag mono">v{item.version}</span>
+                      <span className="oc-subtle-tag">{item.kind}</span>
+                      <span
+                        className={`oc-subtle-tag ${item.status === "active" ? "oc-subtle-tag--ok" : ""}`}
+                      >
+                        {item.status}
+                      </span>
+                    </div>
+                  </div>
                   {canManage && item.status === "active" ? (
                     <button
                       type="button"
+                      className="oc-inline-action oc-inline-action--danger"
                       onClick={() => revokeMutation.mutate(item.credential_ref)}
                       disabled={revokeMutation.isPending}
                     >
                       Thu hồi
                     </button>
                   ) : null}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : null}
-      {canManage ? (
-        <div className="stack">
-          <div className="row">
-            <label className="stack" style={{ flex: 1 }}>
-              Reference mới
-              <input
-                aria-label="Credential reference"
-                value={credentialRef}
-                onChange={(event) => setCredentialRef(event.target.value)}
-              />
-            </label>
-            <label className="stack" style={{ flex: 1 }}>
-              Env var (local bind)
-              <input
-                aria-label="Env var"
-                value={envVarName}
-                onChange={(event) => setEnvVarName(event.target.value)}
-              />
-            </label>
-            <button
-              type="button"
-              disabled={createMutation.isPending || credentialRef.trim() === ""}
-              onClick={() => createMutation.mutate()}
-            >
-              Thêm reference
-            </button>
-          </div>
-          <div className="row">
-            <label className="stack" style={{ flex: 1 }}>
-              Reference cần rotate
-              <input
-                aria-label="Rotate reference"
-                value={rotateTarget}
-                onChange={(event) => setRotateTarget(event.target.value)}
-              />
-            </label>
-            <label className="stack" style={{ flex: 1 }}>
-              Giá trị mới (không hiển thị lại)
-              <input
-                aria-label="Giá trị mới"
-                type="password"
-                value={rotateValue}
-                onChange={(event) => setRotateValue(event.target.value)}
-              />
-            </label>
-            <button
-              type="button"
-              disabled={
-                rotateMutation.isPending || rotateTarget.trim() === "" || rotateValue === ""
-              }
-              onClick={() => rotateMutation.mutate()}
-            >
-              Rotate
-            </button>
-          </div>
-          {message ? <p role="status">{message}</p> : null}
+                </div>
+              ))
+            : null}
         </div>
+      </section>
+
+      {canManage ? (
+        <section className="oc-settings-section">
+          <h3 className="oc-settings-section__title">Quản lý vòng đời</h3>
+          <div className="oc-settings-group">
+            <div className="oc-settings-row oc-settings-row--stack">
+              <div className="row" style={{ width: "100%", alignItems: "flex-end", gap: 10 }}>
+                <label className="stack" style={{ flex: 1, minWidth: 160, gap: 4 }}>
+                  <span className="oc-settings-row__desc">Reference mới</span>
+                  <input
+                    aria-label="Credential reference"
+                    value={credentialRef}
+                    onChange={(event) => setCredentialRef(event.target.value)}
+                  />
+                </label>
+                <label className="stack" style={{ flex: 1, minWidth: 160, gap: 4 }}>
+                  <span className="oc-settings-row__desc">Env var (local bind)</span>
+                  <input
+                    aria-label="Env var"
+                    value={envVarName}
+                    onChange={(event) => setEnvVarName(event.target.value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="oc-connect-btn"
+                  disabled={createMutation.isPending || credentialRef.trim() === ""}
+                  onClick={() => createMutation.mutate()}
+                >
+                  Thêm reference
+                </button>
+              </div>
+            </div>
+
+            <div className="oc-settings-row oc-settings-row--stack">
+              <div className="row" style={{ width: "100%", alignItems: "flex-end", gap: 10 }}>
+                <label className="stack" style={{ flex: 1, minWidth: 160, gap: 4 }}>
+                  <span className="oc-settings-row__desc">Reference cần rotate</span>
+                  <input
+                    aria-label="Rotate reference"
+                    value={rotateTarget}
+                    onChange={(event) => setRotateTarget(event.target.value)}
+                  />
+                </label>
+                <label className="stack" style={{ flex: 1, minWidth: 160, gap: 4 }}>
+                  <span className="oc-settings-row__desc">Giá trị mới (không hiển thị lại)</span>
+                  <input
+                    aria-label="Giá trị mới"
+                    type="password"
+                    value={rotateValue}
+                    onChange={(event) => setRotateValue(event.target.value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="oc-connect-btn"
+                  disabled={
+                    rotateMutation.isPending || rotateTarget.trim() === "" || rotateValue === ""
+                  }
+                  onClick={() => rotateMutation.mutate()}
+                >
+                  Rotate
+                </button>
+              </div>
+            </div>
+          </div>
+          {message ? (
+            <p role="status" className="muted" style={{ margin: "6px 2px 0", fontSize: "12.5px" }}>
+              {message}
+            </p>
+          ) : null}
+        </section>
       ) : referencesQuery.isError ? null : (
-        <p className="muted">Vai trò hiện tại chỉ đọc cấu hình credential.</p>
+        <p className="oc-settings-row__desc">Vai trò hiện tại chỉ đọc cấu hình credential.</p>
       )}
-    </section>
+    </div>
   );
 }
 
 function WorkersSection() {
-  const [health, setHealth] = useState<{ status: string; version: string } | null>(null);
+  const [health, setHealth] = useState<{ status: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
     fetch("/health/live")
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error("health lỗi"))))
-      .then((body: { status: string; version: string }) => {
+      .then((body: { status: string }) => {
         if (!cancelled) {
           setHealth(body);
+          setError(null);
+          setLoading(false);
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setError("Không đọc được health");
+          setError("Không thể kết nối tới máy chủ API.");
+          setLoading(false);
         }
       });
     return () => {
       cancelled = true;
     };
   }, []);
+
   return (
-    <section className="panel" data-testid="settings-workers">
-      <h3 className="panel__title">Workers & health</h3>
-      {error ? <p className="muted">{error}</p> : null}
-      {health ? (
-        <p>
-          API: <strong>{health.status}</strong> · version {health.version}
-        </p>
-      ) : (
-        <p className="muted">Đang đọc trạng thái API…</p>
-      )}
-      <p className="muted">
-        Chi tiết readiness queue/worker/storage theo capability vận hành sẽ hiển thị khi API tương
-        ứng được bật; UI không suy diễn trạng thái thay backend.
-      </p>
+    <section className="oc-settings-section" data-testid="settings-workers">
+      <h3 className="oc-settings-section__title">Trạng thái dịch vụ</h3>
+      <div className="oc-settings-group">
+        <div className="oc-settings-row">
+          <div className="oc-settings-row__meta">
+            <span className="oc-settings-row__label">API Server</span>
+            <span className="oc-settings-row__desc">
+              Trạng thái hoạt động của máy chủ điều phối.
+            </span>
+          </div>
+          <div>
+            {loading ? <span className="oc-settings-row__desc">Đang kiểm tra…</span> : null}
+            {!loading && error ? <span className="text-danger">{error}</span> : null}
+            {!loading && health ? (
+              <span className="oc-subtle-tag oc-subtle-tag--ok">API: {health.status}</span>
+            ) : null}
+          </div>
+        </div>
+        <div className="oc-settings-row">
+          <div className="oc-settings-row__meta">
+            <span className="oc-settings-row__label">Readiness vận hành</span>
+            <span className="oc-settings-row__desc">
+              Hàng đợi thực thi, worker và kho lưu trữ artifact được giám sát tự động bởi dịch vụ
+              nền.
+            </span>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
 
 function RetentionSection() {
   return (
-    <section className="panel" data-testid="settings-retention">
-      <h3 className="panel__title">Retention</h3>
-      <p className="muted">
-        Chưa có capability cấu hình retention trong phiên bản này; artifact lifecycle và tombstone
-        được quản lý bởi dịch vụ vận hành. UI không hiển thị thao tác không được backend hỗ trợ.
-      </p>
+    <section className="oc-settings-section" data-testid="settings-retention">
+      <h3 className="oc-settings-section__title">Lưu giữ dữ liệu</h3>
+      <div className="oc-settings-group">
+        <div className="oc-settings-row">
+          <div className="oc-settings-row__meta">
+            <span className="oc-settings-row__label">Vòng đời artifact & lưu trữ</span>
+            <span className="oc-settings-row__desc">
+              Chính sách lưu giữ bằng chứng kiểm thử và bản ghi sự kiện được quản lý tập trung theo
+              cấu hình hệ thống.
+            </span>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

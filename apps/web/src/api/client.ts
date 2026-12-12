@@ -9,6 +9,7 @@ import type {
   DiffEntry,
   Draft,
   DraftRun,
+  SubmitRunResult,
   DiagnosticSummary,
   Entity,
   ExperimentExecuteSummary,
@@ -40,6 +41,7 @@ import type {
   ProviderConnectionSpec,
   ProviderConnectionUpdateInput,
   ProviderDefinition,
+  ProviderOAuthFlow,
   ProviderProbeResult,
   ProviderRole,
   Workspace,
@@ -87,8 +89,13 @@ export interface ApiClient {
   ensureCsrf(): Promise<void>;
   login(username: string, password: string): Promise<{ csrfToken: string; user: SessionInfo }>;
   localBootstrap(nonce: string): Promise<{ csrfToken: string; user: SessionInfo }>;
+  localSession?(): Promise<{ csrfToken: string; user: SessionInfo } | null>;
   logout(): Promise<void>;
   listWorkspaces(): Promise<Workspace[]>;
+  createWorkspace?(slug: string, name: string, folderPath?: string | null): Promise<Workspace>;
+  renameWorkspace?(workspaceId: string, name: string): Promise<Workspace>;
+  deleteWorkspace?(workspaceId: string): Promise<{ workspace_id: string; deleted: boolean }>;
+  pickWorkspaceFolder?(): Promise<{ path: string | null; name: string | null }>;
   listMemberships(workspaceId: string): Promise<Membership[]>;
   listCases(workspaceId: string): Promise<Entity[]>;
   createCase(workspaceId: string, logicalKey: string): Promise<Entity>;
@@ -112,7 +119,19 @@ export interface ApiClient {
     caseId: string,
     idempotencyKey: string,
     environmentRevisionId?: string | null,
+    policy?: string,
   ): Promise<DraftRun>;
+  submitRun(
+    workspaceId: string,
+    body: {
+      case_revision_ids?: string[];
+      suite_revision_id?: string | null;
+      environment_revision_id?: string | null;
+      policy?: string;
+      gate_profile?: string;
+      idempotency_key?: string;
+    },
+  ): Promise<SubmitRunResult>;
   createAuthoringJob(workspaceId: string, payload: Record<string, unknown>): Promise<AuthoringJob>;
   getJob(workspaceId: string, jobId: string): Promise<AuthoringJob>;
   applyProposal(
@@ -248,6 +267,12 @@ export interface ApiClient {
     workspaceId: string,
     body: WorkspaceModelBindingUpdateInput,
   ): Promise<WorkspaceModelBinding>;
+  startProviderOAuth(
+    workspaceId: string,
+    body: { provider_id: string; method_id: string; label?: string | null },
+  ): Promise<ProviderOAuthFlow>;
+  getProviderOAuthStatus(workspaceId: string, flowId: string): Promise<ProviderOAuthFlow>;
+  cancelProviderOAuth(workspaceId: string, flowId: string): Promise<ProviderOAuthFlow>;
   getAgentSettings(workspaceId: string): Promise<WorkspaceAgentSettings>;
   updateAgentSettings(
     workspaceId: string,
@@ -290,6 +315,8 @@ export interface ApiClient {
       mode?: AgentBaseMode;
       llm_connection_id?: string | null;
       llm_model_id?: string | null;
+      decision_connection_id?: string | null;
+      decision_model_id?: string | null;
       pinned_context?: ContextPin[];
     },
   ): Promise<ChatSessionSpec>;
@@ -312,7 +339,12 @@ export interface ApiClient {
   sendChatMessage(
     workspaceId: string,
     sessionId: string,
-    body: { content: string; attachments?: ChatAttachment[]; pins?: ContextPin[] },
+    body: {
+      content: string;
+      attachments?: ChatAttachment[];
+      pins?: ContextPin[];
+      reasoning_variant?: string | null;
+    },
   ): Promise<ChatTurnResponse>;
   resolveChatApproval(
     workspaceId: string,
@@ -364,11 +396,34 @@ export function createApiClient(
 
   async function unwrap<T>(result: ClientResult): Promise<T> {
     if (!result.response.ok || result.error !== undefined) {
-      const body = (result.error ?? {}) as { code?: string; message?: string };
+      const raw = result.error as
+        | { code?: string; message?: string; detail?: unknown; error?: { message?: string } }
+        | string
+        | undefined;
+      const body = typeof raw === "object" && raw !== null ? raw : {};
+      const detailText =
+        typeof body.detail === "string"
+          ? body.detail
+          : Array.isArray(body.detail)
+            ? body.detail
+                .map((item) =>
+                  typeof item === "object" && item !== null && "msg" in item
+                    ? String((item as { msg?: unknown }).msg ?? "")
+                    : String(item),
+                )
+                .filter(Boolean)
+                .join("; ")
+            : undefined;
+      const message =
+        (typeof raw === "string" && raw.trim() ? raw.trim() : undefined) ??
+        body.message ??
+        body.error?.message ??
+        detailText ??
+        `Yêu cầu thất bại (HTTP ${result.response.status})`;
       throw new ApiClientError(
         result.response.status,
         body.code ?? "error",
-        body.message ?? "Yêu cầu thất bại",
+        message,
         fieldErrorsFrom(result.error),
       );
     }
@@ -403,28 +458,70 @@ export function createApiClient(
       if (result.response.status === 401) {
         return null;
       }
-      const principal = await unwrap<{ user_id: string; username: string }>(result);
-      return { user_id: principal.user_id, username: principal.username };
+      const principal = await unwrap<{
+        user_id: string;
+        username: string;
+        local_mode?: boolean;
+      }>(result);
+      return {
+        user_id: principal.user_id,
+        username: principal.username,
+        local_mode: Boolean(principal.local_mode),
+      };
     },
     ensureCsrf,
     async login(username, password) {
       const result = await client.POST("/api/v1/auth/login", { body: { username, password } });
-      const body = await unwrap<{ user_id: string; username: string; csrf_token: string | null }>(
-        result,
-      );
+      const body = await unwrap<{
+        user_id: string;
+        username: string;
+        csrf_token: string | null;
+        local_mode?: boolean;
+      }>(result);
       return {
         csrfToken: body.csrf_token ?? "",
-        user: { user_id: body.user_id, username: body.username },
+        user: {
+          user_id: body.user_id,
+          username: body.username,
+          local_mode: Boolean(body.local_mode),
+        },
       };
     },
     async localBootstrap(nonce) {
       const result = await client.POST("/api/v1/auth/local-bootstrap", { body: { nonce } });
-      const body = await unwrap<{ user_id: string; username: string; csrf_token: string | null }>(
-        result,
-      );
+      const body = await unwrap<{
+        user_id: string;
+        username: string;
+        csrf_token: string | null;
+        local_mode?: boolean;
+      }>(result);
       return {
         csrfToken: body.csrf_token ?? "",
-        user: { user_id: body.user_id, username: body.username },
+        user: {
+          user_id: body.user_id,
+          username: body.username,
+          local_mode: Boolean(body.local_mode),
+        },
+      };
+    },
+    async localSession() {
+      const result = await client.POST("/api/v1/auth/local-session");
+      if (result.response.status === 403 || result.response.status === 404) {
+        return null;
+      }
+      const body = await unwrap<{
+        user_id: string;
+        username: string;
+        csrf_token: string | null;
+        local_mode?: boolean;
+      }>(result);
+      return {
+        csrfToken: body.csrf_token ?? "",
+        user: {
+          user_id: body.user_id,
+          username: body.username,
+          local_mode: Boolean(body.local_mode),
+        },
       };
     },
     async logout() {
@@ -433,6 +530,37 @@ export function createApiClient(
     async listWorkspaces() {
       const result = await client.GET("/api/v1/workspaces");
       return unwrap<Workspace[]>(result);
+    },
+    async createWorkspace(slug, name, folderPath) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST("/api/v1/workspaces", {
+          body: { slug, name, folder_path: folderPath ?? null },
+        });
+        return unwrap<Workspace>(result);
+      });
+    },
+    async renameWorkspace(workspaceId, name) {
+      return withCsrfRetry(async () => {
+        const result = await client.PATCH("/api/v1/workspaces/{workspace_id}", {
+          params: { path: { workspace_id: workspaceId } },
+          body: { name },
+        });
+        return unwrap<Workspace>(result);
+      });
+    },
+    async deleteWorkspace(workspaceId) {
+      return withCsrfRetry(async () => {
+        const result = await client.DELETE("/api/v1/workspaces/{workspace_id}", {
+          params: { path: { workspace_id: workspaceId } },
+        });
+        return unwrap<{ workspace_id: string; deleted: boolean }>(result);
+      });
+    },
+    async pickWorkspaceFolder() {
+      return withCsrfRetry(async () => {
+        const result = await client.POST("/api/v1/workspaces/pick-folder");
+        return unwrap<{ path: string | null; name: string | null }>(result);
+      });
     },
     async listMemberships(workspaceId) {
       const result = await client.GET("/api/v1/workspaces/{workspace_id}/memberships", {
@@ -511,7 +639,7 @@ export function createApiClient(
         updated_at: new Date().toISOString(),
       };
     },
-    async runDraft(workspaceId, caseId, idempotencyKey, environmentRevisionId) {
+    async runDraft(workspaceId, caseId, idempotencyKey, environmentRevisionId, policy) {
       const result = await client.POST(
         "/api/v1/workspaces/{workspace_id}/cases/{case_id}/draft/run",
         {
@@ -520,10 +648,29 @@ export function createApiClient(
             idempotency_key: idempotencyKey,
             environment_revision_id: environmentRevisionId ?? null,
             gate_profile: "strict",
+            policy: policy ?? "replay",
           },
         },
       );
       return unwrap<DraftRun>(result);
+    },
+    async submitRun(workspaceId, body) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST("/api/v1/workspaces/{workspace_id}/runs", {
+          params: { path: { workspace_id: workspaceId } },
+          body: {
+            case_revision_ids: body.case_revision_ids ?? [],
+            suite_revision_id: body.suite_revision_id ?? null,
+            environment_revision_id: body.environment_revision_id ?? null,
+            policy: body.policy ?? "jev_cascade",
+            gate_profile: body.gate_profile ?? "strict",
+            budgets: {},
+            provided_capabilities: [],
+            idempotency_key: body.idempotency_key ?? crypto.randomUUID(),
+          },
+        });
+        return unwrap<SubmitRunResult>(result);
+      });
     },
     async createAuthoringJob(workspaceId, payload) {
       const result = await client.POST("/api/v1/workspaces/{workspace_id}/authoring-jobs", {
@@ -1204,7 +1351,14 @@ export function createApiClient(
       return withCsrfRetry(async () => {
         const result = await client.POST("/api/v1/workspaces/{workspace_id}/agent/commands", {
           params: { path: { workspace_id: workspaceId } },
-          body: { arg_schema: [], enabled: true, ...body } as never,
+          body: {
+            slug: body.slug,
+            description: body.description,
+            template_markdown: body.template_markdown,
+            arg_schema: body.arg_schema ?? [],
+            default_profile_slug: body.default_profile_slug ?? null,
+            enabled: body.enabled ?? true,
+          },
         });
         return unwrap<SlashCommandSpec>(result);
       });
@@ -1232,19 +1386,25 @@ export function createApiClient(
           body: {
             title: body.title ?? "Phiên chat mới",
             profile_slug: body.profile_slug ?? "build",
+            llm_connection_id: body.llm_connection_id ?? null,
+            llm_model_id: body.llm_model_id ?? null,
+            decision_connection_id: body.decision_connection_id ?? null,
+            decision_model_id: body.decision_model_id ?? null,
             pinned_context: body.pinned_context ?? [],
-            ...body,
-          } as never,
+          },
         });
         return unwrap<ChatSessionSpec>(result);
       });
     },
     async getChatSession(workspaceId, sessionId) {
-      const [sessionResult, messagesResult] = await Promise.all([
+      const [sessionResult, messagesResult, approvalsResult] = await Promise.all([
         client.GET("/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}", {
           params: { path: { workspace_id: workspaceId, session_id: sessionId } },
         }),
         client.GET("/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/messages", {
+          params: { path: { workspace_id: workspaceId, session_id: sessionId } },
+        }),
+        client.GET("/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/approvals", {
           params: { path: { workspace_id: workspaceId, session_id: sessionId } },
         }),
       ]);
@@ -1253,21 +1413,29 @@ export function createApiClient(
         return raw;
       }
       const session = raw as ChatSessionSpec;
-      const msgList = await unwrap<{ items?: ChatSessionDetailResponse["messages"] }>(messagesResult);
+      const msgList = await unwrap<{ items?: ChatSessionDetailResponse["messages"] }>(
+        messagesResult,
+      );
+      const approvalList = await unwrap<{ items?: ChatSessionDetailResponse["pending_approvals"] }>(
+        approvalsResult,
+      );
       const messages = msgList.items ?? [];
-      const usedTokens = session.estimated_tokens ?? 0;
-      const contextWindow = 128000;
-      const usedPct = Math.min(100, (usedTokens / contextWindow) * 100);
+      const pendingApprovals = (approvalList.items ?? []).filter(
+        (item) => item.status === "pending",
+      );
+      const tokensUsed = session.context_tokens_used ?? 0;
+      const tokensLimit = session.context_tokens_limit || 128000;
+      const usagePct = Math.min(100, Math.round((tokensUsed / tokensLimit) * 10000) / 100);
       return {
         session,
         messages,
-        pending_approvals: [],
+        pending_approvals: pendingApprovals,
         meter: {
-          used_tokens: usedTokens,
-          context_window: contextWindow,
-          used_pct: usedPct,
+          tokens_used: tokensUsed,
+          tokens_limit: tokensLimit,
+          usage_pct: usagePct,
           threshold_pct: 80,
-          should_compact: usedPct >= 80,
+          should_compact: usagePct >= 80,
         },
       };
     },
@@ -1277,7 +1445,7 @@ export function createApiClient(
           "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}",
           {
             params: { path: { workspace_id: workspaceId, session_id: sessionId } },
-            body: body as never,
+            body,
           },
         );
         return unwrap<ChatSessionSpec>(result);
@@ -1298,10 +1466,59 @@ export function createApiClient(
           "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/messages",
           {
             params: { path: { workspace_id: workspaceId, session_id: sessionId } },
-            body: { attachments: [], pins: [], ...body } as never,
+            body: {
+              content: body.content,
+              attachments: (body.attachments ?? []).map((att, idx) => ({
+                attachment_id: att.attachment_id || `att-${Date.now()}-${idx}`,
+                name: att.name,
+                media_type: att.media_type,
+                size_bytes: att.size_bytes,
+                artifact_id: att.artifact_id ?? null,
+                excerpt: att.excerpt ?? null,
+                is_image: Boolean(att.is_image),
+              })),
+              pins: body.pins ?? [],
+              reasoning_variant: body.reasoning_variant ?? null,
+            },
           },
         );
         return unwrap<ChatTurnResponse>(result);
+      });
+    },
+    async startProviderOAuth(workspaceId, body) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST(
+          "/api/v1/workspaces/{workspace_id}/providers/oauth/start",
+          {
+            params: { path: { workspace_id: workspaceId } },
+            body: {
+              provider_id: body.provider_id,
+              method_id: body.method_id,
+              label: body.label ?? null,
+            },
+          },
+        );
+        return unwrap<ProviderOAuthFlow>(result);
+      });
+    },
+    async getProviderOAuthStatus(workspaceId, flowId) {
+      const result = await client.GET(
+        "/api/v1/workspaces/{workspace_id}/providers/oauth/{flow_id}",
+        {
+          params: { path: { workspace_id: workspaceId, flow_id: flowId } },
+        },
+      );
+      return unwrap<ProviderOAuthFlow>(result);
+    },
+    async cancelProviderOAuth(workspaceId, flowId) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST(
+          "/api/v1/workspaces/{workspace_id}/providers/oauth/{flow_id}/cancel",
+          {
+            params: { path: { workspace_id: workspaceId, flow_id: flowId } },
+          },
+        );
+        return unwrap<ProviderOAuthFlow>(result);
       });
     },
     async resolveChatApproval(workspaceId, sessionId, approvalId, decision) {
@@ -1316,7 +1533,7 @@ export function createApiClient(
                 approval_id: approvalId,
               },
             },
-            body: { decision } as never,
+            body: { decision },
           },
         );
         return unwrap<ChatTurnResponse>(result);
@@ -1337,7 +1554,7 @@ export function createApiClient(
           "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/cancel",
           {
             params: { path: { workspace_id: workspaceId, session_id: sessionId } },
-            body: activeRunId ? ({ active_run_id: activeRunId } as never) : undefined,
+            body: activeRunId ? { active_run_id: activeRunId } : undefined,
           },
         );
         return unwrap<ChatSessionSpec>(result);
@@ -1354,14 +1571,14 @@ export function createApiClient(
           {
             params: { path: { workspace_id: workspaceId, session_id: sessionId } },
             headers,
-            body: body as never,
+            body,
           },
         );
         return unwrap<ChatApplyProposalResponse>(result);
       });
     },
     chatStreamUrl(workspaceId, sessionId, afterSeq = 0) {
-      return `/api/v1/workspaces/${workspaceId}/chat/sessions/${sessionId}/stream?after_seq=${afterSeq}`;
+      return `/api/v1/workspaces/${workspaceId}/chat/sessions/${sessionId}/stream?after_seq=${afterSeq}&follow=true`;
     },
   };
 }

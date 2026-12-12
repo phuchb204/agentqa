@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
+import { SelectMenu } from "../../components/SelectMenu";
 
 export function InstructionsEditor({
   workspaceId,
@@ -77,26 +78,26 @@ export function InstructionsEditor({
           />
         </label>
         <div className="row" style={{ gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
-          <label className="stack" style={{ gap: 4, minWidth: 200 }}>
+          <div className="stack" style={{ gap: 4, minWidth: 220 }}>
             <span>Profile mặc định</span>
-            <select
-              aria-label="Profile mặc định"
-              data-testid="agent-default-profile-select"
+            <SelectMenu
+              ariaLabel="Profile mặc định"
+              testId="agent-default-profile-select"
               disabled={!canManage}
               value={defaultProfile}
-              onChange={(event) => setDefaultProfile(event.target.value)}
-            >
-              {profiles.length > 0 ? (
-                profiles.map((p) => (
-                  <option key={p.slug} value={p.slug}>
-                    {p.name} ({p.base_mode})
-                  </option>
-                ))
-              ) : (
-                <option value={defaultProfile}>{defaultProfile}</option>
-              )}
-            </select>
-          </label>
+              options={
+                profiles.length > 0
+                  ? profiles.map((p) => ({
+                      value: p.slug,
+                      label: p.name,
+                      badge: p.base_mode,
+                      dotColor: p.base_mode === "plan" ? "plan" : "build",
+                    }))
+                  : [{ value: defaultProfile, label: defaultProfile }]
+              }
+              onChange={(next) => setDefaultProfile(next)}
+            />
+          </div>
           <label className="stack" style={{ gap: 4, width: 180 }}>
             <span>Ngưỡng nén tự động (%)</span>
             <input

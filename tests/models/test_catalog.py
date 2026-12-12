@@ -17,14 +17,16 @@ from agentqa.models.catalog import (
 from agentqa.models.wire import ModelTransportError
 
 
-def test_catalog_contains_six_builtin_llm_and_five_builtin_decision_plus_custom() -> None:
+def test_catalog_contains_eight_builtin_llm_and_five_builtin_decision_plus_custom() -> None:
     llm_ids = {item.provider_id for item in list_llm_providers(include_custom=False)}
     assert llm_ids == {
         "opencode_go",
         "google_gemini",
         "openai",
+        "anthropic",
         "deepseek",
         "openrouter",
+        "ollama",
         "commandcode",
     }
     decision_ids = {item.provider_id for item in list_decision_providers(include_custom=False)}
@@ -44,7 +46,7 @@ def test_catalog_contains_six_builtin_llm_and_five_builtin_decision_plus_custom(
         WireProtocol.GOOGLE_GEMINI,
         WireProtocol.SYSTEMONE,
     }
-    assert len(list_providers(include_custom=True)) == len(PROVIDER_CATALOG) == 12
+    assert len(list_providers(include_custom=True)) == len(PROVIDER_CATALOG) == 14
 
 
 def test_decision_providers_declare_expected_decision_modes() -> None:

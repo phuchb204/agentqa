@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import httpx
 
@@ -18,9 +18,11 @@ from agentqa.contracts.values import JsonValue, SensitiveValue
 from agentqa.models.catalog import default_decision_mode
 from agentqa.models.drivers import (
     AnthropicMessagesDriver,
+    GoogleDecisionsDriver,
     GoogleGeminiDriver,
     OpenAIChatDriver,
     SystemOneDriver,
+    is_google_native_decision_model,
 )
 from agentqa.models.retry import RetryController
 from agentqa.models.structured_decision import StructuredDecisionAdapter
@@ -45,11 +47,14 @@ def create_generative_model(
     ledger: CallLedgerPort | None = None,
     image_loader: ImageLoader | None = None,
     structured_output: bool = True,
-    timeout: float = 30.0,
+    timeout: float = 120.0,
     extra_body: dict[str, JsonValue] | None = None,
     send_session_header: bool = False,
 ) -> GenerativeModelPort:
     if driver is WireProtocol.OPENAI_CHAT:
+        effective_session_id = session_id
+        if provider_id == "opencode_go" and not effective_session_id:
+            effective_session_id = f"agentqa-{uuid4().hex}"
         return OpenAIChatDriver(
             base_url=base_url,
             model=model,
@@ -57,7 +62,7 @@ def create_generative_model(
             provider_id=provider_id,
             connection_id=connection_id,
             route=route,
-            session_id=session_id,
+            session_id=effective_session_id,
             auth_scheme=auth_scheme,
             auth_header_name=auth_header_name,
             extra_headers=extra_headers,
@@ -132,6 +137,22 @@ def create_decision_model(
     timeout: float = 60.0,
     max_schema_retries: int = 1,
 ) -> DecisionModelPort:
+    if driver is WireProtocol.GOOGLE_GEMINI and is_google_native_decision_model(model):
+        return GoogleDecisionsDriver(
+            base_url=base_url,
+            model=model,
+            api_key=api_key,
+            provider_id=provider_id,
+            connection_id=connection_id,
+            route=route,
+            auth_scheme=auth_scheme,
+            auth_header_name=auth_header_name,
+            extra_headers=extra_headers,
+            client=client,
+            retry=retry,
+            ledger=ledger,
+            timeout=timeout,
+        )
     expected_mode = default_decision_mode(driver)
     if decision_mode is not None and decision_mode is not expected_mode:
         raise ModelTransportError(

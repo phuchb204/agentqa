@@ -74,7 +74,8 @@ describe("AgentSettingsPage", () => {
     await waitFor(() => expect(client.createMcpServer).toHaveBeenCalledTimes(1));
 
     const startSelect = await screen.findByTestId("permission-select-start_*");
-    await userEvent.selectOptions(startSelect, "deny");
+    await userEvent.click(startSelect);
+    await userEvent.click(await screen.findByTestId("permission-select-start_*-option-deny"));
     await userEvent.click(screen.getByTestId("save-permissions-matrix-button"));
     await waitFor(() => expect(client.updateAgentSettings).toHaveBeenCalledTimes(1));
   });

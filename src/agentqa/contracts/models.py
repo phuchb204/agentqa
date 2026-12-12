@@ -107,6 +107,18 @@ class OutputFormat(StrEnum):
     JSON_OBJECT = "json_object"
 
 
+class ToolSchema(StrictModel):
+    name: str
+    description: str = ""
+    parameters: dict[str, JsonValue] = {}
+
+
+class ToolCallSpec(StrictModel):
+    call_id: str
+    name: str
+    arguments: dict[str, JsonValue] = {}
+
+
 class GenerationRequest(StrictModel):
     purpose: MessagePurpose
     schema_name: str
@@ -115,6 +127,8 @@ class GenerationRequest(StrictModel):
     input_refs: list[str] = []
     max_output_tokens: int | None = None
     output_format: OutputFormat = OutputFormat.TEXT
+    reasoning_variant: str | None = None
+    tools: list[ToolSchema] = []
     messages: list[GenerationMessage] = []
 
 
@@ -127,7 +141,9 @@ class GenerationResult(StrictModel):
     model_resolved: str | None = None
     output_ref: str | None = None
     raw_text: str | None = None
+    reasoning_text: str | None = None
     structured: dict[str, JsonValue] | None = None
+    tool_calls: list[ToolCallSpec] = []
     usage: Usage | None = None
 
 

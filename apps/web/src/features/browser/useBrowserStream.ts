@@ -128,92 +128,125 @@ export function useBrowserStream({
   useEffect(() => {
     const protocol = window.location.protocol === "https:" ? "wss" : "ws";
     const url = `${protocol}://${window.location.host}/api/v1/workspaces/${workspaceId}/runs/${runId}/browser-stream`;
-    const socket = socketFactory(url);
-    socketRef.current = socket;
+    let disposed = false;
+    let terminalClosed = false;
+    let retryAttempt = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
-    socket.onopen = () => {
-      setConnected(true);
-      setLastRejection(null);
-    };
-    socket.onmessage = (event) => {
-      const payload = JSON.parse(String(event.data)) as Record<string, unknown>;
-      const type = String(payload.type ?? "");
-      if (type === "frame") {
-        const dataB64 = String(payload.data_b64 ?? payload.png_b64 ?? "");
-        const fmt = String(payload.format ?? "png");
-        const mediaType = String(payload.media_type ?? `image/${fmt}`);
-        const vp = (payload.viewport as { width?: number; height?: number } | undefined) ?? {};
-        if (dataB64) {
-          const seq = Number(payload.seq ?? 0);
-          setFrame({
-            seq,
-            format: fmt,
-            media_type: mediaType,
-            data_b64: dataB64,
-            viewport: { width: Number(vp.width ?? 1280), height: Number(vp.height ?? 720) },
-            dpr: Number(payload.dpr ?? 1),
-            url: String(payload.url ?? ""),
-            title: String(payload.title ?? ""),
-            tabs: Array.isArray(payload.tabs) ? (payload.tabs as BrowserTabInfo[]) : [],
-            active_tab_id: String(payload.active_tab_id ?? "tab-0"),
-          });
-          setStatusMessage(`Frame đã mask #${seq}`);
-        }
-      } else if (type === "action_overlay") {
-        const cursor = (payload.cursor as { x?: number; y?: number } | undefined) ?? {};
-        const box = payload.target_box as
-          { x: number; y: number; w: number; h: number } | null | undefined;
-        setOverlay({
-          step_seq: Number(payload.step_seq ?? 0),
-          action_kind: String(payload.action_kind ?? ""),
-          label: String(payload.label ?? ""),
-          cursor: { x: Number(cursor.x ?? 0), y: Number(cursor.y ?? 0) },
-          target_box: box ?? null,
-          status: (String(payload.status ?? "targeting") as OverlayStatus) || "targeting",
-        });
-      } else if (type === "control_state") {
-        setControlState({
-          paused: Boolean(payload.paused),
-          takeover_active: Boolean(payload.takeover_active),
-          takeover_by: payload.takeover_by ? String(payload.takeover_by) : null,
-          read_only_reason: payload.read_only_reason ? String(payload.read_only_reason) : null,
-          tainted_by_human: Boolean(payload.tainted_by_human),
-        });
-      } else if (type === "picked_element") {
-        const descriptor = payload.descriptor as TargetDescriptorData | undefined;
-        const box = payload.box as { x: number; y: number; w: number; h: number } | undefined;
-        if (descriptor && box) {
-          setPickedElement({
-            descriptor,
-            preview_text: String(payload.preview_text ?? descriptor.intent),
-            box,
-          });
-        }
-      } else if (type === "control_rejected") {
-        setLastRejection(String(payload.reason ?? "rejected"));
-      } else if (type === "frame_unavailable") {
-        setStatusMessage(`Không có frame (${String(payload.reason ?? "unknown")})`);
-      } else if (type === "closed") {
-        setConnected(false);
-        setStatusMessage(`Browser stream đã đóng (${String(payload.status ?? "closed")})`);
+    function connect() {
+      if (disposed) {
+        return;
       }
-    };
-    socket.onerror = () => {
-      setConnected(false);
-      setStatusMessage("Browser view không kết nối được");
-    };
-    socket.onclose = (event) => {
-      setConnected(false);
-      setStatusMessage((current) =>
-        current.startsWith("Frame") || current.startsWith("Browser stream đã đóng")
-          ? current
-          : `Browser stream đã đóng (${event.code || 0})`,
-      );
-    };
+      const socket = socketFactory(url);
+      socketRef.current = socket;
+
+      socket.onopen = () => {
+        retryAttempt = 0;
+        setConnected(true);
+        setLastRejection(null);
+      };
+      socket.onmessage = (event) => {
+        let payload: Record<string, unknown>;
+        try {
+          payload = JSON.parse(String(event.data)) as Record<string, unknown>;
+        } catch {
+          return;
+        }
+        const type = String(payload.type ?? "");
+        if (type === "frame") {
+          const dataB64 = String(payload.data_b64 ?? payload.png_b64 ?? "");
+          const fmt = String(payload.format ?? "png");
+          const mediaType = String(payload.media_type ?? `image/${fmt}`);
+          const vp = (payload.viewport as { width?: number; height?: number } | undefined) ?? {};
+          if (dataB64) {
+            const seq = Number(payload.seq ?? 0);
+            setFrame({
+              seq,
+              format: fmt,
+              media_type: mediaType,
+              data_b64: dataB64,
+              viewport: { width: Number(vp.width ?? 1280), height: Number(vp.height ?? 720) },
+              dpr: Number(payload.dpr ?? 1),
+              url: String(payload.url ?? ""),
+              title: String(payload.title ?? ""),
+              tabs: Array.isArray(payload.tabs) ? (payload.tabs as BrowserTabInfo[]) : [],
+              active_tab_id: String(payload.active_tab_id ?? "tab-0"),
+            });
+            setStatusMessage(`Frame đã mask #${seq}`);
+          }
+        } else if (type === "action_overlay") {
+          const cursor = (payload.cursor as { x?: number; y?: number } | undefined) ?? {};
+          const box = payload.target_box as
+            { x: number; y: number; w: number; h: number } | null | undefined;
+          setOverlay({
+            step_seq: Number(payload.step_seq ?? 0),
+            action_kind: String(payload.action_kind ?? ""),
+            label: String(payload.label ?? ""),
+            cursor: { x: Number(cursor.x ?? 0), y: Number(cursor.y ?? 0) },
+            target_box: box ?? null,
+            status: (String(payload.status ?? "targeting") as OverlayStatus) || "targeting",
+          });
+        } else if (type === "control_state") {
+          setControlState({
+            paused: Boolean(payload.paused),
+            takeover_active: Boolean(payload.takeover_active),
+            takeover_by: payload.takeover_by ? String(payload.takeover_by) : null,
+            read_only_reason: payload.read_only_reason ? String(payload.read_only_reason) : null,
+            tainted_by_human: Boolean(payload.tainted_by_human),
+          });
+        } else if (type === "picked_element") {
+          const descriptor = payload.descriptor as TargetDescriptorData | undefined;
+          const box = payload.box as { x: number; y: number; w: number; h: number } | undefined;
+          if (descriptor && box) {
+            setPickedElement({
+              descriptor,
+              preview_text: String(payload.preview_text ?? descriptor.intent),
+              box,
+            });
+          }
+        } else if (type === "control_rejected") {
+          setLastRejection(String(payload.reason ?? "rejected"));
+        } else if (type === "frame_unavailable") {
+          setStatusMessage(`Không có frame (${String(payload.reason ?? "unknown")})`);
+        } else if (type === "closed") {
+          terminalClosed = true;
+          setConnected(false);
+          setStatusMessage(`Browser stream đã đóng (${String(payload.status ?? "closed")})`);
+        }
+      };
+      socket.onerror = () => {
+        setConnected(false);
+        setStatusMessage("Browser view không kết nối được");
+      };
+      socket.onclose = (event) => {
+        setConnected(false);
+        setStatusMessage((current) =>
+          current.startsWith("Frame") || current.startsWith("Browser stream đã đóng")
+            ? current
+            : `Browser stream đã đóng (${event.code || 0})`,
+        );
+        if (
+          !disposed &&
+          !terminalClosed &&
+          retryAttempt < 3 &&
+          socketFactory === defaultSocketFactory
+        ) {
+          retryAttempt += 1;
+          retryTimer = setTimeout(connect, retryAttempt * 1500);
+        }
+      };
+    }
+
+    connect();
 
     return () => {
+      disposed = true;
+      if (retryTimer !== null) {
+        clearTimeout(retryTimer);
+      }
+      const current = socketRef.current;
       socketRef.current = null;
-      socket.close();
+      current?.close();
     };
   }, [runId, socketFactory, workspaceId]);
 

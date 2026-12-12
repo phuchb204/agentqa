@@ -323,3 +323,84 @@ async def test_chat_compact_and_cancel(chat_api_env) -> None:
     )
     assert cancelled.status_code == 200
     assert cancelled.json()["session_id"] == sid
+
+
+@pytest.mark.asyncio
+async def test_chat_viewer_blocked_and_patch_profile_syncs_plan_mode(chat_api_env) -> None:
+    runtime, client, model = chat_api_env
+    _, owner_name = await create_user(runtime, "chat-owner", "pw-123456")
+    viewer_id, viewer_name = await create_user(runtime, "chat-viewer", "pw-123456")
+    owner_csrf = await login(client, owner_name, "pw-123456")
+    ws_id = await create_workspace(client, owner_csrf, f"ws-rbac-{uuid4().hex[:8]}")
+    owner_headers = {"x-csrf-token": owner_csrf}
+
+    add_member = await client.post(
+        f"/api/v1/workspaces/{ws_id}/memberships",
+        headers=owner_headers,
+        json={"user_id": str(viewer_id), "role": "viewer"},
+    )
+    assert add_member.status_code in (200, 201)
+
+    created = await client.post(
+        f"/api/v1/workspaces/{ws_id}/chat/sessions",
+        headers=owner_headers,
+        json={"title": "Sync profile test", "profile_slug": "build"},
+    )
+    assert created.status_code == 201
+    sid = created.json()["session_id"]
+    assert created.json()["mode"] == "build"
+
+    patched = await client.patch(
+        f"/api/v1/workspaces/{ws_id}/chat/sessions/{sid}",
+        headers=owner_headers,
+        json={"profile_slug": "plan"},
+    )
+    assert patched.status_code == 200
+    assert patched.json()["profile_slug"] == "plan"
+    assert patched.json()["mode"] == "plan"
+
+    tool_payload = json.dumps(
+        {"tool_call": {"name": "propose_case_create", "arguments": {"logical_key": "k1", "title": "T"}}}
+    )
+    model.enqueue(
+        f"```json\n{tool_payload}\n```",
+        "Chế độ Plan chỉ đọc.",
+    )
+    plan_turn = await client.post(
+        f"/api/v1/workspaces/{ws_id}/chat/sessions/{sid}/messages",
+        headers=owner_headers,
+        json={"content": "Thử ghi sau khi chuyển profile sang plan"},
+    )
+    assert plan_turn.status_code == 200
+    plan_parts = [p for m in plan_turn.json()["messages"] for p in m["parts"]]
+    assert any(p.get("type") == "error" for p in plan_parts)
+
+    viewer_csrf = await login(client, viewer_name, "pw-123456")
+    viewer_headers = {"x-csrf-token": viewer_csrf}
+    assert (
+        await client.post(
+            f"/api/v1/workspaces/{ws_id}/chat/sessions",
+            headers=viewer_headers,
+            json={"title": "Viewer forbidden"},
+        )
+    ).status_code == 403
+    assert (
+        await client.post(
+            f"/api/v1/workspaces/{ws_id}/chat/sessions/{sid}/messages",
+            headers=viewer_headers,
+            json={"content": "hello"},
+        )
+    ).status_code == 403
+    assert (
+        await client.patch(
+            f"/api/v1/workspaces/{ws_id}/chat/sessions/{sid}",
+            headers=viewer_headers,
+            json={"title": "nope"},
+        )
+    ).status_code == 403
+    assert (
+        await client.delete(
+            f"/api/v1/workspaces/{ws_id}/chat/sessions/{sid}",
+            headers=viewer_headers,
+        )
+    ).status_code == 403

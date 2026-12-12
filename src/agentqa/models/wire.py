@@ -130,23 +130,55 @@ def retry_after_seconds(headers: Any) -> float | None:
     return value
 
 
-def classify_http_status(status_code: int, *, headers: Any = None) -> ModelTransportError:
+def _extract_provider_error_detail(body_text: str | None) -> str:
+    if not body_text:
+        return ""
+    trimmed = body_text.strip()
+    if not trimmed:
+        return ""
+    detail = ""
+    try:
+        parsed = json.loads(trimmed)
+        if isinstance(parsed, dict):
+            err = parsed.get("error")
+            if isinstance(err, dict) and isinstance(err.get("message"), str):
+                detail = err["message"].strip()
+            elif isinstance(err, str):
+                detail = err.strip()
+            elif isinstance(parsed.get("message"), str):
+                detail = parsed["message"].strip()
+            elif isinstance(parsed.get("detail"), str):
+                detail = parsed["detail"].strip()
+    except ValueError:
+        detail = trimmed.splitlines()[0].strip()
+    if not detail:
+        return ""
+    if len(detail) > 220:
+        detail = f"{detail[:217]}..."
+    return detail
+
+
+def classify_http_status(status_code: int, *, headers: Any = None, body_text: str | None = None) -> ModelTransportError:
+    detail = _extract_provider_error_detail(body_text)
+    suffix = f" ({detail})" if detail else ""
     if 300 <= status_code < 400:
-        return ModelTransportError(ErrorCode.PERMISSION_DENIED, f"Provider redirect bị từ chối: {status_code}")
+        return ModelTransportError(ErrorCode.PERMISSION_DENIED, f"Provider redirect bị từ chối: {status_code}{suffix}")
     if status_code in (401, 403):
-        return ModelTransportError(ErrorCode.PROVIDER_AUTH, f"Provider từ chối xác thực: {status_code}")
+        return ModelTransportError(ErrorCode.PROVIDER_AUTH, f"Provider từ chối xác thực: {status_code}{suffix}")
     if status_code == 402:
-        return ModelTransportError(ErrorCode.PROVIDER_QUOTA, f"Provider hết quota: {status_code}")
+        return ModelTransportError(ErrorCode.PROVIDER_QUOTA, f"Provider hết quota: {status_code}{suffix}")
     if status_code == 429:
         return ModelTransportError(
             ErrorCode.PROVIDER_RATE_LIMIT,
-            f"Provider giới hạn tần suất: {status_code}",
+            f"Provider giới hạn tần suất: {status_code}{suffix}",
             retryable=True,
             retry_after=retry_after_seconds(headers),
         )
     if status_code >= 500:
-        return ModelTransportError(ErrorCode.PROVIDER_TIMEOUT, f"Provider lỗi tạm thời: {status_code}", retryable=True)
-    return ModelTransportError(ErrorCode.PROVIDER_SCHEMA, f"Provider trả lỗi không retry được: {status_code}")
+        return ModelTransportError(
+            ErrorCode.PROVIDER_TIMEOUT, f"Provider lỗi tạm thời: {status_code}{suffix}", retryable=True
+        )
+    return ModelTransportError(ErrorCode.PROVIDER_SCHEMA, f"Provider trả lỗi không retry được: {status_code}{suffix}")
 
 
 def parse_json_object(text: str) -> dict[str, JsonValue]:

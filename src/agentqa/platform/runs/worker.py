@@ -9,6 +9,7 @@ from uuid import UUID
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from agentqa.contracts.calibration import CalibrationProfile, RankerKind
 from agentqa.contracts.case import CaseContent
 from agentqa.contracts.models import ModelCallOutcome
 from agentqa.contracts.runs import TERMINAL_STATUSES, ExecutionStatus, Verdict
@@ -135,9 +136,27 @@ class RunWorker:
                     .limit(1)
                 )
             ).one_or_none()
-        for key in ("target_base_url", "fixture_ref", "namespace"):
-            if not environment_content.get(key):
-                raise ExecutionLoadError(f"environment thiếu '{key}'")
+        target_base_url = str(
+            environment_content.get("target_base_url") or environment_content.get("base_url") or ""
+        ).strip()
+        if not target_base_url:
+            raise ExecutionLoadError("environment thiếu 'target_base_url'")
+        raw_fixture_refs = environment_content.get("fixture_refs")
+        fixture_ref = str(
+            environment_content.get("fixture_ref")
+            or (raw_fixture_refs[0] if isinstance(raw_fixture_refs, list) and raw_fixture_refs else "")
+        ).strip()
+        namespace = str(
+            environment_content.get("namespace") or environment_content.get("network_profile") or ""
+        ).strip()
+        if not environment_content.get("base_url"):
+            if not fixture_ref:
+                raise ExecutionLoadError("environment thiếu 'fixture_ref'")
+            if not namespace:
+                raise ExecutionLoadError("environment thiếu 'namespace'")
+        else:
+            fixture_ref = fixture_ref or "none"
+            namespace = namespace or f"run-{execution.run_id.hex[:8]}"
         if revision is not None:
             case = CaseContent.model_validate(revision.content)
         else:
@@ -146,6 +165,21 @@ class RunWorker:
                 raise ExecutionLoadError("draft case không tồn tại trong snapshot")
             case = CaseContent.model_validate(draft_case)
         fixture_seed = environment_content.get("fixture_seed")
+        policy = str(snapshot.content.get("policy", "replay"))
+        raw_healing_profile = snapshot.content.get("healing_profile")
+        if raw_healing_profile:
+            healing_profile = CalibrationProfile.model_validate(raw_healing_profile)
+        elif policy == "replay_healing":
+            healing_profile = CalibrationProfile(
+                profile_id="default-cascade",
+                version="1",
+                ranker=RankerKind.CASCADE,
+            )
+        else:
+            healing_profile = None
+        cache_profile = (
+            "off" if snapshot.content.get("research_lock") else str(snapshot.content.get("cache_profile", "default"))
+        )
         return ExecutionSpec(
             workspace_id=execution.workspace_id,
             principal_id=self.principal_id,
@@ -154,17 +188,19 @@ class RunWorker:
             attempt_id=attempt.id if attempt is not None else execution.id,
             logical_key=execution.logical_key,
             case=case,
-            target_base_url=str(environment_content["target_base_url"]),
-            fixture_ref=str(environment_content["fixture_ref"]),
-            namespace=str(environment_content["namespace"]),
+            target_base_url=target_base_url,
+            fixture_ref=fixture_ref,
+            namespace=namespace,
             fixture_seed=str(fixture_seed) if fixture_seed else None,
             parameters={**dict(environment_content.get("parameters", {})), **dict(execution.parameters or {})},
             gate_profile=str(snapshot.content.get("gate_profile", "strict")),
             fence_epoch=int(attempt.fence_epoch) if attempt is not None else 1,
-            policy=str(snapshot.content.get("policy", "replay")),
+            policy=policy,
             observation_mode=str(snapshot.content.get("observation_mode", "semantic")),
             snapshot_digest=str(snapshot.content_digest or ""),
             provisional=bool(snapshot.content.get("provisional")),
+            healing_profile=healing_profile,
+            cache_profile=cache_profile,
             case_id=revision.case_id if revision is not None else None,
             case_revision_id=execution.case_revision_id,
         )
@@ -307,6 +343,7 @@ class RunWorker:
                     session,
                     workspace_id=spec.workspace_id,
                     route=record.route,
+                    provider_id=record.provider_id,
                     purpose=record.purpose,
                     requested_model=record.requested_model,
                     run_id=spec.run_id,

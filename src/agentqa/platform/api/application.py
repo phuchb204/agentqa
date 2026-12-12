@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -94,6 +96,18 @@ def _install_handlers(app: FastAPI) -> None:
             ),
         )
 
+    @app.exception_handler(Exception)
+    async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+        _ = exc
+        return _response(
+            500,
+            ErrorResponse(
+                code=ErrorCode.VERIFICATION_ERROR,
+                message="Lỗi máy chủ nội bộ khi xử lý yêu cầu",
+                request_id=request.headers.get("x-request-id"),
+            ),
+        )
+
 
 def _health_live() -> HealthResponse:
     return HealthResponse(
@@ -122,7 +136,22 @@ def _get_schema(name: str, version: str) -> dict[str, object]:
 def create_application(runtime: PlatformRuntime | None = None) -> FastAPI:
     from agentqa.platform.telemetry import CorrelationMiddleware
 
-    app = FastAPI(title="AgentQA API", version=API_VERSION, openapi_url="/api/v1/openapi.json")
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        if runtime is not None and runtime.embedded_worker is not None:
+            runtime.embedded_worker.start()
+        try:
+            yield
+        finally:
+            if runtime is not None and runtime.embedded_worker is not None:
+                await runtime.embedded_worker.stop()
+
+    app = FastAPI(
+        title="AgentQA API",
+        version=API_VERSION,
+        openapi_url="/api/v1/openapi.json",
+        lifespan=lifespan,
+    )
     app.state.runtime = runtime
     app.add_middleware(CorrelationMiddleware)
     _install_handlers(app)

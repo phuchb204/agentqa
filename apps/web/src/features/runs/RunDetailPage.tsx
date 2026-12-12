@@ -108,6 +108,15 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
               {annotation}
             </span>
           ))}
+          <div style={{ marginLeft: "auto" }}>
+            <Link
+              to="/w/$workspaceId/live/$runId"
+              params={{ workspaceId, runId }}
+              className="oc-action-link"
+            >
+              Mở Live Browser →
+            </Link>
+          </div>
         </div>
         <p className="muted">
           Evidence: {detail.artifacts.length} artifact · thiếu/redacted/expired:{" "}
@@ -186,6 +195,7 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
                     <Link
                       to="/w/$workspaceId/runs/$runId"
                       params={{ workspaceId, runId: record.source_run_id }}
+                      className="oc-table-action"
                     >
                       Source run
                     </Link>
@@ -391,7 +401,8 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
               key={format}
               type="button"
               onClick={() => reportMutation.mutate(format)}
-              disabled={reportMutation.isPending}
+              disabled={!detail.terminal || reportMutation.isPending}
+              title={!detail.terminal ? "Chỉ khả dụng sau khi lượt chạy kết thúc" : undefined}
             >
               Tạo báo cáo {format.toUpperCase()}
             </button>
@@ -399,26 +410,35 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
           <button
             type="button"
             onClick={() => issuePackageMutation.mutate()}
-            disabled={issuePackageMutation.isPending}
+            disabled={!detail.terminal || issuePackageMutation.isPending}
+            title={!detail.terminal ? "Chỉ khả dụng sau khi lượt chạy kết thúc" : undefined}
           >
             Tạo gói lỗi
           </button>
           <button
             type="button"
             onClick={() => diagnosticMutation.mutate()}
-            disabled={diagnosticMutation.isPending}
+            disabled={!detail.terminal || diagnosticMutation.isPending}
+            title={!detail.terminal ? "Chỉ khả dụng sau khi lượt chạy kết thúc" : undefined}
           >
             Tạo phân tích đề xuất
           </button>
         </div>
+        {!detail.terminal ? (
+          <p className="muted" style={{ fontSize: "12.5px" }}>
+            Xuất báo cáo và gói lỗi sẽ mở khóa sau khi lượt chạy hoàn tất (trạng thái hiện tại:{" "}
+            <span className="mono">{detail.status}</span>).
+          </p>
+        ) : null}
         {(reportsQuery.data ?? []).length > 0 ? (
-          <ul>
+          <ul className="oc-revision-list">
             {(reportsQuery.data ?? []).map((report) => (
-              <li key={report.report_id}>
+              <li key={report.report_id} className="oc-revision-row">
                 <a
                   href={api.reportContentUrl(workspaceId, report.report_id)}
                   target="_blank"
                   rel="noreferrer"
+                  className="oc-table-link mono"
                 >
                   {report.format.toUpperCase()} · checksum {report.digest?.slice(0, 12) ?? "—"}
                 </a>
@@ -440,6 +460,7 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
               href={api.issuePackageContentUrl(workspaceId, issuePackageMutation.data.package_id)}
               target="_blank"
               rel="noreferrer"
+              className="oc-action-link"
             >
               Tải gói lỗi
             </a>
@@ -468,6 +489,7 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
           to="/w/$workspaceId/compare"
           params={{ workspaceId }}
           search={{ run_a: runId, run_b: "" }}
+          className="oc-action-link"
         >
           So sánh lượt chạy này →
         </Link>

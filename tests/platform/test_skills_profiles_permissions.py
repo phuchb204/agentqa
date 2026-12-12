@@ -135,3 +135,24 @@ def test_permission_evaluator_precedence_and_plan_hard_block() -> None:
     )
     assert mcp_workspace.effect is PermissionEffect.DENY
     assert mcp_workspace.matched_rule == "workspace:mcp.jira.*"
+
+
+def test_permission_evaluator_glob_patterns() -> None:
+    evaluator = PermissionEvaluator()
+    denied_start = evaluator.evaluate(
+        tool_name="start_case_run",
+        risk_level=ToolRiskLevel.EXECUTE,
+        base_mode=AgentBaseMode.BUILD,
+        workspace_rules={"start_*": PermissionEffect.DENY},
+    )
+    assert denied_start.effect is PermissionEffect.DENY
+    assert denied_start.matched_rule == "workspace:start_*"
+
+    allowed_propose = evaluator.evaluate(
+        tool_name="propose_case_patch",
+        risk_level=ToolRiskLevel.WRITE,
+        base_mode=AgentBaseMode.BUILD,
+        workspace_rules={"propose_*": PermissionEffect.ALLOW},
+    )
+    assert allowed_propose.effect is PermissionEffect.ALLOW
+    assert allowed_propose.matched_rule == "workspace:propose_*"

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from fnmatch import fnmatchcase
 
 from agentqa.contracts.agent_runtime import (
     AgentBaseMode,
@@ -38,17 +39,33 @@ def _candidate_keys(tool_name: str, risk_level: ToolRiskLevel, tool_source: Tool
     return keys
 
 
+def _coerce_effect(raw: PermissionEffect | str) -> PermissionEffect:
+    return raw if isinstance(raw, PermissionEffect) else PermissionEffect(str(raw))
+
+
 def _lookup_rule(
     rules: Mapping[str, PermissionEffect | str] | None,
     candidates: list[str],
+    tool_name: str,
 ) -> tuple[str, PermissionEffect] | None:
     if not rules:
         return None
+    if tool_name in rules:
+        return tool_name, _coerce_effect(rules[tool_name])
+    glob_matches: list[tuple[int, str, PermissionEffect]] = []
+    for pattern, raw in rules.items():
+        if pattern == "*" or not any(ch in pattern for ch in "*?["):
+            continue
+        if fnmatchcase(tool_name, pattern):
+            specificity = len(pattern.replace("*", "").replace("?", ""))
+            glob_matches.append((specificity, pattern, _coerce_effect(raw)))
+    if glob_matches:
+        glob_matches.sort(key=lambda item: (-item[0], -len(item[1]), item[1]))
+        _, matched_pattern, effect = glob_matches[0]
+        return matched_pattern, effect
     for key in candidates:
         if key in rules:
-            raw = rules[key]
-            effect = raw if isinstance(raw, PermissionEffect) else PermissionEffect(str(raw))
-            return key, effect
+            return key, _coerce_effect(rules[key])
     return None
 
 
@@ -86,7 +103,7 @@ class PermissionEvaluator:
             ("profile", profile_overrides),
             ("workspace", workspace_rules),
         ):
-            hit = _lookup_rule(rules, candidates)
+            hit = _lookup_rule(rules, candidates, tool_name)
             if hit is not None:
                 key, effect = hit
                 return PermissionDecision(

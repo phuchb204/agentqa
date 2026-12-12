@@ -175,5 +175,78 @@ class SupervisorFrameClient:
         return json.loads(line.decode("utf-8"))
 
 
+class DynamicSupervisorFrameClient:
+    def __init__(self, default_endpoint: FrameEndpoint | None = None, *, timeout: float = 10.0) -> None:
+        self._default_endpoint = default_endpoint
+        self._active_endpoint: FrameEndpoint | None = None
+        self._endpoints_by_session: dict[str, FrameEndpoint] = {}
+        self._timeout = timeout
+
+    def register(self, endpoint: FrameEndpoint, *, session_key: str | None = None) -> None:
+        self._active_endpoint = endpoint
+        if session_key:
+            self._endpoints_by_session[session_key] = endpoint
+
+    def unregister(self, endpoint: FrameEndpoint, *, session_key: str | None = None) -> None:
+        if session_key and self._endpoints_by_session.get(session_key) == endpoint:
+            self._endpoints_by_session.pop(session_key, None)
+        if self._active_endpoint == endpoint:
+            self._active_endpoint = None
+
+    def _client_for(self, session_key: str) -> SupervisorFrameClient | None:
+        endpoint = self._endpoints_by_session.get(session_key) or self._active_endpoint or self._default_endpoint
+        if endpoint is None:
+            return None
+        return SupervisorFrameClient(endpoint, timeout=self._timeout)
+
+    async def latest_frame(self, session_key: str) -> dict[str, Any] | None:
+        client = self._client_for(session_key)
+        if client is None:
+            return None
+        return await client.latest_frame(session_key)
+
+    async def latest_overlay(self, session_key: str) -> dict[str, Any] | None:
+        client = self._client_for(session_key)
+        if client is None:
+            return None
+        return await client.latest_overlay(session_key)
+
+    async def send_control(
+        self,
+        session_key: str,
+        control_op: str,
+        *,
+        actor: str,
+        read_only_reason: str | None = None,
+    ) -> dict[str, Any]:
+        client = self._client_for(session_key)
+        if client is None:
+            raise OSError("chưa có supervisor đang hoạt động")
+        return await client.send_control(
+            session_key,
+            control_op,
+            actor=actor,
+            read_only_reason=read_only_reason,
+        )
+
+    async def send_input(self, session_key: str, command: dict[str, Any]) -> dict[str, Any]:
+        client = self._client_for(session_key)
+        if client is None:
+            raise OSError("chưa có supervisor đang hoạt động")
+        return await client.send_input(session_key, command)
+
+    async def send_navigate(self, session_key: str, command: dict[str, Any]) -> dict[str, Any]:
+        client = self._client_for(session_key)
+        if client is None:
+            raise OSError("chưa có supervisor đang hoạt động")
+        return await client.send_navigate(session_key, command)
+
+    async def pick_element(self, session_key: str, x: float, y: float) -> dict[str, Any] | None:
+        client = self._client_for(session_key)
+        if client is None:
+            return None
+        return await client.pick_element(session_key, x, y)
+
+
 def encode_frame(png_bytes: bytes) -> str:
     return base64.b64encode(png_bytes).decode("ascii")

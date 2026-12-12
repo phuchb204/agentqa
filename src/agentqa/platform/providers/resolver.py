@@ -18,6 +18,7 @@ from agentqa.contracts.providers import (
 )
 from agentqa.contracts.values import SensitiveValue
 from agentqa.models.catalog import default_decision_mode, list_providers
+from agentqa.models.drivers import is_google_native_decision_model
 from agentqa.models.factory import (
     create_decision_from_connection,
     create_decision_model,
@@ -73,6 +74,7 @@ class ProviderResolver:
         principal_id: UUID | None = None,
         connection_id: UUID | None = None,
         model_id: str | None = None,
+        session_id: str | None = None,
         ledger: CallLedgerPort | None = None,
         client: httpx.AsyncClient | None = None,
     ) -> ResolvedGenerative:
@@ -115,6 +117,7 @@ class ProviderResolver:
                 model_id=resolved_model_id,
                 client=active_client,
                 ledger=ledger,
+                session_id=session_id,
             )
             return ResolvedGenerative(
                 model=model,
@@ -125,7 +128,9 @@ class ProviderResolver:
                 source=source,
             )
 
-        return self._resolve_llm_from_env(model_id=target_model_id, ledger=ledger, client=active_client)
+        return self._resolve_llm_from_env(
+            model_id=target_model_id, session_id=session_id, ledger=ledger, client=active_client
+        )
 
     async def resolve_decision(
         self,
@@ -170,7 +175,11 @@ class ProviderResolver:
             resolved_model_id = target_model_id or spec.default_model
             if not resolved_model_id:
                 raise IdentityError(ErrorCode.INPUT_INVALID, "Kết nối Decision chưa có model mặc định")
-            mode = spec.decision_mode or default_decision_mode(spec.driver)
+            mode = (
+                DecisionMode.NATIVE_SYSTEMONE
+                if spec.driver is WireProtocol.GOOGLE_GEMINI and is_google_native_decision_model(resolved_model_id)
+                else (spec.decision_mode or default_decision_mode(spec.driver))
+            )
             model = create_decision_from_connection(
                 spec,
                 api_key=secret,
@@ -236,6 +245,7 @@ class ProviderResolver:
         self,
         *,
         model_id: str | None,
+        session_id: str | None = None,
         ledger: CallLedgerPort | None,
         client: httpx.AsyncClient | None,
     ) -> ResolvedGenerative:
@@ -268,6 +278,7 @@ class ProviderResolver:
                 api_key=SensitiveValue(raw_key),
                 provider_id=definition.provider_id,
                 route=route,
+                session_id=session_id,
                 auth_scheme=definition.auth_scheme,
                 client=client,
                 ledger=ledger,

@@ -100,17 +100,18 @@ class SystemOneDriver:
         except httpx.HTTPError as error:
             raise ModelTransportError(ErrorCode.PROVIDER_TIMEOUT, "SystemOne transport lỗi", retryable=True) from error
         if response.status_code >= 300:
-            raise classify_http_status(response.status_code, headers=response.headers)
+            raise classify_http_status(response.status_code, headers=response.headers, body_text=response.text)
         payload = parse_json_object(response.text)
         result = self._parse_result(payload, request)
         return TransportReply(value=result, usage=result.usage, resolved_model=result.model)
 
     def _headers(self) -> dict[str, str]:
+        extra = {"TypeSafe-Danger-Zone-Images": "true", **self._extra_headers}
         return build_auth_headers(
             self._api_key,
             auth_scheme=self._auth_scheme,
             auth_header_name=self._auth_header_name,
-            extra_headers=self._extra_headers,
+            extra_headers=extra,
         )
 
     def _build_body(self, request: DecisionRequest) -> dict[str, JsonValue]:
@@ -175,6 +176,9 @@ def validate_systemone_answer(question: ChoiceQuestion | NoulQuestion | ScoreQue
     if not isinstance(raw, dict):
         raise ModelTransportError(ErrorCode.PROVIDER_SCHEMA, "SystemOne answer phải là object")
     answer_type = raw.get("type")
+    if answer_type == "refusal":
+        reason = raw.get("message") if isinstance(raw.get("message"), str) else "Mô hình từ chối trả lời câu hỏi"
+        raise ModelTransportError(ErrorCode.PERMISSION_DENIED, f"SystemOne từ chối câu hỏi: {reason}")
     kind = question.kind.value
     if answer_type != kind:
         raise ModelTransportError(
@@ -197,13 +201,17 @@ def validate_systemone_answer(question: ChoiceQuestion | NoulQuestion | ScoreQue
     if score < -PROBABILITY_EPSILON or score > levels - 1 + PROBABILITY_EPSILON:
         raise ModelTransportError(ErrorCode.PROVIDER_SCHEMA, "SystemOne score ngoài khoảng criteria")
     confidence = _probability(("confidence",), raw.get("confidence"))
-    legend = raw.get("legend")
-    if not isinstance(legend, dict):
-        raise ModelTransportError(ErrorCode.PROVIDER_SCHEMA, "SystemOne score thiếu legend")
+    raw_legend = raw.get("legend")
+    if raw_legend is None:
+        legend: dict[str, JsonValue] = {str(idx): str(label) for idx, label in enumerate(question.criteria)}
+    elif isinstance(raw_legend, dict):
+        legend = dict(raw_legend)
+    else:
+        raise ModelTransportError(ErrorCode.PROVIDER_SCHEMA, "SystemOne score legend phải là object")
     probabilities = _probabilities(raw.get("probabilities"))
     if not set(probabilities) <= set(legend):
         raise ModelTransportError(ErrorCode.PROVIDER_SCHEMA, "SystemOne probabilities không khớp legend")
-    return ScoreAnswer(score=score, confidence=confidence, legend=dict(legend), probabilities=probabilities)
+    return ScoreAnswer(score=score, confidence=confidence, legend=legend, probabilities=probabilities)
 
 
 def _finite(path: tuple[str | int, ...], value: object) -> float:

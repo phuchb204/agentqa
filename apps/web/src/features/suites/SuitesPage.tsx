@@ -1,12 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
 import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
-import type { BindResult } from "../../api/types";
+import type { BindResult, SubmitRunResult } from "../../api/types";
+import { LayersIcon } from "../../components/Icons";
 import { EmptyView, ErrorView, LoadingView } from "../../components/States";
-import { canEditCases, canManageSettings } from "../../app/permissions";
+import { SelectMenu } from "../../components/SelectMenu";
+import { canEditCases, canManageSettings, canRunCases } from "../../app/permissions";
 import { useWorkspaceRole } from "../../app/use-role";
 import { SchedulePanel } from "./SchedulePanel";
 
@@ -25,6 +27,7 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
   const role = useWorkspaceRole(workspaceId);
   const canEdit = canEditCases(role);
   const canManage = canManageSettings(role);
+  const canRun = canRunCases(role);
 
   const suitesQuery = useQuery({
     queryKey: ["suites", workspaceId],
@@ -53,6 +56,10 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
   const [fixtureRefs, setFixtureRefs] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [bind, setBind] = useState<BindResult | null>(null);
+  const [environments, setEnvironments] = useState<{ id: string; label: string }[]>([]);
+  const [selectedEnvironment, setSelectedEnvironment] = useState("");
+  const [selectedPolicy, setSelectedPolicy] = useState("jev_cascade");
+  const [suiteRun, setSuiteRun] = useState<SubmitRunResult | null>(null);
   const [datasetKey, setDatasetKey] = useState("");
   const [datasetRows, setDatasetRows] = useState('[\n  {"item_name": "Việc A"}\n]');
   const [datasetMessage, setDatasetMessage] = useState<string | null>(null);
@@ -66,6 +73,52 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
     queryFn: () => api.listDatasetRevisions(workspaceId, selectedDatasetId as string),
     enabled: Boolean(selectedDatasetId),
   });
+
+  useEffect(() => {
+    if (!suiteId) {
+      return;
+    }
+    void (async () => {
+      try {
+        const applications = await api.listApplications(workspaceId);
+        const options: { id: string; label: string }[] = [];
+        for (const application of applications) {
+          const revisions = await api.listEnvironmentRevisions(workspaceId, application.id);
+          const latest = revisions.filter((revision) => revision.lifecycle === "ready").at(-1);
+          if (latest) {
+            options.push({
+              id: latest.revision_id,
+              label: `${application.logical_key} · revision ${latest.revision_no}`,
+            });
+          }
+        }
+        setEnvironments(options);
+        if (options.length > 0) {
+          setSelectedEnvironment((current) => current || options[0].id);
+        }
+      } catch {
+        setEnvironments([]);
+      }
+    })();
+  }, [api, suiteId, workspaceId]);
+
+  async function startSuiteRun() {
+    if (!latestRevision) {
+      return;
+    }
+    setMessage(null);
+    try {
+      const result = await api.submitRun(workspaceId, {
+        suite_revision_id: latestRevision.revision_id,
+        environment_revision_id: selectedEnvironment || null,
+        policy: selectedPolicy,
+      });
+      setSuiteRun(result);
+      await queryClient.invalidateQueries({ queryKey: ["runs", workspaceId] });
+    } catch (error) {
+      setMessage(errorMessage(error));
+    }
+  }
 
   async function createSuite(logicalKey: string) {
     setMessage(null);
@@ -152,20 +205,36 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
 
   return (
     <div className="stack">
-      <section className="panel">
-        <h2 className="panel__title">Bộ ca</h2>
+      <section className="oc-settings-section">
+        <div className="oc-settings-section__head">
+          <h2 className="oc-settings-section__title">Bộ ca</h2>
+          <span className="muted" style={{ fontSize: 12 }}>
+            {suites.length} bộ ca
+          </span>
+        </div>
         {suites.length === 0 ? (
-          <p className="muted">Chưa có bộ ca nào.</p>
+          <div className="oc-settings-group">
+            <div className="oc-settings-row">
+              <span className="oc-settings-row__desc">Chưa có bộ ca nào.</span>
+            </div>
+          </div>
         ) : (
-          <ul>
+          <ul className="oc-entity-list">
             {suites.map((item) => (
               <li key={item.id}>
                 <Link
                   to="/w/$workspaceId/suites/$suiteId"
                   params={{ workspaceId, suiteId: item.id }}
+                  className="oc-entity-row"
                   data-status={item.id === suiteId ? "active" : undefined}
                 >
-                  {item.logical_key}
+                  <span className="oc-entity-row__lead">
+                    <LayersIcon size={14} className="muted" />
+                    <span className="oc-entity-row__title mono">{item.logical_key}</span>
+                  </span>
+                  <span className="oc-entity-row__trail" aria-hidden="true">
+                    ›
+                  </span>
                 </Link>
               </li>
             ))}
@@ -174,9 +243,15 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
         {canEdit ? (
           <CreateSuiteForm onCreate={(key) => void createSuite(key)} />
         ) : (
-          <p className="muted">Vai trò hiện tại chỉ đọc bộ ca.</p>
+          <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>
+            Vai trò hiện tại chỉ đọc bộ ca.
+          </p>
         )}
-        {message ? <p role="status">{message}</p> : null}
+        {message ? (
+          <p role="status" className="muted" style={{ fontSize: 12.5, margin: 0 }}>
+            {message}
+          </p>
+        ) : null}
       </section>
 
       {suiteId ? (
@@ -191,13 +266,68 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                 · {JSON.stringify(latestRevision.content.case_refs ?? [])}
               </p>
             )}
-            <button
-              type="button"
-              disabled={latestRevision === null}
-              onClick={() => void previewBind()}
-            >
-              Bind preview
-            </button>
+            <div className="oc-form-row" style={{ marginTop: 10 }}>
+              <div className="oc-inline-create__field" style={{ flex: "0 1 220px" }}>
+                <span className="oc-inline-create__label">Environment</span>
+                <SelectMenu
+                  ariaLabel="Chọn environment cho bộ ca"
+                  value={selectedEnvironment}
+                  placeholder="— Không chỉ định —"
+                  options={[
+                    { value: "", label: "— Không chỉ định —" },
+                    ...environments.map((environment) => ({
+                      value: environment.id,
+                      label: environment.label,
+                    })),
+                  ]}
+                  onChange={(next) => setSelectedEnvironment(next)}
+                />
+              </div>
+              <div className="oc-inline-create__field" style={{ flex: "0 1 250px" }}>
+                <span className="oc-inline-create__label">Policy thực thi</span>
+                <SelectMenu
+                  ariaLabel="Chọn policy cho bộ ca"
+                  value={selectedPolicy}
+                  options={[
+                    { value: "jev_cascade", label: "Jev Cascade (Decision + LLM)" },
+                    { value: "replay_healing", label: "Replay + Self-Healing (Decision)" },
+                    { value: "replay", label: "Replay (Kịch bản cố định)" },
+                    { value: "llm", label: "LLM Agent" },
+                  ]}
+                  onChange={(next) => setSelectedPolicy(next)}
+                />
+              </div>
+              <button
+                type="button"
+                disabled={latestRevision === null}
+                onClick={() => void previewBind()}
+              >
+                Bind preview
+              </button>
+              <button
+                type="button"
+                data-variant="primary"
+                disabled={!canRun || latestRevision === null}
+                onClick={() => void startSuiteRun()}
+              >
+                Chạy bộ ca
+              </button>
+            </div>
+            {suiteRun ? (
+              <p role="status" className="oc-run-status-box" style={{ marginTop: 8 }}>
+                <span className="badge badge--info">{suiteRun.status}</span>
+                <Link
+                  to="/w/$workspaceId/live/$runId"
+                  params={{ workspaceId, runId: suiteRun.run_id }}
+                  className="oc-table-link mono"
+                >
+                  run {suiteRun.run_id.slice(0, 8)} →
+                </Link>
+                <span className="muted" style={{ fontSize: 12 }}>
+                  {suiteRun.planned_executions} execution
+                </span>
+              </p>
+            ) : null}
             {bind ? (
               <div className="stack">
                 <p>
@@ -244,13 +374,20 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
               <h3 className="panel__title">Soạn revision mới</h3>
               <div className="stack">
                 <div className="row">
-                  <label className="stack" style={{ flex: 1 }}>
-                    Ca (logical key)
-                    <select
-                      aria-label="Ca tham chiếu"
+                  <div className="stack" style={{ flex: 1 }}>
+                    <span>Ca (logical key)</span>
+                    <SelectMenu
+                      ariaLabel="Ca tham chiếu"
                       value={caseRefs.at(-1)?.logical_key ?? ""}
-                      onChange={(event) => {
-                        const key = event.target.value;
+                      placeholder="— Thêm ca —"
+                      options={[
+                        { value: "", label: "— Thêm ca —" },
+                        ...selectedCases.map((item) => ({
+                          value: item.logical_key,
+                          label: item.logical_key,
+                        })),
+                      ]}
+                      onChange={(key) => {
                         if (key) {
                           setCaseRefs((current) => [
                             ...current,
@@ -258,29 +395,24 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                           ]);
                         }
                       }}
-                    >
-                      <option value="">— Thêm ca —</option>
-                      {selectedCases.map((item) => (
-                        <option key={item.id} value={item.logical_key}>
-                          {item.logical_key}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="stack">
-                    Dataset ref
-                    <select
+                    />
+                  </div>
+                  <div className="stack" style={{ minWidth: 160 }}>
+                    <span>Dataset ref</span>
+                    <SelectMenu
+                      ariaLabel="Dataset ref"
                       value={datasetRef}
-                      onChange={(event) => setDatasetRef(event.target.value)}
-                    >
-                      <option value="">—</option>
-                      {(datasetsQuery.data ?? []).map((item) => (
-                        <option key={item.id} value={item.logical_key}>
-                          {item.logical_key}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      placeholder="—"
+                      options={[
+                        { value: "", label: "—" },
+                        ...(datasetsQuery.data ?? []).map((item) => ({
+                          value: item.logical_key,
+                          label: item.logical_key,
+                        })),
+                      ]}
+                      onChange={(next) => setDatasetRef(next)}
+                    />
+                  </div>
                   <label className="stack">
                     Fixture refs (phẩy)
                     <input
@@ -427,12 +559,21 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
 function CreateSuiteForm({ onCreate }: { onCreate: (key: string) => void }) {
   const [key, setKey] = useState("");
   return (
-    <div className="row">
-      <label className="stack" style={{ flex: 1 }}>
-        Logical key bộ ca mới
-        <input value={key} onChange={(event) => setKey(event.target.value)} />
+    <div className="oc-inline-create">
+      <label className="oc-inline-create__field">
+        <span className="oc-inline-create__label">Logical key bộ ca mới</span>
+        <input
+          value={key}
+          placeholder="vd. regression_checkout"
+          onChange={(event) => setKey(event.target.value)}
+        />
       </label>
-      <button type="button" disabled={key.trim() === ""} onClick={() => onCreate(key)}>
+      <button
+        type="button"
+        className="oc-connect-btn oc-inline-create__btn"
+        disabled={key.trim() === ""}
+        onClick={() => onCreate(key)}
+      >
         Tạo bộ ca
       </button>
     </div>

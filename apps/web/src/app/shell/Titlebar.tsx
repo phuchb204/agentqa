@@ -81,7 +81,7 @@ export function Titlebar({
       >
         <SidebarToggleIcon size={15} />
       </button>
-      <span className="v2-titlebar__brand">agentqa</span>
+      <span className="v2-titlebar__brand">AgentQA</span>
       <span className="v2-titlebar__breadcrumb" data-testid="titlebar-breadcrumb">
         {workspaceName ? (
           <>
@@ -101,7 +101,7 @@ export function Titlebar({
         onClick={onOpenCommandPalette}
       >
         <SearchIcon size={13} />
-        <span>Tìm lệnh…</span>
+        <span className="v2-titlebar__cmd-label">Tìm lệnh…</span>
         <kbd className="v2-kbd">⌘K</kbd>
       </button>
       <ThemeControls />

@@ -62,39 +62,44 @@ export function CommandsManager({
       <h3 className="panel__title">Slash Commands (/lệnh)</h3>
       <p className="muted">
         Hỗ trợ biến <span className="mono">$ARGUMENTS</span>, <span className="mono">$1</span>,{" "}
-        <span className="mono">$2</span> khi gọi trong khung soạn thảo Chat.
+        <span className="mono">$2</span> hoặc <span className="mono">{"{{args}}"}</span> khi gọi
+        trong khung soạn thảo Chat.
       </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Lệnh</th>
-            <th>Mô tả</th>
-            <th>Loại</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {commands.map((cmd) => (
-            <tr key={cmd.slug} data-testid={`command-row-${cmd.slug}`}>
-              <td className="mono">/{cmd.slug}</td>
-              <td>{cmd.description}</td>
-              <td>{cmd.is_builtin ? "Hệ thống" : "Tùy chỉnh"}</td>
-              <td>
-                {canManage && !cmd.is_builtin && cmd.command_id ? (
-                  <button
-                    type="button"
-                    data-variant="ghost"
-                    data-testid={`delete-command-${cmd.slug}`}
-                    onClick={() => deleteMutation.mutate(cmd.command_id!)}
-                  >
-                    Xóa
-                  </button>
-                ) : null}
-              </td>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lệnh</th>
+              <th>Mô tả</th>
+              <th>Loại</th>
+              <th />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {commands.map((cmd) => (
+              <tr key={cmd.slug} data-testid={`command-row-${cmd.slug}`}>
+                <td className="mono">/{cmd.slug}</td>
+                <td>{cmd.description}</td>
+                <td>
+                  <span className="badge">{cmd.is_system ? "Hệ thống" : "Tùy chỉnh"}</span>
+                </td>
+                <td>
+                  {canManage && !cmd.is_system && cmd.command_id ? (
+                    <button
+                      type="button"
+                      data-variant="ghost"
+                      data-testid={`delete-command-${cmd.slug}`}
+                      onClick={() => deleteMutation.mutate(cmd.command_id!)}
+                    >
+                      Xóa
+                    </button>
+                  ) : null}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {canManage ? (
         <div className="stack" style={{ gap: 8, marginTop: 14 }}>

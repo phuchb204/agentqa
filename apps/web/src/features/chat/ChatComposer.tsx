@@ -1,3 +1,4 @@
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type {
@@ -12,16 +13,50 @@ import type {
   SlashCommandSpec,
 } from "../../api/types";
 import { useInspectorState } from "../../app/shell/inspector-context";
+import {
+  ArrowUpIcon,
+  AtSignIcon,
+  PaperclipIcon,
+  PlusIcon,
+  SquareStopIcon,
+  TerminalIcon,
+} from "../../components/Icons";
+import { SelectMenu } from "../../components/SelectMenu";
 import { ModelPicker } from "../providers/ModelPicker";
 import { ContextMeter } from "./ContextMeter";
 
+const VARIANT_LABELS: Record<string, string> = {
+  default: "Mặc định",
+  none: "Tắt",
+  minimal: "Tối thiểu",
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+  xhigh: "XHigh",
+  max: "Max",
+};
+
+function formatVariantLabel(variant: string): string {
+  return VARIANT_LABELS[variant] ?? variant.charAt(0).toUpperCase() + variant.slice(1);
+}
+
 export interface MentionCandidate {
   kind: MentionKind;
-  ref: string;
+  refId: string;
   label: string;
 }
 
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.onerror = () => reject(reader.error ?? new Error("Không đọc được tệp"));
+    reader.readAsDataURL(file);
+  });
+}
+
 export function ChatComposer({
+  workspaceId,
   profiles,
   activeProfileSlug,
   onSelectProfile,
@@ -29,17 +64,24 @@ export function ChatComposer({
   catalog,
   connectionId,
   modelId,
+  variant,
+  availableVariants,
   onSelectModel,
+  onSelectVariant,
   skills,
   commands,
   mentionCandidates,
   meter,
   sending,
   compacting,
+  draftText,
+  onConsumeDraft,
   onSend,
   onCancel,
   onCompact,
+  onOpenProviders,
 }: {
+  workspaceId?: string;
   profiles: AgentProfileSpec[];
   activeProfileSlug: string;
   onSelectProfile: (slug: string) => void;
@@ -47,23 +89,31 @@ export function ChatComposer({
   catalog: ProviderDefinition[];
   connectionId: string | null;
   modelId: string | null;
+  variant?: string | null;
+  availableVariants?: string[];
   onSelectModel: (connectionId: string | null, modelId: string | null) => void;
+  onSelectVariant?: (variant: string | null) => void;
   skills: SkillSpec[];
   commands: SlashCommandSpec[];
   mentionCandidates: MentionCandidate[];
   meter: ContextWindowMeter | null | undefined;
   sending: boolean;
   compacting: boolean;
+  draftText?: string | null;
+  onConsumeDraft?: () => void;
   onSend: (content: string, attachments: ChatAttachment[], pins: ContextPin[]) => Promise<void>;
   onCancel: () => void;
   onCompact: () => void;
+  onOpenProviders?: () => void;
 }) {
   const [text, setText] = useState("");
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
   const [pins, setPins] = useState<ContextPin[]>([]);
   const [showMentions, setShowMentions] = useState(false);
   const [showCommands, setShowCommands] = useState(false);
+  const [popoverIndex, setPopoverIndex] = useState(0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const { pendingInsertion, consumeInsertion } = useInspectorState();
 
   useEffect(() => {
@@ -72,50 +122,104 @@ export function ChatComposer({
     }
     setText((prev) => `${prev}${prev && !prev.endsWith(" ") ? " " : ""}${pendingInsertion} `);
     consumeInsertion();
+    textareaRef.current?.focus();
   }, [pendingInsertion, consumeInsertion]);
+
+  useEffect(() => {
+    if (!draftText) {
+      return;
+    }
+    setText(draftText);
+    onConsumeDraft?.();
+    textareaRef.current?.focus();
+  }, [draftText, onConsumeDraft]);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) {
+      return;
+    }
+    el.style.height = "auto";
+    el.style.height = `${Math.min(220, Math.max(52, el.scrollHeight))}px`;
+  }, [text]);
 
   const allMentions = useMemo<MentionCandidate[]>(() => {
     const skillItems: MentionCandidate[] = skills
       .filter((s) => s.enabled)
-      .map((s) => ({ kind: "skill", ref: s.slug, label: `${s.name} (@skill:${s.slug})` }));
+      .map((s) => ({ kind: "skill", refId: s.slug, label: s.name }));
     return [...skillItems, ...mentionCandidates];
   }, [mentionCandidates, skills]);
 
+  const mentionQuery = useMemo(() => {
+    const match = /(?:^|\s)@([^\s]*)$/.exec(text);
+    return match ? match[1].toLowerCase() : "";
+  }, [text]);
+
+  const filteredMentions = useMemo(() => {
+    if (!mentionQuery) {
+      return allMentions;
+    }
+    return allMentions.filter((item) =>
+      `${item.kind}:${item.refId} ${item.label}`.toLowerCase().includes(mentionQuery),
+    );
+  }, [allMentions, mentionQuery]);
+
+  const commandQuery = useMemo(() => {
+    const match = /^\/([^\s]*)$/.exec(text);
+    return match ? match[1].toLowerCase() : "";
+  }, [text]);
+
+  const filteredCommands = useMemo(() => {
+    const enabled = commands.filter((cmd) => cmd.enabled);
+    if (!commandQuery) {
+      return enabled;
+    }
+    return enabled.filter((cmd) =>
+      `${cmd.slug} ${cmd.description}`.toLowerCase().includes(commandQuery),
+    );
+  }, [commands, commandQuery]);
+
   const activeProfile = profiles.find((p) => p.slug === activeProfileSlug);
+  const activeMode = activeProfile?.base_mode ?? "build";
 
   function handleTextChange(next: string) {
     setText(next);
-    if (next.endsWith("@")) {
+    setPopoverIndex(0);
+    if (/(?:^|\s)@[^\s]*$/.test(next)) {
       setShowMentions(true);
       setShowCommands(false);
-    } else if (next === "/") {
+    } else if (/^\/[^\s]*$/.test(next)) {
       setShowCommands(true);
       setShowMentions(false);
-    } else if (!next.includes("@")) {
+    } else {
       setShowMentions(false);
-    }
-    if (!next.startsWith("/")) {
       setShowCommands(false);
     }
   }
 
   function insertMention(candidate: MentionCandidate) {
-    const token = `@${candidate.kind}:${candidate.ref}`;
+    const token = `@${candidate.kind}:${candidate.refId}`;
     setText((prev) => {
-      const cleaned = prev.endsWith("@") ? prev.slice(0, -1) : prev;
-      return `${cleaned}${cleaned && !cleaned.endsWith(" ") ? " " : ""}${token} `;
+      if (/(?:^|\s)@[^\s]*$/.test(prev)) {
+        return prev.replace(/@[^\s]*$/, `${token} `);
+      }
+      return `${prev}${prev && !prev.endsWith(" ") ? " " : ""}${token} `;
     });
     setPins((prev) =>
-      prev.some((p) => p.kind === candidate.kind && p.ref === candidate.ref)
+      prev.some((p) => p.kind === candidate.kind && p.ref_id === candidate.refId)
         ? prev
-        : [...prev, { kind: candidate.kind, ref: candidate.ref, label: candidate.label }],
+        : [...prev, { kind: candidate.kind, ref_id: candidate.refId, label: candidate.label }],
     );
     setShowMentions(false);
+    setPopoverIndex(0);
+    textareaRef.current?.focus();
   }
 
   function insertCommand(cmd: SlashCommandSpec) {
     setText(`/${cmd.slug} `);
     setShowCommands(false);
+    setPopoverIndex(0);
+    textareaRef.current?.focus();
   }
 
   async function handleFileSelect(files: FileList | null) {
@@ -124,22 +228,38 @@ export function ChatComposer({
     }
     const added: ChatAttachment[] = [];
     for (const file of Array.from(files)) {
+      const isImage = file.type.startsWith("image/");
       let excerpt: string | null = null;
-      if (
+      let dataUrl: string | null = null;
+      if (isImage && file.size <= 4 * 1024 * 1024) {
+        try {
+          dataUrl = await readFileAsDataUrl(file);
+        } catch {
+          dataUrl = null;
+        }
+      } else if (
         file.type.startsWith("text/") ||
         file.name.endsWith(".json") ||
-        file.name.endsWith(".md")
+        file.name.endsWith(".md") ||
+        file.name.endsWith(".yaml") ||
+        file.name.endsWith(".yml")
       ) {
-        excerpt = (await file.text()).slice(0, 2000);
+        excerpt = (await file.text()).slice(0, 4000);
       }
       added.push({
+        attachment_id: `att-${Date.now()}-${added.length}`,
         name: file.name,
         media_type: file.type || "application/octet-stream",
         size_bytes: file.size,
-        text_excerpt: excerpt,
+        excerpt,
+        is_image: isImage,
+        data_url: dataUrl,
       });
     }
     setAttachments((prev) => [...prev, ...added]);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   }
 
   async function handleSubmit() {
@@ -149,59 +269,265 @@ export function ChatComposer({
     }
     const currentAttachments = attachments;
     const currentPins = pins;
-    setText("");
-    setAttachments([]);
-    setPins([]);
     setShowMentions(false);
     setShowCommands(false);
-    await onSend(trimmed, currentAttachments, currentPins);
+    try {
+      await onSend(trimmed, currentAttachments, currentPins);
+      setText("");
+      setAttachments([]);
+      setPins([]);
+    } catch {
+      return;
+    }
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (showMentions && filteredMentions.length > 0) {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setPopoverIndex((prev) => (prev + 1) % filteredMentions.length);
+        return;
+      }
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setPopoverIndex((prev) => (prev - 1 + filteredMentions.length) % filteredMentions.length);
+        return;
+      }
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        const chosen = filteredMentions[Math.min(popoverIndex, filteredMentions.length - 1)];
+        if (chosen) {
+          insertMention(chosen);
+        }
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setShowMentions(false);
+        return;
+      }
+    }
+
+    if (showCommands && filteredCommands.length > 0) {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setPopoverIndex((prev) => (prev + 1) % filteredCommands.length);
+        return;
+      }
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setPopoverIndex((prev) => (prev - 1 + filteredCommands.length) % filteredCommands.length);
+        return;
+      }
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        const chosen = filteredCommands[Math.min(popoverIndex, filteredCommands.length - 1)];
+        if (chosen) {
+          insertCommand(chosen);
+        }
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setShowCommands(false);
+        return;
+      }
+    }
+
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      void handleSubmit();
+    }
   }
 
   return (
-    <section className="panel" data-testid="chat-composer" style={{ padding: 12 }}>
-      <div className="stack" style={{ gap: 8 }}>
-        <div
-          className="row"
-          style={{
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: 8,
-          }}
-        >
-          <div className="row" style={{ alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <label className="row" style={{ alignItems: "center", gap: 6 }}>
-              <span className="muted" style={{ fontSize: "0.82rem" }}>
-                Profile
-              </span>
-              <select
-                aria-label="Chọn Agent Profile"
-                data-testid="chat-profile-select"
-                value={activeProfileSlug}
-                onChange={(event) => onSelectProfile(event.target.value)}
+    <section className="oc-composer" data-testid="chat-composer">
+      {showMentions ? (
+        <div className="oc-composer__popover" data-testid="mention-popover" role="listbox">
+          <div className="oc-composer__popover-head">Chèn ngữ cảnh (@)</div>
+          <div className="oc-composer__popover-list">
+            {filteredMentions.length === 0 ? (
+              <p className="muted" style={{ margin: "6px 8px", fontSize: "12px" }}>
+                Không tìm thấy ngữ cảnh phù hợp.
+              </p>
+            ) : (
+              filteredMentions.map((item, idx) => (
+                <button
+                  key={`${item.kind}:${item.refId}`}
+                  type="button"
+                  role="option"
+                  aria-selected={idx === popoverIndex}
+                  data-selected={idx === popoverIndex ? "true" : "false"}
+                  className="oc-composer__popover-item"
+                  onMouseEnter={() => setPopoverIndex(idx)}
+                  onClick={() => insertMention(item)}
+                >
+                  <span className="mono oc-composer__popover-token">
+                    @{item.kind}:{item.refId}
+                  </span>
+                  <span className="muted oc-composer__popover-desc">{item.label}</span>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      {showCommands ? (
+        <div className="oc-composer__popover" data-testid="slash-command-menu" role="listbox">
+          <div className="oc-composer__popover-head">Lệnh nhanh (/)</div>
+          <div className="oc-composer__popover-list">
+            {filteredCommands.length === 0 ? (
+              <p className="muted" style={{ margin: "6px 8px", fontSize: "12px" }}>
+                Không tìm thấy lệnh phù hợp.
+              </p>
+            ) : (
+              filteredCommands.map((cmd, idx) => (
+                <button
+                  key={cmd.slug}
+                  type="button"
+                  role="option"
+                  aria-selected={idx === popoverIndex}
+                  data-selected={idx === popoverIndex ? "true" : "false"}
+                  className="oc-composer__popover-item"
+                  onMouseEnter={() => setPopoverIndex(idx)}
+                  onClick={() => insertCommand(cmd)}
+                >
+                  <span className="mono oc-composer__popover-token">/{cmd.slug}</span>
+                  <span className="muted oc-composer__popover-desc">{cmd.description}</span>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      {pins.length > 0 || attachments.length > 0 ? (
+        <div className="oc-composer__chips">
+          {pins.map((pin) => (
+            <button
+              key={`${pin.kind}:${pin.ref_id}`}
+              type="button"
+              data-variant="ghost"
+              className="oc-composer__chip mono"
+              onClick={() =>
+                setPins((prev) =>
+                  prev.filter((p) => !(p.kind === pin.kind && p.ref_id === pin.ref_id)),
+                )
+              }
+            >
+              @{pin.kind}:{pin.ref_id} <span aria-hidden="true">×</span>
+            </button>
+          ))}
+          {attachments.map((att, idx) => (
+            <button
+              key={`${att.name}-${idx}`}
+              type="button"
+              data-variant="ghost"
+              className="oc-composer__chip mono"
+              onClick={() => setAttachments((prev) => prev.filter((_, i) => i !== idx))}
+            >
+              <PaperclipIcon size={12} /> {att.name} <span aria-hidden="true">×</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      <textarea
+        ref={textareaRef}
+        aria-label="Nhập tin nhắn cho Agent"
+        data-testid="chat-input"
+        className="oc-composer__input"
+        rows={2}
+        placeholder="Hỏi AgentQA bất cứ điều gì… Dùng @ gắn ngữ cảnh, / mở lệnh nhanh"
+        value={text}
+        onChange={(event) => handleTextChange(event.target.value)}
+        onKeyDown={handleKeyDown}
+      />
+
+      <div className="oc-composer__toolbar">
+        <div className="oc-composer__tools-left">
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
+              <button
+                type="button"
+                className="v2-icon-btn oc-composer__plus"
+                data-testid="composer-plus-menu"
+                aria-label="Thêm ngữ cảnh, lệnh hoặc tệp đính kèm"
+                title="Ngữ cảnh, lệnh nhanh và đính kèm"
               >
-                {profiles.map((profile) => (
-                  <option key={profile.slug} value={profile.slug}>
-                    {profile.name} ({profile.base_mode})
-                  </option>
-                ))}
-              </select>
-            </label>
-            {activeProfile?.base_mode === "plan" ? (
-              <span
-                className="mono"
-                data-testid="plan-mode-badge"
-                style={{
-                  fontSize: "0.75rem",
-                  padding: "2px 6px",
-                  borderRadius: 4,
-                  border: "1px solid var(--warning, #f59e0b)",
-                }}
+                <PlusIcon size={15} />
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content
+                className="oc-select-menu"
+                side="top"
+                align="start"
+                sideOffset={6}
               >
-                Chỉ đọc (Plan)
-              </span>
-            ) : null}
+                <DropdownMenu.Item
+                  className="oc-select-item"
+                  data-testid="open-mentions-button"
+                  onSelect={() => {
+                    setShowMentions(true);
+                    setShowCommands(false);
+                    setPopoverIndex(0);
+                  }}
+                >
+                  <AtSignIcon size={13} />
+                  <span>Gắn ngữ cảnh (@)</span>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  className="oc-select-item"
+                  data-testid="open-commands-button"
+                  onSelect={() => {
+                    setShowCommands(true);
+                    setShowMentions(false);
+                    setPopoverIndex(0);
+                  }}
+                >
+                  <TerminalIcon size={13} />
+                  <span>Lệnh nhanh (/)</span>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  className="oc-select-item"
+                  data-testid="attach-file-button"
+                  onSelect={() => fileInputRef.current?.click()}
+                >
+                  <PaperclipIcon size={13} />
+                  <span>Đính kèm tệp / ảnh</span>
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+
+          <SelectMenu
+            ariaLabel="Chọn Agent Profile"
+            testId="chat-profile-select"
+            variant="ghost"
+            side="top"
+            value={activeProfileSlug}
+            placeholder="Profile"
+            options={profiles.map((profile) => ({
+              value: profile.slug,
+              label: profile.name,
+              description: profile.description,
+              badge: profile.base_mode,
+              dotColor: profile.base_mode === "plan" ? "plan" : "build",
+            }))}
+            onChange={(slug) => onSelectProfile(slug)}
+          />
+
+          {activeMode === "plan" ? (
+            <span className="badge mono" data-testid="plan-mode-badge">
+              Chỉ đọc (Plan)
+            </span>
+          ) : null}
+
+          <div className="oc-composer__model">
             <ModelPicker
+              workspaceId={workspaceId}
               role="llm"
               label="Model"
               connections={connections}
@@ -209,168 +535,67 @@ export function ChatComposer({
               selectedConnectionId={connectionId}
               selectedModelId={modelId}
               onSelect={(connId, modId) => onSelectModel(connId, modId)}
+              onOpenProviders={onOpenProviders}
               testId="chat-model-picker"
+              compact
             />
           </div>
-          <ContextMeter meter={meter} compacting={compacting} onCompact={onCompact} />
+
+          {availableVariants && availableVariants.length > 0 && onSelectVariant ? (
+            <SelectMenu
+              ariaLabel="Chọn mức suy luận (Variant)"
+              testId="chat-variant-select"
+              variant="ghost"
+              side="top"
+              value={variant ?? "default"}
+              placeholder="Mặc định"
+              options={[
+                { value: "default", label: "Mặc định" },
+                ...availableVariants.map((item) => ({
+                  value: item,
+                  label: formatVariantLabel(item),
+                })),
+              ]}
+              onChange={(next) => onSelectVariant(next === "default" ? null : next)}
+            />
+          ) : null}
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            style={{ display: "none" }}
+            onChange={(event) => void handleFileSelect(event.target.files)}
+          />
         </div>
 
-        {pins.length > 0 || attachments.length > 0 ? (
-          <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
-            {pins.map((pin) => (
-              <button
-                key={`${pin.kind}:${pin.ref}`}
-                type="button"
-                data-variant="ghost"
-                onClick={() =>
-                  setPins((prev) => prev.filter((p) => !(p.kind === pin.kind && p.ref === pin.ref)))
-                }
-                style={{ fontSize: "0.78rem", padding: "2px 8px" }}
-              >
-                @{pin.kind}:{pin.ref} ×
-              </button>
-            ))}
-            {attachments.map((att, idx) => (
-              <button
-                key={`${att.name}-${idx}`}
-                type="button"
-                data-variant="ghost"
-                onClick={() => setAttachments((prev) => prev.filter((_, i) => i !== idx))}
-                style={{ fontSize: "0.78rem", padding: "2px 8px" }}
-              >
-                📎 {att.name} ×
-              </button>
-            ))}
-          </div>
-        ) : null}
-
-        {showMentions ? (
-          <div
-            className="panel"
-            data-testid="mention-popover"
-            style={{ padding: 8, maxHeight: 180, overflowY: "auto" }}
+        <div className="oc-composer__tools-right">
+          <ContextMeter meter={meter} compacting={compacting} onCompact={onCompact} />
+          {sending ? (
+            <button
+              type="button"
+              data-variant="ghost"
+              className="oc-composer__stop"
+              data-testid="chat-stop-button"
+              aria-label="Dừng"
+              title="Dừng phản hồi"
+              onClick={onCancel}
+            >
+              <SquareStopIcon size={14} />
+            </button>
+          ) : null}
+          <button
+            type="button"
+            data-variant="primary"
+            className="oc-composer__send"
+            data-testid="chat-send-button"
+            aria-label={sending ? "Đang xử lý" : "Gửi tin nhắn"}
+            title="Gửi (Enter)"
+            disabled={sending || text.trim() === ""}
+            onClick={() => void handleSubmit()}
           >
-            <strong style={{ fontSize: "0.8rem" }}>Chèn ngữ cảnh (@)</strong>
-            <div className="stack" style={{ gap: 4, marginTop: 6 }}>
-              {allMentions.map((item) => (
-                <button
-                  key={`${item.kind}:${item.ref}`}
-                  type="button"
-                  data-variant="ghost"
-                  onClick={() => insertMention(item)}
-                  style={{ textAlign: "left", justifyContent: "flex-start", padding: "4px 8px" }}
-                >
-                  <span className="mono">
-                    @{item.kind}:{item.ref}
-                  </span>{" "}
-                  — {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : null}
-
-        {showCommands ? (
-          <div
-            className="panel"
-            data-testid="slash-command-menu"
-            style={{ padding: 8, maxHeight: 180, overflowY: "auto" }}
-          >
-            <strong style={{ fontSize: "0.8rem" }}>Lệnh nhanh (/)</strong>
-            <div className="stack" style={{ gap: 4, marginTop: 6 }}>
-              {commands
-                .filter((cmd) => cmd.enabled)
-                .map((cmd) => (
-                  <button
-                    key={cmd.slug}
-                    type="button"
-                    data-variant="ghost"
-                    onClick={() => insertCommand(cmd)}
-                    style={{ textAlign: "left", justifyContent: "flex-start", padding: "4px 8px" }}
-                  >
-                    <span className="mono">/{cmd.slug}</span> — {cmd.description}
-                  </button>
-                ))}
-            </div>
-          </div>
-        ) : null}
-
-        <textarea
-          aria-label="Nhập tin nhắn cho Agent"
-          data-testid="chat-input"
-          rows={3}
-          placeholder="Nhập yêu cầu QA... Dùng @ để gắn @case/@req/@skill, / để mở lệnh nhanh"
-          value={text}
-          onChange={(event) => handleTextChange(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              void handleSubmit();
-            }
-          }}
-        />
-
-        <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-          <div className="row" style={{ gap: 6 }}>
-            <button
-              type="button"
-              data-variant="ghost"
-              data-testid="open-mentions-button"
-              onClick={() => {
-                setShowMentions((prev) => !prev);
-                setShowCommands(false);
-              }}
-            >
-              @ Ngữ cảnh
-            </button>
-            <button
-              type="button"
-              data-variant="ghost"
-              data-testid="open-commands-button"
-              onClick={() => {
-                setShowCommands((prev) => !prev);
-                setShowMentions(false);
-              }}
-            >
-              / Lệnh
-            </button>
-            <button
-              type="button"
-              data-variant="ghost"
-              data-testid="attach-file-button"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              📎 Đính kèm
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              multiple
-              style={{ display: "none" }}
-              onChange={(event) => void handleFileSelect(event.target.files)}
-            />
-          </div>
-          <div className="row" style={{ gap: 8 }}>
-            {sending ? (
-              <button
-                type="button"
-                data-variant="ghost"
-                data-testid="chat-stop-button"
-                onClick={onCancel}
-              >
-                Dừng
-              </button>
-            ) : null}
-            <button
-              type="button"
-              data-variant="primary"
-              data-testid="chat-send-button"
-              disabled={sending || text.trim() === ""}
-              onClick={() => void handleSubmit()}
-            >
-              {sending ? "Đang xử lý…" : "Gửi"}
-            </button>
-          </div>
+            <ArrowUpIcon size={15} />
+          </button>
         </div>
       </div>
     </section>

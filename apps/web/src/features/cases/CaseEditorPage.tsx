@@ -4,10 +4,12 @@ import { Link } from "@tanstack/react-router";
 
 import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
-import type { DraftRun, Promotion } from "../../api/types";
+import type { DraftRun, Promotion, SubmitRunResult } from "../../api/types";
+import { CheckSquareIcon } from "../../components/Icons";
 import { Modal } from "../../components/Modal";
 import { Tabs } from "../../components/Tabs";
 import { EmptyView, ErrorView, LoadingView } from "../../components/States";
+import { SelectMenu } from "../../components/SelectMenu";
 import { canEditCases, canPromoteCases, canRunCases } from "../../app/permissions";
 import { useWorkspaceRole } from "../../app/use-role";
 import { listSources, requiredAssertions } from "./editor/content-ops";
@@ -36,9 +38,11 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
   const [promoteReceipt, setPromoteReceipt] = useState<Promotion | null>(null);
   const [promoteError, setPromoteError] = useState<string | null>(null);
   const [draftRun, setDraftRun] = useState<DraftRun | null>(null);
+  const [submittedRun, setSubmittedRun] = useState<SubmitRunResult | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const [environments, setEnvironments] = useState<{ id: string; label: string }[]>([]);
   const [selectedEnvironment, setSelectedEnvironment] = useState("");
+  const [selectedPolicy, setSelectedPolicy] = useState("jev_cascade");
   const savingRef = useRef(false);
 
   const revisionsQuery = useQuery({
@@ -116,7 +120,7 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
   }, [save, state.conflict, state.dirty, state.mode, state.validation]);
 
   useEffect(() => {
-    if (state.mode !== "draft") {
+    if (state.mode !== "draft" && state.mode !== "ready") {
       return;
     }
     void (async () => {
@@ -210,8 +214,29 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
         caseId,
         crypto.randomUUID(),
         selectedEnvironment || null,
+        selectedPolicy,
       );
       setDraftRun(result);
+    } catch (error) {
+      setRunError(errorMessage(error));
+    }
+  }
+
+  async function startReadyRun() {
+    const latestReady =
+      revisionsQuery.data?.filter((revision) => revision.lifecycle === "ready").at(-1) ?? null;
+    if (!latestReady) {
+      return;
+    }
+    setRunError(null);
+    try {
+      const result = await api.submitRun(workspaceId, {
+        case_revision_ids: [latestReady.revision_id],
+        environment_revision_id: selectedEnvironment || null,
+        policy: selectedPolicy,
+      });
+      setSubmittedRun(result);
+      await queryClient.invalidateQueries({ queryKey: ["runs", workspaceId] });
     } catch (error) {
       setRunError(errorMessage(error));
     }
@@ -289,54 +314,58 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
   return (
     <div className="stack">
       <section className="panel">
-        <div className="row">
-          <h2 className="panel__title">Ca: {String(state.content.logical_key ?? caseId)}</h2>
+        <div className="row" style={{ gap: 8 }}>
+          <h2 className="panel__title" style={{ margin: 0 }}>
+            Ca: {String(state.content.logical_key ?? caseId)}
+          </h2>
           <span className="badge">
             {state.mode === "ready" ? "Ready (chỉ đọc)" : `Draft v${state.editVersion}`}
           </span>
           {state.dirty ? <span className="badge badge--warning">Chưa lưu</span> : null}
-          <span className="muted" role="status" aria-live="polite">
+          <span className="muted" role="status" aria-live="polite" style={{ fontSize: 12.5 }}>
             {saveLabel}
           </span>
           <div className="app-shell__spacer" />
-          {state.mode === "ready" && canEdit ? (
-            <button type="button" data-variant="primary" onClick={() => void createDraft()}>
-              Tạo bản chỉnh sửa
-            </button>
-          ) : null}
-          {state.mode === "draft" ? (
-            <>
-              <button
-                type="button"
-                disabled={state.history.length === 0}
-                onClick={() => dispatch({ type: "undo" })}
-              >
-                Hoàn tác
+          <div className="row" style={{ gap: 6 }}>
+            {state.mode === "ready" && canEdit ? (
+              <button type="button" data-variant="primary" onClick={() => void createDraft()}>
+                Tạo bản chỉnh sửa
               </button>
-              <button
-                type="button"
-                disabled={state.future.length === 0}
-                onClick={() => dispatch({ type: "redo" })}
-              >
-                Làm lại
-              </button>
-              <button
-                type="button"
-                disabled={!state.dirty || state.validation.length > 0}
-                onClick={() => void save()}
-              >
-                Lưu
-              </button>
-              <button
-                type="button"
-                data-variant="primary"
-                disabled={!canPromote || state.dirty || state.validation.length > 0}
-                onClick={() => setPromoteOpen(true)}
-              >
-                Promote…
-              </button>
-            </>
-          ) : null}
+            ) : null}
+            {state.mode === "draft" ? (
+              <>
+                <button
+                  type="button"
+                  disabled={state.history.length === 0}
+                  onClick={() => dispatch({ type: "undo" })}
+                >
+                  Hoàn tác
+                </button>
+                <button
+                  type="button"
+                  disabled={state.future.length === 0}
+                  onClick={() => dispatch({ type: "redo" })}
+                >
+                  Làm lại
+                </button>
+                <button
+                  type="button"
+                  disabled={!state.dirty || state.validation.length > 0}
+                  onClick={() => void save()}
+                >
+                  Lưu
+                </button>
+                <button
+                  type="button"
+                  data-variant="primary"
+                  disabled={!canPromote || state.dirty || state.validation.length > 0}
+                  onClick={() => setPromoteOpen(true)}
+                >
+                  Promote…
+                </button>
+              </>
+            ) : null}
+          </div>
         </div>
         {promoteReceipt ? (
           <p role="status" className="badge badge--passed">
@@ -437,60 +466,134 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
           </section>
 
           <section className="panel">
-            <h3 className="panel__title">Chạy thử draft</h3>
-            {state.mode !== "draft" ? (
-              <p className="muted">Chạy thử chỉ áp dụng cho draft.</p>
-            ) : (
+            <h3 className="panel__title">
+              {state.mode === "draft" ? "Chạy thử draft" : "Chạy kiểm thử"}
+            </h3>
+            <div className="stack">
               <div className="stack">
-                <label className="stack">
-                  Environment
-                  <select
-                    aria-label="Chọn environment"
-                    value={selectedEnvironment}
-                    onChange={(event) => setSelectedEnvironment(event.target.value)}
-                  >
-                    <option value="">— Không chỉ định —</option>
-                    {environments.map((environment) => (
-                      <option key={environment.id} value={environment.id}>
-                        {environment.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <span>Environment</span>
+                <SelectMenu
+                  ariaLabel="Chọn environment"
+                  value={selectedEnvironment}
+                  placeholder="— Không chỉ định —"
+                  options={[
+                    { value: "", label: "— Không chỉ định —" },
+                    ...environments.map((environment) => ({
+                      value: environment.id,
+                      label: environment.label,
+                    })),
+                  ]}
+                  onChange={(next) => setSelectedEnvironment(next)}
+                />
+              </div>
+              <div className="stack">
+                <span>Policy thực thi</span>
+                <SelectMenu
+                  ariaLabel="Chọn policy thực thi"
+                  value={selectedPolicy}
+                  options={[
+                    { value: "jev_cascade", label: "Jev Cascade (Decision + LLM)" },
+                    { value: "replay_healing", label: "Replay + Self-Healing (Decision)" },
+                    { value: "replay", label: "Replay (Kịch bản cố định)" },
+                    { value: "llm", label: "LLM Agent" },
+                  ]}
+                  onChange={(next) => setSelectedPolicy(next)}
+                />
+              </div>
+              {state.mode === "draft" ? (
                 <button
                   type="button"
+                  data-variant="primary"
                   disabled={!canRun || state.dirty || state.validation.length > 0}
                   onClick={() => void startDraftRun()}
                 >
                   Chạy thử (provisional)
                 </button>
-                {draftRun ? (
-                  <p role="status">
-                    <span className="badge badge--provisional">Thử nghiệm</span> run{" "}
-                    {draftRun.run_id.slice(0, 8)} · provisional={String(draftRun.provisional)} ·{" "}
-                    {draftRun.planned_executions} execution
-                  </p>
-                ) : null}
-                {runError ? (
-                  <p role="alert" className="text-danger">
-                    {runError}
-                  </p>
-                ) : null}
-              </div>
-            )}
+              ) : (
+                <button
+                  type="button"
+                  data-variant="primary"
+                  disabled={
+                    !canRun ||
+                    !(revisionsQuery.data ?? []).some((revision) => revision.lifecycle === "ready")
+                  }
+                  onClick={() => void startReadyRun()}
+                >
+                  Chạy revision sẵn sàng
+                </button>
+              )}
+              {draftRun ? (
+                <p role="status" className="oc-run-status-box">
+                  <span className="badge badge--provisional">Thử nghiệm</span>
+                  <Link
+                    to="/w/$workspaceId/live/$runId"
+                    params={{ workspaceId, runId: draftRun.run_id }}
+                    className="oc-table-link mono"
+                  >
+                    run {draftRun.run_id.slice(0, 8)} →
+                  </Link>
+                  <span className="muted mono" style={{ fontSize: 12 }}>
+                    provisional={String(draftRun.provisional)} · {draftRun.planned_executions}{" "}
+                    execution
+                  </span>
+                </p>
+              ) : null}
+              {submittedRun ? (
+                <p role="status" className="oc-run-status-box">
+                  <span className="badge badge--info">{submittedRun.status}</span>
+                  <Link
+                    to="/w/$workspaceId/live/$runId"
+                    params={{ workspaceId, runId: submittedRun.run_id }}
+                    className="oc-table-link mono"
+                  >
+                    run {submittedRun.run_id.slice(0, 8)} →
+                  </Link>
+                  <span className="muted" style={{ fontSize: 12 }}>
+                    {submittedRun.planned_executions} execution
+                  </span>
+                </p>
+              ) : null}
+              {runError ? (
+                <p role="alert" className="text-danger">
+                  {runError}
+                </p>
+              ) : null}
+            </div>
           </section>
 
           <section className="panel">
             <h3 className="panel__title">Revision</h3>
-            <ul>
-              {(revisionsQuery.data ?? []).map((revision) => (
-                <li key={revision.revision_id}>
-                  v{revision.revision_no} · {revision.lifecycle} ·{" "}
-                  {revision.content_digest.slice(0, 12)}…
-                </li>
-              ))}
-            </ul>
-            <Link to="/w/$workspaceId/cases" params={{ workspaceId }}>
+            {(revisionsQuery.data ?? []).length === 0 ? (
+              <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>
+                Chưa có revision nào.
+              </p>
+            ) : (
+              <ul className="oc-revision-list">
+                {(revisionsQuery.data ?? []).map((revision) => (
+                  <li key={revision.revision_id} className="oc-revision-row">
+                    <div className="row" style={{ gap: 6 }}>
+                      <span className="mono" style={{ fontWeight: 600 }}>
+                        v{revision.revision_no}
+                      </span>
+                      <span
+                        className={`badge ${revision.lifecycle === "ready" ? "badge--passed" : ""}`}
+                      >
+                        {revision.lifecycle}
+                      </span>
+                    </div>
+                    <span className="mono muted" style={{ fontSize: 11.5 }}>
+                      {revision.content_digest.slice(0, 12)}…
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link
+              to="/w/$workspaceId/cases"
+              params={{ workspaceId }}
+              className="oc-action-link"
+              style={{ marginTop: 10 }}
+            >
               ← Danh sách ca
             </Link>
           </section>
@@ -565,18 +668,28 @@ export function CasesListPage({ workspaceId }: { workspaceId: string }) {
   }
   const cases = casesQuery.data ?? [];
   return (
-    <div className="stack">
-      <section className="panel">
-        <h2 className="panel__title">Ca kiểm thử</h2>
+    <div className="stack" style={{ gap: 20 }}>
+      <section className="oc-settings-section">
+        <div className="oc-settings-section__head">
+          <h2 className="oc-settings-section__title">Ca kiểm thử</h2>
+          <span className="muted" style={{ fontSize: 12 }}>
+            {cases.length} ca
+          </span>
+        </div>
         {canEdit ? (
-          <div className="row">
-            <label className="stack" style={{ flex: 1 }}>
-              Logical key ca mới
-              <input value={logicalKey} onChange={(event) => setLogicalKey(event.target.value)} />
+          <div className="oc-inline-create">
+            <label className="oc-inline-create__field">
+              <span className="oc-inline-create__label">Logical key ca mới</span>
+              <input
+                value={logicalKey}
+                placeholder="vd. login_invalid_password"
+                onChange={(event) => setLogicalKey(event.target.value)}
+              />
             </label>
             <button
               type="button"
               data-variant="primary"
+              className="oc-inline-create__btn"
               disabled={logicalKey.trim() === ""}
               onClick={() => void createCase()}
             >
@@ -584,10 +697,12 @@ export function CasesListPage({ workspaceId }: { workspaceId: string }) {
             </button>
           </div>
         ) : (
-          <p className="muted">Vai trò hiện tại chỉ đọc ca.</p>
+          <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>
+            Vai trò hiện tại chỉ đọc ca.
+          </p>
         )}
         {error ? (
-          <p role="alert" className="text-danger">
+          <p role="alert" className="text-danger" style={{ fontSize: 12.5, margin: 0 }}>
             {error}
           </p>
         ) : null}
@@ -595,12 +710,22 @@ export function CasesListPage({ workspaceId }: { workspaceId: string }) {
       {cases.length === 0 ? (
         <EmptyView title="Chưa có ca" hint="Tạo ca mới hoặc áp dụng đề xuất từ trang Yêu cầu." />
       ) : (
-        <section className="panel">
-          <ul>
+        <section className="oc-settings-section">
+          <ul className="oc-entity-list">
             {cases.map((item) => (
               <li key={item.id}>
-                <Link to="/w/$workspaceId/cases/$caseId" params={{ workspaceId, caseId: item.id }}>
-                  {item.logical_key}
+                <Link
+                  to="/w/$workspaceId/cases/$caseId"
+                  params={{ workspaceId, caseId: item.id }}
+                  className="oc-entity-row"
+                >
+                  <span className="oc-entity-row__lead">
+                    <CheckSquareIcon size={14} className="muted" />
+                    <span className="oc-entity-row__title mono">{item.logical_key}</span>
+                  </span>
+                  <span className="oc-entity-row__trail" aria-hidden="true">
+                    ›
+                  </span>
                 </Link>
               </li>
             ))}

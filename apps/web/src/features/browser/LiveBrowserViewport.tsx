@@ -1,4 +1,11 @@
-import { useRef, useState, type KeyboardEvent, type MouseEvent, type WheelEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type WheelEvent,
+} from "react";
 
 import { ActionOverlayLayer } from "./ActionOverlayLayer";
 import { BrowserChrome } from "./BrowserChrome";
@@ -45,6 +52,16 @@ export function LiveBrowserViewport({
   const [fitMode, setFitMode] = useState<"fit" | "actual">("fit");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const moveRafRef = useRef<number | null>(null);
+  const pendingMoveRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (moveRafRef.current !== null) {
+        cancelAnimationFrame(moveRafRef.current);
+      }
+    };
+  }, []);
 
   const viewport = frame?.viewport ?? { width: 1280, height: 720 };
 
@@ -85,8 +102,18 @@ export function LiveBrowserViewport({
     if (pickerEnabled || !controlState.takeover_active || controlState.read_only_reason !== null) {
       return;
     }
-    const coords = toViewportCoords(event);
-    sendInput({ kind: "mouse_move", x: coords.x, y: coords.y });
+    pendingMoveRef.current = toViewportCoords(event);
+    if (moveRafRef.current !== null) {
+      return;
+    }
+    moveRafRef.current = requestAnimationFrame(() => {
+      moveRafRef.current = null;
+      const coords = pendingMoveRef.current;
+      pendingMoveRef.current = null;
+      if (coords) {
+        sendInput({ kind: "mouse_move", x: coords.x, y: coords.y });
+      }
+    });
   }
 
   function handleWheel(event: WheelEvent<HTMLDivElement>) {

@@ -19,6 +19,8 @@ from agentqa.platform.storage import tables
 from agentqa.platform.storage.database import create_session_factory
 from agentqa.platform.storage.scope import set_principal, set_scope
 
+DELETED_WORKSPACE_SLUG_PREFIX = "deleted__"
+
 
 @dataclass(frozen=True)
 class WorkspaceRecord:
@@ -114,7 +116,7 @@ class AuthorizationService:
                         sa.select(tables.workspaces).where(tables.workspaces.c.id == row.workspace_id)
                     )
                 ).one_or_none()
-                if workspace is not None:
+                if workspace is not None and not str(workspace.slug).startswith(DELETED_WORKSPACE_SLUG_PREFIX):
                     records.append(WorkspaceRecord(id=workspace.id, slug=workspace.slug, name=workspace.name))
         return records
 
@@ -156,6 +158,22 @@ class AuthorizationService:
         if row is None:
             raise IdentityError(ErrorCode.NOT_FOUND, "Không tìm thấy workspace trong scope")
         return WorkspaceRecord(id=row.id, slug=row.slug, name=row.name)
+
+    async def delete_workspace(self, *, workspace_id: UUID, user_id: UUID) -> None:
+        await self.require(workspace_id=workspace_id, user_id=user_id, permission=Permission.WORKSPACE_MANAGE)
+        active = await self.list_workspaces(user_id=user_id)
+        target = next((item for item in active if item.id == workspace_id), None)
+        if target is None:
+            raise IdentityError(ErrorCode.NOT_FOUND, "Không tìm thấy dự án trong scope")
+        if len(active) <= 1:
+            raise IdentityError(ErrorCode.INPUT_INVALID, "Không thể xóa dự án cuối cùng")
+        archived_slug = f"{DELETED_WORKSPACE_SLUG_PREFIX}{workspace_id.hex[:8]}__{target.slug}"
+        async with self._factory() as session, session.begin():
+            await set_scope(session, principal_id=user_id, workspace_id=workspace_id)
+            await session.execute(
+                sa.update(tables.workspaces).where(tables.workspaces.c.id == workspace_id).values(slug=archived_slug)
+            )
+        self._cache.invalidate_workspace(workspace_id)
 
     async def add_membership(
         self,

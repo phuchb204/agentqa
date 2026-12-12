@@ -35,8 +35,11 @@ from agentqa.contracts.policies import PolicyKind, RunMode, validate_mode_policy
 from agentqa.contracts.ports import DecisionModelPort, GenerativeModelPort
 from agentqa.contracts.verification import AssertionResult
 from agentqa.models.usage import CallLedger
+from agentqa.platform.cache.service import CacheState, DecisionCacheService, parts_from_decision
 from agentqa.platform.providers.resolver import ProviderResolver
 from agentqa.platform.security.taint import TaintRegistry
+from agentqa.platform.storage.database import create_session_factory
+from agentqa.platform.storage.scope import set_scope
 
 
 def _utc_now() -> datetime:
@@ -148,6 +151,74 @@ class LedgeredDecision:
                 ended_at=_utc_now(),
             )
         )
+        return result
+
+
+class CachedDecision:
+    def __init__(
+        self,
+        inner: DecisionModelPort,
+        cache: DecisionCacheService,
+        *,
+        workspace_id: UUID,
+        principal_id: UUID,
+        run_id: UUID | None = None,
+        bypass: bool = False,
+        profile_version: str = "1",
+    ) -> None:
+        self._inner = inner
+        self._cache = cache
+        self._factory = create_session_factory(cache.engine)
+        self._workspace_id = workspace_id
+        self._principal_id = principal_id
+        self._run_id = run_id
+        self._bypass = bypass
+        self._profile_version = profile_version
+        self._model = str(getattr(inner, "_model", getattr(inner, "_requested_model", "")) or "unknown")
+        self.route = getattr(inner, "route", getattr(inner, "_route", None))
+        self.provider_id = getattr(inner, "provider_id", getattr(inner, "_provider_id", None))
+        self.connection_id = getattr(inner, "connection_id", getattr(inner, "_connection_id", None))
+        self.driver = getattr(inner, "driver", getattr(inner, "_driver", None))
+        self.decision_mode = getattr(inner, "decision_mode", getattr(inner, "_decision_mode", None))
+
+    async def decide(self, request: DecisionRequest) -> DecisionResult:
+        route_str = (
+            self.route.value
+            if self.route is not None and hasattr(self.route, "value")
+            else str(self.route or self.provider_id or "byok")
+        )
+        mode_str = (
+            self.decision_mode.value
+            if self.decision_mode is not None and hasattr(self.decision_mode, "value")
+            else str(self.decision_mode or "")
+        )
+        parts = parts_from_decision(
+            workspace_id=self._workspace_id,
+            route=route_str,
+            requested_model=self._model,
+            resolved_model=None,
+            question_digest_material=[question.model_dump(mode="json") for question in request.questions],
+            input_digest_material=request.state,
+            prompt_ref="decision/v1",
+            profile_version=self._profile_version,
+            settings={"decision_mode": mode_str},
+        )
+        async with self._factory() as session, session.begin():
+            await set_scope(session, principal_id=self._principal_id, workspace_id=self._workspace_id)
+            outcome = await self._cache.lookup(
+                session,
+                parts,
+                bypass=self._bypass,
+                run_id=self._run_id,
+                reason="cache_bypass" if self._bypass else None,
+            )
+        if outcome.state is CacheState.HIT and outcome.payload is not None:
+            return DecisionResult.model_validate(outcome.payload)
+        result = await self._inner.decide(request)
+        if not self._bypass:
+            async with self._factory() as session, session.begin():
+                await set_scope(session, principal_id=self._principal_id, workspace_id=self._workspace_id)
+                await self._cache.store(session, parts, result.model_dump(mode="json"))
         return result
 
 

@@ -12,45 +12,29 @@ export function ContextMeter({
   if (!meter) {
     return null;
   }
-  const pct = Math.min(100, Math.max(0, Math.round(meter.used_pct)));
+  const pct = Math.min(100, Math.max(0, Math.round(meter.usage_pct)));
   const high = pct >= meter.threshold_pct;
 
   return (
     <div
-      className="row"
+      className="oc-context-meter"
       data-testid="context-meter"
       data-high={high ? "true" : "false"}
-      style={{ alignItems: "center", gap: 8, fontSize: "0.82rem" }}
+      title={`${meter.tokens_used.toLocaleString()} / ${meter.tokens_limit.toLocaleString()} tokens`}
     >
-      <span className="muted" title={`${meter.used_tokens} / ${meter.context_window} tokens`}>
-        Ngữ cảnh: <strong>{pct}%</strong>
-      </span>
-      <div
-        style={{
-          width: 64,
-          height: 6,
-          borderRadius: 999,
-          background: "var(--surface-muted, rgba(128,128,128,0.2))",
-          overflow: "hidden",
-        }}
-        aria-hidden="true"
-      >
-        <div
-          style={{
-            width: `${pct}%`,
-            height: "100%",
-            background: high ? "var(--danger, #ef4444)" : "var(--accent, #3b82f6)",
-          }}
-        />
+      <div className="oc-context-meter__bar" aria-hidden="true">
+        <div className="oc-context-meter__fill" style={{ width: `${pct}%` }} />
       </div>
+      <span className="mono oc-context-meter__pct">{pct}%</span>
       {onCompact ? (
         <button
           type="button"
           data-variant="ghost"
+          className="oc-context-meter__compact"
           data-testid="compact-button"
           disabled={compacting}
           onClick={onCompact}
-          style={{ padding: "2px 8px", fontSize: "0.78rem" }}
+          title="Nén ngữ cảnh phiên chat"
         >
           {compacting ? "Đang nén…" : "/compact"}
         </button>

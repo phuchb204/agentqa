@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
+import { SelectMenu } from "../../components/SelectMenu";
 import type { ScheduleOccurrence } from "../../api/types";
 
 function errorMessage(error: unknown): string {
@@ -133,33 +134,45 @@ export function SchedulePanel({
       ) : suiteSchedules.length === 0 ? (
         <p className="muted">Suite revision này chưa có lịch chạy.</p>
       ) : (
-        <div className="stack">
+        <div className="stack" style={{ gap: 12 }}>
           {suiteSchedules.map((schedule) => (
-            <div key={schedule.schedule_id} className="stack">
-              <p>
-                <strong>{schedule.logical_key}</strong> ·{" "}
-                <span className={schedule.enabled ? "badge" : "badge badge--danger"}>
-                  {schedule.enabled ? "Đang bật" : "Đã tắt"}
-                </span>{" "}
-                · timezone {String(schedule.latest_revision?.content.timezone ?? "—")} · giờ{" "}
-                {String(schedule.latest_revision?.content.hour ?? "?")}:
-                {String(schedule.latest_revision?.content.minute ?? "00").padStart(2, "0")} ·
-                overlap {String(schedule.latest_revision?.content.overlap ?? "skip")} · revision v
-                {schedule.latest_revision?.revision_no ?? "—"} (digest{" "}
-                {String(schedule.latest_revision?.content.suite_revision_id ?? "").slice(0, 8)}…)
-                {canManage ? (
-                  <>
-                    {" "}
+            <div key={schedule.schedule_id} className="stack" style={{ gap: 10 }}>
+              <div className="oc-settings-group">
+                <div className="oc-settings-row">
+                  <div className="oc-settings-row__meta">
+                    <div className="row" style={{ gap: 8 }}>
+                      <span className="oc-settings-row__label mono">{schedule.logical_key}</span>
+                      <span
+                        className={`oc-subtle-tag ${schedule.enabled ? "oc-subtle-tag--ok" : "oc-subtle-tag--danger"}`}
+                      >
+                        {schedule.enabled ? "Đang bật" : "Đã tắt"}
+                      </span>
+                    </div>
+                    <span className="oc-settings-row__desc">
+                      timezone {String(schedule.latest_revision?.content.timezone ?? "—")} · giờ{" "}
+                      {String(schedule.latest_revision?.content.hour ?? "?")}:
+                      {String(schedule.latest_revision?.content.minute ?? "00").padStart(2, "0")} ·
+                      overlap {String(schedule.latest_revision?.content.overlap ?? "skip")} ·
+                      revision v{schedule.latest_revision?.revision_no ?? "—"} (digest{" "}
+                      {String(schedule.latest_revision?.content.suite_revision_id ?? "").slice(
+                        0,
+                        8,
+                      )}
+                      …)
+                    </span>
+                  </div>
+                  {canManage ? (
                     <button
                       type="button"
+                      className="oc-inline-action"
                       onClick={() => void toggleMutation.mutateAsync(!schedule.enabled)}
                       disabled={toggleMutation.isPending}
                     >
                       {schedule.enabled ? "Tắt lịch" : "Bật lịch"}
                     </button>
-                  </>
-                ) : null}
-              </p>
+                  ) : null}
+                </div>
+              </div>
               {schedule.schedule_id === primary?.schedule_id ? (
                 <>
                   <p className="muted" role="status">
@@ -214,22 +227,22 @@ export function SchedulePanel({
         </div>
       )}
       {canManage ? (
-        <div className="stack">
-          <div className="row">
-            <label className="stack" style={{ flex: 1 }}>
-              Logical key lịch mới
+        <div className="stack" style={{ gap: 12 }}>
+          <div className="oc-form-row">
+            <label className="oc-inline-create__field" style={{ minWidth: 200 }}>
+              <span className="oc-inline-create__label">Logical key lịch mới</span>
               <input value={logicalKey} onChange={(event) => setLogicalKey(event.target.value)} />
             </label>
-            <label className="stack">
-              Timezone (IANA)
+            <label className="oc-inline-create__field" style={{ flex: "0 1 190px" }}>
+              <span className="oc-inline-create__label">Timezone (IANA)</span>
               <input
                 aria-label="Timezone"
                 value={timezone}
                 onChange={(event) => setTimezone(event.target.value)}
               />
             </label>
-            <label className="stack">
-              Giờ chạy
+            <label className="oc-inline-create__field" style={{ flex: "0 0 120px" }}>
+              <span className="oc-inline-create__label">Giờ chạy</span>
               <input
                 aria-label="Giờ chạy"
                 type="time"
@@ -237,17 +250,18 @@ export function SchedulePanel({
                 onChange={(event) => setTimeValue(event.target.value)}
               />
             </label>
-            <label className="stack">
-              Overlap
-              <select
-                aria-label="Overlap"
+            <div className="oc-inline-create__field" style={{ flex: "0 1 190px" }}>
+              <span className="oc-inline-create__label">Overlap</span>
+              <SelectMenu
+                ariaLabel="Overlap"
                 value={overlap}
-                onChange={(event) => setOverlap(event.target.value === "queue" ? "queue" : "skip")}
-              >
-                <option value="skip">Bỏ qua lượt trùng</option>
-                <option value="queue">Xếp hàng lượt trùng</option>
-              </select>
-            </label>
+                options={[
+                  { value: "skip", label: "Bỏ qua lượt trùng" },
+                  { value: "queue", label: "Xếp hàng lượt trùng" },
+                ]}
+                onChange={(next) => setOverlap(next === "queue" ? "queue" : "skip")}
+              />
+            </div>
           </div>
           <button
             type="button"
@@ -257,7 +271,11 @@ export function SchedulePanel({
           >
             Tạo lịch chạy cho revision này
           </button>
-          {message ? <p role="status">{message}</p> : null}
+          {message ? (
+            <p role="status" className="muted" style={{ fontSize: 12.5, margin: 0 }}>
+              {message}
+            </p>
+          ) : null}
         </div>
       ) : null}
     </section>

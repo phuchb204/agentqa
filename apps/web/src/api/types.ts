@@ -18,6 +18,7 @@ export interface Membership {
 export interface SessionInfo {
   user_id: string;
   username: string;
+  local_mode?: boolean;
 }
 
 export interface Revision {
@@ -158,6 +159,15 @@ export interface DraftRun {
   provisional: boolean;
   blocked: boolean;
   planned_executions: number;
+}
+
+export interface SubmitRunResult {
+  run_id: string;
+  snapshot_digest: string;
+  planned_executions: number;
+  blocked: boolean;
+  blocked_reasons: string[];
+  status: string;
 }
 
 export interface BindExecution {
@@ -572,7 +582,29 @@ export type ProviderRole = "llm" | "decision";
 
 export type WireProtocol = "openai_chat" | "google_gemini" | "anthropic_messages" | "systemone";
 
-export type AuthScheme = "bearer" | "x_goog_api_key" | "x_api_key" | "custom_header";
+export type AuthScheme = "bearer" | "x_goog_api_key" | "x_api_key" | "custom_header" | "none";
+
+export type ProviderAuthMethodType = "api_key" | "oauth_browser" | "oauth_device" | "env" | "none";
+
+export interface ProviderAuthMethod {
+  method_id: string;
+  type: ProviderAuthMethodType;
+  label: string;
+  description?: string | null;
+}
+
+export interface ProviderOAuthFlow {
+  flow_id: string;
+  provider_id: string;
+  method_id: string;
+  mode: string;
+  status: "pending" | "completed" | "failed" | "cancelled" | string;
+  authorize_url: string;
+  instructions: string;
+  user_code?: string | null;
+  error?: string | null;
+  connection?: ProviderConnectionSpec | null;
+}
 
 export type DecisionMode = "native_systemone" | "structured_llm";
 
@@ -587,6 +619,7 @@ export interface ProviderModelInfo {
   supports_tool_calling: boolean;
   supports_structured_output: boolean;
   supports_vision: boolean;
+  supported_variants?: string[];
 }
 
 export interface ProviderDefinition {
@@ -603,6 +636,7 @@ export interface ProviderDefinition {
   base_url_env?: string | null;
   model_env?: string | null;
   curated_models: ProviderModelInfo[];
+  auth_methods?: ProviderAuthMethod[];
   supports_model_discovery: boolean;
   is_custom: boolean;
   legacy_route?: string | null;
@@ -698,16 +732,16 @@ export type McpTransport = "streamable_http" | "sse";
 
 export type McpServerStatus = "active" | "degraded" | "error" | "disabled";
 
-export type ChatSessionStatus = "idle" | "streaming" | "waiting_approval" | "error";
+export type ChatSessionStatus = "idle" | "running" | "waiting_approval" | "cancelled" | "error";
 
-export type ChatMessageRole = "user" | "assistant" | "system" | "tool";
+export type ChatMessageRole = "user" | "assistant" | "system";
 
 export type ApprovalDecision = "approved_once" | "approved_session" | "rejected";
 
 export type ApprovalStatus =
   "pending" | "approved_once" | "approved_session" | "rejected" | "expired";
 
-export type MentionKind = "case" | "requirement" | "suite" | "run" | "source" | "skill";
+export type MentionKind = "case" | "req" | "suite" | "run" | "source" | "skill";
 
 export interface WorkspaceAgentSettings {
   workspace_id: string;
@@ -836,7 +870,7 @@ export interface SlashCommandSpec {
   template_markdown: string;
   arg_schema: CommandArgSpec[];
   default_profile_slug?: string | null;
-  is_builtin: boolean;
+  is_system: boolean;
   enabled: boolean;
   created_at?: string | null;
   updated_at?: string | null;
@@ -853,27 +887,40 @@ export interface SlashCommandCreateInput {
 
 export interface ContextPin {
   kind: MentionKind;
-  ref: string;
-  label?: string | null;
+  ref_id: string;
+  label: string;
 }
 
 export interface ChatAttachment {
+  attachment_id?: string;
   name: string;
   media_type: string;
+  size_bytes: number;
   artifact_id?: string | null;
-  size_bytes?: number;
-  text_excerpt?: string | null;
+  excerpt?: string | null;
+  is_image: boolean;
+  data_url?: string | null;
+}
+
+export interface ContextBreakdownLayer {
+  layer: string;
+  label: string;
+  tokens: number;
 }
 
 export interface ChatMessagePart {
   type:
     | "text"
+    | "reasoning"
+    | "context_chip"
+    | "attachment"
+    | "skill_loaded"
     | "tool_call"
     | "tool_result"
-    | "approval_card"
     | "diff_proposal"
     | "run_card"
     | "verdict_card"
+    | "approval_card"
     | "compaction_marker"
     | "error";
   text?: string | null;
@@ -883,19 +930,23 @@ export interface ChatMessagePart {
 export interface ChatSessionSpec {
   session_id: string;
   workspace_id: string;
+  created_by?: string;
   title: string;
+  profile_id?: string | null;
   profile_slug: string;
   mode: AgentBaseMode;
   llm_connection_id?: string | null;
   llm_model_id?: string | null;
+  decision_connection_id?: string | null;
+  decision_model_id?: string | null;
   status: ChatSessionStatus;
   pinned_context: ContextPin[];
   active_skills: string[];
   permission_overrides: Record<string, PermissionEffect>;
-  compaction_summary?: string | null;
-  compaction_cursor_seq: number;
-  estimated_tokens: number;
-  context_window: number;
+  compacted_summary?: string | null;
+  compacted_up_to_seq: number;
+  context_tokens_used: number;
+  context_tokens_limit: number;
   created_at?: string | null;
   updated_at?: string | null;
 }
@@ -907,9 +958,8 @@ export interface ChatMessageSpec {
   seq: number;
   role: ChatMessageRole;
   parts: ChatMessagePart[];
-  attachments: ChatAttachment[];
-  is_compaction: boolean;
-  compacted_before_seq?: number | null;
+  model_call_id?: string | null;
+  usage_snapshot?: Record<string, unknown> | null;
   created_at?: string | null;
 }
 
@@ -917,6 +967,7 @@ export interface ToolApprovalSpec {
   approval_id: string;
   session_id: string;
   workspace_id: string;
+  message_id?: string | null;
   tool_call_id: string;
   tool_name: string;
   tool_source: "builtin" | "mcp";
@@ -929,11 +980,12 @@ export interface ToolApprovalSpec {
 }
 
 export interface ContextWindowMeter {
-  used_tokens: number;
-  context_window: number;
-  used_pct: number;
+  tokens_used: number;
+  tokens_limit: number;
+  usage_pct: number;
   threshold_pct: number;
   should_compact: boolean;
+  layers?: ContextBreakdownLayer[];
 }
 
 export interface ChatSessionDetailResponse {
@@ -954,9 +1006,13 @@ export interface ChatTurnResponse {
 export interface ChatCompactResponse {
   session: ChatSessionSpec;
   summary: string;
-  compacted_before_seq: number;
+  compacted_up_to_seq: number;
   tokens_before: number;
   tokens_after: number;
+  preserved_run_ids?: string[];
+  preserved_verdicts?: string[];
+  preserved_diffs?: string[];
+  preserved_pins?: string[];
 }
 
 export interface ChatApplyProposalResponse {

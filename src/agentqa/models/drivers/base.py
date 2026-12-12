@@ -26,7 +26,9 @@ def build_auth_headers(
         "user-agent": user_agent(),
     }
     secret = api_key.reveal()
-    if auth_scheme is AuthScheme.BEARER:
+    if auth_scheme is AuthScheme.NONE:
+        pass
+    elif auth_scheme is AuthScheme.BEARER:
         headers["authorization"] = authorization_header(secret)
     elif auth_scheme is AuthScheme.GOOGLE_API_KEY:
         headers["x-goog-api-key"] = secret

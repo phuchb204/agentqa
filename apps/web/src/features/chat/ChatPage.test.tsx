@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { ApiClientError } from "../../api/client";
 import { makeFakeClient } from "../../test-utils/fake-client";
 import { renderWithProviders } from "../../test-utils/render";
 import { ChatPage } from "./ChatPage";
@@ -23,36 +24,89 @@ vi.mock("@tanstack/react-router", async () => {
 
 describe("ChatPage", () => {
   it("gửi tin nhắn, chọn @skill, mở menu /command và chuyển đổi Profile Plan/Build", async () => {
-    const client = makeFakeClient();
+    const client = makeFakeClient({
+      getModelBindings: vi.fn(async (workspaceId) => ({
+        workspace_id: workspaceId,
+        llm_connection_id: "conn-google_gemini-1",
+        llm_model_id: "gemini-2.5-flash",
+        decision_connection_id: null,
+        decision_model_id: null,
+        updated_at: null,
+      })),
+    });
     renderWithProviders(<ChatPage workspaceId="w1" />, { client });
 
     expect(await screen.findByTestId("chat-empty-state")).toBeTruthy();
+    await waitFor(() =>
+      expect(screen.getByTestId("chat-model-picker").textContent).toContain("gemini-2.5-flash"),
+    );
 
     const profileSelect = await screen.findByTestId("chat-profile-select");
-    await userEvent.selectOptions(profileSelect, "plan");
+    await userEvent.click(profileSelect);
+    await userEvent.click(await screen.findByTestId("chat-profile-select-option-plan"));
     expect(await screen.findByTestId("plan-mode-badge")).toBeTruthy();
 
-    await userEvent.click(screen.getByTestId("open-mentions-button"));
+    await userEvent.click(screen.getByTestId("composer-plus-menu"));
+    await userEvent.click(await screen.findByTestId("open-mentions-button"));
     expect(await screen.findByTestId("mention-popover")).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: /@skill:case-authoring/ }));
+    await userEvent.click(screen.getByRole("option", { name: /@skill:case-authoring/ }));
 
     const input = screen.getByTestId("chat-input") as HTMLTextAreaElement;
     expect(input.value).toContain("@skill:case-authoring");
 
-    await userEvent.click(screen.getByTestId("open-commands-button"));
+    await userEvent.click(screen.getByTestId("composer-plus-menu"));
+    await userEvent.click(await screen.findByTestId("open-commands-button"));
     expect(await screen.findByTestId("slash-command-menu")).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: /\/triage/ }));
+    await userEvent.click(screen.getByRole("option", { name: /\/triage/ }));
     expect(input.value).toContain("/triage");
+
+    await userEvent.click(screen.getByTestId("chat-variant-select"));
+    await userEvent.click(await screen.findByTestId("chat-variant-select-option-high"));
 
     await userEvent.type(input, "run-1");
     await userEvent.click(screen.getByTestId("chat-send-button"));
 
     await waitFor(() => expect(client.createChatSession).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(client.sendChatMessage).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(client.sendChatMessage).toHaveBeenCalledWith(
+        "w1",
+        "chat-session-1",
+        expect.objectContaining({ reasoning_variant: "high" }),
+      ),
+    );
     expect(await screen.findByText("Đã nhận yêu cầu QA của bạn.")).toBeTruthy();
   });
 
-  it("hiển thị Rich Cards (Tool spill, Approval 3 nút, Diff Proposal If-Match, Run & Verify, Compaction)", async () => {
+  it("giữ nguyên nội dung khi gửi lỗi và gắn @req đúng chuẩn ref_id", async () => {
+    const client = makeFakeClient({
+      listRequirements: vi.fn(async () => [{ id: "req-uuid-1", logical_key: "req_login" }]),
+      sendChatMessage: vi.fn(async () => {
+        throw new ApiClientError(422, "INPUT_INVALID", "Lỗi xác thực payload");
+      }),
+    });
+    renderWithProviders(<ChatPage workspaceId="w1" />, { client });
+
+    await screen.findByTestId("chat-empty-state");
+    await userEvent.click(screen.getByTestId("composer-plus-menu"));
+    await userEvent.click(await screen.findByTestId("open-mentions-button"));
+    await userEvent.click(await screen.findByRole("option", { name: /@req:req_login/ }));
+
+    const input = screen.getByTestId("chat-input") as HTMLTextAreaElement;
+    await userEvent.type(input, "kiểm tra yêu cầu này");
+    await userEvent.click(screen.getByTestId("chat-send-button"));
+
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(input.value).toContain("@req:req_login");
+    expect(client.sendChatMessage).toHaveBeenCalledWith(
+      "w1",
+      "chat-session-1",
+      expect.objectContaining({
+        pins: [expect.objectContaining({ kind: "req", ref_id: "req_login" })],
+      }),
+    );
+  });
+
+  it("hiển thị Rich Cards, Markdown và không crash khi message không có trường attachments", async () => {
     const client = makeFakeClient({
       getChatSession: vi.fn(async (workspaceId, sessionId) => ({
         session: {
@@ -62,12 +116,12 @@ describe("ChatPage", () => {
           profile_slug: "build",
           mode: "build" as const,
           status: "waiting_approval" as const,
-          pinned_context: [{ kind: "case" as const, ref: "login_case", label: "Login" }],
+          pinned_context: [{ kind: "case" as const, ref_id: "login_case", label: "Login" }],
           active_skills: ["case-authoring"],
           permission_overrides: {},
-          compaction_cursor_seq: 1,
-          estimated_tokens: 105000,
-          context_window: 128000,
+          compacted_up_to_seq: 1,
+          context_tokens_used: 105000,
+          context_tokens_limit: 128000,
         },
         messages: [
           {
@@ -83,8 +137,6 @@ describe("ChatPage", () => {
                 data: {},
               },
             ],
-            attachments: [],
-            is_compaction: true,
           },
           {
             message_id: "m2",
@@ -93,6 +145,11 @@ describe("ChatPage", () => {
             seq: 2,
             role: "assistant" as const,
             parts: [
+              {
+                type: "text" as const,
+                text: "Kết quả **quan trọng** cho `login_case`.",
+                data: {},
+              },
               {
                 type: "tool_result" as const,
                 text: "Kết quả đã cắt bớt...",
@@ -124,8 +181,6 @@ describe("ChatPage", () => {
                 data: { run_id: "run-99887766", verdict: "pass" },
               },
             ],
-            attachments: [],
-            is_compaction: false,
           },
         ],
         pending_approvals: [
@@ -142,9 +197,9 @@ describe("ChatPage", () => {
           },
         ],
         meter: {
-          used_tokens: 105000,
-          context_window: 128000,
-          used_pct: 82,
+          tokens_used: 105000,
+          tokens_limit: 128000,
+          usage_pct: 82,
           threshold_pct: 80,
           should_compact: true,
         },
@@ -154,6 +209,8 @@ describe("ChatPage", () => {
     renderWithProviders(<ChatPage workspaceId="w1" sessionId="s-full" />, { client });
 
     expect(await screen.findByTestId("compaction-marker")).toBeTruthy();
+    expect(screen.getByText("quan trọng").tagName).toBe("STRONG");
+    expect(screen.getByText("login_case").tagName).toBe("CODE");
     expect(screen.getByTestId("context-meter").getAttribute("data-high")).toBe("true");
     expect(screen.getByTestId("inline-run-card")).toBeTruthy();
     expect(screen.getByTestId("verdict-card")).toBeTruthy();
