@@ -171,7 +171,9 @@ class ProviderOAuthManager:
             except OSError:
                 continue
         if server is None:
-            raise IdentityError(ErrorCode.CONFLICT, "Không thể mở cổng loopback cục bộ để nhận callback OAuth")
+            raise IdentityError(
+                ErrorCode.CAPABILITY_UNAVAILABLE, "Không thể mở cổng loopback cục bộ để nhận callback OAuth"
+            )
 
         bound_port = server.server_address[1]
         host_label = "127.0.0.1" if method_id == "chatgpt-token-sharing" else "localhost"
