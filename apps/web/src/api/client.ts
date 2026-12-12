@@ -1240,11 +1240,36 @@ export function createApiClient(
       });
     },
     async getChatSession(workspaceId, sessionId) {
-      const result = await client.GET(
-        "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}",
-        { params: { path: { workspace_id: workspaceId, session_id: sessionId } } },
-      );
-      return unwrap<ChatSessionDetailResponse>(result);
+      const [sessionResult, messagesResult] = await Promise.all([
+        client.GET("/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}", {
+          params: { path: { workspace_id: workspaceId, session_id: sessionId } },
+        }),
+        client.GET("/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/messages", {
+          params: { path: { workspace_id: workspaceId, session_id: sessionId } },
+        }),
+      ]);
+      const raw = await unwrap<ChatSessionDetailResponse | ChatSessionSpec>(sessionResult);
+      if ("session" in raw && raw.session) {
+        return raw;
+      }
+      const session = raw as ChatSessionSpec;
+      const msgList = await unwrap<{ items?: ChatSessionDetailResponse["messages"] }>(messagesResult);
+      const messages = msgList.items ?? [];
+      const usedTokens = session.estimated_tokens ?? 0;
+      const contextWindow = 128000;
+      const usedPct = Math.min(100, (usedTokens / contextWindow) * 100);
+      return {
+        session,
+        messages,
+        pending_approvals: [],
+        meter: {
+          used_tokens: usedTokens,
+          context_window: contextWindow,
+          used_pct: usedPct,
+          threshold_pct: 80,
+          should_compact: usedPct >= 80,
+        },
+      };
     },
     async updateChatSession(workspaceId, sessionId, body) {
       return withCsrfRetry(async () => {

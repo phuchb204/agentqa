@@ -4,17 +4,30 @@ import { Link, useNavigate } from "@tanstack/react-router";
 
 import { useApi } from "../../api/context";
 import type { Workspace } from "../../api/types";
+import {
+  CheckSquareIcon,
+  FileTextIcon,
+  FlaskIcon,
+  GitCompareIcon,
+  LayersIcon,
+  LayoutGridIcon,
+  MessageSquareIcon,
+  PlayIcon,
+  PlugIcon,
+  PlusIcon,
+  SettingsIcon,
+} from "../../components/Icons";
 import { roleLabel } from "../permissions";
 import { useSession } from "../session-context";
 
 const QA_NAV_ITEMS = [
-  { to: "/w/$workspaceId/overview", label: "Tổng quan", glyph: "OV", exact: true },
-  { to: "/w/$workspaceId/requirements", label: "Yêu cầu", glyph: "RQ", exact: false },
-  { to: "/w/$workspaceId/cases", label: "Ca kiểm thử", glyph: "CS", exact: false },
-  { to: "/w/$workspaceId/suites", label: "Bộ ca", glyph: "SU", exact: false },
-  { to: "/w/$workspaceId/runs", label: "Lượt chạy", glyph: "RN", exact: false },
-  { to: "/w/$workspaceId/compare", label: "So sánh", glyph: "CP", exact: false },
-  { to: "/w/$workspaceId/experiments", label: "Thực nghiệm", glyph: "EX", exact: false },
+  { to: "/w/$workspaceId/overview", label: "Tổng quan", Icon: LayoutGridIcon, exact: true },
+  { to: "/w/$workspaceId/requirements", label: "Yêu cầu", Icon: FileTextIcon, exact: false },
+  { to: "/w/$workspaceId/cases", label: "Ca kiểm thử", Icon: CheckSquareIcon, exact: false },
+  { to: "/w/$workspaceId/suites", label: "Bộ ca", Icon: LayersIcon, exact: false },
+  { to: "/w/$workspaceId/runs", label: "Lượt chạy", Icon: PlayIcon, exact: false },
+  { to: "/w/$workspaceId/compare", label: "So sánh", Icon: GitCompareIcon, exact: false },
+  { to: "/w/$workspaceId/experiments", label: "Thực nghiệm", Icon: FlaskIcon, exact: false },
 ] as const;
 
 function UserMenu({ role, collapsed }: { role: string | undefined; collapsed: boolean }) {
@@ -24,15 +37,16 @@ function UserMenu({ role, collapsed }: { role: string | undefined; collapsed: bo
       <DropdownMenu.Trigger asChild>
         <button
           type="button"
-          className="v2-sidebar__link"
+          className="v2-sidebar__link v2-sidebar__user"
           aria-label="Menu người dùng"
           style={{ width: "100%", justifyContent: collapsed ? "center" : "flex-start" }}
         >
-          <span className="v2-sidebar__glyph" aria-hidden="true">
+          <span className="v2-sidebar__avatar" aria-hidden="true">
             {user.username.slice(0, 2).toUpperCase()}
           </span>
           <span className="v2-sidebar__label">
-            {user.username} · {roleLabel(role as never)}
+            <span className="v2-sidebar__username">{user.username}</span>
+            <span className="v2-sidebar__role"> · {roleLabel(role as never)}</span>
           </span>
         </button>
       </DropdownMenu.Trigger>
@@ -84,12 +98,11 @@ export function Sidebar({
     >
       {workspaces.length > 0 ? (
         <div className="v2-sidebar__workspace">
-          <label className="stack" style={{ gap: 4 }}>
-            <span className="v2-sidebar__heading" style={{ padding: "0 2px" }}>
-              Workspace
-            </span>
+          <label className="v2-sidebar__ws-wrap">
+            <span className="sr-only">Workspace</span>
             <select
               aria-label="Chọn workspace"
+              className="v2-sidebar__ws-select"
               value={workspaceId ?? ""}
               onChange={(event) => {
                 const next = event.target.value;
@@ -123,8 +136,8 @@ export function Sidebar({
                 onNavigateItem?.();
               }}
             >
-              <span aria-hidden="true">+</span>
-              <span className="v2-sidebar__label">Chat mới</span>
+              <PlusIcon size={14} />
+              <span className="v2-sidebar__label">Phiên mới</span>
             </button>
           </div>
 
@@ -132,24 +145,26 @@ export function Sidebar({
             className="v2-sidebar__section v2-sidebar__sessions"
             data-testid="sidebar-chat-sessions"
           >
-            <span className="v2-sidebar__heading">Phiên chat gần đây</span>
+            <span className="v2-sidebar__heading">Phiên gần đây</span>
             {chatSessions.length === 0 ? (
-              <span className="v2-sidebar__session-empty">Chưa có phiên chat nào</span>
+              <span className="v2-sidebar__session-empty">Chưa có phiên nào</span>
             ) : (
-              <div className="stack" style={{ gap: 2 }}>
-                {chatSessions.slice(0, 10).map((session) => (
+              <div className="stack" style={{ gap: 1 }}>
+                {chatSessions.slice(0, 12).map((session) => (
                   <Link
                     key={session.session_id}
                     to="/w/$workspaceId/chat/$sessionId"
                     params={{ workspaceId, sessionId: session.session_id }}
                     activeProps={{ "data-status": "active" }}
-                    className="v2-sidebar__link"
+                    className="v2-sidebar__link v2-sidebar__session-item"
                     onClick={onNavigateItem}
                     title={session.title}
                   >
-                    <span className="v2-sidebar__glyph" aria-hidden="true">
-                      {session.mode === "plan" ? "PL" : "BD"}
-                    </span>
+                    <span
+                      className="v2-sidebar__mode-dot"
+                      data-mode={session.mode}
+                      aria-hidden="true"
+                    />
                     <span className="v2-sidebar__label">{session.title}</span>
                   </Link>
                 ))}
@@ -167,25 +182,25 @@ export function Sidebar({
               className="v2-sidebar__link"
               onClick={onNavigateItem}
             >
-              <span className="v2-sidebar__glyph" aria-hidden="true">
-                CH
+              <span className="v2-sidebar__icon" aria-hidden="true">
+                <MessageSquareIcon size={15} />
               </span>
               <span className="v2-sidebar__label">Chat</span>
             </Link>
-            {QA_NAV_ITEMS.map((item) => (
+            {QA_NAV_ITEMS.map(({ to, label, Icon, exact }) => (
               <Link
-                key={item.to}
-                to={item.to}
+                key={to}
+                to={to}
                 params={{ workspaceId }}
-                activeOptions={{ exact: item.exact }}
+                activeOptions={{ exact }}
                 activeProps={{ "data-status": "active" }}
                 className="v2-sidebar__link"
                 onClick={onNavigateItem}
               >
-                <span className="v2-sidebar__glyph" aria-hidden="true">
-                  {item.glyph}
+                <span className="v2-sidebar__icon" aria-hidden="true">
+                  <Icon size={15} />
                 </span>
-                <span className="v2-sidebar__label">{item.label}</span>
+                <span className="v2-sidebar__label">{label}</span>
               </Link>
             ))}
           </nav>
@@ -200,8 +215,8 @@ export function Sidebar({
               data-testid="sidebar-providers-link"
               onClick={onNavigateItem}
             >
-              <span className="v2-sidebar__glyph" aria-hidden="true">
-                PR
+              <span className="v2-sidebar__icon" aria-hidden="true">
+                <PlugIcon size={15} />
               </span>
               <span className="v2-sidebar__label">Providers</span>
             </Link>
@@ -213,8 +228,8 @@ export function Sidebar({
               className="v2-sidebar__link"
               onClick={onNavigateItem}
             >
-              <span className="v2-sidebar__glyph" aria-hidden="true">
-                ST
+              <span className="v2-sidebar__icon" aria-hidden="true">
+                <SettingsIcon size={15} />
               </span>
               <span className="v2-sidebar__label">Cài đặt</span>
             </Link>
