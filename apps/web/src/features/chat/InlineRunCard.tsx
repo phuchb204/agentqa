@@ -38,12 +38,20 @@ export function InlineRunCard({
         </div>
         {part.text ? <p style={{ margin: 0 }}>{part.text}</p> : null}
         {runId ? (
-          <div className="row" style={{ gap: 12, fontSize: "12.5px" }}>
+          <div className="row" style={{ gap: 8, fontSize: "12.5px" }}>
             <span className="mono muted">Run {runId.slice(0, 8)}</span>
-            <Link to="/w/$workspaceId/runs/$runId" params={{ workspaceId, runId }}>
+            <Link
+              to="/w/$workspaceId/runs/$runId"
+              params={{ workspaceId, runId }}
+              className="oc-table-action"
+            >
               Xem báo cáo chi tiết
             </Link>
-            <Link to="/w/$workspaceId/live/$runId" params={{ workspaceId, runId }}>
+            <Link
+              to="/w/$workspaceId/live/$runId"
+              params={{ workspaceId, runId }}
+              className="oc-table-action"
+            >
               Mở Live Browser
             </Link>
           </div>

@@ -340,15 +340,23 @@ export function RunsListPage({ workspaceId }: { workspaceId: string }) {
               onChange={(next) => setVerdict(next)}
             />
           </div>
-          <label className="oc-inline-create__field" style={{ flex: "0 1 220px" }}>
+          <div className="oc-inline-create__field" style={{ flex: "0 1 220px" }}>
             <span className="oc-inline-create__label">Policy</span>
-            <input
-              aria-label="Lọc policy"
-              placeholder="Lọc theo policy…"
+            <SelectMenu
+              ariaLabel="Lọc policy"
               value={policy}
-              onChange={(event) => setPolicy(event.target.value)}
+              placeholder="Tất cả policy"
+              options={[
+                { value: "", label: "Tất cả policy" },
+                { value: "jev_cascade", label: "jev_cascade" },
+                { value: "replay_healing", label: "replay_healing" },
+                { value: "replay", label: "replay" },
+                { value: "llm", label: "llm" },
+                { value: "default", label: "default" },
+              ]}
+              onChange={(next) => setPolicy(next)}
             />
-          </label>
+          </div>
         </div>
       </section>
       {data.items.length === 0 ? (

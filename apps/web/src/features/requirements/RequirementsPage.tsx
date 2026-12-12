@@ -244,12 +244,14 @@ export function RequirementsPage({
                   {latestRevision.content_digest.slice(0, 12)}… · author {latestRevision.author}
                 </p>
                 <h4>Tiêu chí nghiệm thu</h4>
-                <ul>
+                <ul className="oc-revision-list">
                   {(Array.isArray(latestRevision.content.acceptance_statements)
                     ? (latestRevision.content.acceptance_statements as unknown[])
                     : []
                   ).map((statement, index) => (
-                    <li key={index}>{String(statement)}</li>
+                    <li key={index} className="oc-revision-row">
+                      {String(statement)}
+                    </li>
                   ))}
                 </ul>
                 <h4>Source refs</h4>
@@ -288,6 +290,7 @@ export function RequirementsPage({
                         <Link
                           to="/w/$workspaceId/cases/$caseId"
                           params={{ workspaceId, caseId: link.case_id }}
+                          className="oc-table-link mono"
                         >
                           {link.logical_key}
                         </Link>

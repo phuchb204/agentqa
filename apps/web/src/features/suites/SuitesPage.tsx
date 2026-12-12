@@ -1,14 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
 import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
-import type { BindResult } from "../../api/types";
+import type { BindResult, SubmitRunResult } from "../../api/types";
 import { LayersIcon } from "../../components/Icons";
 import { EmptyView, ErrorView, LoadingView } from "../../components/States";
 import { SelectMenu } from "../../components/SelectMenu";
-import { canEditCases, canManageSettings } from "../../app/permissions";
+import { canEditCases, canManageSettings, canRunCases } from "../../app/permissions";
 import { useWorkspaceRole } from "../../app/use-role";
 import { SchedulePanel } from "./SchedulePanel";
 
@@ -27,6 +27,7 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
   const role = useWorkspaceRole(workspaceId);
   const canEdit = canEditCases(role);
   const canManage = canManageSettings(role);
+  const canRun = canRunCases(role);
 
   const suitesQuery = useQuery({
     queryKey: ["suites", workspaceId],
@@ -55,6 +56,10 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
   const [fixtureRefs, setFixtureRefs] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [bind, setBind] = useState<BindResult | null>(null);
+  const [environments, setEnvironments] = useState<{ id: string; label: string }[]>([]);
+  const [selectedEnvironment, setSelectedEnvironment] = useState("");
+  const [selectedPolicy, setSelectedPolicy] = useState("jev_cascade");
+  const [suiteRun, setSuiteRun] = useState<SubmitRunResult | null>(null);
   const [datasetKey, setDatasetKey] = useState("");
   const [datasetRows, setDatasetRows] = useState('[\n  {"item_name": "Việc A"}\n]');
   const [datasetMessage, setDatasetMessage] = useState<string | null>(null);
@@ -68,6 +73,52 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
     queryFn: () => api.listDatasetRevisions(workspaceId, selectedDatasetId as string),
     enabled: Boolean(selectedDatasetId),
   });
+
+  useEffect(() => {
+    if (!suiteId) {
+      return;
+    }
+    void (async () => {
+      try {
+        const applications = await api.listApplications(workspaceId);
+        const options: { id: string; label: string }[] = [];
+        for (const application of applications) {
+          const revisions = await api.listEnvironmentRevisions(workspaceId, application.id);
+          const latest = revisions.filter((revision) => revision.lifecycle === "ready").at(-1);
+          if (latest) {
+            options.push({
+              id: latest.revision_id,
+              label: `${application.logical_key} · revision ${latest.revision_no}`,
+            });
+          }
+        }
+        setEnvironments(options);
+        if (options.length > 0) {
+          setSelectedEnvironment((current) => current || options[0].id);
+        }
+      } catch {
+        setEnvironments([]);
+      }
+    })();
+  }, [api, suiteId, workspaceId]);
+
+  async function startSuiteRun() {
+    if (!latestRevision) {
+      return;
+    }
+    setMessage(null);
+    try {
+      const result = await api.submitRun(workspaceId, {
+        suite_revision_id: latestRevision.revision_id,
+        environment_revision_id: selectedEnvironment || null,
+        policy: selectedPolicy,
+      });
+      setSuiteRun(result);
+      await queryClient.invalidateQueries({ queryKey: ["runs", workspaceId] });
+    } catch (error) {
+      setMessage(errorMessage(error));
+    }
+  }
 
   async function createSuite(logicalKey: string) {
     setMessage(null);
@@ -215,13 +266,68 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                 · {JSON.stringify(latestRevision.content.case_refs ?? [])}
               </p>
             )}
-            <button
-              type="button"
-              disabled={latestRevision === null}
-              onClick={() => void previewBind()}
-            >
-              Bind preview
-            </button>
+            <div className="oc-form-row" style={{ marginTop: 10 }}>
+              <div className="oc-inline-create__field" style={{ flex: "0 1 220px" }}>
+                <span className="oc-inline-create__label">Environment</span>
+                <SelectMenu
+                  ariaLabel="Chọn environment cho bộ ca"
+                  value={selectedEnvironment}
+                  placeholder="— Không chỉ định —"
+                  options={[
+                    { value: "", label: "— Không chỉ định —" },
+                    ...environments.map((environment) => ({
+                      value: environment.id,
+                      label: environment.label,
+                    })),
+                  ]}
+                  onChange={(next) => setSelectedEnvironment(next)}
+                />
+              </div>
+              <div className="oc-inline-create__field" style={{ flex: "0 1 250px" }}>
+                <span className="oc-inline-create__label">Policy thực thi</span>
+                <SelectMenu
+                  ariaLabel="Chọn policy cho bộ ca"
+                  value={selectedPolicy}
+                  options={[
+                    { value: "jev_cascade", label: "Jev Cascade (Decision + LLM)" },
+                    { value: "replay_healing", label: "Replay + Self-Healing (Decision)" },
+                    { value: "replay", label: "Replay (Kịch bản cố định)" },
+                    { value: "llm", label: "LLM Agent" },
+                  ]}
+                  onChange={(next) => setSelectedPolicy(next)}
+                />
+              </div>
+              <button
+                type="button"
+                disabled={latestRevision === null}
+                onClick={() => void previewBind()}
+              >
+                Bind preview
+              </button>
+              <button
+                type="button"
+                data-variant="primary"
+                disabled={!canRun || latestRevision === null}
+                onClick={() => void startSuiteRun()}
+              >
+                Chạy bộ ca
+              </button>
+            </div>
+            {suiteRun ? (
+              <p role="status" className="oc-run-status-box" style={{ marginTop: 8 }}>
+                <span className="badge badge--info">{suiteRun.status}</span>
+                <Link
+                  to="/w/$workspaceId/live/$runId"
+                  params={{ workspaceId, runId: suiteRun.run_id }}
+                  className="oc-table-link mono"
+                >
+                  run {suiteRun.run_id.slice(0, 8)} →
+                </Link>
+                <span className="muted" style={{ fontSize: 12 }}>
+                  {suiteRun.planned_executions} execution
+                </span>
+              </p>
+            ) : null}
             {bind ? (
               <div className="stack">
                 <p>

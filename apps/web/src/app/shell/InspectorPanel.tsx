@@ -1,7 +1,7 @@
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useApi } from "../../api/context";
 import { SelectMenu } from "../../components/SelectMenu";
@@ -28,7 +28,15 @@ export function InspectorPanel({
   const [tab, setTab] = useState<InspectorTab>("browser");
   const [browserMode, setBrowserMode] = useState<"embedded" | "run">("embedded");
   const [manualRunId, setManualRunId] = useState<string>("");
+  const lastAutoRunIdRef = useRef<string | null>(null);
   const { state, insertIntoChat } = useInspectorState();
+
+  useEffect(() => {
+    if (state.activeRunId && state.activeRunId !== lastAutoRunIdRef.current) {
+      lastAutoRunIdRef.current = state.activeRunId;
+      setBrowserMode("run");
+    }
+  }, [state.activeRunId]);
 
   const workspaceId = state.workspaceId ?? shellWorkspaceId;
   const runsQuery = useQuery({
@@ -43,10 +51,7 @@ export function InspectorPanel({
 
   const runs = runsQuery.data?.items ?? [];
   const effectiveRunId = manualRunId || state.activeRunId || runs[0]?.run_id || null;
-  const showRunViewport =
-    (browserMode === "run" || Boolean(state.activeRunId)) &&
-    Boolean(workspaceId) &&
-    Boolean(effectiveRunId);
+  const showRunViewport = browserMode === "run" && Boolean(workspaceId) && Boolean(effectiveRunId);
 
   function handleInsertCase(descriptor: unknown) {
     const json = JSON.stringify(descriptor, null, 2);

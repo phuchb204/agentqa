@@ -778,8 +778,21 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
     if (!activeSessionId) {
       return;
     }
+    let activeRunId: string | undefined;
+    for (let i = displayedMessages.length - 1; i >= 0 && !activeRunId; i -= 1) {
+      for (const part of displayedMessages[i].parts) {
+        if (part.type === "run_card") {
+          const runId = typeof part.data?.run_id === "string" ? part.data.run_id : null;
+          const status = typeof part.data?.status === "string" ? part.data.status : null;
+          if (runId && (status === "queued" || status === "running")) {
+            activeRunId = runId;
+            break;
+          }
+        }
+      }
+    }
     try {
-      await api.cancelChatSession(workspaceId, activeSessionId);
+      await api.cancelChatSession(workspaceId, activeSessionId, activeRunId);
     } catch {
       return;
     }
