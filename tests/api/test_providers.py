@@ -6,6 +6,7 @@ import httpx
 import pytest
 import pytest_asyncio
 
+from agentqa.contracts.errors import ErrorCode
 from agentqa.models.fakes import FakeProviderTransport
 from agentqa.platform.api.application import create_application
 from agentqa.platform.api.runtime import PlatformRuntime, RuntimeProfile
