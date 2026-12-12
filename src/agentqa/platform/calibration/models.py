@@ -7,6 +7,7 @@ from pydantic import Field, model_validator
 
 from agentqa.contracts.canonical import digest_content
 from agentqa.contracts.errors import AgentQAValidationError, ErrorCode, field_error
+from agentqa.contracts.providers import DecisionMode
 from agentqa.contracts.values import StrictModel
 
 MANIFEST_SCHEMA = "calibration-manifest/1"
@@ -79,9 +80,15 @@ class Budgets(StrictModel):
     max_cost_usd: float
     routes: dict[str, str]
     model_pair: str = "opencode"
+    decision_mode: DecisionMode = DecisionMode.NATIVE_SYSTEMONE
+    decision_provider_id: str | None = None
+    decision_model: str | None = None
+    llm_provider_id: str | None = None
+    llm_model: str | None = None
 
     @model_validator(mode="after")
     def validate_pair(self) -> Budgets:
+        from agentqa.models.catalog import PROVIDER_CATALOG
         from agentqa.models.routes import MODEL_PAIRS
 
         if self.model_pair not in MODEL_PAIRS:
@@ -92,6 +99,31 @@ class Budgets(StrictModel):
                     )
                 ]
             )
+        if self.decision_provider_id is not None:
+            definition = PROVIDER_CATALOG.get(self.decision_provider_id)
+            if definition is None:
+                raise AgentQAValidationError(
+                    [
+                        field_error(
+                            ("budgets", "decision_provider_id"),
+                            ErrorCode.CAPABILITY_MISMATCH,
+                            f"decision provider không tồn tại: {self.decision_provider_id}",
+                        )
+                    ]
+                )
+            if definition.decision_mode is not None and definition.decision_mode is not self.decision_mode:
+                raise AgentQAValidationError(
+                    [
+                        field_error(
+                            ("budgets", "decision_mode"),
+                            ErrorCode.CAPABILITY_MISMATCH,
+                            (
+                                f"decision_mode '{self.decision_mode.value}' "
+                                f"không khớp provider '{self.decision_provider_id}'"
+                            ),
+                        )
+                    ]
+                )
         return self
 
 
@@ -135,6 +167,51 @@ class CalibrationManifest(StrictModel):
 
     def digest(self) -> str:
         return digest_content(self.model_dump(mode="json"))
+
+
+def verify_calibration_decision_provenance(
+    manifest: CalibrationManifest,
+    *,
+    actual_decision_mode: DecisionMode,
+    actual_provider_id: str | None = None,
+    actual_model: str | None = None,
+) -> None:
+    from agentqa.models.catalog import ROUTE_TO_PROVIDER_ID
+    from agentqa.models.routes import resolve_pair
+
+    errors = []
+    if actual_decision_mode is not manifest.budgets.decision_mode:
+        errors.append(
+            field_error(
+                ("budgets", "decision_mode"),
+                ErrorCode.CAPABILITY_MISMATCH,
+                (
+                    f"Calibration yêu cầu decision_mode='{manifest.budgets.decision_mode.value}', "
+                    f"nhận '{actual_decision_mode.value}'"
+                ),
+            )
+        )
+    _, decision_route = resolve_pair(manifest.budgets.model_pair)
+    expected_provider = manifest.budgets.decision_provider_id or ROUTE_TO_PROVIDER_ID.get(decision_route)
+    if expected_provider is not None and actual_provider_id is not None and actual_provider_id != expected_provider:
+        errors.append(
+            field_error(
+                ("budgets", "decision_provider_id"),
+                ErrorCode.CAPABILITY_MISMATCH,
+                f"Calibration yêu cầu provider_id='{expected_provider}', nhận '{actual_provider_id}'",
+            )
+        )
+    expected_model = manifest.budgets.decision_model or manifest.budgets.routes.get(decision_route.value)
+    if expected_model is not None and actual_model is not None and actual_model != expected_model:
+        errors.append(
+            field_error(
+                ("budgets", "decision_model"),
+                ErrorCode.CAPABILITY_MISMATCH,
+                f"Calibration yêu cầu model='{expected_model}', nhận '{actual_model}'",
+            )
+        )
+    if errors:
+        raise AgentQAValidationError(errors)
 
 
 class CandidateResult(StrictModel):
