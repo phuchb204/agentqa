@@ -56,29 +56,21 @@ export function BrowserChrome({
 
   return (
     <div
-      className="stack"
+      className="oc-browser-chrome"
       data-testid="browser-chrome"
-      style={{
-        gap: 6,
-        padding: compact ? "6px 8px" : "8px 10px",
-        borderBottom: "1px solid var(--border-subtle, rgba(255,255,255,0.08))",
-        background: "var(--bg-layer-01, #1d1d1d)",
-      }}
+      data-compact={compact ? "true" : "false"}
     >
       {tabs.length > 0 ? (
-        <div
-          className="row"
-          data-testid="browser-tabs"
-          style={{ gap: 4, flexWrap: "wrap", fontSize: "0.75rem" }}
-        >
+        <div className="oc-browser-chrome__tabs" data-testid="browser-tabs">
           {tabs.map((tab) => (
             <button
               key={tab.tab_id}
               type="button"
-              data-variant={tab.tab_id === activeTabId ? "primary" : "ghost"}
+              data-variant="ghost"
+              className="oc-browser-chrome__tab"
+              data-active={tab.tab_id === activeTabId ? "true" : "false"}
               disabled={!navEnabled}
               onClick={() => onNavigate("switch_tab", { tab_id: tab.tab_id })}
-              style={{ padding: "2px 8px", fontSize: "0.75rem" }}
             >
               {tab.title || tab.url || tab.tab_id}
             </button>
@@ -86,36 +78,38 @@ export function BrowserChrome({
         </div>
       ) : null}
 
-      <div className="row" style={{ gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-        <button
-          type="button"
-          data-variant="ghost"
-          aria-label="Quay lại"
-          disabled={!navEnabled}
-          onClick={() => onNavigate("back")}
-        >
-          ←
-        </button>
-        <button
-          type="button"
-          data-variant="ghost"
-          aria-label="Đi tiếp"
-          disabled={!navEnabled}
-          onClick={() => onNavigate("forward")}
-        >
-          →
-        </button>
-        <button
-          type="button"
-          data-variant="ghost"
-          aria-label="Tải lại"
-          disabled={!navEnabled}
-          onClick={() => onNavigate("reload")}
-        >
-          ↻
-        </button>
+      <div className="oc-browser-chrome__bar">
+        <div className="oc-browser-chrome__nav">
+          <button
+            type="button"
+            className="v2-icon-btn"
+            aria-label="Quay lại"
+            disabled={!navEnabled}
+            onClick={() => onNavigate("back")}
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            className="v2-icon-btn"
+            aria-label="Đi tiếp"
+            disabled={!navEnabled}
+            onClick={() => onNavigate("forward")}
+          >
+            →
+          </button>
+          <button
+            type="button"
+            className="v2-icon-btn"
+            aria-label="Tải lại"
+            disabled={!navEnabled}
+            onClick={() => onNavigate("reload")}
+          >
+            ↻
+          </button>
+        </div>
 
-        <form onSubmit={handleUrlSubmit} style={{ flex: 1, minWidth: 120 }}>
+        <form onSubmit={handleUrlSubmit} className="oc-browser-chrome__url-form">
           <input
             type="text"
             aria-label="Thanh địa chỉ trình duyệt"
@@ -124,35 +118,37 @@ export function BrowserChrome({
             readOnly={!navEnabled}
             onChange={(event) => setUrlInput(event.target.value)}
             placeholder="about:blank"
-            className="mono"
-            style={{ width: "100%", fontSize: "0.78rem", padding: "4px 8px" }}
+            className="mono oc-browser-chrome__url"
           />
         </form>
 
-        <button
-          type="button"
-          data-variant="ghost"
-          data-testid="browser-fit-toggle"
-          onClick={onToggleFitMode}
-          style={{ fontSize: "0.75rem" }}
-        >
-          {fitMode === "fit" ? "Fit" : "100%"}
-        </button>
-        <button
-          type="button"
-          data-variant="ghost"
-          data-testid="browser-fullscreen-toggle"
-          onClick={onToggleFullscreen}
-          style={{ fontSize: "0.75rem" }}
-        >
-          {isFullscreen ? "Thu gọn" : "Toàn màn hình"}
-        </button>
+        <div className="oc-browser-chrome__view-actions">
+          <button
+            type="button"
+            data-variant="ghost"
+            className="oc-browser-chrome__mini-btn"
+            data-testid="browser-fit-toggle"
+            onClick={onToggleFitMode}
+          >
+            {fitMode === "fit" ? "Fit" : "100%"}
+          </button>
+          <button
+            type="button"
+            data-variant="ghost"
+            className="oc-browser-chrome__mini-btn"
+            data-testid="browser-fullscreen-toggle"
+            onClick={onToggleFullscreen}
+          >
+            {isFullscreen ? "Thu gọn" : "Toàn màn hình"}
+          </button>
+        </div>
       </div>
 
-      <div className="row" style={{ gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+      <div className="oc-browser-chrome__controls">
         {controlState.paused ? (
           <button
             type="button"
+            className="oc-browser-chrome__ctrl-btn"
             data-testid="browser-resume-btn"
             disabled={!interactiveAllowed}
             onClick={() => onControl("resume")}
@@ -162,6 +158,7 @@ export function BrowserChrome({
         ) : (
           <button
             type="button"
+            className="oc-browser-chrome__ctrl-btn"
             data-testid="browser-pause-btn"
             disabled={!interactiveAllowed}
             onClick={() => onControl("pause")}
@@ -172,6 +169,7 @@ export function BrowserChrome({
 
         <button
           type="button"
+          className="oc-browser-chrome__ctrl-btn"
           data-testid="browser-step-btn"
           disabled={!interactiveAllowed}
           onClick={() => onControl("step")}
@@ -183,6 +181,7 @@ export function BrowserChrome({
           <button
             type="button"
             data-variant="primary"
+            className="oc-browser-chrome__ctrl-btn"
             data-testid="browser-release-control-btn"
             disabled={!interactiveAllowed}
             onClick={() => onControl("release_control")}
@@ -192,6 +191,7 @@ export function BrowserChrome({
         ) : (
           <button
             type="button"
+            className="oc-browser-chrome__ctrl-btn"
             data-testid="browser-take-control-btn"
             disabled={!interactiveAllowed}
             onClick={() => onControl("take_control")}
@@ -203,6 +203,7 @@ export function BrowserChrome({
         <button
           type="button"
           data-variant={pickerEnabled ? "primary" : "ghost"}
+          className="oc-browser-chrome__ctrl-btn"
           data-testid="browser-element-picker-btn"
           onClick={onTogglePicker}
         >

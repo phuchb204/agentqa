@@ -2,7 +2,7 @@ import type { ActionOverlayData, OverlayStatus, PickedElementData } from "./useB
 
 const STATUS_COLORS: Record<OverlayStatus, string> = {
   targeting: "#3b82f6",
-  acting: "#3b82f6",
+  acting: "#2563eb",
   healing: "#f59e0b",
   passed: "#22c55e",
   failed: "#ef4444",
@@ -59,7 +59,7 @@ export function ActionOverlayLayer({
               <rect
                 x={0}
                 y={-18}
-                width={Math.min(320, Math.max(72, overlay.label.length * 7.5 + 16))}
+                width={Math.min(340, Math.max(76, overlay.label.length * 7.2 + 16))}
                 height={20}
                 rx={4}
                 fill={color}
@@ -82,28 +82,57 @@ export function ActionOverlayLayer({
       {overlay ? (
         <g
           data-testid="overlay-cursor"
+          className="oc-agent-cursor"
           style={{
             transform: `translate(${overlay.cursor.x}px, ${overlay.cursor.y}px)`,
-            transition: "transform 160ms ease-out",
+            transition: "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         >
           {overlay.status === "acting" ? (
+            <>
+              <circle
+                cx={0}
+                cy={0}
+                r={14}
+                fill={`${color}33`}
+                stroke={color}
+                strokeWidth={2}
+                className="oc-cursor-ripple"
+              />
+              <circle cx={0} cy={0} r={5} fill={color} opacity={0.85} />
+            </>
+          ) : null}
+          {overlay.status === "targeting" ? (
             <circle
               cx={0}
               cy={0}
-              r={16}
+              r={10}
               fill="none"
               stroke={color}
-              strokeWidth={2}
-              opacity={0.65}
+              strokeWidth={1.6}
+              opacity={0.6}
             />
           ) : null}
           <polygon
-            points="0,0 0,18 5,14 9,21 12,19 8,12 14,12"
+            points="0,0 0,19 5,15 9,22 12,20 8,13 15,13"
             fill={color}
             stroke="#ffffff"
-            strokeWidth={1.2}
+            strokeWidth={1.4}
           />
+          <g transform="translate(15, 16)">
+            <rect x={0} y={0} width={44} height={17} rx={4} fill={color} />
+            <text
+              x={22}
+              y={12}
+              textAnchor="middle"
+              fill="#ffffff"
+              fontSize={10}
+              fontWeight={600}
+              fontFamily="system-ui, sans-serif"
+            >
+              Agent
+            </text>
+          </g>
         </g>
       ) : null}
 

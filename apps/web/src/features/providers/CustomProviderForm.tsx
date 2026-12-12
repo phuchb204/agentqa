@@ -11,6 +11,7 @@ import type {
   ProviderRole,
   WireProtocol,
 } from "../../api/types";
+import { SelectMenu } from "../../components/SelectMenu";
 
 function errorMessage(error: unknown): string {
   return error instanceof ApiClientError ? error.message : "Không thể tạo custom provider";
@@ -136,13 +137,20 @@ export function CustomProviderForm({
                   onChange={(event) => setLabel(event.target.value)}
                 />
               </label>
-              <label className="stack" style={{ flex: 1 }}>
+              <div className="stack" style={{ flex: 1 }}>
                 <span>Giao thức (Driver)</span>
-                <select
-                  aria-label="Giao thức driver"
+                <SelectMenu
+                  ariaLabel="Giao thức driver"
+                  nativeAriaLabel="Giao thức driver"
                   value={driver}
-                  onChange={(event) => {
-                    const next = event.target.value as WireProtocol;
+                  options={[
+                    { value: "openai_chat", label: "OpenAI-compatible (openai_chat)" },
+                    { value: "google_gemini", label: "Google Gemini (google_gemini)" },
+                    { value: "anthropic_messages", label: "Anthropic (anthropic_messages)" },
+                    { value: "systemone", label: "SystemOne / Jev (systemone)" },
+                  ]}
+                  onChange={(value) => {
+                    const next = value as WireProtocol;
                     setDriver(next);
                     if (next === "systemone") {
                       setAllowDecision(true);
@@ -152,13 +160,8 @@ export function CustomProviderForm({
                     }
                     setDecisionMode("structured_llm");
                   }}
-                >
-                  <option value="openai_chat">OpenAI-compatible (openai_chat)</option>
-                  <option value="google_gemini">Google Gemini (google_gemini)</option>
-                  <option value="anthropic_messages">Anthropic (anthropic_messages)</option>
-                  <option value="systemone">SystemOne / Jev (systemone)</option>
-                </select>
-              </label>
+                />
+              </div>
             </div>
 
             <label className="stack">
@@ -174,19 +177,21 @@ export function CustomProviderForm({
             </label>
 
             <div className="row">
-              <label className="stack" style={{ flex: 1 }}>
+              <div className="stack" style={{ flex: 1 }}>
                 <span>Xác thực</span>
-                <select
-                  aria-label="Kiểu xác thực"
+                <SelectMenu
+                  ariaLabel="Kiểu xác thực"
+                  nativeAriaLabel="Kiểu xác thực"
                   value={authScheme}
-                  onChange={(event) => setAuthScheme(event.target.value as AuthScheme)}
-                >
-                  <option value="bearer">Authorization: Bearer</option>
-                  <option value="x_api_key">x-api-key</option>
-                  <option value="x_goog_api_key">x-goog-api-key</option>
-                  <option value="custom_header">Custom Header</option>
-                </select>
-              </label>
+                  options={[
+                    { value: "bearer", label: "Authorization: Bearer" },
+                    { value: "x_api_key", label: "x-api-key" },
+                    { value: "x_goog_api_key", label: "x-goog-api-key" },
+                    { value: "custom_header", label: "Custom Header" },
+                  ]}
+                  onChange={(next) => setAuthScheme(next as AuthScheme)}
+                />
+              </div>
               {authScheme === "custom_header" ? (
                 <label className="stack" style={{ flex: 1 }}>
                   <span>Tên Header</span>
@@ -199,18 +204,20 @@ export function CustomProviderForm({
                   />
                 </label>
               ) : null}
-              <label className="stack" style={{ flex: 1 }}>
+              <div className="stack" style={{ flex: 1 }}>
                 <span>Chế độ Decision</span>
-                <select
-                  aria-label="Chế độ Decision"
+                <SelectMenu
+                  ariaLabel="Chế độ Decision"
+                  nativeAriaLabel="Chế độ Decision"
                   value={decisionMode}
                   disabled={!allowDecision || driver === "systemone"}
-                  onChange={(event) => setDecisionMode(event.target.value as DecisionMode)}
-                >
-                  <option value="structured_llm">structured (LLM JSON)</option>
-                  <option value="native_systemone">native (SystemOne)</option>
-                </select>
-              </label>
+                  options={[
+                    { value: "structured_llm", label: "structured (LLM JSON)" },
+                    { value: "native_systemone", label: "native (SystemOne)" },
+                  ]}
+                  onChange={(next) => setDecisionMode(next as DecisionMode)}
+                />
+              </div>
             </div>
 
             <div className="row" style={{ gap: "16px" }}>
