@@ -28,7 +28,12 @@ from agentqa.platform.diagnostics.service import DiagnosticService
 from agentqa.platform.events.service import EventService
 from agentqa.platform.exploration.service import ExplorationPort, ExplorationService
 from agentqa.platform.extraction.service import ExtractionService
-from agentqa.platform.frames import BrowserFramePort, FrameEndpoint, SupervisorFrameClient
+from agentqa.platform.frames import (
+    BrowserFramePort,
+    DynamicSupervisorFrameClient,
+    FrameEndpoint,
+    SupervisorFrameClient,
+)
 from agentqa.platform.identity.authorization import AuthorizationService
 from agentqa.platform.identity.bootstrap import LocalBootstrapService
 from agentqa.platform.identity.sessions import DEFAULT_SESSION_TTL, SessionService, TokenService
@@ -39,6 +44,7 @@ from agentqa.platform.providers.service import ProviderService
 from agentqa.platform.reports.service import ReportService
 from agentqa.platform.requirements.impact import RequirementImpactService
 from agentqa.platform.revisions.service import RevisionService
+from agentqa.platform.runs.embedded_worker import EmbeddedLocalWorker
 from agentqa.platform.runs.service import RunService
 from agentqa.platform.scheduler import SchedulerService
 from agentqa.platform.security.credentials import CredentialService, EnvelopeService, MasterKeyring
@@ -66,10 +72,11 @@ class RuntimeProfile:
     kind: Literal["local", "shared"]
     allowed_origins: frozenset[str] = frozenset()
     auto_login: bool = False
+    embedded_worker: bool = False
 
     @classmethod
-    def local(cls, *, auto_login: bool = False) -> RuntimeProfile:
-        return cls(kind="local", auto_login=auto_login)
+    def local(cls, *, auto_login: bool = False, embedded_worker: bool = False) -> RuntimeProfile:
+        return cls(kind="local", auto_login=auto_login, embedded_worker=embedded_worker)
 
     @classmethod
     def shared(cls, allowed_origins: frozenset[str]) -> RuntimeProfile:
@@ -124,6 +131,7 @@ class PlatformRuntime:
     chat: ChatOrchestrator
     browser_frames: BrowserFramePort | None
     browser_engine: WorkspaceBrowserEngine
+    embedded_worker: EmbeddedLocalWorker | None = None
 
     @classmethod
     def build(
@@ -188,6 +196,7 @@ class PlatformRuntime:
             dns_resolver=provider_dns_resolver,
         )
         spiller = ToolOutputSpiller(artifacts)
+        decision_cache = DecisionCacheService(api_engine)
         browser_engine = WorkspaceBrowserEngine(allow_local=profile.kind == "local")
         chat_tools = ChatToolRuntime(
             api_engine,
@@ -202,6 +211,7 @@ class PlatformRuntime:
             browser_engine=browser_engine,
             provider_resolver=provider_resolver,
             ledger=chat_ledger,
+            cache=decision_cache,
         )
         chat_orchestrator = ChatOrchestrator(
             repository=agent_repo,
@@ -210,6 +220,30 @@ class PlatformRuntime:
             provider_resolver=provider_resolver,
             default_model=generative_model,
             ledger=chat_ledger,
+        )
+        env_endpoint = FrameEndpoint.from_environment()
+        frame_registry = (
+            DynamicSupervisorFrameClient(env_endpoint)
+            if browser_frames is None and profile.kind == "local" and profile.embedded_worker
+            else None
+        )
+        resolved_frames: BrowserFramePort | None = (
+            browser_frames
+            if browser_frames is not None
+            else (
+                frame_registry
+                if frame_registry is not None
+                else (SupervisorFrameClient(env_endpoint) if env_endpoint is not None else None)
+            )
+        )
+        embedded_worker = (
+            EmbeddedLocalWorker(
+                dsn_by_role=dsn_by_role,
+                api_engine=api_engine,
+                frame_registry=frame_registry,
+            )
+            if profile.kind == "local" and profile.embedded_worker
+            else None
         )
         return cls(
             profile=profile,
@@ -249,8 +283,13 @@ class PlatformRuntime:
             bundles=BundleService(api_engine, revisions=revisions),
             suites=SuiteService(api_engine),
             datasets=DatasetService(api_engine),
-            cache=DecisionCacheService(api_engine),
-            diagnostics=DiagnosticService(api_engine, model=generative_model, usage=usage),
+            cache=decision_cache,
+            diagnostics=DiagnosticService(
+                api_engine,
+                model=generative_model,
+                usage=usage,
+                provider_resolver=provider_resolver,
+            ),
             reports=ReportService(api_engine, artifacts),
             comparison=comparison,
             scheduler=SchedulerService(api_engine, run_service=runs_service),
@@ -261,15 +300,14 @@ class PlatformRuntime:
             mcp=mcp_service,
             chat_tools=chat_tools,
             chat=chat_orchestrator,
-            browser_frames=browser_frames
-            if browser_frames is not None
-            else (
-                SupervisorFrameClient(endpoint) if (endpoint := FrameEndpoint.from_environment()) is not None else None
-            ),
+            browser_frames=resolved_frames,
             browser_engine=browser_engine,
+            embedded_worker=embedded_worker,
         )
 
     async def aclose(self) -> None:
+        if self.embedded_worker is not None:
+            await self.embedded_worker.stop()
         await self.provider_oauth.aclose()
         await self.browser_engine.aclose()
         for engine in self.engines.values():
