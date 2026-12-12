@@ -5,7 +5,9 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
 import type { ApplyResult, AuthoringJob, SourceRevision } from "../../api/types";
+import { FileTextIcon } from "../../components/Icons";
 import { EmptyView, ErrorView, LoadingView } from "../../components/States";
+import { SelectMenu } from "../../components/SelectMenu";
 import { canEditCases } from "../../app/permissions";
 import { useWorkspaceRole } from "../../app/use-role";
 
@@ -191,20 +193,36 @@ export function RequirementsPage({
 
   return (
     <div className="stack">
-      <section className="panel">
-        <h2 className="panel__title">Yêu cầu</h2>
+      <section className="oc-settings-section">
+        <div className="oc-settings-section__head">
+          <h2 className="oc-settings-section__title">Yêu cầu</h2>
+          <span className="muted" style={{ fontSize: 12 }}>
+            {requirements.length} yêu cầu
+          </span>
+        </div>
         {requirements.length === 0 ? (
-          <p className="muted">Chưa có yêu cầu nào trong workspace.</p>
+          <div className="oc-settings-group">
+            <div className="oc-settings-row">
+              <span className="oc-settings-row__desc">Chưa có yêu cầu nào trong workspace.</span>
+            </div>
+          </div>
         ) : (
-          <ul>
+          <ul className="oc-entity-list">
             {requirements.map((item) => (
               <li key={item.id}>
                 <Link
                   to="/w/$workspaceId/requirements/$requirementId"
                   params={{ workspaceId, requirementId: item.id }}
+                  className="oc-entity-row"
                   data-status={item.id === requirementId ? "active" : undefined}
                 >
-                  {item.logical_key}
+                  <span className="oc-entity-row__lead">
+                    <FileTextIcon size={14} className="muted" />
+                    <span className="oc-entity-row__title mono">{item.logical_key}</span>
+                  </span>
+                  <span className="oc-entity-row__trail" aria-hidden="true">
+                    ›
+                  </span>
                 </Link>
               </li>
             ))}
@@ -295,11 +313,12 @@ export function RequirementsPage({
           <section className="panel">
             <h3 className="panel__title">Nguồn tài liệu</h3>
             {canEdit ? (
-              <div className="row">
-                <label className="stack" style={{ flex: 1 }}>
-                  Logical key nguồn mới
+              <div className="oc-form-row">
+                <label className="oc-inline-create__field" style={{ minWidth: 200 }}>
+                  <span className="oc-inline-create__label">Logical key nguồn mới</span>
                   <input
                     value={newSourceKey}
+                    placeholder="vd. auth_spec"
                     onChange={(event) => setNewSourceKey(event.target.value)}
                   />
                 </label>
@@ -310,25 +329,31 @@ export function RequirementsPage({
                 >
                   Tạo nguồn
                 </button>
-                <label className="stack" style={{ flex: 1 }}>
-                  Nguồn để upload
-                  <select
+                <div className="oc-inline-create__field" style={{ minWidth: 200 }}>
+                  <span className="oc-inline-create__label">Nguồn để upload</span>
+                  <SelectMenu
+                    ariaLabel="Nguồn để upload"
+                    nativeAriaLabel="Nguồn để upload"
                     value={uploadSourceId}
-                    onChange={(event) => setUploadSourceId(event.target.value)}
-                  >
-                    <option value="">—</option>
-                    {(sourcesQuery.data ?? []).map((source) => (
-                      <option key={source.id} value={source.id}>
-                        {source.logical_key}
-                      </option>
-                    ))}
-                  </select>
+                    options={[
+                      { value: "", label: "—" },
+                      ...(sourcesQuery.data ?? []).map((source) => ({
+                        value: source.id,
+                        label: source.logical_key,
+                      })),
+                    ]}
+                    onChange={(next) => setUploadSourceId(next)}
+                  />
+                </div>
+                <label className="oc-file-picker">
+                  <span>{uploadFile ? uploadFile.name : "Chọn tệp tài liệu…"}</span>
+                  <input
+                    aria-label="File nguồn"
+                    type="file"
+                    className="sr-only"
+                    onChange={(event) => setUploadFile(event.target.files?.[0] ?? null)}
+                  />
                 </label>
-                <input
-                  aria-label="File nguồn"
-                  type="file"
-                  onChange={(event) => setUploadFile(event.target.files?.[0] ?? null)}
-                />
                 <button
                   type="button"
                   data-variant="primary"
@@ -388,20 +413,22 @@ export function RequirementsPage({
                     onChange={(event) => setExpectations(event.target.value)}
                   />
                 </label>
-                <label className="stack">
-                  Nguồn tham chiếu
-                  <select
+                <div className="stack">
+                  <span>Nguồn tham chiếu</span>
+                  <SelectMenu
+                    ariaLabel="Nguồn tham chiếu"
+                    nativeAriaLabel="Nguồn tham chiếu"
                     value={authoringSourceId}
-                    onChange={(event) => setAuthoringSourceId(event.target.value)}
-                  >
-                    <option value="">—</option>
-                    {(sourceRevisionsQuery.data ?? []).map((entry) => (
-                      <option key={entry.sourceId} value={entry.sourceId}>
-                        {entry.logicalKey}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    options={[
+                      { value: "", label: "—" },
+                      ...(sourceRevisionsQuery.data ?? []).map((entry) => ({
+                        value: entry.sourceId,
+                        label: entry.logicalKey,
+                      })),
+                    ]}
+                    onChange={(next) => setAuthoringSourceId(next)}
+                  />
+                </div>
                 <button
                   type="button"
                   data-variant="primary"
@@ -445,18 +472,21 @@ export function RequirementsPage({
                     </p>
                     {proposal.status === "proposed" ? (
                       <div className="row">
-                        <select
-                          aria-label={`Ca đích cho ${proposal.title}`}
-                          value={targetCase}
-                          onChange={(event) => setTargetCase(event.target.value)}
-                        >
-                          <option value="">— Tạo ca mới —</option>
-                          {(casesQuery.data ?? []).map((item) => (
-                            <option key={item.id} value={item.id}>
-                              {item.logical_key}
-                            </option>
-                          ))}
-                        </select>
+                        <div style={{ minWidth: 200 }}>
+                          <SelectMenu
+                            ariaLabel={`Ca đích cho ${proposal.title}`}
+                            nativeAriaLabel={`Ca đích cho ${proposal.title}`}
+                            value={targetCase}
+                            options={[
+                              { value: "", label: "— Tạo ca mới —" },
+                              ...(casesQuery.data ?? []).map((item) => ({
+                                value: item.id,
+                                label: item.logical_key,
+                              })),
+                            ]}
+                            onChange={(next) => setTargetCase(next)}
+                          />
+                        </div>
                         {targetCase === "" ? (
                           <input
                             aria-label="Logical key ca mới"

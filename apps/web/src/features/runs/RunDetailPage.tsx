@@ -108,6 +108,11 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
               {annotation}
             </span>
           ))}
+          <div style={{ marginLeft: "auto" }}>
+            <Link to="/w/$workspaceId/live/$runId" params={{ workspaceId, runId }}>
+              Mở Live Browser →
+            </Link>
+          </div>
         </div>
         <p className="muted">
           Evidence: {detail.artifacts.length} artifact · thiếu/redacted/expired:{" "}
@@ -391,7 +396,8 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
               key={format}
               type="button"
               onClick={() => reportMutation.mutate(format)}
-              disabled={reportMutation.isPending}
+              disabled={!detail.terminal || reportMutation.isPending}
+              title={!detail.terminal ? "Chỉ khả dụng sau khi lượt chạy kết thúc" : undefined}
             >
               Tạo báo cáo {format.toUpperCase()}
             </button>
@@ -399,7 +405,8 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
           <button
             type="button"
             onClick={() => issuePackageMutation.mutate()}
-            disabled={issuePackageMutation.isPending}
+            disabled={!detail.terminal || issuePackageMutation.isPending}
+            title={!detail.terminal ? "Chỉ khả dụng sau khi lượt chạy kết thúc" : undefined}
           >
             Tạo gói lỗi
           </button>
@@ -411,6 +418,12 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
             Tạo phân tích đề xuất
           </button>
         </div>
+        {!detail.terminal ? (
+          <p className="muted" style={{ fontSize: "12.5px" }}>
+            Xuất báo cáo và gói lỗi sẽ mở khóa sau khi lượt chạy hoàn tất (trạng thái hiện tại:{" "}
+            <span className="mono">{detail.status}</span>).
+          </p>
+        ) : null}
         {(reportsQuery.data ?? []).length > 0 ? (
           <ul>
             {(reportsQuery.data ?? []).map((report) => (

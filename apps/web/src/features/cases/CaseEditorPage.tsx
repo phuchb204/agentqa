@@ -5,9 +5,11 @@ import { Link } from "@tanstack/react-router";
 import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
 import type { DraftRun, Promotion } from "../../api/types";
+import { CheckSquareIcon } from "../../components/Icons";
 import { Modal } from "../../components/Modal";
 import { Tabs } from "../../components/Tabs";
 import { EmptyView, ErrorView, LoadingView } from "../../components/States";
+import { SelectMenu } from "../../components/SelectMenu";
 import { canEditCases, canPromoteCases, canRunCases } from "../../app/permissions";
 import { useWorkspaceRole } from "../../app/use-role";
 import { listSources, requiredAssertions } from "./editor/content-ops";
@@ -442,21 +444,22 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
               <p className="muted">Chạy thử chỉ áp dụng cho draft.</p>
             ) : (
               <div className="stack">
-                <label className="stack">
-                  Environment
-                  <select
-                    aria-label="Chọn environment"
+                <div className="stack">
+                  <span>Environment</span>
+                  <SelectMenu
+                    ariaLabel="Chọn environment"
                     value={selectedEnvironment}
-                    onChange={(event) => setSelectedEnvironment(event.target.value)}
-                  >
-                    <option value="">— Không chỉ định —</option>
-                    {environments.map((environment) => (
-                      <option key={environment.id} value={environment.id}>
-                        {environment.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    placeholder="— Không chỉ định —"
+                    options={[
+                      { value: "", label: "— Không chỉ định —" },
+                      ...environments.map((environment) => ({
+                        value: environment.id,
+                        label: environment.label,
+                      })),
+                    ]}
+                    onChange={(next) => setSelectedEnvironment(next)}
+                  />
+                </div>
                 <button
                   type="button"
                   disabled={!canRun || state.dirty || state.validation.length > 0}
@@ -565,18 +568,28 @@ export function CasesListPage({ workspaceId }: { workspaceId: string }) {
   }
   const cases = casesQuery.data ?? [];
   return (
-    <div className="stack">
-      <section className="panel">
-        <h2 className="panel__title">Ca kiểm thử</h2>
+    <div className="stack" style={{ gap: 20 }}>
+      <section className="oc-settings-section">
+        <div className="oc-settings-section__head">
+          <h2 className="oc-settings-section__title">Ca kiểm thử</h2>
+          <span className="muted" style={{ fontSize: 12 }}>
+            {cases.length} ca
+          </span>
+        </div>
         {canEdit ? (
-          <div className="row">
-            <label className="stack" style={{ flex: 1 }}>
-              Logical key ca mới
-              <input value={logicalKey} onChange={(event) => setLogicalKey(event.target.value)} />
+          <div className="oc-inline-create">
+            <label className="oc-inline-create__field">
+              <span className="oc-inline-create__label">Logical key ca mới</span>
+              <input
+                value={logicalKey}
+                placeholder="vd. login_invalid_password"
+                onChange={(event) => setLogicalKey(event.target.value)}
+              />
             </label>
             <button
               type="button"
               data-variant="primary"
+              className="oc-inline-create__btn"
               disabled={logicalKey.trim() === ""}
               onClick={() => void createCase()}
             >
@@ -584,10 +597,12 @@ export function CasesListPage({ workspaceId }: { workspaceId: string }) {
             </button>
           </div>
         ) : (
-          <p className="muted">Vai trò hiện tại chỉ đọc ca.</p>
+          <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>
+            Vai trò hiện tại chỉ đọc ca.
+          </p>
         )}
         {error ? (
-          <p role="alert" className="text-danger">
+          <p role="alert" className="text-danger" style={{ fontSize: 12.5, margin: 0 }}>
             {error}
           </p>
         ) : null}
@@ -595,12 +610,22 @@ export function CasesListPage({ workspaceId }: { workspaceId: string }) {
       {cases.length === 0 ? (
         <EmptyView title="Chưa có ca" hint="Tạo ca mới hoặc áp dụng đề xuất từ trang Yêu cầu." />
       ) : (
-        <section className="panel">
-          <ul>
+        <section className="oc-settings-section">
+          <ul className="oc-entity-list">
             {cases.map((item) => (
               <li key={item.id}>
-                <Link to="/w/$workspaceId/cases/$caseId" params={{ workspaceId, caseId: item.id }}>
-                  {item.logical_key}
+                <Link
+                  to="/w/$workspaceId/cases/$caseId"
+                  params={{ workspaceId, caseId: item.id }}
+                  className="oc-entity-row"
+                >
+                  <span className="oc-entity-row__lead">
+                    <CheckSquareIcon size={14} className="muted" />
+                    <span className="oc-entity-row__title mono">{item.logical_key}</span>
+                  </span>
+                  <span className="oc-entity-row__trail" aria-hidden="true">
+                    ›
+                  </span>
                 </Link>
               </li>
             ))}

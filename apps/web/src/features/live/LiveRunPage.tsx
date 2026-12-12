@@ -5,6 +5,7 @@ import { Link, useSearch } from "@tanstack/react-router";
 import { useApi } from "../../api/context";
 import type { RunEventView, RunState } from "../../api/types";
 import { EmptyView, ErrorView, LoadingView } from "../../components/States";
+import { SelectMenu } from "../../components/SelectMenu";
 import { useWorkspaceRole } from "../../app/use-role";
 import { canRunCases } from "../../app/permissions";
 import { LiveBrowserViewport } from "../browser/LiveBrowserViewport";
@@ -164,7 +165,7 @@ export function LiveRunPage({
               Cursor hết hạn: thiếu {state.cursorExpired.cursor}–{state.cursorExpired.availableFrom}
             </span>
           ) : null}
-          <div className="app-shell__spacer" />
+          <div style={{ marginLeft: "auto" }} />
           {canControl ? (
             <>
               <button type="button" onClick={() => void control("pause")}>
@@ -185,49 +186,71 @@ export function LiveRunPage({
         </p>
       </section>
 
-      <div className="editor-grid">
-        <section className="panel">
-          <h3 className="panel__title">Timeline theo run_seq</h3>
-          {state.events.length === 0 ? (
-            <p className="muted">Chưa có event nào.</p>
-          ) : (
-            <ol>
-              {state.events.map((event) => (
-                <li key={event.event_id}>
-                  <button
-                    type="button"
-                    data-variant={state.selectedEventId === event.event_id ? "primary" : undefined}
-                    onClick={() => dispatch({ type: "select_event", eventId: event.event_id })}
-                  >
-                    #{event.run_seq} {event.type}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          )}
-          {!state.followLatest ? (
-            <button type="button" onClick={() => dispatch({ type: "follow_latest" })}>
-              Theo dõi trực tiếp (quay lại bước mới nhất)
-            </button>
-          ) : null}
+      <div className="live-grid">
+        <section className="panel live-grid__viewport">
+          <h3 className="panel__title">Live Browser Viewport (ảnh đã mask)</h3>
+          <LiveBrowserViewport workspaceId={workspaceId} runId={runId} canControl={canControl} />
         </section>
 
-        <aside className="stack">
+        <aside className="stack live-grid__aside">
           <section className="panel">
-            <h3 className="panel__title">Live Browser Viewport (ảnh đã mask)</h3>
-            <LiveBrowserViewport workspaceId={workspaceId} runId={runId} canControl={canControl} />
+            <h3 className="panel__title">Timeline theo run_seq</h3>
+            {state.events.length === 0 ? (
+              <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>
+                Chưa có event nào.
+              </p>
+            ) : (
+              <ol className="oc-timeline-list">
+                {state.events.map((event) => (
+                  <li key={event.event_id}>
+                    <button
+                      type="button"
+                      className="oc-timeline-event"
+                      data-variant={
+                        state.selectedEventId === event.event_id ? "primary" : undefined
+                      }
+                      onClick={() => dispatch({ type: "select_event", eventId: event.event_id })}
+                    >
+                      <span className="oc-timeline-event__seq mono">#{event.run_seq}</span>{" "}
+                      <span className="oc-timeline-event__type mono">{event.type}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {!state.followLatest ? (
+              <button
+                type="button"
+                className="oc-inline-action"
+                onClick={() => dispatch({ type: "follow_latest" })}
+              >
+                Theo dõi trực tiếp (quay lại bước mới nhất)
+              </button>
+            ) : null}
           </section>
+
           <section className="panel">
             <h3 className="panel__title">Execution</h3>
-            <ul>
+            <ul className="oc-execution-list">
               {snapshot.executions.map((execution) => (
-                <li key={execution.execution_id}>
-                  {execution.logical_key} · {execution.status} ·{" "}
-                  {execution.verdict ?? "chưa có verdict"}
+                <li key={execution.execution_id} className="oc-execution-row">
+                  <span className="oc-execution-row__meta">
+                    {execution.logical_key ? (
+                      <span className="mono">{execution.logical_key}</span>
+                    ) : null}
+                    <span className="oc-subtle-tag">{execution.status}</span>
+                  </span>
+                  <span className="muted" style={{ fontSize: 12 }}>
+                    {execution.verdict ?? "chưa có verdict"}
+                  </span>
                 </li>
               ))}
             </ul>
-            <Link to="/w/$workspaceId/runs/$runId" params={{ workspaceId, runId }}>
+            <Link
+              to="/w/$workspaceId/runs/$runId"
+              params={{ workspaceId, runId }}
+              className="oc-action-link"
+            >
               Xem chi tiết →
             </Link>
           </section>
@@ -282,49 +305,46 @@ export function RunsListPage({ workspaceId }: { workspaceId: string }) {
     <div className="stack">
       <section className="panel">
         <h2 className="panel__title">Lượt chạy ({data.total})</h2>
-        <div className="row">
-          <label className="stack">
-            Trạng thái
-            <select
-              aria-label="Lọc trạng thái"
+        <div className="oc-form-row">
+          <div className="oc-inline-create__field" style={{ flex: "0 1 185px" }}>
+            <span className="oc-inline-create__label">Trạng thái</span>
+            <SelectMenu
+              ariaLabel="Lọc trạng thái"
               value={status}
-              onChange={(event) => setStatus(event.target.value)}
-            >
-              <option value="">—</option>
-              {[
-                "queued",
-                "running",
-                "succeeded",
-                "failed",
-                "inconclusive",
-                "error",
-                "cancelled",
-              ].map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="stack">
-            Verdict
-            <select
-              aria-label="Lọc verdict"
+              placeholder="Tất cả trạng thái"
+              options={[
+                { value: "", label: "Tất cả trạng thái" },
+                { value: "queued", label: "queued" },
+                { value: "running", label: "running" },
+                { value: "succeeded", label: "succeeded", dotColor: "success" },
+                { value: "failed", label: "failed", dotColor: "danger" },
+                { value: "inconclusive", label: "inconclusive", dotColor: "warning" },
+                { value: "error", label: "error", dotColor: "danger" },
+                { value: "cancelled", label: "cancelled" },
+              ]}
+              onChange={(next) => setStatus(next)}
+            />
+          </div>
+          <div className="oc-inline-create__field" style={{ flex: "0 1 185px" }}>
+            <span className="oc-inline-create__label">Verdict</span>
+            <SelectMenu
+              ariaLabel="Lọc verdict"
               value={verdict}
-              onChange={(event) => setVerdict(event.target.value)}
-            >
-              <option value="">—</option>
-              {["passed", "failed", "inconclusive"].map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="stack">
-            Policy
+              placeholder="Tất cả verdict"
+              options={[
+                { value: "", label: "Tất cả verdict" },
+                { value: "passed", label: "passed", dotColor: "success" },
+                { value: "failed", label: "failed", dotColor: "danger" },
+                { value: "inconclusive", label: "inconclusive", dotColor: "warning" },
+              ]}
+              onChange={(next) => setVerdict(next)}
+            />
+          </div>
+          <label className="oc-inline-create__field" style={{ flex: "0 1 220px" }}>
+            <span className="oc-inline-create__label">Policy</span>
             <input
               aria-label="Lọc policy"
+              placeholder="Lọc theo policy…"
               value={policy}
               onChange={(event) => setPolicy(event.target.value)}
             />
@@ -338,37 +358,70 @@ export function RunsListPage({ workspaceId }: { workspaceId: string }) {
         />
       ) : (
         <section className="panel">
-          <table>
-            <thead>
-              <tr>
-                <th>Run</th>
-                <th>Trạng thái</th>
-                <th>Verdict</th>
-                <th>Annotations</th>
-                <th>Policy</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((item) => (
-                <tr key={item.run_id}>
-                  <td>{item.run_id.slice(0, 8)}</td>
-                  <td>{item.status}</td>
-                  <td>{item.verdict ?? "—"}</td>
-                  <td>{item.annotations.join(", ") || "—"}</td>
-                  <td>{item.policy ?? "—"}</td>
-                  <td>
-                    <Link
-                      to="/w/$workspaceId/runs/$runId"
-                      params={{ workspaceId, runId: item.run_id }}
-                    >
-                      Chi tiết
-                    </Link>
-                  </td>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Run</th>
+                  <th>Trạng thái</th>
+                  <th>Verdict</th>
+                  <th>Annotations</th>
+                  <th>Policy</th>
+                  <th />
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {data.items.map((item) => {
+                  const isActive = item.status === "queued" || item.status === "running";
+                  const verdictBadgeClass =
+                    item.verdict === "passed"
+                      ? "badge--passed"
+                      : item.verdict === "failed"
+                        ? "badge--danger"
+                        : item.verdict === "inconclusive"
+                          ? "badge--warning"
+                          : "";
+                  return (
+                    <tr key={item.run_id}>
+                      <td className="mono">{item.run_id.slice(0, 8)}</td>
+                      <td>
+                        <span className={`badge ${isActive ? "badge--info" : ""}`}>
+                          {item.status}
+                        </span>
+                      </td>
+                      <td>
+                        {item.verdict ? (
+                          <span className={`badge ${verdictBadgeClass}`}>{item.verdict}</span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td>{item.annotations.join(", ") || "—"}</td>
+                      <td className="mono">{item.policy ?? "—"}</td>
+                      <td style={{ textAlign: "right" }}>
+                        <div className="oc-table-actions">
+                          <Link
+                            to="/w/$workspaceId/live/$runId"
+                            params={{ workspaceId, runId: item.run_id }}
+                            className="oc-table-action"
+                          >
+                            Trực tiếp
+                          </Link>
+                          <Link
+                            to="/w/$workspaceId/runs/$runId"
+                            params={{ workspaceId, runId: item.run_id }}
+                            className="oc-table-action"
+                          >
+                            Chi tiết
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
           {data.next_cursor ? (
             <button type="button" onClick={() => setCursor(data.next_cursor)}>
               Trang tiếp

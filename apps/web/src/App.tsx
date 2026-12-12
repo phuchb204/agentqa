@@ -13,6 +13,33 @@ import { LoginView } from "./app/shell/LoginView";
 import { ThemeProvider } from "./app/theme";
 
 const BOOTSTRAP_PREFIX = "#bootstrap=";
+const EXPLICIT_LOGOUT_KEY = "agentqa.explicitLogout";
+
+function isExplicitlyLoggedOut(): boolean {
+  if (typeof window === "undefined") {
+    return false;
+  }
+  try {
+    return window.sessionStorage.getItem(EXPLICIT_LOGOUT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function setExplicitlyLoggedOut(value: boolean): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  try {
+    if (value) {
+      window.sessionStorage.setItem(EXPLICIT_LOGOUT_KEY, "1");
+    } else {
+      window.sessionStorage.removeItem(EXPLICIT_LOGOUT_KEY);
+    }
+  } catch {
+    return;
+  }
+}
 
 function consumeBootstrapNonce(): string | null {
   const hash = window.location.hash;
@@ -35,6 +62,7 @@ function AuthenticatedApp({ user, logout }: { user: SessionInfo; logout: () => P
 }
 
 function SessionGate({ api, csrfRef }: { api: ApiClient; csrfRef: { current: string | null } }) {
+  const queryClient = useQueryClient();
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<SessionInfo | null>(null);
 
@@ -53,20 +81,41 @@ function SessionGate({ api, csrfRef }: { api: ApiClient; csrfRef: { current: str
           setReady(true);
           return;
         } catch {
-          // bootstrap thất bại thì rơi về kiểm tra session hiện có
+          csrfRef.current = null;
         }
       }
       try {
         const session = await api.session();
         if (session !== null) {
+          setExplicitlyLoggedOut(false);
           try {
             await api.ensureCsrf();
           } catch {
-            // PAT hoặc môi trường không cookie: bỏ qua, mutation sẽ báo lỗi rõ
+            csrfRef.current = null;
+          }
+          if (active) {
+            setUser(session);
+            setReady(true);
+          }
+          return;
+        }
+        if (!isExplicitlyLoggedOut() && api.localSession) {
+          try {
+            const localResult = await api.localSession();
+            if (localResult !== null) {
+              csrfRef.current = localResult.csrfToken;
+              if (active) {
+                setUser(localResult.user);
+                setReady(true);
+              }
+              return;
+            }
+          } catch {
+            csrfRef.current = null;
           }
         }
         if (active) {
-          setUser(session);
+          setUser(null);
           setReady(true);
         }
       } catch {
@@ -85,7 +134,12 @@ function SessionGate({ api, csrfRef }: { api: ApiClient; csrfRef: { current: str
     try {
       await api.logout();
     } finally {
+      setExplicitlyLoggedOut(true);
       csrfRef.current = null;
+      queryClient.clear();
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", "/");
+      }
       setUser(null);
     }
   }
@@ -98,6 +152,7 @@ function SessionGate({ api, csrfRef }: { api: ApiClient; csrfRef: { current: str
       <LoginView
         api={api}
         onSuccess={(result) => {
+          setExplicitlyLoggedOut(false);
           csrfRef.current = result.csrfToken;
           setUser(result.user);
         }}

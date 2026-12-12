@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 
+import { SearchIcon } from "../../components/Icons";
+
 export interface CommandItem {
   id: string;
   label: string;
@@ -33,6 +35,16 @@ export function CommandPalette({
     });
   }, [items, query]);
 
+  const grouped = useMemo(() => {
+    const map = new Map<string, CommandItem[]>();
+    for (const item of filtered) {
+      const list = map.get(item.group) ?? [];
+      list.push(item);
+      map.set(item.group, list);
+    }
+    return Array.from(map.entries());
+  }, [filtered]);
+
   useEffect(() => {
     if (open) {
       setQuery("");
@@ -52,7 +64,7 @@ export function CommandPalette({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="dialog-overlay" />
+        <DialogPrimitive.Overlay className="modal__overlay" />
         <DialogPrimitive.Content
           className="v2-palette"
           data-testid="command-palette"
@@ -72,41 +84,50 @@ export function CommandPalette({
             }
           }}
         >
-          <DialogPrimitive.Title className="skip-link">Bảng lệnh nhanh</DialogPrimitive.Title>
-          <DialogPrimitive.Description className="skip-link">
+          <DialogPrimitive.Title className="sr-only">Bảng lệnh nhanh</DialogPrimitive.Title>
+          <DialogPrimitive.Description className="sr-only">
             Tìm nhanh màn hình hoặc thao tác trong AgentQA.
           </DialogPrimitive.Description>
-          <input
-            type="search"
-            className="v2-palette__input"
-            aria-label="Tìm lệnh"
-            placeholder="Nhập tên màn hình hoặc lệnh…"
-            autoFocus
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
+          <div className="v2-palette__search">
+            <SearchIcon size={14} className="muted" />
+            <input
+              type="search"
+              className="v2-palette__input"
+              aria-label="Tìm lệnh"
+              placeholder="Nhập tên màn hình hoặc lệnh…"
+              autoFocus
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
           <div className="v2-palette__list" role="listbox" aria-label="Danh sách lệnh">
             {filtered.length === 0 ? (
-              <p className="muted" style={{ padding: "8px 10px", margin: 0 }}>
+              <p className="muted" style={{ padding: "12px 10px", margin: 0 }}>
                 Không tìm thấy lệnh phù hợp.
               </p>
             ) : (
-              filtered.map((item, index) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="option"
-                  aria-selected={index === activeIndex}
-                  data-selected={index === activeIndex ? "true" : "false"}
-                  className="v2-palette__item"
-                  onMouseEnter={() => setActiveIndex(index)}
-                  onClick={() => runItem(item)}
-                >
-                  <span>
-                    {item.label} <span className="muted">· {item.group}</span>
-                  </span>
-                  {item.shortcut ? <kbd className="v2-kbd">{item.shortcut}</kbd> : null}
-                </button>
+              grouped.map(([groupName, groupItems]) => (
+                <div key={groupName} className="v2-palette__group">
+                  <div className="v2-palette__group-title">{groupName}</div>
+                  {groupItems.map((item) => {
+                    const index = filtered.indexOf(item);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="option"
+                        aria-selected={index === activeIndex}
+                        data-selected={index === activeIndex ? "true" : "false"}
+                        className="v2-palette__item"
+                        onMouseEnter={() => setActiveIndex(index)}
+                        onClick={() => runItem(item)}
+                      >
+                        <span>{item.label}</span>
+                        {item.shortcut ? <kbd className="v2-kbd">{item.shortcut}</kbd> : null}
+                      </button>
+                    );
+                  })}
+                </div>
               ))
             )}
           </div>

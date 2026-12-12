@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
 import type { AgentBaseMode } from "../../api/types";
+import { SelectMenu } from "../../components/SelectMenu";
 
 export function ProfilesManager({
   workspaceId,
@@ -142,15 +143,16 @@ export function ProfilesManager({
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
-            <select
-              aria-label="Chế độ gốc profile"
-              data-testid="new-profile-mode"
+            <SelectMenu
+              ariaLabel="Chế độ gốc profile"
+              testId="new-profile-mode"
               value={baseMode}
-              onChange={(event) => setBaseMode(event.target.value as AgentBaseMode)}
-            >
-              <option value="plan">Plan (chỉ đọc)</option>
-              <option value="build">Build (đọc + ghi + chạy)</option>
-            </select>
+              options={[
+                { value: "plan", label: "Plan (chỉ đọc)", dotColor: "plan" },
+                { value: "build", label: "Build (đọc + ghi + chạy)", dotColor: "build" },
+              ]}
+              onChange={(next) => setBaseMode(next as AgentBaseMode)}
+            />
           </div>
           <input
             aria-label="Mô tả profile"

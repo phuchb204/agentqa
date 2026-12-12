@@ -22,6 +22,10 @@ export function OverviewPage({ workspaceId }: { workspaceId: string }) {
     queryKey: ["suites", workspaceId],
     queryFn: () => api.listSuites(workspaceId),
   });
+  const runsQuery = useQuery({
+    queryKey: ["runs", workspaceId, "overview-recent"],
+    queryFn: () => api.listRuns(workspaceId, { limit: "5" }),
+  });
 
   if (
     casesQuery.isLoading ||
@@ -51,13 +55,15 @@ export function OverviewPage({ workspaceId }: { workspaceId: string }) {
     },
   ];
 
+  const recentRuns = runsQuery.data?.items ?? [];
+
   return (
-    <div className="stack">
+    <div className="stack" style={{ gap: 16 }}>
       <section className="panel">
         <div className="page-header">
           <div>
             <h2 className="panel__title">Tổng quan workspace</h2>
-            <p className="muted">
+            <p className="muted" style={{ margin: 0 }}>
               Dữ liệu lấy trực tiếp từ server theo quyền của bạn; giao diện không tự tính verdict
               hay trạng thái thay server.
             </p>
@@ -83,28 +89,74 @@ export function OverviewPage({ workspaceId }: { workspaceId: string }) {
             </Link>
           ))}
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Hạng mục</th>
-              <th>Số lượng</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {counts.map((count) => (
-              <tr key={count.label}>
-                <td>{count.label}</td>
-                <td className="mono">{count.value}</td>
-                <td>
-                  <Link to={count.to} params={{ workspaceId }}>
-                    Mở
-                  </Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      </section>
+
+      <section className="panel">
+        <div className="page-header">
+          <h3 className="panel__title">Lượt chạy gần đây</h3>
+          <Link to="/w/$workspaceId/runs" params={{ workspaceId }} className="oc-action-link">
+            Xem tất cả →
+          </Link>
+        </div>
+        {recentRuns.length === 0 ? (
+          <p className="muted" style={{ margin: 0 }}>
+            Chưa có lượt chạy nào trong workspace. Bắt đầu từ Chat hoặc trang Ca kiểm thử.
+          </p>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Run</th>
+                  <th>Trạng thái</th>
+                  <th>Verdict</th>
+                  <th>Policy</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {recentRuns.map((run) => (
+                  <tr key={run.run_id}>
+                    <td className="mono">{run.run_id.slice(0, 8)}</td>
+                    <td>
+                      <span className="badge">{run.status}</span>
+                    </td>
+                    <td>
+                      {run.verdict ? (
+                        <span
+                          className={`badge ${run.verdict === "passed" ? "badge--passed" : run.verdict === "failed" ? "badge--danger" : "badge--warning"}`}
+                        >
+                          {run.verdict}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="mono">{run.policy ?? "—"}</td>
+                    <td style={{ textAlign: "right" }}>
+                      <div className="oc-table-actions">
+                        <Link
+                          to="/w/$workspaceId/live/$runId"
+                          params={{ workspaceId, runId: run.run_id }}
+                          className="oc-table-action"
+                        >
+                          Trực tiếp
+                        </Link>
+                        <Link
+                          to="/w/$workspaceId/runs/$runId"
+                          params={{ workspaceId, runId: run.run_id }}
+                          className="oc-table-action"
+                        >
+                          Chi tiết
+                        </Link>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   );

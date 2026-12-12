@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
 import type { McpTransport } from "../../api/types";
+import { SelectMenu } from "../../components/SelectMenu";
 
 export function McpServersManager({
   workspaceId,
@@ -201,15 +202,16 @@ export function McpServersManager({
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
-            <select
-              aria-label="Giao thức MCP"
-              data-testid="new-mcp-transport"
+            <SelectMenu
+              ariaLabel="Giao thức MCP"
+              testId="new-mcp-transport"
               value={transport}
-              onChange={(event) => setTransport(event.target.value as McpTransport)}
-            >
-              <option value="streamable_http">Streamable HTTP</option>
-              <option value="sse">SSE</option>
-            </select>
+              options={[
+                { value: "streamable_http", label: "Streamable HTTP" },
+                { value: "sse", label: "SSE" },
+              ]}
+              onChange={(next) => setTransport(next as McpTransport)}
+            />
             <input
               aria-label="URL MCP server"
               data-testid="new-mcp-url"

@@ -135,7 +135,8 @@ describe("SuitesPage", () => {
     renderWithProviders(<SuitesPage workspaceId="w1" suiteId="suite1" />, { client });
 
     const datasetSelect = await screen.findByLabelText("Dataset ref");
-    fireEvent.change(datasetSelect, { target: { value: "rows" } });
+    await userEvent.click(datasetSelect);
+    await userEvent.click(await screen.findByRole("menuitem", { name: "rows" }));
     expect(await screen.findByText("v1")).toBeTruthy();
     expect(await screen.findByText("ready")).toBeTruthy();
     expect(screen.getByText("2")).toBeTruthy();

@@ -5,7 +5,9 @@ import { Link } from "@tanstack/react-router";
 import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
 import type { BindResult } from "../../api/types";
+import { LayersIcon } from "../../components/Icons";
 import { EmptyView, ErrorView, LoadingView } from "../../components/States";
+import { SelectMenu } from "../../components/SelectMenu";
 import { canEditCases, canManageSettings } from "../../app/permissions";
 import { useWorkspaceRole } from "../../app/use-role";
 import { SchedulePanel } from "./SchedulePanel";
@@ -152,20 +154,36 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
 
   return (
     <div className="stack">
-      <section className="panel">
-        <h2 className="panel__title">Bộ ca</h2>
+      <section className="oc-settings-section">
+        <div className="oc-settings-section__head">
+          <h2 className="oc-settings-section__title">Bộ ca</h2>
+          <span className="muted" style={{ fontSize: 12 }}>
+            {suites.length} bộ ca
+          </span>
+        </div>
         {suites.length === 0 ? (
-          <p className="muted">Chưa có bộ ca nào.</p>
+          <div className="oc-settings-group">
+            <div className="oc-settings-row">
+              <span className="oc-settings-row__desc">Chưa có bộ ca nào.</span>
+            </div>
+          </div>
         ) : (
-          <ul>
+          <ul className="oc-entity-list">
             {suites.map((item) => (
               <li key={item.id}>
                 <Link
                   to="/w/$workspaceId/suites/$suiteId"
                   params={{ workspaceId, suiteId: item.id }}
+                  className="oc-entity-row"
                   data-status={item.id === suiteId ? "active" : undefined}
                 >
-                  {item.logical_key}
+                  <span className="oc-entity-row__lead">
+                    <LayersIcon size={14} className="muted" />
+                    <span className="oc-entity-row__title mono">{item.logical_key}</span>
+                  </span>
+                  <span className="oc-entity-row__trail" aria-hidden="true">
+                    ›
+                  </span>
                 </Link>
               </li>
             ))}
@@ -174,9 +192,15 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
         {canEdit ? (
           <CreateSuiteForm onCreate={(key) => void createSuite(key)} />
         ) : (
-          <p className="muted">Vai trò hiện tại chỉ đọc bộ ca.</p>
+          <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>
+            Vai trò hiện tại chỉ đọc bộ ca.
+          </p>
         )}
-        {message ? <p role="status">{message}</p> : null}
+        {message ? (
+          <p role="status" className="muted" style={{ fontSize: 12.5, margin: 0 }}>
+            {message}
+          </p>
+        ) : null}
       </section>
 
       {suiteId ? (
@@ -244,13 +268,20 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
               <h3 className="panel__title">Soạn revision mới</h3>
               <div className="stack">
                 <div className="row">
-                  <label className="stack" style={{ flex: 1 }}>
-                    Ca (logical key)
-                    <select
-                      aria-label="Ca tham chiếu"
+                  <div className="stack" style={{ flex: 1 }}>
+                    <span>Ca (logical key)</span>
+                    <SelectMenu
+                      ariaLabel="Ca tham chiếu"
                       value={caseRefs.at(-1)?.logical_key ?? ""}
-                      onChange={(event) => {
-                        const key = event.target.value;
+                      placeholder="— Thêm ca —"
+                      options={[
+                        { value: "", label: "— Thêm ca —" },
+                        ...selectedCases.map((item) => ({
+                          value: item.logical_key,
+                          label: item.logical_key,
+                        })),
+                      ]}
+                      onChange={(key) => {
                         if (key) {
                           setCaseRefs((current) => [
                             ...current,
@@ -258,29 +289,24 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                           ]);
                         }
                       }}
-                    >
-                      <option value="">— Thêm ca —</option>
-                      {selectedCases.map((item) => (
-                        <option key={item.id} value={item.logical_key}>
-                          {item.logical_key}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="stack">
-                    Dataset ref
-                    <select
+                    />
+                  </div>
+                  <div className="stack" style={{ minWidth: 160 }}>
+                    <span>Dataset ref</span>
+                    <SelectMenu
+                      ariaLabel="Dataset ref"
                       value={datasetRef}
-                      onChange={(event) => setDatasetRef(event.target.value)}
-                    >
-                      <option value="">—</option>
-                      {(datasetsQuery.data ?? []).map((item) => (
-                        <option key={item.id} value={item.logical_key}>
-                          {item.logical_key}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      placeholder="—"
+                      options={[
+                        { value: "", label: "—" },
+                        ...(datasetsQuery.data ?? []).map((item) => ({
+                          value: item.logical_key,
+                          label: item.logical_key,
+                        })),
+                      ]}
+                      onChange={(next) => setDatasetRef(next)}
+                    />
+                  </div>
                   <label className="stack">
                     Fixture refs (phẩy)
                     <input
@@ -427,12 +453,21 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
 function CreateSuiteForm({ onCreate }: { onCreate: (key: string) => void }) {
   const [key, setKey] = useState("");
   return (
-    <div className="row">
-      <label className="stack" style={{ flex: 1 }}>
-        Logical key bộ ca mới
-        <input value={key} onChange={(event) => setKey(event.target.value)} />
+    <div className="oc-inline-create">
+      <label className="oc-inline-create__field">
+        <span className="oc-inline-create__label">Logical key bộ ca mới</span>
+        <input
+          value={key}
+          placeholder="vd. regression_checkout"
+          onChange={(event) => setKey(event.target.value)}
+        />
       </label>
-      <button type="button" disabled={key.trim() === ""} onClick={() => onCreate(key)}>
+      <button
+        type="button"
+        className="oc-connect-btn oc-inline-create__btn"
+        disabled={key.trim() === ""}
+        onClick={() => onCreate(key)}
+      >
         Tạo bộ ca
       </button>
     </div>

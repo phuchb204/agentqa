@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Outlet, useNavigate, useParams, useRouterState } from "@tanstack/react-router";
 
@@ -11,6 +11,30 @@ import { InspectorProvider } from "./inspector-context";
 import { InspectorPanel } from "./InspectorPanel";
 import { Sidebar } from "./Sidebar";
 import { Titlebar } from "./Titlebar";
+
+const DEFAULT_SIDEBAR_WIDTH = 244;
+const MIN_SIDEBAR_WIDTH = 180;
+const MAX_SIDEBAR_WIDTH = 420;
+
+const DEFAULT_INSPECTOR_WIDTH = 400;
+const MIN_INSPECTOR_WIDTH = 300;
+const MAX_INSPECTOR_WIDTH = 760;
+
+function readStoredWidth(key: string, fallback: number, min: number, max: number): number {
+  if (typeof window === "undefined") {
+    return fallback;
+  }
+  try {
+    const raw = window.localStorage.getItem(key);
+    const parsed = raw ? Number.parseInt(raw, 10) : Number.NaN;
+    if (Number.isFinite(parsed) && parsed >= min && parsed <= max) {
+      return parsed;
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
 
 function resolveSectionTitle(pathname: string): string {
   if (pathname.includes("/overview")) {
@@ -58,10 +82,39 @@ export function Shell() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const workspaceId = params.workspaceId;
 
+  const isSettingsRoute = pathname.includes("/settings");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(() => {
+    try {
+      return window.localStorage.getItem("agentqa.keepInspectorOpen") === "true";
+    } catch {
+      return false;
+    }
+  });
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(() =>
+    readStoredWidth(
+      "agentqa.sidebarWidth",
+      DEFAULT_SIDEBAR_WIDTH,
+      MIN_SIDEBAR_WIDTH,
+      MAX_SIDEBAR_WIDTH,
+    ),
+  );
+  const [inspectorWidth, setInspectorWidth] = useState(() =>
+    readStoredWidth(
+      "agentqa.inspectorWidth",
+      DEFAULT_INSPECTOR_WIDTH,
+      MIN_INSPECTOR_WIDTH,
+      MAX_INSPECTOR_WIDTH,
+    ),
+  );
+  const [draggingPane, setDraggingPane] = useState<"left" | "right" | null>(null);
+  const dragStartRef = useRef<{
+    pane: "left" | "right";
+    startX: number;
+    startWidth: number;
+  } | null>(null);
 
   const workspacesQuery = useQuery({
     queryKey: ["workspaces"],
@@ -81,6 +134,74 @@ export function Shell() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  useEffect(() => {
+    if (!draggingPane) {
+      return;
+    }
+    function handlePointerMove(event: PointerEvent) {
+      const drag = dragStartRef.current;
+      if (!drag) {
+        return;
+      }
+      if (drag.pane === "left") {
+        const next = Math.min(
+          MAX_SIDEBAR_WIDTH,
+          Math.max(MIN_SIDEBAR_WIDTH, Math.round(drag.startWidth + (event.clientX - drag.startX))),
+        );
+        setSidebarWidth(next);
+      } else {
+        const next = Math.min(
+          MAX_INSPECTOR_WIDTH,
+          Math.max(
+            MIN_INSPECTOR_WIDTH,
+            Math.round(drag.startWidth - (event.clientX - drag.startX)),
+          ),
+        );
+        setInspectorWidth(next);
+      }
+    }
+    function handlePointerUp() {
+      const drag = dragStartRef.current;
+      dragStartRef.current = null;
+      setDraggingPane(null);
+      try {
+        if (drag?.pane === "left") {
+          window.localStorage.setItem("agentqa.sidebarWidth", String(sidebarWidth));
+        } else if (drag?.pane === "right") {
+          window.localStorage.setItem("agentqa.inspectorWidth", String(inspectorWidth));
+        }
+      } catch {
+        return;
+      }
+    }
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+    };
+  }, [draggingPane, inspectorWidth, sidebarWidth]);
+
+  useEffect(() => {
+    if (!draggingPane) {
+      try {
+        window.localStorage.setItem("agentqa.sidebarWidth", String(sidebarWidth));
+        window.localStorage.setItem("agentqa.inspectorWidth", String(inspectorWidth));
+      } catch {
+        return;
+      }
+    }
+  }, [draggingPane, inspectorWidth, sidebarWidth]);
+
+  function startResize(pane: "left" | "right", clientX: number) {
+    dragStartRef.current = {
+      pane,
+      startX: clientX,
+      startWidth: pane === "left" ? sidebarWidth : inspectorWidth,
+    };
+    setDraggingPane(pane);
+  }
 
   const commandItems = useMemo<CommandItem[]>(() => {
     const items: CommandItem[] = [];
@@ -169,7 +290,7 @@ export function Shell() {
           onSelect: () =>
             void navigate({
               to: "/w/$workspaceId/settings/$section",
-              params: { workspaceId, section: "references" },
+              params: { workspaceId, section: "agent" },
             }),
         },
       );
@@ -200,7 +321,20 @@ export function Shell() {
     return items;
   }, [contrast, inspectorOpen, navigate, setContrast, setTheme, theme, workspaceId]);
 
+  useEffect(() => {
+    function handleResetWidths() {
+      setSidebarWidth(DEFAULT_SIDEBAR_WIDTH);
+      setInspectorWidth(DEFAULT_INSPECTOR_WIDTH);
+    }
+    window.addEventListener("agentqa:reset-pane-widths", handleResetWidths);
+    return () => window.removeEventListener("agentqa:reset-pane-widths", handleResetWidths);
+  }, []);
+
   function handleToggleSidebar() {
+    if (isSettingsRoute && workspaceId) {
+      void navigate({ to: "/w/$workspaceId", params: { workspaceId } });
+      return;
+    }
     if (isNarrowViewport()) {
       setMobileDrawerOpen((prev) => !prev);
       return;
@@ -208,13 +342,28 @@ export function Shell() {
     setSidebarCollapsed((prev) => !prev);
   }
 
+  const effectiveSidebarCol = isSettingsRoute
+    ? "0px"
+    : sidebarCollapsed
+      ? "var(--sidebar-collapsed-width)"
+      : `${sidebarWidth}px`;
+  const effectiveInspectorOpen = inspectorOpen && !isSettingsRoute;
+
+  const shellStyle = {
+    "--v2-sidebar-col": effectiveSidebarCol,
+    "--v2-inspector-col": effectiveInspectorOpen ? `${inspectorWidth}px` : "0px",
+  } as CSSProperties;
+
   return (
     <InspectorProvider>
       <div
         className="v2-shell"
+        style={shellStyle}
+        data-settings-mode={isSettingsRoute ? "true" : "false"}
         data-sidebar-collapsed={sidebarCollapsed ? "true" : "false"}
         data-mobile-drawer={mobileDrawerOpen ? "true" : "false"}
-        data-inspector-open={inspectorOpen ? "true" : "false"}
+        data-inspector-open={effectiveInspectorOpen ? "true" : "false"}
+        data-resizing={draggingPane ?? undefined}
       >
         <a className="skip-link" href="#main">
           Bỏ qua điều hướng
@@ -239,6 +388,8 @@ export function Shell() {
           role={role}
           collapsed={sidebarCollapsed}
           onNavigateItem={() => setMobileDrawerOpen(false)}
+          onStartResize={(clientX) => startResize("left", clientX)}
+          onResetWidth={() => setSidebarWidth(DEFAULT_SIDEBAR_WIDTH)}
         />
         <main id="main" className="v2-main">
           {workspacesQuery.isLoading ? <LoadingView label="Đang tải workspace" /> : null}
@@ -256,7 +407,13 @@ export function Shell() {
           ) : null}
           <Outlet />
         </main>
-        <InspectorPanel open={inspectorOpen} onClose={() => setInspectorOpen(false)} />
+        <InspectorPanel
+          open={effectiveInspectorOpen}
+          workspaceId={workspaceId}
+          onClose={() => setInspectorOpen(false)}
+          onStartResize={(clientX) => startResize("right", clientX)}
+          onResetWidth={() => setInspectorWidth(DEFAULT_INSPECTOR_WIDTH)}
+        />
         <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={commandItems} />
       </div>
     </InspectorProvider>

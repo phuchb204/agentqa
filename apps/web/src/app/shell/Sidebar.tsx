@@ -1,6 +1,6 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 
 import { useApi } from "../../api/context";
 import type { Workspace } from "../../api/types";
@@ -16,7 +16,9 @@ import {
   PlugIcon,
   PlusIcon,
   SettingsIcon,
+  TrashIcon,
 } from "../../components/Icons";
+import { SelectMenu } from "../../components/SelectMenu";
 import { roleLabel } from "../permissions";
 import { useSession } from "../session-context";
 
@@ -30,7 +32,7 @@ const QA_NAV_ITEMS = [
   { to: "/w/$workspaceId/experiments", label: "Thực nghiệm", Icon: FlaskIcon, exact: false },
 ] as const;
 
-function UserMenu({ role, collapsed }: { role: string | undefined; collapsed: boolean }) {
+export function UserMenu({ role, collapsed }: { role: string | undefined; collapsed: boolean }) {
   const { user, logout } = useSession();
   return (
     <DropdownMenu.Root>
@@ -44,7 +46,7 @@ function UserMenu({ role, collapsed }: { role: string | undefined; collapsed: bo
           <span className="v2-sidebar__avatar" aria-hidden="true">
             {user.username.slice(0, 2).toUpperCase()}
           </span>
-          <span className="v2-sidebar__label">
+          <span className="v2-sidebar__label v2-sidebar__user-text">
             <span className="v2-sidebar__username">{user.username}</span>
             <span className="v2-sidebar__role"> · {roleLabel(role as never)}</span>
           </span>
@@ -72,22 +74,42 @@ export function Sidebar({
   role,
   collapsed,
   onNavigateItem,
+  onStartResize,
+  onResetWidth,
 }: {
   workspaceId: string | undefined;
   workspaces: Workspace[];
   role: string | undefined;
   collapsed: boolean;
   onNavigateItem?: () => void;
+  onStartResize?: (clientX: number) => void;
+  onResetWidth?: () => void;
 }) {
   const api = useApi();
+  const { user } = useSession();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   const sessionsQuery = useQuery({
     queryKey: ["chat-sessions", workspaceId],
     queryFn: () => api.listChatSessions(workspaceId!),
     enabled: Boolean(workspaceId),
   });
+
+  const deleteSessionMutation = useMutation({
+    mutationFn: (sessionId: string) => api.deleteChatSession(workspaceId!, sessionId),
+    onSuccess: async (_data, deletedId) => {
+      await queryClient.invalidateQueries({ queryKey: ["chat-sessions", workspaceId] });
+      if (workspaceId && pathname.includes(`/chat/${deletedId}`)) {
+        void navigate({ to: "/w/$workspaceId", params: { workspaceId } });
+      }
+    },
+  });
+
   const chatSessions = sessionsQuery.data ?? [];
+  const isProvidersRoute = pathname.endsWith("/settings/providers");
+  const isOtherSettingsRoute = pathname.includes("/settings") && !isProvidersRoute;
 
   return (
     <aside
@@ -98,28 +120,22 @@ export function Sidebar({
     >
       {workspaces.length > 0 ? (
         <div className="v2-sidebar__workspace">
-          <label className="v2-sidebar__ws-wrap">
-            <span className="sr-only">Workspace</span>
-            <select
-              aria-label="Chọn workspace"
-              className="v2-sidebar__ws-select"
-              value={workspaceId ?? ""}
-              onChange={(event) => {
-                const next = event.target.value;
-                if (next) {
-                  void navigate({ to: "/w/$workspaceId", params: { workspaceId: next } });
-                  onNavigateItem?.();
-                }
-              }}
-            >
-              {workspaceId ? null : <option value="">—</option>}
-              {workspaces.map((workspace) => (
-                <option key={workspace.id} value={workspace.id}>
-                  {workspace.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <SelectMenu
+            ariaLabel="Chọn workspace"
+            variant="sidebar"
+            value={workspaceId ?? ""}
+            placeholder="Chọn workspace"
+            options={workspaces.map((workspace) => ({
+              value: workspace.id,
+              label: workspace.name,
+            }))}
+            onChange={(next) => {
+              if (next) {
+                void navigate({ to: "/w/$workspaceId", params: { workspaceId: next } });
+                onNavigateItem?.();
+              }
+            }}
+          />
         </div>
       ) : null}
 
@@ -128,7 +144,6 @@ export function Sidebar({
           <div className="v2-sidebar__section">
             <button
               type="button"
-              data-variant="primary"
               className="v2-sidebar__new-chat"
               data-testid="sidebar-new-chat"
               onClick={() => {
@@ -151,22 +166,43 @@ export function Sidebar({
             ) : (
               <div className="stack" style={{ gap: 1 }}>
                 {chatSessions.slice(0, 12).map((session) => (
-                  <Link
-                    key={session.session_id}
-                    to="/w/$workspaceId/chat/$sessionId"
-                    params={{ workspaceId, sessionId: session.session_id }}
-                    activeProps={{ "data-status": "active" }}
-                    className="v2-sidebar__link v2-sidebar__session-item"
-                    onClick={onNavigateItem}
-                    title={session.title}
-                  >
-                    <span
-                      className="v2-sidebar__mode-dot"
-                      data-mode={session.mode}
-                      aria-hidden="true"
-                    />
-                    <span className="v2-sidebar__label">{session.title}</span>
-                  </Link>
+                  <div key={session.session_id} className="v2-sidebar__session-row">
+                    <Link
+                      to="/w/$workspaceId/chat/$sessionId"
+                      params={{ workspaceId, sessionId: session.session_id }}
+                      activeProps={{ "data-status": "active" }}
+                      className="v2-sidebar__link v2-sidebar__session-item"
+                      onClick={onNavigateItem}
+                      title={session.title}
+                    >
+                      <span
+                        className="v2-sidebar__mode-dot"
+                        data-mode={session.mode}
+                        aria-hidden="true"
+                      />
+                      <span className="v2-sidebar__label v2-sidebar__session-title">
+                        {session.title}
+                      </span>
+                    </Link>
+                    <button
+                      type="button"
+                      data-variant="ghost"
+                      className="v2-sidebar__session-delete"
+                      aria-label={`Xóa phiên ${session.title}`}
+                      title="Xóa phiên"
+                      disabled={
+                        deleteSessionMutation.isPending &&
+                        deleteSessionMutation.variables === session.session_id
+                      }
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        deleteSessionMutation.mutate(session.session_id);
+                      }}
+                    >
+                      <TrashIcon size={12} />
+                    </button>
+                  </div>
                 ))}
               </div>
             )}
@@ -210,8 +246,8 @@ export function Sidebar({
               to="/w/$workspaceId/settings/$section"
               params={{ workspaceId, section: "providers" }}
               activeOptions={{ exact: true }}
-              activeProps={{ "data-status": "active" }}
               className="v2-sidebar__link"
+              data-status={isProvidersRoute ? "active" : undefined}
               data-testid="sidebar-providers-link"
               onClick={onNavigateItem}
             >
@@ -222,10 +258,9 @@ export function Sidebar({
             </Link>
             <Link
               to="/w/$workspaceId/settings/$section"
-              params={{ workspaceId, section: "references" }}
-              activeOptions={{ exact: false }}
-              activeProps={{ "data-status": "active" }}
+              params={{ workspaceId, section: "general" }}
               className="v2-sidebar__link"
+              data-status={isOtherSettingsRoute ? "active" : undefined}
               onClick={onNavigateItem}
             >
               <span className="v2-sidebar__icon" aria-hidden="true">
@@ -233,14 +268,29 @@ export function Sidebar({
               </span>
               <span className="v2-sidebar__label">Cài đặt</span>
             </Link>
-            <UserMenu role={role} collapsed={collapsed} />
+            {!user.local_mode ? <UserMenu role={role} collapsed={collapsed} /> : null}
           </div>
         </>
-      ) : (
+      ) : !user.local_mode ? (
         <div className="v2-sidebar__footer">
           <UserMenu role={role} collapsed={collapsed} />
         </div>
-      )}
+      ) : null}
+
+      {!collapsed && onStartResize ? (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Thay đổi độ rộng thanh điều hướng"
+          className="v2-resize-handle v2-resize-handle--right"
+          data-testid="sidebar-resize-handle"
+          onPointerDown={(event) => {
+            event.preventDefault();
+            onStartResize(event.clientX);
+          }}
+          onDoubleClick={() => onResetWidth?.()}
+        />
+      ) : null}
     </aside>
   );
 }

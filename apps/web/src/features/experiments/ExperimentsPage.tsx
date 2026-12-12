@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { useApi } from "../../api/context";
 import type { ExperimentSlot } from "../../api/types";
 import { EmptyView, ErrorView, LoadingView } from "../../components/States";
+import { SelectMenu } from "../../components/SelectMenu";
 
 function formatRatio(value: number | null): string {
   return value === null ? "—" : value.toFixed(3);
@@ -253,51 +254,49 @@ export function ExperimentDetailPage({
       <section className="panel" data-testid="slot-filters">
         <h3 className="panel__title">Slots</h3>
         <div className="row">
-          <label className="stack">
-            Arm
-            <select
-              aria-label="Lọc arm"
+          <div className="stack" style={{ minWidth: 160 }}>
+            <span>Arm</span>
+            <SelectMenu
+              ariaLabel="Lọc arm"
+              nativeAriaLabel="Lọc arm"
               value={armFilter}
-              onChange={(event) => setArmFilter(event.target.value)}
-            >
-              <option value="all">Tất cả</option>
-              {arms.map((arm) => (
-                <option key={arm} value={arm}>
-                  {arm}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="stack">
-            Trạng thái
-            <select
-              aria-label="Lọc trạng thái"
+              options={[
+                { value: "all", label: "Tất cả" },
+                ...arms.map((arm) => ({ value: arm, label: arm })),
+              ]}
+              onChange={(next) => setArmFilter(next)}
+            />
+          </div>
+          <div className="stack" style={{ minWidth: 150 }}>
+            <span>Trạng thái</span>
+            <SelectMenu
+              ariaLabel="Lọc trạng thái"
               value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
-            >
-              <option value="all">Tất cả</option>
-              {["completed", "blocked", "error", "scheduled", "running"].map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="stack">
-            Ca
-            <select
-              aria-label="Lọc ca"
+              options={[
+                { value: "all", label: "Tất cả" },
+                ...["completed", "blocked", "error", "scheduled", "running"].map((status) => ({
+                  value: status,
+                  label: status,
+                })),
+              ]}
+              onChange={(next) => setStatusFilter(next)}
+            />
+          </div>
+          <div className="stack" style={{ minWidth: 150 }}>
+            <span>Ca</span>
+            <SelectMenu
+              ariaLabel="Lọc ca"
               value={caseFilter}
-              onChange={(event) => setCaseFilter(event.target.value)}
-            >
-              <option value="all">Tất cả</option>
-              {cases.map((caseKey) => (
-                <option key={caseKey} value={caseKey}>
-                  {caseKey}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={[
+                { value: "all", label: "Tất cả" },
+                ...cases.map((caseKey) => ({
+                  value: caseKey,
+                  label: caseKey,
+                })),
+              ]}
+              onChange={(next) => setCaseFilter(next)}
+            />
+          </div>
         </div>
         <table data-testid="slot-table">
           <thead>
