@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import base64
 import json
 import os
 import sys
@@ -13,7 +12,6 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from agentqa.agent.browser import BrowserSession, PlaywrightActionPort, PlaywrightReadPort, SafeEvidenceService
-from agentqa.agent.browser.capture import MaskRegion
 from agentqa.agent.browser.files import DirectoryFileResolver
 from agentqa.agent.browser.journals import DownloadJournal, NetworkJournal
 from agentqa.agent.replay import PlaywrightSceneProvider
@@ -36,8 +34,20 @@ from agentqa.platform.security.proxy import EgressProxy
 from agentqa.platform.security.redaction import RedactionService
 from agentqa.platform.security.sandbox import select_profile
 from agentqa.platform.security.taint import TaintRegistry
+from agentqa.platform.supervisor.commands import (
+    BrowserInputCommand,
+    BrowserInputKind,
+    BrowserNavigateCommand,
+    BrowserNavigateOp,
+)
 from agentqa.platform.supervisor.db_bridge import SelectorJournalBridge
-from agentqa.platform.supervisor.runtime import RuntimeConfig, SupervisorRuntime
+from agentqa.platform.supervisor.runtime import (
+    ELEMENT_PICKER_JS,
+    CdpScreencastController,
+    RuntimeConfig,
+    SupervisorRuntime,
+    build_target_descriptor_from_dom,
+)
 from agentqa.platform.supervisor.server import SupervisorServer
 
 
@@ -264,31 +274,66 @@ async def run(args: argparse.Namespace) -> None:
         fixture_runs=fixture_runs,
         baseline_resolver=baseline_resolver,
     )
-    frame_state = {"seq": 0}
+    screencast = CdpScreencastController(image_format="jpeg", quality=75, max_fps=12)
 
     async def latest_frame(context_key: str) -> dict[str, Any] | None:
         try:
             page = await session.contexts.page(context_key)
-            png = await page.screenshot(type="png")
-            boxes = await page.evaluate(
-                "() => Array.from(document.querySelectorAll('input[type=password]')).map((el) => {"
-                " const r = el.getBoundingClientRect();"
-                " return {x: r.x, y: r.y, width: r.width, height: r.height}; })"
-            )
-            regions = [
-                MaskRegion(x=int(box["x"]), y=int(box["y"]), width=int(box["width"]), height=int(box["height"]))
-                for box in boxes
-            ]
-            masked = evidence.mask_image(png, regions)
         except Exception:
             return None
-        frame_state["seq"] += 1
-        viewport = page.viewport_size or {}
+        return await screencast.capture_frame(context_key, page)
+
+    async def dispatch_input(context_key: str, command: BrowserInputCommand) -> None:
+        page = await session.contexts.page(context_key)
+        if command.kind == BrowserInputKind.MOUSE_MOVE and command.x is not None and command.y is not None:
+            await page.mouse.move(command.x, command.y)
+        elif command.kind == BrowserInputKind.MOUSE_DOWN and command.x is not None and command.y is not None:
+            await page.mouse.move(command.x, command.y)
+            await page.mouse.down(button=command.button)
+        elif command.kind == BrowserInputKind.MOUSE_UP and command.x is not None and command.y is not None:
+            await page.mouse.move(command.x, command.y)
+            await page.mouse.up(button=command.button)
+        elif command.kind == BrowserInputKind.WHEEL:
+            await page.mouse.wheel(command.delta_x, command.delta_y)
+        elif command.kind == BrowserInputKind.KEY_DOWN and command.key:
+            await page.keyboard.down(command.key)
+        elif command.kind == BrowserInputKind.KEY_UP and command.key:
+            await page.keyboard.up(command.key)
+        elif command.kind == BrowserInputKind.TYPE_TEXT and command.text is not None:
+            await page.keyboard.insert_text(command.text)
+
+    async def dispatch_navigate(context_key: str, command: BrowserNavigateCommand) -> dict[str, Any]:
+        page = await session.contexts.page(context_key)
+        if command.op == BrowserNavigateOp.GOTO and command.url:
+            policy.check_url(command.url)
+            await page.goto(command.url, wait_until="domcontentloaded")
+        elif command.op == BrowserNavigateOp.BACK:
+            await page.go_back()
+        elif command.op == BrowserNavigateOp.FORWARD:
+            await page.go_forward()
+        elif command.op == BrowserNavigateOp.RELOAD:
+            await page.reload()
+        elif command.op == BrowserNavigateOp.SWITCH_TAB and command.tab_id:
+            lane = session.contexts.lane(context_key)
+            pages = list(lane.context.pages)
+            if command.tab_id.startswith("tab-"):
+                index = int(command.tab_id.split("-", 1)[1])
+                if 0 <= index < len(pages):
+                    await pages[index].bring_to_front()
+                    lane.pages["main"] = pages[index]
+                    screencast.set_active_tab(context_key, command.tab_id)
+        return {"url": str(page.url)}
+
+    async def pick_element(context_key: str, x: float, y: float) -> dict[str, Any] | None:
+        page = await session.contexts.page(context_key)
+        raw = await page.evaluate(ELEMENT_PICKER_JS, {"x": x, "y": y})
+        if not isinstance(raw, dict):
+            return None
+        descriptor, preview_text, box = build_target_descriptor_from_dom(raw)
         return {
-            "seq": frame_state["seq"],
-            "viewport": {"width": int(viewport.get("width", 0)), "height": int(viewport.get("height", 0))},
-            "dpr": 1.0,
-            "png_b64": base64.b64encode(masked).decode("ascii"),
+            "descriptor": descriptor.model_dump(mode="json"),
+            "preview_text": preview_text,
+            "box": box,
         }
 
     server = SupervisorServer(
@@ -297,6 +342,9 @@ async def run(args: argparse.Namespace) -> None:
         port=args.port,
         coordinator=coordinator,
         frame_provider=latest_frame,
+        input_handler=dispatch_input,
+        navigate_handler=dispatch_navigate,
+        picker_handler=pick_element,
     )
     port = await server.start()
     print(json.dumps({"port": port, "proxy": proxy.url}), flush=True)

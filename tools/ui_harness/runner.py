@@ -214,7 +214,7 @@ class UiHarness:
         agent_models: bool = False,
         agent_script: str | None = None,
     ) -> None:
-        if scenario not in ("authoring", "live", "healing", "reporting", "admin", "experiments"):
+        if scenario not in ("authoring", "live", "healing", "reporting", "admin", "experiments", "v2_full"):
             raise HarnessError(f"scenario không hỗ trợ: {scenario}")
         self.scenario = scenario
         self.build_web = build_web
@@ -998,6 +998,12 @@ def run_scenario(*, scenario: str = "authoring", build_web: bool = True) -> Harn
                 checks, _runs = _run_async(drive_experiments_flow(harness))
                 draft_run = {}
                 replay_run = None
+            elif scenario == "v2_full":
+                from tools.ui_harness.scenario_v2_full import drive_v2_full_flow
+
+                checks, _runs = _run_async(drive_v2_full_flow(harness))
+                draft_run = {}
+                replay_run = _runs if isinstance(_runs, dict) else None
             else:
                 from tools.ui_harness.scenario_live import drive_live_flow
 

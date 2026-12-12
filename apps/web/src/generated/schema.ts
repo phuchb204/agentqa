@@ -2537,6 +2537,7 @@ export interface components {
             reasons: string[];
             run_id: string;
             status: string;
+            tainted_by_human: boolean;
             terminal: boolean;
             verdict?: string | null;
         };
@@ -2549,6 +2550,7 @@ export interface components {
             run_id: string;
             snapshot_digest?: string | null;
             status: string;
+            tainted_by_human: boolean;
             verdict?: string | null;
         };
         ScheduleCreateRequest: {

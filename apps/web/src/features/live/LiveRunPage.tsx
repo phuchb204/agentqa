@@ -7,6 +7,7 @@ import type { RunEventView, RunState } from "../../api/types";
 import { EmptyView, ErrorView, LoadingView } from "../../components/States";
 import { useWorkspaceRole } from "../../app/use-role";
 import { canRunCases } from "../../app/permissions";
+import { LiveBrowserViewport } from "../browser/LiveBrowserViewport";
 import { initialLiveState, liveReducer } from "./stream";
 import { verdictLabel } from "./money";
 
@@ -67,8 +68,6 @@ export function LiveRunPage({
   const role = useWorkspaceRole(workspaceId);
   const canControl = canRunCases(role);
   const [state, dispatch] = useReducer(liveReducer, initialLiveState);
-  const [frame, setFrame] = useState<{ seq: number; png: string } | null>(null);
-  const [frameStatus, setFrameStatus] = useState("Chưa kết nối browser view");
   const [controlMessage, setControlMessage] = useState<string | null>(null);
 
   const stateQuery = useQuery({
@@ -104,37 +103,6 @@ export function LiveRunPage({
     );
     return dispose;
   }, [runId, streamFactory, workspaceId]);
-
-  useEffect(() => {
-    const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-    const socket = new WebSocket(
-      `${protocol}://${window.location.host}/api/v1/workspaces/${workspaceId}/runs/${runId}/browser-stream`,
-    );
-    socket.onmessage = (event) => {
-      const payload = JSON.parse(event.data) as {
-        type: string;
-        seq?: number;
-        png_b64?: string;
-        reason?: string;
-        status?: string;
-      };
-      if (payload.type === "frame" && payload.png_b64) {
-        setFrame({ seq: payload.seq ?? 0, png: payload.png_b64 });
-        setFrameStatus(`Frame đã mask #${payload.seq}`);
-      } else if (payload.type === "frame_unavailable") {
-        setFrameStatus(`Không có frame (${payload.reason})`);
-      } else if (payload.type === "closed") {
-        setFrameStatus(`Browser stream đã đóng (${payload.status})`);
-      }
-    };
-    socket.onerror = () => setFrameStatus("Browser view không kết nối được");
-    socket.onclose = (event) => {
-      setFrameStatus((current) =>
-        current.startsWith("Frame") ? current : `Browser stream đã đóng (${event.code || 0})`,
-      );
-    };
-    return () => socket.close();
-  }, [runId, workspaceId]);
 
   const snapshot = state.snapshot;
   const terminal = snapshot
@@ -178,6 +146,12 @@ export function LiveRunPage({
           <span className="badge badge--provisional" role="status">
             {verdict}
           </span>
+          {snapshot.reasons.includes("tainted_by_human") ||
+          state.events.some((event) => event.type === "human_intervention") ? (
+            <span className="badge badge--warning" data-testid="run-human-intervention-badge">
+              human_intervention · tainted_by_human
+            </span>
+          ) : null}
           <span className="muted" aria-live="polite">
             {state.connected
               ? "Đang theo dõi trực tiếp"
@@ -240,19 +214,8 @@ export function LiveRunPage({
 
         <aside className="stack">
           <section className="panel">
-            <h3 className="panel__title">Browser view (ảnh đã mask)</h3>
-            <p role="status">{frameStatus}</p>
-            {frame ? (
-              <img
-                alt={`Frame đã mask #${frame.seq}`}
-                src={`data:image/png;base64,${frame.png}`}
-                style={{
-                  maxWidth: "100%",
-                  border: "1px solid var(--border-base)",
-                  borderRadius: "var(--radius-sm)",
-                }}
-              />
-            ) : null}
+            <h3 className="panel__title">Live Browser Viewport (ảnh đã mask)</h3>
+            <LiveBrowserViewport workspaceId={workspaceId} runId={runId} canControl={canControl} />
           </section>
           <section className="panel">
             <h3 className="panel__title">Execution</h3>

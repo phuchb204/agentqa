@@ -39,7 +39,7 @@ from agentqa.platform.runs.composition import (
     run_agent_bundle,
 )
 from agentqa.platform.runs.facts import capture_facts
-from agentqa.platform.supervisor.commands import CommandRequest
+from agentqa.platform.supervisor.commands import ActionOverlayEvent, CommandRequest, OverlayStatus
 from agentqa.platform.supervisor.runtime import SupervisorRuntime
 from agentqa.verify import (
     AttemptEvidence,
@@ -103,6 +103,7 @@ class ExecutionOutcome:
     policy_versions: list[str] = field(default_factory=list)
     healing_records: list[HealingRecord] = field(default_factory=list)
     model_calls: list[ModelCallRecord] = field(default_factory=list)
+    tainted_by_human: bool = False
 
 
 class BridgedRunEventRecorder:
@@ -214,6 +215,68 @@ class _CoordinatorHooks:
         self.evidence_statuses: dict[str, EvidenceStatus] = {}
         self.healing_records: list[HealingRecord] = []
         self.captures: dict[str, object] = {}
+        self._step_seq: int = 0
+
+    async def _publish_overlay(
+        self,
+        *,
+        action_kind: str,
+        label: str,
+        status: OverlayStatus,
+        target_box: dict[str, float] | None = None,
+    ) -> None:
+        cursor = {"x": 0.0, "y": 0.0}
+        if target_box is not None:
+            cursor = {
+                "x": float(target_box["x"]) + float(target_box["w"]) / 2.0,
+                "y": float(target_box["y"]) + float(target_box["h"]) / 2.0,
+            }
+        self._coordinator.runtime.publish_overlay(
+            self._context_key,
+            ActionOverlayEvent(
+                step_seq=self._step_seq,
+                action_kind=action_kind,
+                label=label,
+                cursor=cursor,
+                target_box=target_box,
+                status=status,
+            ),
+        )
+
+    async def _resolve_target_box(self, target: TargetDescriptor | None) -> dict[str, float] | None:
+        if target is None:
+            return None
+        try:
+            page = await self._coordinator.contexts.page(self._context_key)
+            for alt in target.locators:
+                if alt.kind.value == "test_id":
+                    locator = page.get_by_test_id(alt.value).first
+                elif alt.kind.value == "css":
+                    locator = page.locator(alt.value).first
+                elif alt.kind.value == "text":
+                    locator = page.get_by_text(alt.value).first
+                else:
+                    continue
+                box = await locator.bounding_box(timeout=250)
+                if box:
+                    return {
+                        "x": float(box["x"]),
+                        "y": float(box["y"]),
+                        "w": float(box["width"]),
+                        "h": float(box["height"]),
+                    }
+            if target.role and target.name:
+                box = await page.get_by_role(target.role, name=target.name).first.bounding_box(timeout=250)
+                if box:
+                    return {
+                        "x": float(box["x"]),
+                        "y": float(box["y"]),
+                        "w": float(box["width"]),
+                        "h": float(box["height"]),
+                    }
+        except Exception:
+            return None
+        return None
 
     async def current_scene_version(self) -> int:
         view = await self._coordinator.runtime.session_view(self._session_key)
@@ -285,6 +348,11 @@ class _CoordinatorHooks:
                 "opportunity_id": record.opportunity_id,
                 "reason": record.refusal_reason or record.error or "unknown",
             }
+        await self._publish_overlay(
+            action_kind="healing",
+            label=f"Healing {record.node_id}",
+            status=OverlayStatus.HEALING,
+        )
         await self._coordinator.recorder.record(
             workspace_id=self._spec.workspace_id,
             principal_id=self._spec.principal_id,
@@ -351,6 +419,16 @@ class _CoordinatorHooks:
         return overrides
 
     async def dispatch_action(self, node: ActionNode, scene_version: int) -> ActionOutcomeView:
+        await self._coordinator.runtime.wait_if_paused(self._context_key)
+        self._step_seq += 1
+        target_box = await self._resolve_target_box(node.target)
+        action_label = f"{node.operation.value} {node.target.intent}" if node.target else node.operation.value
+        await self._publish_overlay(
+            action_kind=node.operation.value,
+            label=action_label,
+            status=OverlayStatus.TARGETING,
+            target_box=target_box,
+        )
         payload: dict[str, Any] = {}
         if node.target is not None:
             payload["target"] = node.target.model_dump(mode="json")
@@ -378,7 +456,19 @@ class _CoordinatorHooks:
             payload=payload,
             side_effect=node.side_effect.value,
         )
+        await self._publish_overlay(
+            action_kind=node.operation.value,
+            label=action_label,
+            status=OverlayStatus.ACTING,
+            target_box=target_box,
+        )
         receipt = await self._coordinator.runtime.execute(request)
+        await self._publish_overlay(
+            action_kind=node.operation.value,
+            label=action_label,
+            status=OverlayStatus.PASSED if receipt.outcome == "succeeded" else OverlayStatus.FAILED,
+            target_box=target_box,
+        )
         if receipt.state == "unknown":
             self.unknown_commands.append(str(receipt.command_id))
         await self._coordinator.recorder.record(
@@ -479,6 +569,11 @@ class _CoordinatorHooks:
                 counts["errors"] += 1
             else:
                 counts["not_evaluated"] += 1
+        await self._publish_overlay(
+            action_kind="checkpoint",
+            label=f"Checkpoint {node.id}",
+            status=OverlayStatus.PASSED if counts["failed"] == 0 and counts["errors"] == 0 else OverlayStatus.FAILED,
+        )
         await self._coordinator.recorder.record(
             workspace_id=self._spec.workspace_id,
             principal_id=self._spec.principal_id,
@@ -769,6 +864,7 @@ class RunCoordinator:
                 reason="unknown_outcome" if hooks.unknown_commands else "completed",
                 quarantine=bool(hooks.unknown_commands),
             )
+        tainted_by_human = bool(self.runtime.control_state(context_key).get("tainted_by_human", False))
         outcome = ExecutionOutcome(
             execution_id=spec.execution_id,
             status=run_result.status.value,
@@ -778,7 +874,8 @@ class RunCoordinator:
             reasons=list(run_result.reasons)
             + (["cleanup_failed"] if cleanup_failed else [])
             + (["provisional"] if spec.provisional else [])
-            + (["healed"] if healed else []),
+            + (["healed"] if healed else [])
+            + (["tainted_by_human"] if tainted_by_human else []),
             capability=capability.as_dict(),
             steps=[
                 {
@@ -799,6 +896,7 @@ class RunCoordinator:
             policy_versions=list(bundle.policy_versions),
             healing_records=healing_records,
             model_calls=list(ledger.records),
+            tainted_by_human=tainted_by_human,
         )
         return outcome
 
@@ -880,6 +978,7 @@ def outcome_to_dict(outcome: ExecutionOutcome) -> dict[str, Any]:
         "policy_versions": list(outcome.policy_versions),
         "healing_records": [record.model_dump(mode="json") for record in outcome.healing_records],
         "model_calls": [record.model_dump(mode="json") for record in outcome.model_calls],
+        "tainted_by_human": outcome.tainted_by_human,
     }
 
 
@@ -910,6 +1009,7 @@ def outcome_from_dict(data: dict[str, Any]) -> ExecutionOutcome:
         policy_versions=list(data.get("policy_versions", [])),
         healing_records=[HealingRecord.model_validate(item) for item in data.get("healing_records", [])],
         model_calls=[ModelCallRecord.model_validate(item) for item in data.get("model_calls", [])],
+        tainted_by_human=bool(data.get("tainted_by_human", False)),
     )
 
 

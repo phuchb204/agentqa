@@ -10,7 +10,11 @@ from uuid import UUID
 from agentqa.contracts.calibration import CalibrationProfile
 from agentqa.contracts.case import CaseContent
 from agentqa.platform.runs.coordinator import ExecutionSpec, outcome_to_dict
-from agentqa.platform.supervisor.commands import CommandRequest
+from agentqa.platform.supervisor.commands import (
+    BrowserInputCommand,
+    BrowserNavigateCommand,
+    CommandRequest,
+)
 from agentqa.platform.supervisor.runtime import SupervisorRuntime
 
 MAX_LINE_BYTES = 262_144
@@ -26,6 +30,9 @@ class SupervisorServer:
         port: int = 0,
         coordinator: Any = None,
         frame_provider: Any = None,
+        input_handler: Any = None,
+        navigate_handler: Any = None,
+        picker_handler: Any = None,
     ) -> None:
         self._runtime = runtime
         self._token = token
@@ -33,6 +40,9 @@ class SupervisorServer:
         self._port = port
         self._coordinator = coordinator
         self._frame_provider = frame_provider
+        self._input_handler = input_handler
+        self._navigate_handler = navigate_handler
+        self._picker_handler = picker_handler
         self._server: asyncio.AbstractServer | None = None
         self._monitor_stop: asyncio.Event | None = None
         self._monitor_task: asyncio.Task[None] | None = None
@@ -149,10 +159,55 @@ class SupervisorServer:
                 view = await self._runtime.session_view(payload["session_key"])
                 return {"ok": True, "result": view}
             if op == "latest_frame":
-                if self._frame_provider is None:
-                    return {"ok": True, "result": {"frame": None}}
-                frame = await self._frame_provider(str(payload.get("session_key", "")))
-                return {"ok": True, "result": {"frame": frame}}
+                session_key = str(payload.get("session_key", ""))
+                frame = await self._frame_provider(session_key) if self._frame_provider is not None else None
+                return {
+                    "ok": True,
+                    "result": {
+                        "frame": frame,
+                        "overlay": self._runtime.latest_overlay(session_key),
+                        "control_state": self._runtime.control_state(session_key),
+                    },
+                }
+            if op == "browser_overlay":
+                session_key = str(payload.get("session_key", ""))
+                return {"ok": True, "result": {"overlay": self._runtime.latest_overlay(session_key)}}
+            if op == "browser_control":
+                session_key = str(payload.get("session_key", ""))
+                result = self._runtime.apply_browser_control(
+                    session_key,
+                    str(payload.get("control_op", "")),
+                    actor=str(payload.get("actor", "user")),
+                    read_only_reason=payload.get("read_only_reason"),
+                )
+                return {"ok": True, "result": result}
+            if op == "browser_input":
+                session_key = str(payload.get("session_key", ""))
+                command = BrowserInputCommand.model_validate(payload.get("command") or {})
+                count = self._runtime.record_human_input(session_key)
+                if self._input_handler is not None:
+                    await self._input_handler(session_key, command)
+                return {"ok": True, "result": {"action_count": count}}
+            if op == "browser_navigate":
+                session_key = str(payload.get("session_key", ""))
+                command = BrowserNavigateCommand.model_validate(payload.get("command") or {})
+                count = self._runtime.record_human_input(session_key)
+                nav_result: dict[str, Any] = {"action_count": count}
+                if self._navigate_handler is not None:
+                    extra = await self._navigate_handler(session_key, command)
+                    if isinstance(extra, dict):
+                        nav_result.update(extra)
+                return {"ok": True, "result": nav_result}
+            if op == "browser_pick_element":
+                session_key = str(payload.get("session_key", ""))
+                if self._picker_handler is None:
+                    return {"ok": True, "result": {"picked": None}}
+                picked = await self._picker_handler(
+                    session_key,
+                    float(payload.get("x", 0.0)),
+                    float(payload.get("y", 0.0)),
+                )
+                return {"ok": True, "result": {"picked": picked}}
             if op == "run_execution":
                 if self._coordinator is None:
                     return {"ok": False, "error": {"code": "coordinator_missing", "message": "chưa cấu hình"}}

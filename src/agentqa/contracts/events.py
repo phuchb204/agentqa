@@ -32,6 +32,7 @@ class EventType(StrEnum):
     HEALING_REFUSED = "healing.refused"
     ARTIFACT_AVAILABLE = "artifact.available"
     ARTIFACT_UNAVAILABLE = "artifact.unavailable"
+    HUMAN_INTERVENTION = "human_intervention"
     RUN_FINALIZED = "run.finalized"
 
 
@@ -131,6 +132,15 @@ class ArtifactUnavailablePayload(StrictModel):
     reason: str
 
 
+class HumanInterventionPayload(StrictModel):
+    event_type: Literal[EventType.HUMAN_INTERVENTION]
+    actor: str
+    started_at: datetime
+    ended_at: datetime | None = None
+    action_count: int = 0
+    tainted_by_human: bool = True
+
+
 class RunFinalizedPayload(StrictModel):
     event_type: Literal[EventType.RUN_FINALIZED]
     status: ExecutionStatus
@@ -155,6 +165,7 @@ EventPayload = Annotated[
     | HealingRefusedPayload
     | ArtifactAvailablePayload
     | ArtifactUnavailablePayload
+    | HumanInterventionPayload
     | RunFinalizedPayload,
     Field(discriminator="event_type"),
 ]

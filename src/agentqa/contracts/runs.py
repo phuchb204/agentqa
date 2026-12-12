@@ -115,6 +115,7 @@ class RunResult(StrictModel):
     required_assertions: dict[str, int] = {}
     gate: GateResult | None = None
     reasons: list[str] = []
+    tainted_by_human: bool = False
 
     @model_validator(mode="after")
     def verdict_matches_status(self) -> RunResult:

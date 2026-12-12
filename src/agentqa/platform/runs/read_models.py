@@ -14,7 +14,7 @@ from agentqa.platform.storage.database import create_session_factory
 from agentqa.platform.storage.scope import set_scope
 
 TERMINAL_VALUES = {item.value for item in TERMINAL_STATUSES}
-ANNOTATION_KEYS = ("provisional", "healed", "retried", "degraded", "evidence_partial")
+ANNOTATION_KEYS = ("provisional", "healed", "retried", "degraded", "evidence_partial", "tainted_by_human")
 
 
 def _annotations(reasons: list[str]) -> list[str]:
@@ -84,12 +84,27 @@ class RunReadModel:
                     sa.select(tables.run_snapshots.c.content_digest).where(tables.run_snapshots.c.run_id == run_id)
                 )
             ).scalar_one_or_none()
+            has_intervention = (
+                await session.execute(
+                    sa.select(
+                        sa.exists(
+                            sa.select(tables.run_events.c.id).where(
+                                tables.run_events.c.run_id == run_id,
+                                tables.run_events.c.type == "human_intervention",
+                            )
+                        )
+                    )
+                )
+            ).scalar_one()
+        reasons = list(run.reasons or [])
+        tainted_by_human = bool(has_intervention or ("tainted_by_human" in reasons))
         return {
             "run_id": run.id,
             "status": run.status,
             "verdict": run.verdict,
             "gate": run.gate,
-            "reasons": list(run.reasons or []),
+            "reasons": reasons,
+            "tainted_by_human": tainted_by_human,
             "snapshot_digest": snapshot_digest,
             "last_run_seq": int(last_run_seq),
             "executions": [
@@ -123,9 +138,36 @@ class RunReadModel:
             "verdict": state["verdict"],
             "gate": state["gate"],
             "reasons": state["reasons"],
+            "tainted_by_human": bool(state.get("tainted_by_human", False)),
             "terminal": state["status"] in TERMINAL_VALUES,
             "executions": state["executions"],
         }
+
+    async def is_research_run(self, *, workspace_id: UUID, principal_id: UUID, run_id: UUID) -> bool:
+        async with self._factory() as session, session.begin():
+            await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
+            in_experiment = (
+                await session.execute(
+                    sa.select(
+                        sa.exists(
+                            sa.select(tables.experiment_slots.c.id).where(
+                                tables.experiment_slots.c.workspace_id == workspace_id,
+                                tables.experiment_slots.c.run_id == run_id,
+                            )
+                        )
+                    )
+                )
+            ).scalar_one()
+            if in_experiment:
+                return True
+            snapshot = (
+                await session.execute(
+                    sa.select(tables.run_snapshots.c.content).where(tables.run_snapshots.c.run_id == run_id)
+                )
+            ).scalar_one_or_none()
+            return bool(
+                isinstance(snapshot, dict) and (snapshot.get("calibration_ref") or snapshot.get("research_mode"))
+            )
 
     async def run_list(
         self,
