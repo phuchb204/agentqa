@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+import asyncio
+import contextlib
+import subprocess
+import sys
+from pathlib import Path
 from uuid import UUID
 
 from fastapi import APIRouter, Request
@@ -21,6 +26,7 @@ router = APIRouter(prefix="/api/v1", tags=["workspaces"])
 class WorkspaceCreateRequest(StrictModel):
     slug: str
     name: str
+    folder_path: str | None = None
 
 
 class WorkspacePatchRequest(StrictModel):
@@ -31,6 +37,16 @@ class WorkspaceResponse(StrictModel):
     id: UUID
     slug: str
     name: str
+
+
+class WorkspaceDeleteResponse(StrictModel):
+    workspace_id: UUID
+    deleted: bool
+
+
+class FolderPickResponse(StrictModel):
+    path: str | None = None
+    name: str | None = None
 
 
 class MembershipCreateRequest(StrictModel):
@@ -71,6 +87,76 @@ async def _require(request: Request, workspace_id: UUID, permission: Permission)
         raise to_api_error(error) from error
 
 
+def _pick_local_folder_blocking() -> tuple[str | None, str | None]:
+    if sys.platform == "win32":
+        script = (
+            "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; "
+            "Add-Type -AssemblyName System.Windows.Forms; "
+            "$dialog = New-Object System.Windows.Forms.FolderBrowserDialog; "
+            "$dialog.Description = 'Chọn thư mục dự án'; "
+            "$dialog.UseDescriptionForTitle = $true; "
+            "$owner = New-Object System.Windows.Forms.Form; "
+            "$owner.TopMost = $true; "
+            "$owner.ShowInTaskbar = $false; "
+            "$owner.StartPosition = 'CenterScreen'; "
+            "$owner.Opacity = 0; "
+            "$owner.Show(); $owner.Activate(); "
+            "if ($dialog.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { "
+            "Write-Output $dialog.SelectedPath }; "
+            "$owner.Dispose(); $dialog.Dispose()"
+        )
+        completed = subprocess.run(
+            ["powershell", "-NoProfile", "-STA", "-Command", script],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=120,
+            check=False,
+        )
+        selected = completed.stdout.strip()
+        if completed.returncode != 0 and not selected:
+            raise OSError(completed.stderr.strip() or f"powershell thoát với mã {completed.returncode}")
+        return (selected, Path(selected).name) if selected else (None, None)
+    if sys.platform == "darwin":
+        completed = subprocess.run(
+            ["osascript", "-e", 'POSIX path of (choose folder with prompt "Chọn thư mục dự án")'],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=120,
+            check=False,
+        )
+        selected = completed.stdout.strip().rstrip("/")
+        return (selected, Path(selected).name) if selected else (None, None)
+    completed = subprocess.run(
+        ["zenity", "--file-selection", "--directory", "--title=Chọn thư mục dự án"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=120,
+        check=False,
+    )
+    selected = completed.stdout.strip()
+    return (selected, Path(selected).name) if selected else (None, None)
+
+
+@router.post("/workspaces/pick-folder", response_model=FolderPickResponse)
+async def pick_workspace_folder(request: Request) -> FolderPickResponse:
+    principal = await authenticate(request)
+    enforce_browser_guard(request, principal)
+    runtime = get_runtime(request)
+    if runtime.profile.kind != "local":
+        raise ApiError(403, ErrorCode.PERMISSION_DENIED, "Chọn thư mục cục bộ chỉ khả dụng ở chế độ local")
+    try:
+        path, name = await asyncio.to_thread(_pick_local_folder_blocking)
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ApiError(500, ErrorCode.VERIFICATION_ERROR, f"Không mở được hộp thoại chọn thư mục: {error}") from error
+    return FolderPickResponse(path=path, name=name)
+
+
 @router.post("/workspaces", response_model=WorkspaceResponse)
 async def create_workspace(request: Request, payload: WorkspaceCreateRequest) -> WorkspaceResponse:
     principal = await authenticate(request)
@@ -82,6 +168,14 @@ async def create_workspace(request: Request, payload: WorkspaceCreateRequest) ->
         )
     except IdentityError as error:
         raise to_api_error(error) from error
+    folder_path = (payload.folder_path or "").strip()
+    if folder_path:
+        with contextlib.suppress(Exception):
+            await runtime.agent_repo.upsert_settings(
+                workspace_id=workspace.id,
+                principal_id=principal.user_id,
+                instructions_markdown=f"Thư mục dự án: {folder_path}",
+            )
     return WorkspaceResponse(id=workspace.id, slug=workspace.slug, name=workspace.name)
 
 
@@ -129,6 +223,18 @@ async def patch_workspace(request: Request, workspace_id: UUID, payload: Workspa
     except IdentityError as error:
         raise to_api_error(error) from error
     return WorkspaceResponse(id=updated.id, slug=updated.slug, name=updated.name)
+
+
+@router.delete("/workspaces/{workspace_id}", response_model=WorkspaceDeleteResponse)
+async def delete_workspace(request: Request, workspace_id: UUID) -> WorkspaceDeleteResponse:
+    principal, _membership = await _require(request, workspace_id, Permission.WORKSPACE_MANAGE)
+    enforce_browser_guard(request, principal)
+    runtime = get_runtime(request)
+    try:
+        await runtime.authorization.delete_workspace(workspace_id=workspace_id, user_id=principal.user_id)
+    except IdentityError as error:
+        raise to_api_error(error) from error
+    return WorkspaceDeleteResponse(workspace_id=workspace_id, deleted=True)
 
 
 @router.get("/workspaces/{workspace_id}/memberships", response_model=list[MembershipResponse])
