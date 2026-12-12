@@ -14,7 +14,7 @@ if str(REPO_ROOT) not in sys.path:
 
 run_scenario = importlib.import_module("tools.ui_harness.runner").run_scenario
 
-SCENARIOS = ("authoring", "live", "healing", "reporting", "experiments", "admin")
+SCENARIOS = ("authoring", "live", "healing", "reporting", "experiments", "admin", "v2_full")
 REPORT_DIR = REPO_ROOT / "artifacts" / "ui-e2e"
 
 

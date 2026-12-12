@@ -157,7 +157,13 @@ async def drive_live_flow(harness: UiHarness) -> tuple[list[HarnessCheck], dict]
                     candidate = await page.get_attribute("img", "src")
                 except Exception:
                     candidate = None
-                if candidate and candidate.startswith("data:image/png;base64,iVBOR"):
+                if candidate and candidate.startswith(
+                    (
+                        "data:image/png;base64,iVBOR",
+                        "data:image/jpeg;base64,/9j/",
+                        "data:image/webp;base64,UklGR",
+                    )
+                ):
                     frame_src = candidate
                     try:
                         frame_run_status = str((await asyncio.to_thread(harness.peek_run, run_d)).get("status", ""))

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import type {
   AgentProfileSpec,
@@ -11,6 +11,7 @@ import type {
   SkillSpec,
   SlashCommandSpec,
 } from "../../api/types";
+import { useInspectorState } from "../../app/shell/inspector-context";
 import { ModelPicker } from "../providers/ModelPicker";
 import { ContextMeter } from "./ContextMeter";
 
@@ -63,6 +64,15 @@ export function ChatComposer({
   const [showMentions, setShowMentions] = useState(false);
   const [showCommands, setShowCommands] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const { pendingInsertion, consumeInsertion } = useInspectorState();
+
+  useEffect(() => {
+    if (!pendingInsertion) {
+      return;
+    }
+    setText((prev) => `${prev}${prev && !prev.endsWith(" ") ? " " : ""}${pendingInsertion} `);
+    consumeInsertion();
+  }, [pendingInsertion, consumeInsertion]);
 
   const allMentions = useMemo<MentionCandidate[]>(() => {
     const skillItems: MentionCandidate[] = skills

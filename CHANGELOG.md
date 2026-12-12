@@ -2,6 +2,39 @@
 
 Mọi thay đổi đáng chú ý của dự án được ghi tại đây, viết từ hành vi đã triển khai và kiểm chứng.
 
+## [0.2.0] — Gói 10: AgentQA Workspace v2 & Live Browser Viewport (Wave 10A–10D, P33–P46)
+
+### Wave 10A (`P33`–`P35`) — Multi-Provider BYOK
+
+- Hợp đồng & `ProviderRegistry` hỗ trợ 6 adapter (`openai_compatible`, `anthropic`, `google_gemini`, `opencode_go`, `opencode_zen`, `ollama`) với khả năng test kết nối, phát hiện model và ánh xạ vai trò (`chat`, `authoring`, `execution_llm`, `execution_jev`, `healing`, `compaction`).
+- Lưu API key qua `SecretService` mã hóa envelope; API trả metadata/masked key, không rò plaintext qua API, trace hoặc logs.
+
+### Wave 10B (`P36`–`P38`) — Agent Runtime, Chat, Skills, Instructions, Permissions & MCP
+
+- Agent Runtime hỗ trợ hai chế độ `plan` (chỉ đọc, chặn ghi trực tiếp) và `build` (đề xuất thay đổi qua Diff Proposal có kiểm duyệt), công cụ chuẩn hóa, context compaction `/compact` có tóm tắt giữ ngữ cảnh và stream SSE theo `chat_sessions`/`chat_messages`/`chat_tool_calls`.
+- Quản trị `workspace_skills` (`@skill`), `workspace_instructions` (ưu tiên phân tầng), `workspace_permissions` (`allow`/`ask`/`deny` với luồng xác nhận tương tác) và `workspace_mcp_servers` (stdio/HTTP với egress guard và discover tools).
+
+### Wave 10C (`P39`–`P43`) — Chat-First Web UI v2 & Settings v2
+
+- Bố cục 3 cột (Sidebar + Main Chat/Editor + Right Inspector), command palette `Ctrl/Cmd+K`, chuyển đổi theme Light/Dark.
+- Chat Workspace tích hợp chọn chế độ `Plan`/`Build`, gợi ý `@skill`/`@case`/`@req`, thanh tool timeline, Diff Proposal inline + approval card, `/compact`.
+- Bộ trang Settings v2 quản lý Providers & Models, Skills, Instructions, Permissions và MCP Servers.
+
+### Wave 10D (`P44`–`P46`) — In-App Live Browser Viewport & Nghiệm thu tổng thể v2
+
+- **P44 (Backend & Browser Supervisor)**:
+  - Bật CDP `Page.startScreencast` (JPEG/WebP 10–15 FPS, backpressure `Page.screencastFrameAck`, giữ nguyên pixel masking vùng nhạy cảm) kèm metadata `url`, `title`, `tabs`, `active_tab_id`.
+  - Đồng bộ `action_overlay` (`step_seq`, `action_kind`, `label`, `cursor`, `target_box`, `status`: `targeting`/`acting`/`healing`/`passed`/`failed`) từ Coordinator/Supervisor qua `LiveBrowserPort`.
+  - Nâng cấp WebSocket `/api/v1/workspaces/{wid}/runs/{rid}/browser-stream` thành kênh 2 chiều hỗ trợ `pause`/`resume`/`step`/`take_control`/`release_control`, chuyển tiếp chuột/phím/URL (kiểm tra `Permission.RUN_CONTROL`) và **Element Picker** trả `TargetDescriptor`.
+  - Ghi nhận `RunEvent(type="human_intervention")` và đánh dấu `tainted_by_human=true` trên `RunResult`/`runs.reasons` khi có can thiệp tay; từ chối cứng mọi lệnh điều khiển/nhập liệu trên Research runs (`RQ1`–`RQ3`).
+- **P45 (Frontend Live Browser)**:
+  - Xây dựng `apps/web/src/features/browser/` (`LiveBrowserViewport.tsx`, `BrowserChrome.tsx`, `ActionOverlayLayer.tsx`, `ElementPickerBar.tsx`, `useBrowserStream.ts` + Vitest tests) dùng chung cho Right Inspector (tab `Live Browser`) và `LiveRunPage`.
+  - Hiển thị frame mượt + SVG Action Overlay (con trỏ động, click ripple, highlight bounding box, nhãn bước), Browser Chrome (`Back`/`Forward`/`Reload`, URL bar, tabs, Fit/Fullscreen), thanh điều khiển `Pause | Step | Take Control | Resume` ánh xạ tọa độ theo scale/DPR, và Element Picker chèn `TargetDescriptor` trực tiếp vào Chat Composer.
+- **P46 (E2E, Bảo mật & Tài liệu)**:
+  - Thêm kịch bản UI E2E toàn trình `tools/ui_harness/scenario_v2_full.py` (`v2_full`) phủ Provider/BYOK → Skills/Instructions/Permissions → Chat `plan` vs `build` → `@skill` + Diff Proposal → Live Run + Live Browser Overlay + `Take Control` (`human_intervention` badge) + `Element Picker` → `/compact`.
+  - Mở rộng `tests/security/test_canary_scan.py` cho mọi sink mới của v2 (chat, skills, MCP, providers, browser input/picker).
+  - Cập nhật `AGENTS.md`, `docs/README.md`, `CHANGELOG.md`.
+
 ## [0.1.0] — Gói 09: nghiệm thu và bàn giao (2026-10-11)
 
 Trạng thái: **release candidate, không phải full release**. Production healing profile còn provisional

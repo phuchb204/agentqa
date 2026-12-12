@@ -13,6 +13,25 @@ class BrowserFramePort(Protocol):
     async def latest_frame(self, session_key: str) -> dict[str, Any] | None: ...
 
 
+class LiveBrowserPort(BrowserFramePort, Protocol):
+    async def latest_overlay(self, session_key: str) -> dict[str, Any] | None: ...
+
+    async def send_control(
+        self,
+        session_key: str,
+        control_op: str,
+        *,
+        actor: str,
+        read_only_reason: str | None = None,
+    ) -> dict[str, Any]: ...
+
+    async def send_input(self, session_key: str, command: dict[str, Any]) -> dict[str, Any]: ...
+
+    async def send_navigate(self, session_key: str, command: dict[str, Any]) -> dict[str, Any]: ...
+
+    async def pick_element(self, session_key: str, x: float, y: float) -> dict[str, Any] | None: ...
+
+
 @dataclass(frozen=True)
 class FrameEndpoint:
     host: str
@@ -41,7 +60,101 @@ class SupervisorFrameClient:
     async def latest_frame(self, session_key: str) -> dict[str, Any] | None:
         return await asyncio.to_thread(self._latest_frame_blocking, session_key)
 
+    async def latest_overlay(self, session_key: str) -> dict[str, Any] | None:
+        response = await asyncio.to_thread(self._call_blocking, {"op": "browser_overlay", "session_key": session_key})
+        if response is None or response.get("ok") is not True:
+            return None
+        return response.get("result", {}).get("overlay")
+
+    async def send_control(
+        self,
+        session_key: str,
+        control_op: str,
+        *,
+        actor: str,
+        read_only_reason: str | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "op": "browser_control",
+            "session_key": session_key,
+            "control_op": control_op,
+            "actor": actor,
+        }
+        if read_only_reason is not None:
+            payload["read_only_reason"] = read_only_reason
+        response = await asyncio.to_thread(self._call_blocking, payload)
+        if response is None:
+            raise OSError("supervisor không phản hồi")
+        if response.get("ok") is not True:
+            error = response.get("error") or {}
+            raise PermissionError(str(error.get("message") or error.get("code") or "control_rejected"))
+        return dict(response.get("result") or {})
+
+    async def send_input(self, session_key: str, command: dict[str, Any]) -> dict[str, Any]:
+        response = await asyncio.to_thread(
+            self._call_blocking,
+            {"op": "browser_input", "session_key": session_key, "command": command},
+        )
+        if response is None:
+            raise OSError("supervisor không phản hồi")
+        if response.get("ok") is not True:
+            error = response.get("error") or {}
+            raise PermissionError(str(error.get("message") or error.get("code") or "input_rejected"))
+        return dict(response.get("result") or {})
+
+    async def send_navigate(self, session_key: str, command: dict[str, Any]) -> dict[str, Any]:
+        response = await asyncio.to_thread(
+            self._call_blocking,
+            {"op": "browser_navigate", "session_key": session_key, "command": command},
+        )
+        if response is None:
+            raise OSError("supervisor không phản hồi")
+        if response.get("ok") is not True:
+            error = response.get("error") or {}
+            raise PermissionError(str(error.get("message") or error.get("code") or "navigate_rejected"))
+        return dict(response.get("result") or {})
+
+    async def pick_element(self, session_key: str, x: float, y: float) -> dict[str, Any] | None:
+        response = await asyncio.to_thread(
+            self._call_blocking,
+            {"op": "browser_pick_element", "session_key": session_key, "x": x, "y": y},
+        )
+        if response is None or response.get("ok") is not True:
+            return None
+        return response.get("result", {}).get("picked")
+
     def _latest_frame_blocking(self, session_key: str) -> dict[str, Any] | None:
+        response = self._call_blocking({"op": "latest_frame", "session_key": session_key})
+        if response is None or response.get("ok") is not True:
+            return None
+        result = response.get("result") or {}
+        frame = result.get("frame")
+        if not frame:
+            return None
+        fmt = str(frame.get("format") or "png")
+        media_type = str(frame.get("media_type") or f"image/{fmt}")
+        data_b64 = str(frame.get("data_b64") or frame.get("png_b64") or "")
+        png_b64 = str(frame.get("png_b64") or (data_b64 if fmt == "png" else ""))
+        normalized: dict[str, Any] = {
+            "seq": int(frame.get("seq", 0)),
+            "format": fmt,
+            "media_type": media_type,
+            "data_b64": data_b64,
+            "png_b64": png_b64,
+            "viewport": frame.get("viewport") or {},
+            "dpr": float(frame.get("dpr", 1.0)),
+            "url": str(frame.get("url") or ""),
+            "title": str(frame.get("title") or ""),
+            "tabs": list(frame.get("tabs") or []),
+            "active_tab_id": str(frame.get("active_tab_id") or "tab-0"),
+        }
+        if result.get("overlay") is not None:
+            normalized["overlay"] = result["overlay"]
+        if result.get("control_state") is not None:
+            normalized["control_state"] = result["control_state"]
+        return normalized
+
+    def _call_blocking(self, payload: dict[str, Any]) -> dict[str, Any] | None:
         try:
             with socket.create_connection((self._endpoint.host, self._endpoint.port), timeout=self._timeout) as sock:
                 sock.settimeout(self._timeout)
@@ -49,21 +162,9 @@ class SupervisorFrameClient:
                 hello = self._exchange(stream, {"token": self._endpoint.token})
                 if hello.get("ok") is not True:
                     return None
-                response = self._exchange(stream, {"op": "latest_frame", "session_key": session_key})
+                return self._exchange(stream, payload)
         except OSError:
             return None
-        if response.get("ok") is not True:
-            return None
-        frame = response.get("result", {}).get("frame")
-        if not frame:
-            return None
-        return {
-            "seq": int(frame.get("seq", 0)),
-            "viewport": frame.get("viewport") or {},
-            "dpr": float(frame.get("dpr", 1.0)),
-            "media_type": "image/png",
-            "png_b64": frame.get("png_b64", ""),
-        }
 
     def _exchange(self, stream, payload: dict[str, Any]) -> dict[str, Any]:
         stream.write((json.dumps(payload) + "\n").encode("utf-8"))

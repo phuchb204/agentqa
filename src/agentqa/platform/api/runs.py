@@ -62,6 +62,7 @@ class RunStateResponse(StrictModel):
     reasons: list[str] = []
     snapshot_digest: str | None = None
     last_run_seq: int = 0
+    tainted_by_human: bool = False
     executions: list[ExecutionStateResponse] = []
     controls: list[ControlStateResponse] = []
 
@@ -73,6 +74,7 @@ class RunResultResponse(StrictModel):
     gate: str | None = None
     reasons: list[str] = []
     terminal: bool
+    tainted_by_human: bool = False
     executions: list[ExecutionStateResponse] = []
 
 

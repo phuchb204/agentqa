@@ -2,13 +2,14 @@ import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { LiveBrowserViewport } from "../../features/browser/LiveBrowserViewport";
 import { useInspectorState } from "./inspector-context";
 
 export type InspectorTab = "browser" | "context" | "evidence";
 
 export function InspectorPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [tab, setTab] = useState<InspectorTab>("browser");
-  const { state } = useInspectorState();
+  const { state, insertIntoChat } = useInspectorState();
 
   if (!open) {
     return null;
@@ -45,20 +46,35 @@ export function InspectorPanel({ open, onClose }: { open: boolean; onClose: () =
 
         <TabsPrimitive.Content className="v2-inspector__body" value="browser">
           <div className="v2-inspector__card" data-testid="inspector-tab-browser">
-            <strong>Live Browser Viewport</strong>
-            {state.workspaceId && state.activeRunId ? (
-              <div className="stack" style={{ gap: 8, marginTop: 8 }}>
-                <p style={{ margin: 0 }}>
-                  Đang gắn với lượt chạy{" "}
-                  <span className="mono">{state.activeRunId.slice(0, 8)}</span>.
-                </p>
+            <div
+              className="row"
+              style={{ justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}
+            >
+              <strong>Live Browser Viewport</strong>
+              {state.workspaceId && state.activeRunId ? (
                 <Link
                   to="/w/$workspaceId/live/$runId"
                   params={{ workspaceId: state.workspaceId, runId: state.activeRunId }}
+                  style={{ fontSize: "0.76rem" }}
                 >
-                  Mở khung Live Browser & Human Takeover
+                  Mở trang Live Run
                 </Link>
-              </div>
+              ) : null}
+            </div>
+            {state.workspaceId && state.activeRunId ? (
+              <LiveBrowserViewport
+                workspaceId={state.workspaceId}
+                runId={state.activeRunId}
+                compact
+                onInsertToChat={(snippet) => insertIntoChat(snippet)}
+                onInsertToCase={(descriptor) => {
+                  const json = JSON.stringify(descriptor, null, 2);
+                  if (navigator.clipboard?.writeText) {
+                    void navigator.clipboard.writeText(json);
+                  }
+                  insertIntoChat(`\`\`\`json\n${json}\n\`\`\``);
+                }}
+              />
             ) : (
               <p className="muted" style={{ margin: 0 }}>
                 Khung xem trình duyệt CDP Screencast, Action Overlay và Human Takeover sẽ kết nối
