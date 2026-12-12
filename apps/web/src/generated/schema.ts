@@ -31,6 +31,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/local-session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["local_session_api_v1_auth_local_session_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -1071,6 +1087,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/providers/oauth/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["start_provider_oauth_api_v1_workspaces__workspace_id__providers_oauth_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/providers/oauth/{flow_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_provider_oauth_status_api_v1_workspaces__workspace_id__providers_oauth__flow_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/providers/oauth/{flow_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel_provider_oauth_api_v1_workspaces__workspace_id__providers_oauth__flow_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/reports/{report_id}/content": {
         parameters: {
             query?: never;
@@ -1664,7 +1728,7 @@ export interface components {
             };
             result: string;
         };
-        AuthScheme: "bearer" | "x_goog_api_key" | "x_api_key" | "custom_header";
+        AuthScheme: "bearer" | "x_goog_api_key" | "x_api_key" | "custom_header" | "none";
         AuthoringJobRequest: {
             expectations: string[];
             goal: string;
@@ -1788,6 +1852,7 @@ export interface components {
             attachments: components["schemas"]["ChatAttachment"][];
             content: string;
             pins: components["schemas"]["ContextPin"][];
+            reasoning_variant?: string | null;
         };
         ChatSessionCreateRequest: {
             decision_connection_id?: string | null;
@@ -2308,6 +2373,7 @@ export interface components {
             };
         };
         PrincipalResponse: {
+            local_mode: boolean;
             session_id?: string | null;
             token_id?: string | null;
             user_id: string;
@@ -2373,6 +2439,13 @@ export interface components {
             status: string;
             title: string;
         };
+        ProviderAuthMethod: {
+            description?: string | null;
+            label: string;
+            method_id: string;
+            type: components["schemas"]["ProviderAuthMethodType"];
+        };
+        ProviderAuthMethodType: "api_key" | "oauth_browser" | "oauth_device" | "env" | "none";
         ProviderCapabilitiesReceipt: {
             checked_at?: string | null;
             context_window?: number | null;
@@ -2442,6 +2515,7 @@ export interface components {
         };
         ProviderDefinition: {
             auth_header: string;
+            auth_methods: components["schemas"]["ProviderAuthMethod"][];
             auth_scheme: components["schemas"]["AuthScheme"];
             base_url_env?: string | null;
             curated_models: components["schemas"]["ProviderModelInfo"][];
@@ -2464,9 +2538,27 @@ export interface components {
             display_name: string;
             model_id: string;
             roles: components["schemas"]["ProviderRole"][];
+            supported_variants: string[];
             supports_structured_output: boolean;
             supports_tool_calling: boolean;
             supports_vision: boolean;
+        };
+        ProviderOAuthFlowResponse: {
+            authorize_url: string;
+            connection?: components["schemas"]["ProviderConnectionSpec"] | null;
+            error?: string | null;
+            flow_id: string;
+            instructions: string;
+            method_id: string;
+            mode: string;
+            provider_id: string;
+            status: string;
+            user_code?: string | null;
+        };
+        ProviderOAuthStartRequest: {
+            label?: string | null;
+            method_id: string;
+            provider_id: string;
         };
         ProviderProbeResponse: {
             connection: components["schemas"]["ProviderConnectionSpec"];
@@ -2580,6 +2672,7 @@ export interface components {
         SessionResponse: {
             csrf_token?: string | null;
             expires_at: string;
+            local_mode: boolean;
             user_id: string;
             username: string;
         };
@@ -2875,6 +2968,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    local_session_api_v1_auth_local_session_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionResponse"];
                 };
             };
         };
@@ -4732,6 +4844,7 @@ export interface operations {
         parameters: {
             query?: {
                 after_seq?: number;
+                follow?: boolean;
             };
             header?: never;
             path: {
@@ -5636,6 +5749,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProviderConnectionSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_provider_oauth_api_v1_workspaces__workspace_id__providers_oauth_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderOAuthStartRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderOAuthFlowResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_provider_oauth_status_api_v1_workspaces__workspace_id__providers_oauth__flow_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                flow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderOAuthFlowResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_provider_oauth_api_v1_workspaces__workspace_id__providers_oauth__flow_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                flow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderOAuthFlowResponse"];
                 };
             };
             422: {

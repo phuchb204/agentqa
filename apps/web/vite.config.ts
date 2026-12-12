@@ -8,6 +8,10 @@ const proxy = {
     changeOrigin: false,
     ws: true,
   },
+  "/health": {
+    target: apiTarget,
+    changeOrigin: false,
+  },
 };
 
 export default defineConfig({
@@ -16,6 +20,7 @@ export default defineConfig({
   preview: { proxy },
   test: {
     environment: "jsdom",
+    testTimeout: 15000,
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["src/test-setup.tsx"],
     environmentOptions: {

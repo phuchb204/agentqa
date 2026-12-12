@@ -149,18 +149,12 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
       session_id: string;
       workspace_id: string;
       seq: number;
-      role: "user" | "assistant" | "system" | "tool";
-      parts: Array<{ type: "text"; text: string; data: Record<string, unknown> }>;
-      attachments: Array<{
-        kind: "text" | "image" | "artifact";
-        name: string;
-        media_type: string;
-        size_bytes: number;
-        content_text?: string | null;
-        artifact_id?: string | null;
-        data_url?: string | null;
+      role: "user" | "assistant" | "system";
+      parts: Array<{
+        type: "text" | "attachment";
+        text?: string | null;
+        data: Record<string, unknown>;
       }>;
-      is_compaction: boolean;
     }>
   >();
   const base: ApiClient = {
@@ -635,6 +629,42 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
       decision_model_id: body.decision_model_id ?? null,
       updated_at: new Date().toISOString(),
     })),
+    startProviderOAuth: vi.fn(async (_w, body) => ({
+      flow_id: "oauth-flow-1",
+      provider_id: body.provider_id,
+      method_id: body.method_id,
+      mode: body.method_id === "chatgpt-headless" ? "device" : "browser",
+      status: "pending",
+      authorize_url: "https://auth.openai.com/oauth/authorize?state=test",
+      instructions: "Hoàn tất đăng nhập trên trình duyệt.",
+      user_code: body.method_id === "chatgpt-headless" ? "ABCD-1234" : null,
+      error: null,
+      connection: null,
+    })),
+    getProviderOAuthStatus: vi.fn(async (_w, flowId) => ({
+      flow_id: flowId,
+      provider_id: "openai",
+      method_id: "chatgpt-token-sharing",
+      mode: "browser",
+      status: "completed",
+      authorize_url: "https://auth.openai.com/oauth/authorize?state=test",
+      instructions: "Đã kết nối.",
+      user_code: null,
+      error: null,
+      connection: null,
+    })),
+    cancelProviderOAuth: vi.fn(async (_w, flowId) => ({
+      flow_id: flowId,
+      provider_id: "openai",
+      method_id: "chatgpt-token-sharing",
+      mode: "browser",
+      status: "cancelled",
+      authorize_url: "https://auth.openai.com/oauth/authorize?state=test",
+      instructions: "Đã hủy.",
+      user_code: null,
+      error: null,
+      connection: null,
+    })),
     getAgentSettings: vi.fn(async (workspaceId) => ({
       workspace_id: workspaceId,
       instructions_markdown: "",
@@ -845,7 +875,7 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
         template_markdown: "",
         arg_schema: [],
         default_profile_slug: null,
-        is_builtin: true,
+        is_system: true,
         enabled: true,
       },
       {
@@ -856,7 +886,7 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
         template_markdown: "Phân tích nguyên nhân lỗi cho $ARGUMENTS",
         arg_schema: [],
         default_profile_slug: "triage",
-        is_builtin: true,
+        is_system: true,
         enabled: true,
       },
     ]),
@@ -868,7 +898,7 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
       template_markdown: body.template_markdown,
       arg_schema: body.arg_schema ?? [],
       default_profile_slug: body.default_profile_slug ?? null,
-      is_builtin: false,
+      is_system: false,
       enabled: body.enabled ?? true,
     })),
     deleteAgentCommand: vi.fn(async () => undefined),
@@ -885,10 +915,10 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
       pinned_context: body.pinned_context ?? [],
       active_skills: [],
       permission_overrides: {},
-      compaction_summary: null,
-      compaction_cursor_seq: 0,
-      estimated_tokens: 0,
-      context_window: 128000,
+      compacted_summary: null,
+      compacted_up_to_seq: 0,
+      context_tokens_used: 0,
+      context_tokens_limit: 128000,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     })),
@@ -905,19 +935,19 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
         pinned_context: [],
         active_skills: ["case-authoring"],
         permission_overrides: {},
-        compaction_summary: null,
-        compaction_cursor_seq: 0,
-        estimated_tokens: 1200,
-        context_window: 128000,
+        compacted_summary: null,
+        compacted_up_to_seq: 0,
+        context_tokens_used: 1200,
+        context_tokens_limit: 128000,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       },
       messages: chatMessagesBySession.get(sessionId) ?? [],
       pending_approvals: [],
       meter: {
-        used_tokens: 1200,
-        context_window: 128000,
-        used_pct: 1,
+        tokens_used: 1200,
+        tokens_limit: 128000,
+        usage_pct: 1,
         threshold_pct: 80,
         should_compact: false,
       },
@@ -934,16 +964,28 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
       pinned_context: body.pinned_context ?? [],
       active_skills: body.active_skills ?? [],
       permission_overrides: body.permission_overrides ?? {},
-      compaction_summary: null,
-      compaction_cursor_seq: 0,
-      estimated_tokens: 1200,
-      context_window: 128000,
+      compacted_summary: null,
+      compacted_up_to_seq: 0,
+      context_tokens_used: 1200,
+      context_tokens_limit: 128000,
       updated_at: new Date().toISOString(),
     })),
     deleteChatSession: vi.fn(async () => undefined),
     sendChatMessage: vi.fn(async (workspaceId, sessionId, body) => {
       const existing = chatMessagesBySession.get(sessionId) ?? [];
       const baseSeq = existing.length;
+      const userParts: Array<{
+        type: "text" | "attachment";
+        text?: string | null;
+        data: Record<string, unknown>;
+      }> = [{ type: "text", text: body.content, data: {} }];
+      for (const att of body.attachments ?? []) {
+        userParts.push({
+          type: "attachment",
+          text: att.name,
+          data: { name: att.name, media_type: att.media_type, size_bytes: att.size_bytes },
+        });
+      }
       const added = [
         {
           message_id: `msg-user-${baseSeq + 1}`,
@@ -951,9 +993,7 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
           workspace_id: workspaceId,
           seq: baseSeq + 1,
           role: "user" as const,
-          parts: [{ type: "text" as const, text: body.content, data: {} }],
-          attachments: body.attachments ?? [],
-          is_compaction: false,
+          parts: userParts,
         },
         {
           message_id: `msg-asst-${baseSeq + 2}`,
@@ -962,8 +1002,6 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
           seq: baseSeq + 2,
           role: "assistant" as const,
           parts: [{ type: "text" as const, text: "Đã nhận yêu cầu QA của bạn.", data: {} }],
-          attachments: [],
-          is_compaction: false,
         },
       ];
       chatMessagesBySession.set(sessionId, [...existing, ...added]);
@@ -980,17 +1018,17 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
           pinned_context: body.pins ?? [],
           active_skills: ["case-authoring"],
           permission_overrides: {},
-          compaction_summary: null,
-          compaction_cursor_seq: 0,
-          estimated_tokens: 1500,
-          context_window: 128000,
+          compacted_summary: null,
+          compacted_up_to_seq: 0,
+          context_tokens_used: 1500,
+          context_tokens_limit: 128000,
         },
         messages: added,
         pending_approval: null,
         meter: {
-          used_tokens: 1500,
-          context_window: 128000,
-          used_pct: 1,
+          tokens_used: 1500,
+          tokens_limit: 128000,
+          usage_pct: 1,
           threshold_pct: 80,
           should_compact: false,
         },
@@ -1008,16 +1046,16 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
         pinned_context: [],
         active_skills: [],
         permission_overrides: {},
-        compaction_cursor_seq: 0,
-        estimated_tokens: 1600,
-        context_window: 128000,
+        compacted_up_to_seq: 0,
+        context_tokens_used: 1600,
+        context_tokens_limit: 128000,
       },
       messages: [],
       pending_approval: null,
       meter: {
-        used_tokens: 1600,
-        context_window: 128000,
-        used_pct: 1,
+        tokens_used: 1600,
+        tokens_limit: 128000,
+        usage_pct: 1,
         threshold_pct: 80,
         should_compact: false,
       },
@@ -1034,13 +1072,13 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
         pinned_context: [],
         active_skills: [],
         permission_overrides: {},
-        compaction_summary: "Tóm tắt phiên đã nén.",
-        compaction_cursor_seq: 2,
-        estimated_tokens: 400,
-        context_window: 128000,
+        compacted_summary: "Tóm tắt phiên đã nén.",
+        compacted_up_to_seq: 2,
+        context_tokens_used: 400,
+        context_tokens_limit: 128000,
       },
       summary: "Tóm tắt phiên đã nén.",
-      compacted_before_seq: 2,
+      compacted_up_to_seq: 2,
       tokens_before: 1600,
       tokens_after: 400,
     })),
@@ -1054,16 +1092,16 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
       pinned_context: [],
       active_skills: [],
       permission_overrides: {},
-      compaction_cursor_seq: 0,
-      estimated_tokens: 1200,
-      context_window: 128000,
+      compacted_up_to_seq: 0,
+      context_tokens_used: 1200,
+      context_tokens_limit: 128000,
     })),
     applyChatProposal: vi.fn(async () => ({
       applied: true,
       result: { case_id: "case-1", edit_version: 2 },
     })),
     chatStreamUrl: (workspaceId: string, sessionId: string, afterSeq = 0) =>
-      `/api/v1/workspaces/${workspaceId}/chat/sessions/${sessionId}/stream?after_seq=${afterSeq}`,
+      `/api/v1/workspaces/${workspaceId}/chat/sessions/${sessionId}/stream?after_seq=${afterSeq}&follow=true`,
   };
   return { ...base, ...overrides };
 }
