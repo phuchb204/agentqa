@@ -93,6 +93,38 @@ describe("ProvidersPage", () => {
     expect(await screen.findByText("Local vLLM")).toBeTruthy();
   });
 
+  it("giữ driver, vai trò và chế độ Decision nhất quán trong form custom provider", async () => {
+    const client = makeFakeClient();
+
+    renderWithProviders(<ProvidersPage workspaceId="w1" canManage={true} />, { client });
+
+    await screen.findByTestId("add-custom-provider");
+    await userEvent.click(screen.getByTestId("add-custom-provider"));
+
+    const driverSelect = screen.getByLabelText("Giao thức driver") as HTMLSelectElement;
+    expect(Array.from(driverSelect.options).map((option) => option.value)).toContain(
+      "google_gemini",
+    );
+
+    const llmRole = screen.getByLabelText("Vai trò LLM") as HTMLInputElement;
+    const decisionRole = screen.getByLabelText("Vai trò Decision") as HTMLInputElement;
+    const decisionMode = screen.getByLabelText("Chế độ Decision") as HTMLSelectElement;
+    expect(llmRole.checked).toBe(true);
+    expect(decisionMode.value).toBe("structured_llm");
+
+    await userEvent.selectOptions(driverSelect, "systemone");
+    expect(llmRole.checked).toBe(false);
+    expect(llmRole.disabled).toBe(true);
+    expect(decisionRole.checked).toBe(true);
+    expect(decisionMode.value).toBe("native_systemone");
+    expect(decisionMode.disabled).toBe(true);
+
+    await userEvent.selectOptions(driverSelect, "openai_chat");
+    expect(decisionMode.value).toBe("structured_llm");
+    expect(decisionMode.disabled).toBe(false);
+    expect(llmRole.disabled).toBe(false);
+  });
+
   it("chọn model qua ModelPicker có tìm kiếm và nhãn native / structured", async () => {
     const connections: ProviderConnectionSpec[] = [
       {

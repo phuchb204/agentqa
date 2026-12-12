@@ -8,9 +8,10 @@ import pytest_asyncio
 import sqlalchemy as sa
 
 from agentqa.contracts.errors import ErrorCode
-from agentqa.contracts.providers import AuthScheme, ProviderRole, WireProtocol
+from agentqa.contracts.providers import AuthScheme, ProviderConnectionSpec, ProviderRole, WireProtocol
+from agentqa.contracts.values import SensitiveValue
 from agentqa.platform.identity.models import IdentityError
-from agentqa.platform.providers.probe import validate_provider_base_url
+from agentqa.platform.providers.probe import probe_provider_connection, validate_provider_base_url
 from agentqa.platform.providers.service import ProviderService
 from agentqa.platform.security.credentials import CredentialService, EnvelopeService, MasterKeyring
 from agentqa.platform.security.egress import EgressDenied
@@ -21,6 +22,12 @@ from agentqa.platform.storage.repositories import WorkspaceRepository
 from agentqa.platform.storage.roles import ROLE_API
 from tests.support.postgres import plain_transaction, scoped_transaction
 from tests.support.postgres import test_db as test_db
+
+PUBLIC_PROVIDER_ADDRESS = "93.184.216.34"
+
+
+def public_resolver(_host: str) -> list[str]:
+    return [PUBLIC_PROVIDER_ADDRESS]
 
 
 async def _seed_workspace(engine) -> tuple[UUID, UUID]:
@@ -48,7 +55,7 @@ async def security_env_fixture(test_db):
     engine = create_engine(test_db.dsn(ROLE_API))
     taint = TaintRegistry()
     credentials = CredentialService(EnvelopeService(MasterKeyring.synthetic()))
-    service = ProviderService(engine, credentials=credentials, taint=taint)
+    service = ProviderService(engine, credentials=credentials, taint=taint, dns_resolver=public_resolver)
     yield engine, service, credentials, taint
     await engine.dispose()
 
@@ -96,6 +103,39 @@ def test_ssrf_guard_blocks_dns_rebinding_to_private_or_metadata_ip() -> None:
         )
         == "https://byok.example.com/v1"
     )
+
+
+@pytest.mark.asyncio
+async def test_probe_resolves_dns_and_blocks_hostname_pointing_at_metadata_ip() -> None:
+    spec = ProviderConnectionSpec(
+        connection_id=uuid4(),
+        workspace_id=uuid4(),
+        provider_id="custom",
+        label="Rebind BYOK",
+        driver=WireProtocol.OPENAI_CHAT,
+        roles=[ProviderRole.LLM],
+        base_url="https://metadata.nip.io/v1",
+        default_model="rebind-model",
+    )
+    api_key = SensitiveValue("sk-rebind-1234")
+    handler = httpx.MockTransport(lambda _request: httpx.Response(200, json={}))
+
+    async with httpx.AsyncClient(transport=handler) as client:
+        with pytest.raises(EgressDenied):
+            await probe_provider_connection(
+                spec,
+                api_key=api_key,
+                client=client,
+                resolver=lambda _host: ["169.254.169.254"],
+            )
+
+        receipt = await probe_provider_connection(
+            spec,
+            api_key=api_key,
+            client=client,
+            resolver=lambda _host: [PUBLIC_PROVIDER_ADDRESS],
+        )
+    assert receipt.ok is True
 
 
 @pytest.mark.asyncio

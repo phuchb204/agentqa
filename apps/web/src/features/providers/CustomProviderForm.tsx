@@ -145,12 +145,16 @@ export function CustomProviderForm({
                     const next = event.target.value as WireProtocol;
                     setDriver(next);
                     if (next === "systemone") {
-                      setDecisionMode("native_systemone");
                       setAllowDecision(true);
+                      setAllowLlm(false);
+                      setDecisionMode("native_systemone");
+                      return;
                     }
+                    setDecisionMode("structured_llm");
                   }}
                 >
                   <option value="openai_chat">OpenAI-compatible (openai_chat)</option>
+                  <option value="google_gemini">Google Gemini (google_gemini)</option>
                   <option value="anthropic_messages">Anthropic (anthropic_messages)</option>
                   <option value="systemone">SystemOne / Jev (systemone)</option>
                 </select>
@@ -200,7 +204,7 @@ export function CustomProviderForm({
                 <select
                   aria-label="Chế độ Decision"
                   value={decisionMode}
-                  disabled={!allowDecision}
+                  disabled={!allowDecision || driver === "systemone"}
                   onChange={(event) => setDecisionMode(event.target.value as DecisionMode)}
                 >
                   <option value="structured_llm">structured (LLM JSON)</option>
@@ -214,6 +218,7 @@ export function CustomProviderForm({
                 <input
                   type="checkbox"
                   checked={allowLlm}
+                  disabled={driver === "systemone"}
                   onChange={(event) => setAllowLlm(event.target.checked)}
                 />
                 Vai trò LLM

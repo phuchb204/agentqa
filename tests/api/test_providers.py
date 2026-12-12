@@ -15,6 +15,12 @@ from agentqa.platform.storage.roles import ROLE_API, ROLE_WORKER
 from tests.api.conftest import ORIGIN
 from tests.support.security import create_user, create_workspace, login
 
+PUBLIC_PROVIDER_ADDRESS = "93.184.216.34"
+
+
+def public_provider_resolver(_host: str) -> list[str]:
+    return [PUBLIC_PROVIDER_ADDRESS]
+
 
 @pytest_asyncio.fixture(name="provider_api_env")
 async def provider_api_env_fixture(test_db, tmp_path):
@@ -26,6 +32,7 @@ async def provider_api_env_fixture(test_db, tmp_path):
         artifact_store=FileSystemBlobStore(tmp_path / "blobs"),
         taint=TaintRegistry(),
         provider_http_client=provider_http,
+        provider_dns_resolver=public_provider_resolver,
     )
     app = create_application(built)
     async with httpx.AsyncClient(
@@ -163,6 +170,24 @@ async def test_providers_api_full_lifecycle(provider_api_env) -> None:
         headers=headers,
     )
     assert probe_after_revoke.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_providers_api_rejects_unknown_provider_id_as_input_invalid(provider_api_env) -> None:
+    runtime, client, _ = provider_api_env
+    _, username = await create_user(runtime, "prov-ghost", "pw-123456")
+    csrf = await login(client, username, "pw-123456")
+    ws_id = await create_workspace(client, csrf, f"ws-ghost-{uuid4().hex[:8]}")
+
+    response = await client.post(
+        f"/api/v1/workspaces/{ws_id}/providers/connections",
+        headers={"x-csrf-token": csrf},
+        json={"provider_id": "ghost_provider", "label": "Ghost", "api_key": "sk-ghost-1234"},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "INPUT_INVALID"
+    assert "ghost_provider" in response.json()["message"]
 
 
 @pytest.mark.asyncio
