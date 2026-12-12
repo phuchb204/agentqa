@@ -94,6 +94,18 @@ def _install_handlers(app: FastAPI) -> None:
             ),
         )
 
+    @app.exception_handler(Exception)
+    async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+        _ = exc
+        return _response(
+            500,
+            ErrorResponse(
+                code=ErrorCode.VERIFICATION_ERROR,
+                message="Lỗi máy chủ nội bộ khi xử lý yêu cầu",
+                request_id=request.headers.get("x-request-id"),
+            ),
+        )
+
 
 def _health_live() -> HealthResponse:
     return HealthResponse(

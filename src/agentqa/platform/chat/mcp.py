@@ -80,12 +80,13 @@ class McpClientService:
         self._allow_private_hosts = allow_private_hosts
         self._dns_resolver = dns_resolver
 
-    def _validate_url(self, url: str, *, resolve_dns: bool = False) -> str:
+    def _validate_url(self, url: str, *, resolve_dns: bool | None = None) -> str:
+        should_resolve = (not self._allow_private_hosts) if resolve_dns is None else resolve_dns
         return validate_mcp_url(
             url,
             allow_private_hosts=self._allow_private_hosts,
             resolver=self._dns_resolver,
-            resolve_dns=resolve_dns,
+            resolve_dns=should_resolve,
         )
 
     async def register_server(
@@ -179,7 +180,11 @@ class McpClientService:
         method: str,
         params: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        clean_url = self._validate_url(server.url, resolve_dns=self._dns_resolver is not None)
+        clean_url = self._validate_url(
+            server.url,
+            resolve_dns=(not self._allow_private_hosts)
+            and (self._http_client is None or self._dns_resolver is not None),
+        )
         headers: dict[str, str] = {
             "User-Agent": user_agent(),
             "Accept": "application/json, text/event-stream",

@@ -598,7 +598,12 @@ def _build_managed_app(args: argparse.Namespace) -> Any:
     if worker_dsn:
         dsn_by_role[ROLE_WORKER] = worker_dsn
     shared_origins = [item.strip() for item in (args.shared_origin or []) if item.strip()]
-    profile = RuntimeProfile.shared(frozenset(shared_origins)) if shared_origins else RuntimeProfile.local()
+    require_login = os.environ.get("AGENTQA_REQUIRE_LOGIN", "").strip().lower() in ("1", "true", "yes")
+    profile = (
+        RuntimeProfile.shared(frozenset(shared_origins))
+        if shared_origins
+        else RuntimeProfile.local(auto_login=not require_login)
+    )
     runtime = PlatformRuntime.build(
         profile=profile,
         dsn_by_role=dsn_by_role,
@@ -608,10 +613,24 @@ def _build_managed_app(args: argparse.Namespace) -> Any:
 
 
 def _command_serve(args: argparse.Namespace) -> int:
+    import asyncio
+    import sys
+
     import uvicorn
 
     app = _build_managed_app(args)
-    uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+    config = uvicorn.Config(
+        app,
+        host=args.host,
+        port=args.port,
+        log_level="info",
+        loop="none" if sys.platform == "win32" else "auto",
+    )
+    server = uvicorn.Server(config)
+    if sys.platform == "win32":
+        asyncio.run(server.serve(), loop_factory=asyncio.SelectorEventLoop)
+    else:
+        server.run()
     return EXIT_OK
 
 

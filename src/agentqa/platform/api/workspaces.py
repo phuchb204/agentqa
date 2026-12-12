@@ -90,7 +90,20 @@ async def list_workspaces(request: Request) -> list[WorkspaceResponse]:
     principal = await authenticate(request)
     runtime = get_runtime(request)
     workspaces = await runtime.authorization.list_workspaces(user_id=principal.user_id)
-    return [WorkspaceResponse(id=item.id, slug=item.slug, name=item.name) for item in workspaces]
+    results: list[WorkspaceResponse] = []
+    is_local_auto = runtime.profile.kind == "local" and runtime.profile.auto_login
+    for item in workspaces:
+        name = item.name
+        if is_local_auto and (name == "AgentQA Demo" or (item.slug == "demo" and "demo" in name.lower())):
+            try:
+                renamed = await runtime.authorization.rename_workspace(
+                    workspace_id=item.id, user_id=principal.user_id, name="Workspace chính"
+                )
+                name = renamed.name
+            except IdentityError:
+                pass
+        results.append(WorkspaceResponse(id=item.id, slug=item.slug, name=name))
+    return results
 
 
 @router.get("/workspaces/{workspace_id}", response_model=WorkspaceResponse)

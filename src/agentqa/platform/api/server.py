@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import os
 import sys
 from pathlib import Path
@@ -23,7 +24,12 @@ def build_runtime_from_env() -> PlatformRuntime:
     if worker_dsn:
         dsn_by_role[ROLE_WORKER] = worker_dsn
     shared_origins = [item.strip() for item in os.environ.get("AGENTQA_SHARED_ORIGINS", "").split(",") if item.strip()]
-    profile = RuntimeProfile.shared(frozenset(shared_origins)) if shared_origins else RuntimeProfile.local()
+    require_login = os.environ.get("AGENTQA_REQUIRE_LOGIN", "").strip().lower() in ("1", "true", "yes")
+    profile = (
+        RuntimeProfile.shared(frozenset(shared_origins))
+        if shared_origins
+        else RuntimeProfile.local(auto_login=not require_login)
+    )
     artifact_dir = Path(os.environ.get("AGENTQA_ARTIFACT_DIR", DEFAULT_ARTIFACT_DIR))
     return PlatformRuntime.build(
         profile=profile,
@@ -43,12 +49,18 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging(os.environ.get("AGENTQA_LOG_LEVEL", "INFO"))
     runtime = build_runtime_from_env()
     app = create_application(runtime)
-    uvicorn.run(
+    config = uvicorn.Config(
         app,
         host=os.environ.get("AGENTQA_API_HOST", DEFAULT_HOST),
         port=int(os.environ.get("AGENTQA_API_PORT", DEFAULT_PORT)),
         log_level="warning",
+        loop="none" if sys.platform == "win32" else "auto",
     )
+    server = uvicorn.Server(config)
+    if sys.platform == "win32":
+        asyncio.run(server.serve(), loop_factory=asyncio.SelectorEventLoop)
+    else:
+        server.run()
     return 0
 
 

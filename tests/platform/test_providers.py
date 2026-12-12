@@ -342,3 +342,173 @@ async def test_authoring_service_uses_provider_resolver_when_no_static_model(pro
     assert job.state == "succeeded"
     assert len(transport.requests) == 1
     assert conn.status is ConnectionStatus.ACTIVE
+
+
+class _FakeBrowserEngine:
+    def __init__(self, elements: list[dict[str, object]]) -> None:
+        self._elements = elements
+
+    async def agent_snapshot(self, workspace_key: str) -> dict[str, object]:
+        _ = workspace_key
+        return {
+            "url": "https://app.example.com/login",
+            "title": "Đăng nhập",
+            "active_tab_id": "tab-1",
+            "tabs": [],
+            "elements": list(self._elements),
+        }
+
+
+@pytest.mark.asyncio
+async def test_browser_decide_action_uses_gemini_decision_1_and_supports_fallback(provider_env, tmp_path) -> None:
+    from agentqa.platform.artifacts.service import ArtifactService
+    from agentqa.platform.artifacts.store import FileSystemBlobStore
+    from agentqa.platform.chat.mcp import McpClientService
+    from agentqa.platform.chat.output_spill import ToolOutputSpiller
+    from agentqa.platform.chat.repository import AgentRuntimeRepository
+    from agentqa.platform.chat.tools import ChatToolRuntime
+    from agentqa.platform.comparison.service import ComparisonService
+    from agentqa.platform.events.service import EventService
+    from agentqa.platform.runs.service import RunService
+
+    engine, service, credentials, taint = provider_env
+    ws_id, user_id = await _seed_workspace(engine)
+
+    conn = await service.create_connection(
+        workspace_id=ws_id,
+        principal_id=user_id,
+        actor=str(user_id),
+        provider_id="google_gemini_decision",
+        label="Gemini Decision",
+        api_key="fake-google-decision-key-9999",
+        default_model="gemini-decision-1",
+    )
+    await service.set_bindings(
+        workspace_id=ws_id,
+        principal_id=user_id,
+        decision_connection_id=conn.connection_id,
+        decision_model_id="gemini-decision-1",
+    )
+
+    responses = iter(
+        [
+            httpx.Response(
+                200,
+                json={
+                    "model": "gemini-decision-1",
+                    "answers": {
+                        "next_element": {
+                            "type": "choice",
+                            "choice": "c1",
+                            "confidence": 0.96,
+                            "probabilities": {"c0": 0.02, "c1": 0.96, "none": 0.01, "need_more_context": 0.01},
+                        }
+                    },
+                    "usage": {"total_input_tokens": 120, "total_output_tokens": 0},
+                },
+            ),
+            httpx.Response(
+                200,
+                json={
+                    "model": "gemini-decision-1",
+                    "answers": {
+                        "next_element": {
+                            "type": "choice",
+                            "choice": "need_more_context",
+                            "confidence": 0.62,
+                            "probabilities": {"c0": 0.1, "c1": 0.18, "none": 0.1, "need_more_context": 0.62},
+                        }
+                    },
+                    "usage": {"total_input_tokens": 115, "total_output_tokens": 0},
+                },
+            ),
+        ]
+    )
+    recorded_requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        recorded_requests.append(request)
+        return next(responses)
+
+    fake_browser = _FakeBrowserEngine(
+        [
+            {"tag": "input", "role": "textbox", "name": "Email", "selector": "#email", "test_id": None},
+            {
+                "tag": "button",
+                "role": "button",
+                "name": "Đăng nhập",
+                "selector": "#submit-login",
+                "test_id": "login-btn",
+            },
+        ]
+    )
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        resolver = ProviderResolver(service, http_client=client)
+        repo = AgentRuntimeRepository(engine)
+        artifacts = ArtifactService(engine, FileSystemBlobStore(tmp_path / "store"), taint=taint)
+        tools = ChatToolRuntime(
+            engine,
+            repository=repo,
+            revisions=RevisionService(engine),
+            runs=RunService(engine, events=EventService(engine)),
+            comparison=ComparisonService(engine),
+            artifacts=artifacts,
+            spiller=ToolOutputSpiller(artifacts),
+            mcp=McpClientService(engine, repository=repo, credentials=credentials, taint=taint),
+            browser_engine=fake_browser,
+            provider_resolver=resolver,
+        )
+
+        hit = await tools.execute(
+            workspace_id=ws_id,
+            principal_id=user_id,
+            actor="owner",
+            tool_name="browser_decide_action",
+            arguments={"goal": "Bấm nút Đăng nhập"},
+        )
+        assert hit.ok is True
+        assert hit.raw_result["choice"] == "c1"
+        assert hit.raw_result["fallback_to_llm"] is False
+        assert hit.raw_result["selected_element"]["selector"] == "#submit-login"
+        assert hit.raw_result["model"] == "gemini-decision-1"
+        assert hit.raw_result["provider_id"] == "google_gemini_decision"
+
+        fallback = await tools.execute(
+            workspace_id=ws_id,
+            principal_id=user_id,
+            actor="owner",
+            tool_name="browser_decide_action",
+            arguments={"goal": "Chọn gói Enterprise ẩn trong menu"},
+        )
+        assert fallback.ok is True
+        assert fallback.raw_result["choice"] == "need_more_context"
+        assert fallback.raw_result["fallback_to_llm"] is True
+        assert fallback.raw_result["selected_element"] is None
+
+    assert len(recorded_requests) == 2
+    assert str(recorded_requests[0].url).endswith("/decisions")
+
+
+def test_supervisor_parser_supports_byok_agent_models() -> None:
+    from agentqa.platform.supervisor.entrypoint import build_parser
+
+    parsed = build_parser().parse_args(
+        [
+            "--dsn",
+            "postgresql+psycopg://u:p@127.0.0.1:5432/db",
+            "--provider-dsn",
+            "postgresql+psycopg://api:p@127.0.0.1:5432/db",
+            "--workspace-id",
+            str(uuid4()),
+            "--principal-id",
+            str(uuid4()),
+            "--supervisor-id",
+            "sup-1",
+            "--control-token",
+            "tok",
+            "--agent-models",
+            "byok",
+        ]
+    )
+    assert parsed.agent_models == "byok"
+    assert parsed.provider_dsn == "postgresql+psycopg://api:p@127.0.0.1:5432/db"

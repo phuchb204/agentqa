@@ -8,6 +8,7 @@ from typing import Literal
 from agentqa.contracts.agent_runtime import CommandArgSpec, SlashCommandSpec
 
 PLACEHOLDER_RE = re.compile(r"\{\{\s*([A-Za-z0-9_]+)\s*\}\}")
+DOLLAR_POS_RE = re.compile(r"\$([1-9][0-9]*)")
 
 SYSTEM_COMMANDS: tuple[SlashCommandSpec, ...] = (
     SlashCommandSpec(
@@ -191,5 +192,11 @@ def _render_template(command: SlashCommandSpec, raw_args: str) -> str:
         key = match.group(1)
         return values.get(key, "")
 
-    rendered = PLACEHOLDER_RE.sub(_replace, command.template_markdown).strip()
+    rendered = PLACEHOLDER_RE.sub(_replace, command.template_markdown)
+    rendered = rendered.replace("$ARGUMENTS", raw_args)
+    rendered = DOLLAR_POS_RE.sub(
+        lambda m: positional[int(m.group(1)) - 1] if int(m.group(1)) - 1 < len(positional) else "",
+        rendered,
+    )
+    rendered = rendered.strip()
     return rendered or raw_args

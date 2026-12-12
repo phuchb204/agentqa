@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import secrets
 from datetime import datetime
 from uuid import UUID
 
@@ -18,6 +19,7 @@ from agentqa.platform.api.deps import (
 )
 from agentqa.platform.api.error_models import ApiError
 from agentqa.platform.identity.models import IdentityError
+from agentqa.platform.security.origin import is_loopback_host
 from agentqa.platform.security.taint import SecurityError
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -46,6 +48,7 @@ class SessionResponse(StrictModel):
     username: str
     csrf_token: str | None = None
     expires_at: datetime
+    local_mode: bool = False
 
 
 class PrincipalResponse(StrictModel):
@@ -53,6 +56,7 @@ class PrincipalResponse(StrictModel):
     username: str
     session_id: UUID | None = None
     token_id: UUID | None = None
+    local_mode: bool = False
 
 
 class TokenIssuedResponse(StrictModel):
@@ -62,6 +66,10 @@ class TokenIssuedResponse(StrictModel):
 
 class CsrfResponse(StrictModel):
     csrf_token: str
+
+
+def _is_local_mode(runtime) -> bool:
+    return bool(runtime.profile.kind == "local" and runtime.profile.auto_login)
 
 
 def _set_session_cookie(response: Response, request: Request, raw_token: str) -> None:
@@ -87,7 +95,11 @@ async def login(request: Request, payload: LoginRequest, response: Response) -> 
         raise to_api_error(error) from error
     _set_session_cookie(response, request, result.raw_token)
     return SessionResponse(
-        user_id=result.user_id, username=result.username, csrf_token=result.csrf_token, expires_at=result.expires_at
+        user_id=result.user_id,
+        username=result.username,
+        csrf_token=result.csrf_token,
+        expires_at=result.expires_at,
+        local_mode=_is_local_mode(runtime),
     )
 
 
@@ -111,7 +123,43 @@ async def local_bootstrap(request: Request, payload: BootstrapRequest, response:
         raise to_api_error(error) from error
     _set_session_cookie(response, request, result.raw_token)
     return SessionResponse(
-        user_id=result.user_id, username=result.username, csrf_token=result.csrf_token, expires_at=result.expires_at
+        user_id=result.user_id,
+        username=result.username,
+        csrf_token=result.csrf_token,
+        expires_at=result.expires_at,
+        local_mode=_is_local_mode(runtime),
+    )
+
+
+@router.post("/local-session", response_model=SessionResponse)
+async def local_session(request: Request, response: Response) -> SessionResponse:
+    enforce_origin(request)
+    runtime = get_runtime(request)
+    client_host = request.client.host if request.client else None
+    if runtime.profile.kind != "local" or not runtime.profile.auto_login or not is_loopback_host(client_host):
+        raise ApiError(403, ErrorCode.PERMISSION_DENIED, "Đăng nhập tự động cục bộ không được bật")
+    owner = await runtime.users.first_user()
+    if owner is None:
+        owner = await runtime.users.create(username="workspace", password=secrets.token_urlsafe(24))
+        await runtime.authorization.create_workspace(actor_id=owner.id, slug="main", name="Workspace chính")
+    else:
+        existing_workspaces = await runtime.authorization.list_workspaces(user_id=owner.id)
+        if not existing_workspaces:
+            await runtime.authorization.create_workspace(actor_id=owner.id, slug="main", name="Workspace chính")
+        else:
+            for item in existing_workspaces:
+                if item.name == "AgentQA Demo" or (item.slug == "demo" and "demo" in item.name.lower()):
+                    await runtime.authorization.rename_workspace(
+                        workspace_id=item.id, user_id=owner.id, name="Workspace chính"
+                    )
+    result = await runtime.sessions.create_for_user(user_id=owner.id, username=owner.username)
+    _set_session_cookie(response, request, result.raw_token)
+    return SessionResponse(
+        user_id=result.user_id,
+        username=result.username,
+        csrf_token=result.csrf_token,
+        expires_at=result.expires_at,
+        local_mode=True,
     )
 
 
@@ -130,11 +178,13 @@ async def refresh_csrf(request: Request) -> CsrfResponse:
 @router.get("/session", response_model=PrincipalResponse)
 async def current_session(request: Request) -> PrincipalResponse:
     principal = await authenticate(request)
+    runtime = get_runtime(request)
     return PrincipalResponse(
         user_id=principal.user_id,
         username=principal.username,
         session_id=principal.session_id,
         token_id=principal.token_id,
+        local_mode=_is_local_mode(runtime),
     )
 
 

@@ -14,6 +14,7 @@ from agentqa.contracts.ports import CallLedgerPort, GenerativeModelPort
 from agentqa.platform.artifacts.service import ArtifactService
 from agentqa.platform.artifacts.store import FileSystemBlobStore
 from agentqa.platform.authoring.service import AuthoringService
+from agentqa.platform.browser_engine import WorkspaceBrowserEngine
 from agentqa.platform.bundles.service import BundleService
 from agentqa.platform.cache.service import DecisionCacheService
 from agentqa.platform.chat.mcp import McpClientService
@@ -32,6 +33,7 @@ from agentqa.platform.identity.authorization import AuthorizationService
 from agentqa.platform.identity.bootstrap import LocalBootstrapService
 from agentqa.platform.identity.sessions import DEFAULT_SESSION_TTL, SessionService, TokenService
 from agentqa.platform.identity.users import UserService
+from agentqa.platform.providers.oauth import ProviderOAuthManager
 from agentqa.platform.providers.resolver import ProviderResolver
 from agentqa.platform.providers.service import ProviderService
 from agentqa.platform.reports.service import ReportService
@@ -63,10 +65,11 @@ DEFAULT_PROVIDER_ENDPOINTS: dict[ProviderRoute, str] = {
 class RuntimeProfile:
     kind: Literal["local", "shared"]
     allowed_origins: frozenset[str] = frozenset()
+    auto_login: bool = False
 
     @classmethod
-    def local(cls) -> RuntimeProfile:
-        return cls(kind="local")
+    def local(cls, *, auto_login: bool = False) -> RuntimeProfile:
+        return cls(kind="local", auto_login=auto_login)
 
     @classmethod
     def shared(cls, allowed_origins: frozenset[str]) -> RuntimeProfile:
@@ -113,12 +116,14 @@ class PlatformRuntime:
     comparison: ComparisonService
     scheduler: SchedulerService
     providers: ProviderService
+    provider_oauth: ProviderOAuthManager
     provider_resolver: ProviderResolver
     agent_repo: AgentRuntimeRepository
     mcp: McpClientService
     chat_tools: ChatToolRuntime
     chat: ChatOrchestrator
     browser_frames: BrowserFramePort | None
+    browser_engine: WorkspaceBrowserEngine
 
     @classmethod
     def build(
@@ -183,6 +188,7 @@ class PlatformRuntime:
             dns_resolver=provider_dns_resolver,
         )
         spiller = ToolOutputSpiller(artifacts)
+        browser_engine = WorkspaceBrowserEngine(allow_local=profile.kind == "local")
         chat_tools = ChatToolRuntime(
             api_engine,
             repository=agent_repo,
@@ -193,6 +199,9 @@ class PlatformRuntime:
             spiller=spiller,
             mcp=mcp_service,
             adhoc_verify_hook=adhoc_verify_hook,
+            browser_engine=browser_engine,
+            provider_resolver=provider_resolver,
+            ledger=chat_ledger,
         )
         chat_orchestrator = ChatOrchestrator(
             repository=agent_repo,
@@ -246,6 +255,7 @@ class PlatformRuntime:
             comparison=comparison,
             scheduler=SchedulerService(api_engine, run_service=runs_service),
             providers=providers_service,
+            provider_oauth=ProviderOAuthManager(providers_service),
             provider_resolver=provider_resolver,
             agent_repo=agent_repo,
             mcp=mcp_service,
@@ -256,9 +266,12 @@ class PlatformRuntime:
             else (
                 SupervisorFrameClient(endpoint) if (endpoint := FrameEndpoint.from_environment()) is not None else None
             ),
+            browser_engine=browser_engine,
         )
 
     async def aclose(self) -> None:
+        await self.provider_oauth.aclose()
+        await self.browser_engine.aclose()
         for engine in self.engines.values():
             await engine.dispose()
 

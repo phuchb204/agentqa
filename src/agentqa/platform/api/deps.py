@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi import Request
 
 from agentqa.contracts.errors import ErrorCode
+from agentqa.models.wire import ModelTransportError
 from agentqa.platform.api.error_models import ApiError
 from agentqa.platform.api.runtime import PlatformRuntime
 from agentqa.platform.identity.models import IdentityError, Permission, Principal, require_permission
@@ -29,6 +30,17 @@ def to_api_error(error: Exception) -> ApiError:
             ErrorCode.INPUT_INVALID: 422,
         }.get(error.code, 400)
         return ApiError(status, error.code, error.message)
+    if isinstance(error, ModelTransportError):
+        status = {
+            ErrorCode.PROVIDER_AUTH: 401,
+            ErrorCode.PROVIDER_QUOTA: 402,
+            ErrorCode.PROVIDER_RATE_LIMIT: 429,
+            ErrorCode.PROVIDER_TIMEOUT: 504,
+            ErrorCode.PERMISSION_DENIED: 403,
+            ErrorCode.CAPABILITY_UNAVAILABLE: 503,
+            ErrorCode.INPUT_INVALID: 422,
+        }.get(error.code, 502)
+        return ApiError(status, error.code, str(error))
     if isinstance(error, SecurityError):
         status = 403 if error.code in (ErrorCode.PERMISSION_DENIED, ErrorCode.SECRET_SERIALIZATION) else 422
         return ApiError(status, error.code, error.message)

@@ -20,6 +20,7 @@ from agentqa.contracts.models import (
     GenerationMessageRole,
     GenerationPart,
     GenerationTextPart,
+    ToolSchema,
 )
 from agentqa.platform.chat.skills import build_skill_index
 
@@ -31,7 +32,10 @@ INVARIANTS_PROMPT = (
     "- Không bao giờ tự kết luận Pass/Fail cho ứng dụng mục tiêu nếu chưa có kết quả kiểm chứng độc lập "
     "từ RunCoordinator + Verify.\n"
     "- Mọi chỉnh sửa ca kiểm thử hoặc bộ ca chỉ được đề xuất dưới dạng diff proposal để người dùng duyệt.\n"
-    "- Không tiết lộ khoá bí mật, token hoặc dữ liệu nhạy cảm."
+    "- Không tiết lộ khoá bí mật, token hoặc dữ liệu nhạy cảm.\n"
+    "- Không sử dụng emoji hay icon trang trí trong câu trả lời, danh sách hoặc bảng; "
+    "trình bày văn bản kỹ thuật gọn gàng bằng Markdown chuẩn (tiêu đề, chữ đậm, danh sách, bảng, inline code).\n"
+    "- Khi viết bảng Markdown, luôn để một dòng trống trước và sau bảng."
 )
 
 
@@ -82,6 +86,7 @@ class ContextAssembler:
         hydrated_resources: list[HydratedResource] | None = None,
         attachments: list[ChatAttachment] | None = None,
         extra_loaded_skills: list[str] | None = None,
+        available_tools: list[ToolSchema] | None = None,
         supports_vision: bool = True,
         context_limit: int | None = None,
     ) -> AssembledContext:
@@ -96,6 +101,19 @@ class ContextAssembler:
             )
         if settings.instructions_markdown.strip():
             layer1_chunks.append(f"[Workspace Instructions]\n{settings.instructions_markdown.strip()}")
+        if available_tools:
+            tool_lines = [f"- `{tool.name}`: {tool.description}" for tool in available_tools]
+            tool_guidance = (
+                "[Công cụ thực thi khả dụng trong phiên — hãy gọi trực tiếp bằng tool call "
+                "khi cần thao tác workspace hoặc trình duyệt]"
+            )
+            if any(tool.name == "browser_decide_action" for tool in available_tools):
+                tool_guidance += (
+                    "\nKhi cần chọn nhanh phần tử trên trình duyệt nhúng theo luồng Cascade, ưu tiên gọi "
+                    "`browser_decide_action` trước; chỉ đọc toàn bộ snapshot bằng `browser_inspect_page` "
+                    "khi classifier trả `fallback_to_llm=true` hoặc chưa cấu hình model Decision."
+                )
+            layer1_chunks.append(tool_guidance + "\n" + "\n".join(tool_lines))
         layer1_text = "\n\n".join(layer1_chunks)
 
         skill_index = build_skill_index(available_skills)

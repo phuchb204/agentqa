@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import json
 import re
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -61,12 +64,22 @@ class TurnOutcome:
 
 
 class ChatEventBus:
-    def __init__(self) -> None:
-        self._events: dict[UUID, list[ChatStreamEvent]] = {}
+    def __init__(self, *, max_events_per_session: int = 500, max_sessions: int = 200) -> None:
+        self._events: OrderedDict[UUID, list[ChatStreamEvent]] = OrderedDict()
+        self._seq: dict[UUID, int] = {}
+        self._subscribers: dict[UUID, set[asyncio.Queue[ChatStreamEvent]]] = {}
+        self._max_events_per_session = max_events_per_session
+        self._max_sessions = max_sessions
 
     def publish(self, session_id: UUID, event_type: str, payload: dict[str, Any]) -> ChatStreamEvent:
+        if session_id not in self._events and len(self._events) >= self._max_sessions:
+            oldest_id, _ = self._events.popitem(last=False)
+            self._seq.pop(oldest_id, None)
+            self._subscribers.pop(oldest_id, None)
         bucket = self._events.setdefault(session_id, [])
-        seq = len(bucket) + 1
+        self._events.move_to_end(session_id)
+        seq = self._seq.get(session_id, 0) + 1
+        self._seq[session_id] = seq
         event = ChatStreamEvent(
             seq=seq,
             event_type=event_type,
@@ -75,11 +88,30 @@ class ChatEventBus:
             created_at=datetime.now(UTC),
         )
         bucket.append(event)
+        if len(bucket) > self._max_events_per_session:
+            del bucket[: len(bucket) - self._max_events_per_session]
+        for queue in list(self._subscribers.get(session_id, ())):
+            if queue.full():
+                with contextlib.suppress(asyncio.QueueEmpty):
+                    queue.get_nowait()
+            queue.put_nowait(event)
         return event
 
     def list_after(self, session_id: UUID, after_seq: int = 0) -> list[ChatStreamEvent]:
         bucket = self._events.get(session_id, [])
         return [item for item in bucket if item.seq > after_seq]
+
+    def subscribe(self, session_id: UUID) -> asyncio.Queue[ChatStreamEvent]:
+        queue: asyncio.Queue[ChatStreamEvent] = asyncio.Queue(maxsize=256)
+        self._subscribers.setdefault(session_id, set()).add(queue)
+        return queue
+
+    def unsubscribe(self, session_id: UUID, queue: asyncio.Queue[ChatStreamEvent]) -> None:
+        subs = self._subscribers.get(session_id)
+        if subs is not None:
+            subs.discard(queue)
+            if not subs:
+                self._subscribers.pop(session_id, None)
 
 
 class ChatOrchestrator:
@@ -129,6 +161,16 @@ class ChatOrchestrator:
         custom_profiles = await self._repo.list_profiles(workspace_id=workspace_id, principal_id=principal_id)
         profiles = merge_workspace_profiles(custom_profiles)
         resolved = resolve_profile(profiles, profile_slug=profile_slug or settings.default_profile_slug)
+        resolved_conn_id = llm_connection_id or resolved.preferred_llm_connection_id
+        resolved_model_id = llm_model_id or resolved.preferred_llm_model_id
+        if resolved_conn_id is None and self._provider_resolver._service is not None:
+            binding = await self._provider_resolver._service.get_bindings(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+            )
+            if binding.llm_connection_id is not None:
+                resolved_conn_id = binding.llm_connection_id
+                resolved_model_id = resolved_model_id or binding.llm_model_id
         session = await self._repo.create_session(
             workspace_id=workspace_id,
             principal_id=principal_id,
@@ -136,8 +178,8 @@ class ChatOrchestrator:
             profile_id=resolved.profile_id if not resolved.is_builtin else None,
             profile_slug=resolved.slug,
             mode=resolved.base_mode,
-            llm_connection_id=llm_connection_id or resolved.preferred_llm_connection_id,
-            llm_model_id=llm_model_id or resolved.preferred_llm_model_id,
+            llm_connection_id=resolved_conn_id,
+            llm_model_id=resolved_model_id,
             decision_connection_id=decision_connection_id,
             decision_model_id=decision_model_id,
             pinned_context=pinned_context or [],
@@ -257,6 +299,7 @@ class ChatOrchestrator:
         content: str,
         attachments: list[ChatAttachment] | None = None,
         pins: list[ContextPin] | None = None,
+        reasoning_variant: str | None = None,
     ) -> TurnOutcome:
         self._cancelled.discard(session_id)
         session = await self._repo.get_session(
@@ -381,6 +424,7 @@ class ChatOrchestrator:
             initial_messages=[user_msg],
             attachments=attachments or [],
             mentions=mentions,
+            reasoning_variant=reasoning_variant,
         )
 
     async def decide_approval(
@@ -460,12 +504,25 @@ class ChatOrchestrator:
             self._events.publish(session_id, "turn.completed", {"status": "idle"})
             return TurnOutcome(session=session, messages=[rejected_msg])
 
+        self._events.publish(
+            session_id,
+            "tool.started",
+            {
+                "tool_call_id": decided.tool_call_id,
+                "tool_name": decided.tool_name,
+                "tool_source": decided.tool_source.value,
+                "risk_level": decided.risk_level.value,
+                "arguments": dict(decided.arguments_preview),
+            },
+        )
         outcome = await self._tools.execute(
             workspace_id=workspace_id,
             principal_id=principal_id,
             actor=actor,
             tool_name=decided.tool_name,
             arguments=dict(decided.arguments_preview),
+            decision_connection_id=session.decision_connection_id,
+            decision_model_id=session.decision_model_id,
         )
         tool_parts = self._build_tool_result_parts(decided.tool_call_id, outcome)
         tool_msg = await self._repo.append_message(
@@ -481,9 +538,18 @@ class ChatOrchestrator:
             {
                 "tool_call_id": decided.tool_call_id,
                 "tool_name": decided.tool_name,
+                "ok": outcome.ok,
+                "preview": outcome.preview_text[:1200],
+                "arguments": dict(decided.arguments_preview),
                 "truncated": outcome.truncated,
+                "artifact_id": str(outcome.artifact_id) if outcome.artifact_id else None,
                 "artifact_ref": outcome.artifact_ref,
             },
+        )
+        self._events.publish(
+            session_id,
+            "message.created",
+            {"message_id": str(tool_msg.message_id), "seq": tool_msg.seq, "role": "assistant"},
         )
         if outcome.loaded_skill_slug and outcome.loaded_skill_slug not in session.active_skills:
             session = await self._repo.update_session(
@@ -513,6 +579,40 @@ class ChatOrchestrator:
         initial_messages: list[ChatMessageSpec],
         attachments: list[ChatAttachment],
         mentions: list[tuple[MentionKind, str]],
+        reasoning_variant: str | None = None,
+    ) -> TurnOutcome:
+        try:
+            return await self._run_agent_loop_inner(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                actor=actor,
+                session=session,
+                initial_messages=initial_messages,
+                attachments=attachments,
+                mentions=mentions,
+                reasoning_variant=reasoning_variant,
+            )
+        except Exception:
+            await self._repo.update_session(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                session_id=session.session_id,
+                status=ChatSessionStatus.ERROR,
+            )
+            self._events.publish(session.session_id, "turn.failed", {"status": "error"})
+            raise
+
+    async def _run_agent_loop_inner(
+        self,
+        *,
+        workspace_id: UUID,
+        principal_id: UUID,
+        actor: str,
+        session: ChatSessionSpec,
+        initial_messages: list[ChatMessageSpec],
+        attachments: list[ChatAttachment],
+        mentions: list[tuple[MentionKind, str]],
+        reasoning_variant: str | None = None,
     ) -> TurnOutcome:
         session = await self._repo.update_session(
             workspace_id=workspace_id,
@@ -530,6 +630,7 @@ class ChatOrchestrator:
         )
         custom_skills = await self._repo.list_skills(workspace_id=workspace_id, principal_id=principal_id)
         available_skills = merge_workspace_skills(custom_skills)
+        available_tools = await self._tools.list_tool_schemas(workspace_id=workspace_id, principal_id=principal_id)
         hydrated = await self._hydrate_mentions(workspace_id=workspace_id, principal_id=principal_id, mentions=mentions)
         model = await self._resolve_model_required(
             workspace_id=workspace_id, principal_id=principal_id, session=session
@@ -560,6 +661,7 @@ class ChatOrchestrator:
                 history=history,
                 hydrated_resources=hydrated,
                 attachments=attachments,
+                available_tools=available_tools,
             )
             last_meter = assembled.meter
             warnings.extend(assembled.warnings)
@@ -593,6 +695,16 @@ class ChatOrchestrator:
                 context_tokens_limit=assembled.meter.tokens_limit,
             )
 
+            turn_no = _turn + 1
+            self._events.publish(
+                session.session_id,
+                "agent.thinking",
+                {
+                    "turn": turn_no,
+                    "status": "thinking",
+                    "label": f"Đang suy luận (bước {turn_no})…",
+                },
+            )
             started_at = datetime.now(UTC)
             request = GenerationRequest(
                 purpose=MessagePurpose.CHAT,
@@ -600,10 +712,47 @@ class ChatOrchestrator:
                 schema_version="1",
                 prompt_ref=f"chat:{session.session_id}",
                 output_format=OutputFormat.TEXT,
+                reasoning_variant=reasoning_variant,
+                tools=available_tools,
                 messages=assembled.messages,
             )
-            result = await model.generate(request)
+            stream_fn = getattr(model, "generate_stream", None)
+            if callable(stream_fn):
+
+                def _on_delta(
+                    kind: str,
+                    delta: str,
+                    *,
+                    sid: UUID = session.session_id,
+                    turn_index: int = turn_no,
+                ) -> None:
+                    ev_type = "agent.reasoning_delta" if kind == "reasoning" else "agent.text_delta"
+                    self._events.publish(sid, ev_type, {"turn": turn_index, "delta": delta})
+
+                result = await stream_fn(request, on_delta=_on_delta)
+            else:
+                result = await model.generate(request)
             ended_at = datetime.now(UTC)
+            duration_ms = max(0, int((ended_at - started_at).total_seconds() * 1000))
+            reasoning_parts: list[ChatMessagePart] = []
+            if result.reasoning_text and result.reasoning_text.strip():
+                cleaned_reasoning = result.reasoning_text.strip()
+                reasoning_parts.append(
+                    ChatMessagePart(
+                        type="reasoning",
+                        text=cleaned_reasoning,
+                        data={"duration_ms": duration_ms, "turn": turn_no},
+                    )
+                )
+                self._events.publish(
+                    session.session_id,
+                    "agent.reasoning",
+                    {
+                        "turn": turn_no,
+                        "text": cleaned_reasoning,
+                        "duration_ms": duration_ms,
+                    },
+                )
 
             call_id: UUID | None = None
             if self._ledger is not None:
@@ -627,7 +776,11 @@ class ChatOrchestrator:
                 )
 
             usage_snapshot = result.usage.model_dump(mode="json") if result.usage is not None else None
-            tool_call = _extract_tool_call(result.raw_text, result.structured)
+            tool_call = (
+                (result.tool_calls[0].call_id, result.tool_calls[0].name, dict(result.tool_calls[0].arguments))
+                if result.tool_calls
+                else _extract_tool_call(result.raw_text, result.structured)
+            )
             if tool_call is None:
                 assistant_text = (result.raw_text or "").strip() or "Đã hoàn tất xử lý."
                 assistant_msg = await self._repo.append_message(
@@ -635,7 +788,7 @@ class ChatOrchestrator:
                     principal_id=principal_id,
                     session_id=session.session_id,
                     role=ChatMessageRole.ASSISTANT,
-                    parts=[ChatMessagePart(type="text", text=assistant_text)],
+                    parts=[*reasoning_parts, ChatMessagePart(type="text", text=assistant_text)],
                     model_call_id=call_id,
                     usage_snapshot=usage_snapshot,
                 )
@@ -706,6 +859,7 @@ class ChatOrchestrator:
                     session_id=session.session_id,
                     role=ChatMessageRole.ASSISTANT,
                     parts=[
+                        *reasoning_parts,
                         call_part,
                         ChatMessagePart(
                             type="error",
@@ -725,7 +879,12 @@ class ChatOrchestrator:
                 self._events.publish(
                     session.session_id,
                     "tool.denied",
-                    {"tool_name": tool_name, "reason": decision.reason},
+                    {
+                        "tool_call_id": tool_call_id,
+                        "tool_name": tool_name,
+                        "reason": decision.reason,
+                        "arguments": tool_args,
+                    },
                 )
                 continue
 
@@ -735,7 +894,7 @@ class ChatOrchestrator:
                     principal_id=principal_id,
                     session_id=session.session_id,
                     role=ChatMessageRole.ASSISTANT,
-                    parts=[call_part],
+                    parts=[*reasoning_parts, call_part],
                     model_call_id=call_id,
                     usage_snapshot=usage_snapshot,
                 )
@@ -775,14 +934,27 @@ class ChatOrchestrator:
                     warnings=warnings,
                 )
 
+            self._events.publish(
+                session.session_id,
+                "tool.started",
+                {
+                    "tool_call_id": tool_call_id,
+                    "tool_name": tool_name,
+                    "tool_source": tool_source.value,
+                    "risk_level": risk_level.value,
+                    "arguments": tool_args,
+                },
+            )
             outcome = await self._tools.execute(
                 workspace_id=workspace_id,
                 principal_id=principal_id,
                 actor=actor,
                 tool_name=tool_name,
                 arguments=tool_args,
+                decision_connection_id=session.decision_connection_id,
+                decision_model_id=session.decision_model_id,
             )
-            tool_parts = [call_part, *self._build_tool_result_parts(tool_call_id, outcome)]
+            tool_parts = [*reasoning_parts, call_part, *self._build_tool_result_parts(tool_call_id, outcome)]
             tool_msg = await self._repo.append_message(
                 workspace_id=workspace_id,
                 principal_id=principal_id,
@@ -799,9 +971,18 @@ class ChatOrchestrator:
                 {
                     "tool_call_id": tool_call_id,
                     "tool_name": tool_name,
+                    "ok": outcome.ok,
+                    "preview": outcome.preview_text[:1200],
+                    "arguments": tool_args,
                     "truncated": outcome.truncated,
+                    "artifact_id": str(outcome.artifact_id) if outcome.artifact_id else None,
                     "artifact_ref": outcome.artifact_ref,
                 },
+            )
+            self._events.publish(
+                session.session_id,
+                "message.created",
+                {"message_id": str(tool_msg.message_id), "seq": tool_msg.seq, "role": "assistant"},
             )
             if outcome.loaded_skill_slug and outcome.loaded_skill_slug not in session.active_skills:
                 session = await self._repo.update_session(
@@ -851,15 +1032,36 @@ class ChatOrchestrator:
         mentions: list[tuple[MentionKind, str]],
     ) -> list[HydratedResource]:
         hydrated: list[HydratedResource] = []
+        tool_map: dict[MentionKind, tuple[str, str]] = {
+            MentionKind.CASE: ("get_case", "case_id"),
+            MentionKind.REQUIREMENT: ("get_requirement", "requirement_id"),
+            MentionKind.SUITE: ("get_suite", "suite_id"),
+            MentionKind.RUN: ("get_run_report", "run_id"),
+        }
         for kind, ref_id in mentions:
             if kind is MentionKind.SKILL:
                 continue
+            summary = f"Người dùng đã tham chiếu trực tiếp @{kind.value}:{ref_id}."
+            lookup = tool_map.get(kind)
+            if lookup is not None:
+                tool_name, arg_key = lookup
+                try:
+                    outcome = await self._tools.execute(
+                        workspace_id=workspace_id,
+                        principal_id=principal_id,
+                        actor="context-hydrator",
+                        tool_name=tool_name,
+                        arguments={arg_key: ref_id},
+                    )
+                    summary = outcome.preview_text[:3000]
+                except IdentityError:
+                    summary = f"Không tìm thấy tài nguyên @{kind.value}:{ref_id} trong workspace."
             hydrated.append(
                 HydratedResource(
                     kind=kind,
                     ref_id=ref_id,
                     label=f"{kind.value}:{ref_id}",
-                    summary=f"Người dùng đã tham chiếu trực tiếp @{kind.value}:{ref_id}.",
+                    summary=summary,
                 )
             )
         return hydrated
@@ -891,6 +1093,7 @@ class ChatOrchestrator:
                 principal_id=principal_id,
                 connection_id=session.llm_connection_id,
                 model_id=session.llm_model_id,
+                session_id=str(session.session_id),
                 ledger=self._ledger,
             )
             return resolved.model

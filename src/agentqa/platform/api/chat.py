@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 from typing import Any
 from uuid import UUID
@@ -19,8 +20,10 @@ from agentqa.contracts.chat import (
 )
 from agentqa.contracts.errors import ErrorCode
 from agentqa.contracts.values import StrictModel
+from agentqa.models.wire import ModelTransportError
 from agentqa.platform.api.deps import authenticate, enforce_browser_guard, get_runtime, to_api_error
 from agentqa.platform.api.error_models import ApiError
+from agentqa.platform.chat.profiles import merge_workspace_profiles, resolve_profile
 from agentqa.platform.identity.models import IdentityError, Permission
 from agentqa.platform.revisions.service import RevisionConflict, RevisionPreconditionRequired
 
@@ -62,6 +65,7 @@ class ChatSendMessageRequest(StrictModel):
     content: str
     attachments: list[ChatAttachment] = []
     pins: list[ContextPin] = []
+    reasoning_variant: str | None = None
 
 
 class ChatTurnResponse(StrictModel):
@@ -162,7 +166,7 @@ async def create_chat_session(
     workspace_id: UUID,
     body: ChatSessionCreateRequest,
 ) -> ChatSessionSpec:
-    principal, runtime = await _require(request, workspace_id, permission=Permission.WORKSPACE_READ, mutating=True)
+    principal, runtime = await _require(request, workspace_id, permission=Permission.RUN_SUBMIT, mutating=True)
     try:
         return await runtime.chat.create_session(
             workspace_id=workspace_id,
@@ -199,15 +203,29 @@ async def update_chat_session(
     session_id: UUID,
     body: ChatSessionUpdateRequest,
 ) -> ChatSessionSpec:
-    principal, runtime = await _require(request, workspace_id, permission=Permission.WORKSPACE_READ, mutating=True)
+    principal, runtime = await _require(request, workspace_id, permission=Permission.RUN_SUBMIT, mutating=True)
     try:
+        effective_mode = body.mode
+        resolved_profile_id = None
+        if body.profile_slug is not None and effective_mode is None:
+            custom_profiles = await runtime.agent_repo.list_profiles(
+                workspace_id=workspace_id,
+                principal_id=principal.user_id,
+            )
+            profile = resolve_profile(
+                merge_workspace_profiles(custom_profiles),
+                profile_slug=body.profile_slug,
+            )
+            effective_mode = profile.base_mode
+            resolved_profile_id = profile.profile_id if not profile.is_builtin else None
         return await runtime.agent_repo.update_session(
             workspace_id=workspace_id,
             principal_id=principal.user_id,
             session_id=session_id,
             title=body.title,
+            profile_id=resolved_profile_id,
             profile_slug=body.profile_slug,
-            mode=body.mode,
+            mode=effective_mode,
             permission_overrides=body.permission_overrides,
             llm_connection_id=body.llm_connection_id,
             llm_model_id=body.llm_model_id,
@@ -222,7 +240,7 @@ async def update_chat_session(
 
 @router.delete("/workspaces/{workspace_id}/chat/sessions/{session_id}", response_model=ChatDeletedResponse)
 async def delete_chat_session(request: Request, workspace_id: UUID, session_id: UUID) -> ChatDeletedResponse:
-    principal, runtime = await _require(request, workspace_id, permission=Permission.WORKSPACE_READ, mutating=True)
+    principal, runtime = await _require(request, workspace_id, permission=Permission.RUN_SUBMIT, mutating=True)
     try:
         await runtime.agent_repo.delete_session(
             workspace_id=workspace_id,
@@ -266,7 +284,7 @@ async def send_chat_message(
     session_id: UUID,
     body: ChatSendMessageRequest,
 ) -> ChatTurnResponse:
-    principal, runtime = await _require(request, workspace_id, permission=Permission.WORKSPACE_READ, mutating=True)
+    principal, runtime = await _require(request, workspace_id, permission=Permission.RUN_SUBMIT, mutating=True)
     try:
         outcome = await runtime.chat.send_message(
             workspace_id=workspace_id,
@@ -276,8 +294,9 @@ async def send_chat_message(
             content=body.content,
             attachments=body.attachments,
             pins=body.pins,
+            reasoning_variant=body.reasoning_variant,
         )
-    except IdentityError as error:
+    except (IdentityError, ModelTransportError) as error:
         raise to_api_error(error) from error
     return ChatTurnResponse(
         session=outcome.session,
@@ -294,6 +313,7 @@ async def stream_chat_session(
     workspace_id: UUID,
     session_id: UUID,
     after_seq: int = Query(default=0, ge=0),
+    follow: bool = Query(default=False),
 ) -> StreamingResponse:
     principal, runtime = await _require(request, workspace_id, permission=Permission.WORKSPACE_READ, mutating=False)
     try:
@@ -305,34 +325,71 @@ async def stream_chat_session(
     except IdentityError as error:
         raise to_api_error(error) from error
 
+    queue = runtime.chat.events.subscribe(session_id) if follow else None
     events = runtime.chat.events.list_after(session_id, after_seq=after_seq)
 
     async def generate():
-        yield _sse_frame(
-            "snapshot",
-            {
-                "session_id": str(session.session_id),
-                "status": session.status.value,
-                "after_seq": after_seq,
-            },
-        )
-        last_seq = after_seq
-        for item in events:
-            last_seq = item.seq
+        try:
             yield _sse_frame(
-                item.event_type,
+                "snapshot",
                 {
-                    "seq": item.seq,
-                    "session_id": str(item.session_id),
-                    "event_type": item.event_type,
-                    "payload": item.payload,
-                    "created_at": item.created_at.isoformat(),
+                    "session_id": str(session.session_id),
+                    "status": session.status.value,
+                    "after_seq": after_seq,
                 },
-                event_id=item.seq,
             )
-        yield _sse_frame("closed", {"session_id": str(session.session_id), "last_seq": last_seq})
+            last_seq = after_seq
+            for item in events:
+                last_seq = item.seq
+                yield _sse_frame(
+                    item.event_type,
+                    {
+                        "seq": item.seq,
+                        "session_id": str(item.session_id),
+                        "event_type": item.event_type,
+                        "payload": item.payload,
+                        "created_at": item.created_at.isoformat(),
+                    },
+                    event_id=item.seq,
+                )
+            if not follow or queue is None:
+                yield _sse_frame("closed", {"session_id": str(session.session_id), "last_seq": last_seq})
+                return
+            while True:
+                if await request.is_disconnected():
+                    return
+                try:
+                    item = await asyncio.wait_for(queue.get(), timeout=15.0)
+                except TimeoutError:
+                    yield ": keepalive\n\n"
+                    continue
+                if item.seq <= last_seq:
+                    continue
+                last_seq = item.seq
+                yield _sse_frame(
+                    item.event_type,
+                    {
+                        "seq": item.seq,
+                        "session_id": str(item.session_id),
+                        "event_type": item.event_type,
+                        "payload": item.payload,
+                        "created_at": item.created_at.isoformat(),
+                    },
+                    event_id=item.seq,
+                )
+        finally:
+            if queue is not None:
+                runtime.chat.events.unsubscribe(session_id, queue)
 
-    return StreamingResponse(generate(), media_type="text/event-stream")
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache, no-transform",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @router.post("/workspaces/{workspace_id}/chat/sessions/{session_id}/cancel", response_model=ChatSessionSpec)
@@ -342,7 +399,7 @@ async def cancel_chat_session(
     session_id: UUID,
     body: ChatCancelRequest | None = None,
 ) -> ChatSessionSpec:
-    principal, runtime = await _require(request, workspace_id, permission=Permission.WORKSPACE_READ, mutating=True)
+    principal, runtime = await _require(request, workspace_id, permission=Permission.RUN_CONTROL, mutating=True)
     try:
         return await runtime.chat.cancel_session(
             workspace_id=workspace_id,
@@ -361,14 +418,14 @@ async def compact_chat_session(
     workspace_id: UUID,
     session_id: UUID,
 ) -> ChatCompactResponse:
-    principal, runtime = await _require(request, workspace_id, permission=Permission.WORKSPACE_READ, mutating=True)
+    principal, runtime = await _require(request, workspace_id, permission=Permission.RUN_SUBMIT, mutating=True)
     try:
         updated, result, _marker = await runtime.chat.compact_session(
             workspace_id=workspace_id,
             principal_id=principal.user_id,
             session_id=session_id,
         )
-    except IdentityError as error:
+    except (IdentityError, ModelTransportError) as error:
         raise to_api_error(error) from error
     return ChatCompactResponse(
         session=updated,
@@ -412,7 +469,7 @@ async def decide_chat_approval(
     approval_id: UUID,
     body: ChatApprovalDecisionRequest,
 ) -> ChatTurnResponse:
-    principal, runtime = await _require(request, workspace_id, permission=Permission.WORKSPACE_READ, mutating=True)
+    principal, runtime = await _require(request, workspace_id, permission=Permission.RUN_SUBMIT, mutating=True)
     try:
         outcome = await runtime.chat.decide_approval(
             workspace_id=workspace_id,
@@ -422,7 +479,7 @@ async def decide_chat_approval(
             approval_id=approval_id,
             decision=body.decision,
         )
-    except IdentityError as error:
+    except (IdentityError, ModelTransportError) as error:
         raise to_api_error(error) from error
     return ChatTurnResponse(
         session=outcome.session,
