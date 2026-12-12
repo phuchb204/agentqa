@@ -9,6 +9,7 @@ from uuid import UUID
 from pydantic import Field, field_validator
 
 from agentqa.contracts.errors import AgentQAValidationError, ErrorCode, field_error
+from agentqa.contracts.providers import DecisionMode, WireProtocol
 from agentqa.contracts.values import JsonValue, StrictModel
 
 
@@ -57,7 +58,11 @@ class ModelCallRecord(StrictModel):
     purpose: MessagePurpose
     requested_model: str
     resolved_model: str | None = None
-    route: ProviderRoute
+    route: ProviderRoute | None = None
+    provider_id: str | None = None
+    connection_id: UUID | None = None
+    driver: WireProtocol | None = None
+    decision_mode: DecisionMode | None = None
     session_id: str | None = None
     input_ref: str | None = None
     output_ref: str | None = None
@@ -112,7 +117,10 @@ class GenerationRequest(StrictModel):
 
 
 class GenerationResult(StrictModel):
-    route: ProviderRoute
+    route: ProviderRoute | None = None
+    provider_id: str | None = None
+    connection_id: UUID | None = None
+    driver: WireProtocol | None = None
     model: str
     model_resolved: str | None = None
     output_ref: str | None = None
@@ -229,5 +237,8 @@ class DecisionRequest(StrictModel):
 
 class DecisionResult(StrictModel):
     model: str | None = None
+    decision_mode: DecisionMode | None = None
+    provider_id: str | None = None
+    connection_id: UUID | None = None
     answers: dict[str, DecisionAnswer] = {}
     usage: Usage | None = None

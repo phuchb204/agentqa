@@ -12,6 +12,7 @@ from agentqa.contracts.models import (
     Usage,
 )
 from agentqa.contracts.ports import CallLedgerPort
+from agentqa.contracts.providers import DecisionMode, WireProtocol
 from agentqa.models.wire import CallAttempt
 
 
@@ -83,9 +84,13 @@ class CallLedger:
 @dataclass
 class AttemptLedger:
     purpose: MessagePurpose = MessagePurpose.DECIDE
-    route: ProviderRoute = ProviderRoute.OPENCODE_GO
+    route: ProviderRoute | None = ProviderRoute.OPENCODE_GO
     requested_model: str = ""
     session_id: str | None = None
+    provider_id: str | None = None
+    connection_id: UUID | None = None
+    driver: WireProtocol | None = None
+    decision_mode: DecisionMode | None = None
     group_id: UUID = field(default_factory=uuid4)
     call_ids: list[UUID] = field(default_factory=list)
 
@@ -98,6 +103,10 @@ class AttemptLedger:
             requested_model=self.requested_model,
             resolved_model=attempt.resolved_model,
             route=self.route,
+            provider_id=self.provider_id,
+            connection_id=self.connection_id,
+            driver=self.driver,
+            decision_mode=self.decision_mode,
             session_id=self.session_id,
             usage=attempt.usage,
             outcome=attempt.outcome,
@@ -127,12 +136,20 @@ def parse_provider_usage(payload: object) -> Usage | None:
         input_tokens = _as_token(payload.get("input_tokens"))
     if output_tokens is None:
         output_tokens = _as_token(payload.get("output_tokens"))
+    if input_tokens is None:
+        input_tokens = _as_token(payload.get("promptTokenCount"))
+    if output_tokens is None:
+        output_tokens = _as_token(payload.get("candidatesTokenCount"))
     cached_tokens = None
     details = payload.get("prompt_tokens_details")
     if isinstance(details, dict):
         cached_tokens = _as_token(details.get("cached_tokens"))
     if cached_tokens is None:
         cached_tokens = _as_token(payload.get("cached_tokens"))
+    if cached_tokens is None:
+        cached_tokens = _as_token(payload.get("cache_read_input_tokens"))
+    if cached_tokens is None:
+        cached_tokens = _as_token(payload.get("cachedContentTokenCount"))
     if input_tokens is None and output_tokens is None and cached_tokens is None:
         return None
     return Usage(input_tokens=input_tokens, output_tokens=output_tokens, cached_tokens=cached_tokens)

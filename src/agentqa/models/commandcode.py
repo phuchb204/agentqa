@@ -14,6 +14,7 @@ from agentqa.models.wire import (
 class CommandCodeChatAdapter(GoChatAdapter):
     route = ProviderRoute.COMMANDCODE_CHAT
     schema_version = COMMANDCODE_CHAT_WIRE_VERSION
+    provider_id = "commandcode"
 
     def __init__(
         self,
@@ -49,3 +50,4 @@ class CommandCodeChatAdapter(GoChatAdapter):
 class CommandCodeSystemOneAdapter(ZenSystemOneAdapter):
     route = ProviderRoute.COMMANDCODE_SYSTEMONE
     schema_version = COMMANDCODE_SYSTEMONE_WIRE_VERSION
+    provider_id = "commandcode_decision"

@@ -42,6 +42,7 @@ class ErrorCode(StrEnum):
     PROVIDER_RATE_LIMIT = "provider_rate_limit"
     PROVIDER_TIMEOUT = "provider_timeout"
     PROVIDER_SCHEMA = "provider_schema"
+    PROVIDER_INVALID_OUTPUT = "provider_invalid_output"
     VERIFICATION_ERROR = "verification_error"
     EVIDENCE_MISSING = "evidence_missing"
     EVIDENCE_REDACTION_FAILED = "evidence_redaction_failed"
@@ -86,6 +87,7 @@ ERROR_MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.PROVIDER_RATE_LIMIT: "Provider giới hạn tần suất",
     ErrorCode.PROVIDER_TIMEOUT: "Provider quá thời gian",
     ErrorCode.PROVIDER_SCHEMA: "Provider trả schema không hợp lệ",
+    ErrorCode.PROVIDER_INVALID_OUTPUT: "Provider trả output không hợp lệ",
     ErrorCode.VERIFICATION_ERROR: "Lỗi trong quá trình kiểm chứng",
     ErrorCode.EVIDENCE_MISSING: "Thiếu bằng chứng bắt buộc",
     ErrorCode.EVIDENCE_REDACTION_FAILED: "Redaction bằng chứng thất bại",
