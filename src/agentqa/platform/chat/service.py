@@ -38,6 +38,7 @@ from agentqa.contracts.models import (
 )
 from agentqa.contracts.ports import CallLedgerPort, GenerativeModelPort
 from agentqa.contracts.runs import ControlAction
+from agentqa.models.wire import ModelTransportError
 from agentqa.platform.chat.commands import CommandExpander
 from agentqa.platform.chat.compaction import CompactionResult, CompactionService, should_auto_compact
 from agentqa.platform.chat.context import ContextAssembler, HydratedResource, merge_pins, parse_mentions
@@ -45,7 +46,7 @@ from agentqa.platform.chat.permissions import PermissionEvaluator
 from agentqa.platform.chat.profiles import merge_workspace_profiles, resolve_profile
 from agentqa.platform.chat.repository import AgentRuntimeRepository
 from agentqa.platform.chat.skills import merge_workspace_skills
-from agentqa.platform.chat.tools import ChatToolRuntime
+from agentqa.platform.chat.tools import ChatToolRuntime, ToolExecutionOutcome
 from agentqa.platform.identity.models import IdentityError
 from agentqa.platform.providers.resolver import ProviderResolver
 from agentqa.platform.runs.service import RunService
@@ -163,14 +164,21 @@ class ChatOrchestrator:
         resolved = resolve_profile(profiles, profile_slug=profile_slug or settings.default_profile_slug)
         resolved_conn_id = llm_connection_id or resolved.preferred_llm_connection_id
         resolved_model_id = llm_model_id or resolved.preferred_llm_model_id
-        if resolved_conn_id is None and self._provider_resolver._service is not None:
+        resolved_decision_conn_id = decision_connection_id
+        resolved_decision_model_id = decision_model_id
+        if (resolved_conn_id is None or resolved_decision_conn_id is None) and (
+            self._provider_resolver._service is not None
+        ):
             binding = await self._provider_resolver._service.get_bindings(
                 workspace_id=workspace_id,
                 principal_id=principal_id,
             )
-            if binding.llm_connection_id is not None:
+            if resolved_conn_id is None and binding.llm_connection_id is not None:
                 resolved_conn_id = binding.llm_connection_id
                 resolved_model_id = resolved_model_id or binding.llm_model_id
+            if resolved_decision_conn_id is None and binding.decision_connection_id is not None:
+                resolved_decision_conn_id = binding.decision_connection_id
+                resolved_decision_model_id = resolved_decision_model_id or binding.decision_model_id
         session = await self._repo.create_session(
             workspace_id=workspace_id,
             principal_id=principal_id,
@@ -180,8 +188,8 @@ class ChatOrchestrator:
             mode=resolved.base_mode,
             llm_connection_id=resolved_conn_id,
             llm_model_id=resolved_model_id,
-            decision_connection_id=decision_connection_id,
-            decision_model_id=decision_model_id,
+            decision_connection_id=resolved_decision_conn_id,
+            decision_model_id=resolved_decision_model_id,
             pinned_context=pinned_context or [],
             active_skills=list(resolved.default_skills),
         )
@@ -684,6 +692,7 @@ class ChatOrchestrator:
                     history=history,
                     hydrated_resources=hydrated,
                     attachments=attachments,
+                    available_tools=available_tools,
                 )
                 last_meter = assembled.meter
 
@@ -776,12 +785,16 @@ class ChatOrchestrator:
                 )
 
             usage_snapshot = result.usage.model_dump(mode="json") if result.usage is not None else None
-            tool_call = (
-                (result.tool_calls[0].call_id, result.tool_calls[0].name, dict(result.tool_calls[0].arguments))
+            pending_tool_calls: list[tuple[str, str, dict[str, Any]]] = (
+                [(tc.call_id, tc.name, dict(tc.arguments)) for tc in result.tool_calls]
                 if result.tool_calls
-                else _extract_tool_call(result.raw_text, result.structured)
+                else (
+                    [extracted]
+                    if (extracted := _extract_tool_call(result.raw_text, result.structured)) is not None
+                    else []
+                )
             )
-            if tool_call is None:
+            if not pending_tool_calls:
                 assistant_text = (result.raw_text or "").strip() or "Đã hoàn tất xử lý."
                 assistant_msg = await self._repo.append_message(
                     workspace_id=workspace_id,
@@ -813,184 +826,200 @@ class ChatOrchestrator:
                     warnings=warnings,
                 )
 
-            tool_call_id, tool_name, tool_args = tool_call
-            try:
-                risk_level, tool_source = self._tools.resolve_tool_meta(tool_name)
-            except IdentityError as err:
-                err_msg = await self._repo.append_message(
-                    workspace_id=workspace_id,
-                    principal_id=principal_id,
-                    session_id=session.session_id,
-                    role=ChatMessageRole.ASSISTANT,
-                    parts=[ChatMessagePart(type="error", text=err.message)],
-                    model_call_id=call_id,
+            for call_idx, (tool_call_id, tool_name, tool_args) in enumerate(pending_tool_calls):
+                turn_reasoning_parts = reasoning_parts if call_idx == 0 else []
+                try:
+                    risk_level, tool_source = self._tools.resolve_tool_meta(tool_name)
+                except IdentityError as err:
+                    err_msg = await self._repo.append_message(
+                        workspace_id=workspace_id,
+                        principal_id=principal_id,
+                        session_id=session.session_id,
+                        role=ChatMessageRole.ASSISTANT,
+                        parts=[*turn_reasoning_parts, ChatMessagePart(type="error", text=err.message)],
+                        model_call_id=call_id,
+                    )
+                    produced.append(err_msg)
+                    continue
+
+                decision = self._permissions.evaluate(
+                    tool_name=tool_name,
+                    risk_level=risk_level,
+                    tool_source=tool_source,
+                    base_mode=session.mode,
+                    session_overrides=session.permission_overrides,
+                    profile_overrides=profile.permission_overrides,
+                    workspace_rules=settings.permission_rules,
+                    profile_allowed_tools=profile.allowed_tools,
                 )
-                produced.append(err_msg)
-                continue
 
-            decision = self._permissions.evaluate(
-                tool_name=tool_name,
-                risk_level=risk_level,
-                tool_source=tool_source,
-                base_mode=session.mode,
-                session_overrides=session.permission_overrides,
-                profile_overrides=profile.permission_overrides,
-                workspace_rules=settings.permission_rules,
-                profile_allowed_tools=profile.allowed_tools,
-            )
-
-            call_part = ChatMessagePart(
-                type="tool_call",
-                text=f"Gọi công cụ `{tool_name}`",
-                data={
-                    "tool_call_id": tool_call_id,
-                    "tool_name": tool_name,
-                    "tool_source": tool_source.value,
-                    "risk_level": risk_level.value,
-                    "arguments": tool_args,
-                    "permission": decision.effect.value,
-                },
-            )
-
-            if decision.effect is PermissionEffect.DENY:
-                denied_msg = await self._repo.append_message(
-                    workspace_id=workspace_id,
-                    principal_id=principal_id,
-                    session_id=session.session_id,
-                    role=ChatMessageRole.ASSISTANT,
-                    parts=[
-                        *reasoning_parts,
-                        call_part,
-                        ChatMessagePart(
-                            type="error",
-                            text=decision.reason,
-                            data={
-                                "tool_call_id": tool_call_id,
-                                "tool_name": tool_name,
-                                "matched_rule": decision.matched_rule,
-                                "status": "denied",
-                            },
-                        ),
-                    ],
-                    model_call_id=call_id,
-                    usage_snapshot=usage_snapshot,
+                call_part = ChatMessagePart(
+                    type="tool_call",
+                    text=f"Gọi công cụ `{tool_name}`",
+                    data={
+                        "tool_call_id": tool_call_id,
+                        "tool_name": tool_name,
+                        "tool_source": tool_source.value,
+                        "risk_level": risk_level.value,
+                        "arguments": tool_args,
+                        "permission": decision.effect.value,
+                    },
                 )
-                produced.append(denied_msg)
+
+                if decision.effect is PermissionEffect.DENY:
+                    denied_msg = await self._repo.append_message(
+                        workspace_id=workspace_id,
+                        principal_id=principal_id,
+                        session_id=session.session_id,
+                        role=ChatMessageRole.ASSISTANT,
+                        parts=[
+                            *turn_reasoning_parts,
+                            call_part,
+                            ChatMessagePart(
+                                type="error",
+                                text=decision.reason,
+                                data={
+                                    "tool_call_id": tool_call_id,
+                                    "tool_name": tool_name,
+                                    "matched_rule": decision.matched_rule,
+                                    "status": "denied",
+                                },
+                            ),
+                        ],
+                        model_call_id=call_id,
+                        usage_snapshot=usage_snapshot,
+                    )
+                    produced.append(denied_msg)
+                    self._events.publish(
+                        session.session_id,
+                        "tool.denied",
+                        {
+                            "tool_call_id": tool_call_id,
+                            "tool_name": tool_name,
+                            "reason": decision.reason,
+                            "arguments": tool_args,
+                        },
+                    )
+                    continue
+
+                if decision.effect is PermissionEffect.ASK:
+                    ask_msg = await self._repo.append_message(
+                        workspace_id=workspace_id,
+                        principal_id=principal_id,
+                        session_id=session.session_id,
+                        role=ChatMessageRole.ASSISTANT,
+                        parts=[*turn_reasoning_parts, call_part],
+                        model_call_id=call_id,
+                        usage_snapshot=usage_snapshot,
+                    )
+                    approval = await self._repo.create_approval(
+                        workspace_id=workspace_id,
+                        principal_id=principal_id,
+                        session_id=session.session_id,
+                        message_id=ask_msg.message_id,
+                        tool_call_id=tool_call_id,
+                        tool_name=tool_name,
+                        tool_source=tool_source,
+                        arguments_preview=tool_args,
+                        risk_level=risk_level,
+                    )
+                    produced.append(ask_msg)
+                    session = await self._repo.update_session(
+                        workspace_id=workspace_id,
+                        principal_id=principal_id,
+                        session_id=session.session_id,
+                        status=ChatSessionStatus.WAITING_APPROVAL,
+                    )
+                    self._events.publish(
+                        session.session_id,
+                        "approval.required",
+                        {
+                            "approval_id": str(approval.approval_id),
+                            "tool_name": tool_name,
+                            "risk_level": risk_level.value,
+                        },
+                    )
+                    return TurnOutcome(
+                        session=session,
+                        messages=produced,
+                        pending_approval=approval,
+                        meter=last_meter,
+                        compaction=compaction_result,
+                        warnings=warnings,
+                    )
+
                 self._events.publish(
                     session.session_id,
-                    "tool.denied",
+                    "tool.started",
                     {
                         "tool_call_id": tool_call_id,
                         "tool_name": tool_name,
-                        "reason": decision.reason,
+                        "tool_source": tool_source.value,
+                        "risk_level": risk_level.value,
                         "arguments": tool_args,
                     },
                 )
-                continue
-
-            if decision.effect is PermissionEffect.ASK:
-                ask_msg = await self._repo.append_message(
+                try:
+                    outcome = await self._tools.execute(
+                        workspace_id=workspace_id,
+                        principal_id=principal_id,
+                        actor=actor,
+                        tool_name=tool_name,
+                        arguments=tool_args,
+                        decision_connection_id=session.decision_connection_id,
+                        decision_model_id=session.decision_model_id,
+                    )
+                except (IdentityError, ModelTransportError, ValueError, RuntimeError, KeyError) as exc:
+                    err_text = exc.message if isinstance(exc, IdentityError) else str(exc)
+                    outcome = ToolExecutionOutcome(
+                        tool_name=tool_name,
+                        tool_source=tool_source,
+                        risk_level=risk_level,
+                        ok=False,
+                        preview_text=f"Lỗi khi thực thi {tool_name}: {err_text}",
+                        raw_result={"ok": False, "error": err_text},
+                    )
+                tool_parts = [
+                    *turn_reasoning_parts,
+                    call_part,
+                    *self._build_tool_result_parts(tool_call_id, outcome),
+                ]
+                tool_msg = await self._repo.append_message(
                     workspace_id=workspace_id,
                     principal_id=principal_id,
                     session_id=session.session_id,
                     role=ChatMessageRole.ASSISTANT,
-                    parts=[*reasoning_parts, call_part],
+                    parts=tool_parts,
                     model_call_id=call_id,
                     usage_snapshot=usage_snapshot,
                 )
-                approval = await self._repo.create_approval(
-                    workspace_id=workspace_id,
-                    principal_id=principal_id,
-                    session_id=session.session_id,
-                    message_id=ask_msg.message_id,
-                    tool_call_id=tool_call_id,
-                    tool_name=tool_name,
-                    tool_source=tool_source,
-                    arguments_preview=tool_args,
-                    risk_level=risk_level,
-                )
-                produced.append(ask_msg)
-                session = await self._repo.update_session(
-                    workspace_id=workspace_id,
-                    principal_id=principal_id,
-                    session_id=session.session_id,
-                    status=ChatSessionStatus.WAITING_APPROVAL,
+                produced.append(tool_msg)
+                self._events.publish(
+                    session.session_id,
+                    "tool.completed",
+                    {
+                        "tool_call_id": tool_call_id,
+                        "tool_name": tool_name,
+                        "ok": outcome.ok,
+                        "preview": outcome.preview_text[:1200],
+                        "arguments": tool_args,
+                        "truncated": outcome.truncated,
+                        "artifact_id": str(outcome.artifact_id) if outcome.artifact_id else None,
+                        "artifact_ref": outcome.artifact_ref,
+                    },
                 )
                 self._events.publish(
                     session.session_id,
-                    "approval.required",
-                    {
-                        "approval_id": str(approval.approval_id),
-                        "tool_name": tool_name,
-                        "risk_level": risk_level.value,
-                    },
+                    "message.created",
+                    {"message_id": str(tool_msg.message_id), "seq": tool_msg.seq, "role": "assistant"},
                 )
-                return TurnOutcome(
-                    session=session,
-                    messages=produced,
-                    pending_approval=approval,
-                    meter=last_meter,
-                    compaction=compaction_result,
-                    warnings=warnings,
-                )
-
-            self._events.publish(
-                session.session_id,
-                "tool.started",
-                {
-                    "tool_call_id": tool_call_id,
-                    "tool_name": tool_name,
-                    "tool_source": tool_source.value,
-                    "risk_level": risk_level.value,
-                    "arguments": tool_args,
-                },
-            )
-            outcome = await self._tools.execute(
-                workspace_id=workspace_id,
-                principal_id=principal_id,
-                actor=actor,
-                tool_name=tool_name,
-                arguments=tool_args,
-                decision_connection_id=session.decision_connection_id,
-                decision_model_id=session.decision_model_id,
-            )
-            tool_parts = [*reasoning_parts, call_part, *self._build_tool_result_parts(tool_call_id, outcome)]
-            tool_msg = await self._repo.append_message(
-                workspace_id=workspace_id,
-                principal_id=principal_id,
-                session_id=session.session_id,
-                role=ChatMessageRole.ASSISTANT,
-                parts=tool_parts,
-                model_call_id=call_id,
-                usage_snapshot=usage_snapshot,
-            )
-            produced.append(tool_msg)
-            self._events.publish(
-                session.session_id,
-                "tool.completed",
-                {
-                    "tool_call_id": tool_call_id,
-                    "tool_name": tool_name,
-                    "ok": outcome.ok,
-                    "preview": outcome.preview_text[:1200],
-                    "arguments": tool_args,
-                    "truncated": outcome.truncated,
-                    "artifact_id": str(outcome.artifact_id) if outcome.artifact_id else None,
-                    "artifact_ref": outcome.artifact_ref,
-                },
-            )
-            self._events.publish(
-                session.session_id,
-                "message.created",
-                {"message_id": str(tool_msg.message_id), "seq": tool_msg.seq, "role": "assistant"},
-            )
-            if outcome.loaded_skill_slug and outcome.loaded_skill_slug not in session.active_skills:
-                session = await self._repo.update_session(
-                    workspace_id=workspace_id,
-                    principal_id=principal_id,
-                    session_id=session.session_id,
-                    active_skills=[*session.active_skills, outcome.loaded_skill_slug],
-                )
+                if outcome.loaded_skill_slug and outcome.loaded_skill_slug not in session.active_skills:
+                    session = await self._repo.update_session(
+                        workspace_id=workspace_id,
+                        principal_id=principal_id,
+                        session_id=session.session_id,
+                        active_skills=[*session.active_skills, outcome.loaded_skill_slug],
+                    )
 
         session = await self._repo.update_session(
             workspace_id=workspace_id,

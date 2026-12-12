@@ -15,11 +15,12 @@ from agentqa.contracts.agent_runtime import ToolRiskLevel, ToolSource
 from agentqa.contracts.chat import ChatMessagePart
 from agentqa.contracts.compiler import compile_case_document
 from agentqa.contracts.errors import ErrorCode
-from agentqa.contracts.models import ChoiceAnswer, ChoiceQuestion, DecisionRequest, ToolSchema
+from agentqa.contracts.models import ChoiceAnswer, ChoiceQuestion, DecisionRequest, DecisionResult, ToolSchema
 from agentqa.contracts.ports import CallLedgerPort
 from agentqa.contracts.runs import ControlAction
 from agentqa.contracts.values import JsonValue
 from agentqa.platform.artifacts.service import ArtifactService
+from agentqa.platform.cache.service import CacheState, DecisionCacheService, parts_from_decision
 from agentqa.platform.chat.mcp import McpClientService
 from agentqa.platform.chat.output_spill import ToolOutputSpiller
 from agentqa.platform.chat.repository import AgentRuntimeRepository
@@ -186,28 +187,37 @@ BUILTIN_TOOLS: tuple[ToolDefinition, ...] = (
     ),
     ToolDefinition(
         "start_case_run",
-        "Khởi chạy kiểm thử một ca qua RunCoordinator + Verify.",
+        "Khởi chạy kiểm thử một ca qua RunCoordinator + Verify (policy: jev_cascade, replay_healing, replay, llm).",
         ToolRiskLevel.EXECUTE,
         parameters={
             "type": "object",
             "properties": {
-                "case_id": {"type": "string"},
+                "case_id": {"type": "string", "description": "UUID hoặc logical_key của ca kiểm thử"},
+                "case_revision_id": {"type": "string", "description": "UUID revision cụ thể (tuỳ chọn)"},
                 "environment_revision_id": {"type": "string"},
+                "policy": {
+                    "type": "string",
+                    "enum": ["jev_cascade", "replay_healing", "replay", "llm"],
+                    "description": "Chính sách thực thi (mặc định jev_cascade nếu workspace có model hoặc replay)",
+                },
             },
-            "required": ["case_id"],
         },
     ),
     ToolDefinition(
         "start_suite_run",
-        "Khởi chạy kiểm thử một bộ ca qua RunCoordinator + Verify.",
+        "Khởi chạy kiểm thử một bộ ca qua RunCoordinator + Verify (policy: jev_cascade, replay_healing, replay, llm).",
         ToolRiskLevel.EXECUTE,
         parameters={
             "type": "object",
             "properties": {
-                "suite_id": {"type": "string"},
+                "suite_id": {"type": "string", "description": "UUID hoặc logical_key của bộ ca"},
+                "suite_revision_id": {"type": "string", "description": "UUID revision cụ thể (tuỳ chọn)"},
                 "environment_revision_id": {"type": "string"},
+                "policy": {
+                    "type": "string",
+                    "enum": ["jev_cascade", "replay_healing", "replay", "llm"],
+                },
             },
-            "required": ["suite_id"],
         },
     ),
     ToolDefinition(
@@ -219,6 +229,10 @@ BUILTIN_TOOLS: tuple[ToolDefinition, ...] = (
             "properties": {
                 "content": {"type": "object"},
                 "environment_revision_id": {"type": "string"},
+                "policy": {
+                    "type": "string",
+                    "enum": ["jev_cascade", "replay_healing", "replay", "llm"],
+                },
             },
             "required": ["content"],
         },
@@ -362,6 +376,7 @@ class ChatToolRuntime:
         browser_engine: Any | None = None,
         provider_resolver: ProviderResolver | None = None,
         ledger: CallLedgerPort | None = None,
+        cache: DecisionCacheService | None = None,
     ) -> None:
         self._engine = engine
         self._factory = create_session_factory(engine)
@@ -376,6 +391,7 @@ class ChatToolRuntime:
         self._browser_engine = browser_engine
         self._provider_resolver = provider_resolver
         self._ledger = ledger
+        self._cache = cache
         self._read_model = RunReadModel(engine)
 
     def resolve_tool_meta(self, tool_name: str) -> tuple[ToolRiskLevel, ToolSource]:
@@ -605,6 +621,40 @@ class ChatToolRuntime:
         except ValueError as exc:
             raise IdentityError(ErrorCode.INPUT_INVALID, f"Tham số '{field_name}' phải là UUID hợp lệ") from exc
 
+    async def _resolve_revision_id(
+        self,
+        *,
+        workspace_id: UUID,
+        principal_id: UUID,
+        kind: str,
+        revision_raw: Any,
+        entity_raw: Any,
+        field_name: str,
+    ) -> UUID:
+        if revision_raw is not None and str(revision_raw).strip():
+            return self._require_uuid(revision_raw, f"{kind}_revision_id")
+        entity_id = await self._resolve_entity_id(
+            workspace_id=workspace_id,
+            principal_id=principal_id,
+            kind=kind,
+            raw_value=entity_raw,
+            field_name=field_name,
+        )
+        revs = await self._revisions.list_revisions(
+            workspace_id=workspace_id,
+            principal_id=principal_id,
+            kind=kind,
+            entity_id=entity_id,
+        )
+        ready = [rev for rev in revs if getattr(rev, "lifecycle", "") == "ready"]
+        chosen = ready[-1] if ready else (revs[-1] if revs else None)
+        if chosen is None:
+            raise IdentityError(
+                ErrorCode.NOT_FOUND,
+                f"{kind} '{entity_raw}' chưa có revision sẵn sàng để khởi chạy",
+            )
+        return chosen.id
+
     async def _execute_builtin(
         self,
         *,
@@ -758,35 +808,42 @@ class ChatToolRuntime:
             return result, parts, None
 
         if tool_name == "compare_runs":
-            baseline_id = self._require_uuid(arguments.get("baseline_run_id"), "baseline_run_id")
-            candidate_id = self._require_uuid(arguments.get("candidate_run_id"), "candidate_run_id")
+            baseline_id = self._require_uuid(
+                arguments.get("baseline_run_id") or arguments.get("run_a"), "baseline_run_id"
+            )
+            candidate_id = self._require_uuid(
+                arguments.get("candidate_run_id") or arguments.get("run_b"), "candidate_run_id"
+            )
             report = await self._comparison.compare(
                 workspace_id=workspace_id,
                 principal_id=principal_id,
-                baseline_run_id=baseline_id,
-                candidate_run_id=candidate_id,
+                run_a=baseline_id,
+                run_b=candidate_id,
             )
             return {"comparison": report}, [], None
 
         if tool_name == "get_healing_candidates":
             run_id_raw = arguments.get("run_id")
+            run_id_filter = self._require_uuid(run_id_raw, "run_id") if run_id_raw else None
             async with self._factory() as session, session.begin():
                 await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
                 stmt = (
                     sa.select(
                         tables.healing_records.c.id,
                         tables.healing_records.c.run_id,
-                        tables.healing_records.c.status,
+                        tables.healing_records.c.execution_id,
+                        tables.healing_records.c.decision,
                         tables.healing_records.c.original_target,
-                        tables.healing_records.c.healed_target,
-                        tables.healing_records.c.reason,
+                        tables.healing_records.c.actual_target,
+                        tables.healing_records.c.refusal_reason,
+                        tables.healing_records.c.recorded_at,
                     )
                     .where(tables.healing_records.c.workspace_id == workspace_id)
-                    .order_by(tables.healing_records.c.created_at.desc())
+                    .order_by(tables.healing_records.c.recorded_at.desc())
                     .limit(30)
                 )
-                if run_id_raw:
-                    stmt = stmt.where(tables.healing_records.c.run_id == UUID(str(run_id_raw)))
+                if run_id_filter is not None:
+                    stmt = stmt.where(tables.healing_records.c.run_id == run_id_filter)
                 rows = (await session.execute(stmt)).all()
             return (
                 {
@@ -794,10 +851,12 @@ class ChatToolRuntime:
                         {
                             "id": str(row.id),
                             "run_id": str(row.run_id),
-                            "status": row.status,
+                            "execution_id": str(row.execution_id),
+                            "decision": row.decision,
                             "original_target": row.original_target,
-                            "healed_target": row.healed_target,
-                            "reason": row.reason,
+                            "actual_target": row.actual_target,
+                            "refusal_reason": row.refusal_reason,
+                            "recorded_at": row.recorded_at.isoformat() if row.recorded_at else None,
                         }
                         for row in rows
                     ]
@@ -881,7 +940,13 @@ class ChatToolRuntime:
             )
 
         if tool_name == "propose_case_patch":
-            case_id = UUID(str(arguments["case_id"]))
+            case_id = await self._resolve_entity_id(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                kind="case",
+                raw_value=arguments.get("case_id") or arguments.get("logical_key"),
+                field_name="case_id",
+            )
             content = arguments.get("content") or arguments.get("case_document")
             if not isinstance(content, dict):
                 raise IdentityError(ErrorCode.INPUT_INVALID, "propose_case_patch cần content hợp lệ")
@@ -917,7 +982,13 @@ class ChatToolRuntime:
             )
 
         if tool_name == "propose_suite_update":
-            suite_id = UUID(str(arguments["suite_id"]))
+            suite_id = await self._resolve_entity_id(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                kind="suite",
+                raw_value=arguments.get("suite_id") or arguments.get("logical_key"),
+                field_name="suite_id",
+            )
             content = arguments.get("content") or arguments.get("case_document")
             if not isinstance(content, dict):
                 raise IdentityError(ErrorCode.INPUT_INVALID, "propose_suite_update cần content hợp lệ")
@@ -945,7 +1016,13 @@ class ChatToolRuntime:
             )
 
         if tool_name == "propose_promote_case":
-            case_id = UUID(str(arguments["case_id"]))
+            case_id = await self._resolve_entity_id(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                kind="case",
+                raw_value=arguments.get("case_id") or arguments.get("logical_key"),
+                field_name="case_id",
+            )
             draft = await self._revisions.get_draft(
                 workspace_id=workspace_id, principal_id=principal_id, case_id=case_id
             )
@@ -988,10 +1065,20 @@ class ChatToolRuntime:
             )
 
         if tool_name == "start_case_run":
-            rev_id = UUID(str(arguments["case_revision_id"]))
-            env_rev_id = (
-                UUID(str(arguments["environment_revision_id"])) if arguments.get("environment_revision_id") else None
+            rev_id = await self._resolve_revision_id(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                kind="case",
+                revision_raw=arguments.get("case_revision_id"),
+                entity_raw=arguments.get("case_id") or arguments.get("logical_key"),
+                field_name="case_id",
             )
+            env_rev_id = (
+                self._require_uuid(arguments.get("environment_revision_id"), "environment_revision_id")
+                if arguments.get("environment_revision_id")
+                else None
+            )
+            policy_value = str(arguments.get("policy") or "default").strip() or "default"
             outcome = await self._runs.submit(
                 SubmitRequest(
                     workspace_id=workspace_id,
@@ -1000,11 +1087,13 @@ class ChatToolRuntime:
                     idempotency_key=f"chat-case-{uuid4()}",
                     case_revision_ids=(rev_id,),
                     environment_revision_id=env_rev_id,
+                    policy=policy_value,
                 )
             )
             card_data = {
                 "run_id": str(outcome.run_id),
                 "status": outcome.status,
+                "policy": policy_value,
                 "blocked": outcome.blocked,
                 "blocked_reasons": list(outcome.blocked_reasons),
                 "planned_executions": outcome.planned_executions,
@@ -1018,10 +1107,20 @@ class ChatToolRuntime:
             )
 
         if tool_name == "start_suite_run":
-            suite_rev_id = UUID(str(arguments["suite_revision_id"]))
-            env_rev_id = (
-                UUID(str(arguments["environment_revision_id"])) if arguments.get("environment_revision_id") else None
+            suite_rev_id = await self._resolve_revision_id(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                kind="suite",
+                revision_raw=arguments.get("suite_revision_id"),
+                entity_raw=arguments.get("suite_id") or arguments.get("logical_key"),
+                field_name="suite_id",
             )
+            env_rev_id = (
+                self._require_uuid(arguments.get("environment_revision_id"), "environment_revision_id")
+                if arguments.get("environment_revision_id")
+                else None
+            )
+            policy_value = str(arguments.get("policy") or "default").strip() or "default"
             outcome = await self._runs.submit(
                 SubmitRequest(
                     workspace_id=workspace_id,
@@ -1030,11 +1129,13 @@ class ChatToolRuntime:
                     idempotency_key=f"chat-suite-{uuid4()}",
                     suite_revision_id=suite_rev_id,
                     environment_revision_id=env_rev_id,
+                    policy=policy_value,
                 )
             )
             card_data = {
                 "run_id": str(outcome.run_id),
                 "status": outcome.status,
+                "policy": policy_value,
                 "blocked": outcome.blocked,
                 "blocked_reasons": list(outcome.blocked_reasons),
                 "planned_executions": outcome.planned_executions,
@@ -1060,8 +1161,11 @@ class ChatToolRuntime:
                 logical_key=logical_key,
             )
             env_rev_id = (
-                UUID(str(arguments["environment_revision_id"])) if arguments.get("environment_revision_id") else None
+                self._require_uuid(arguments.get("environment_revision_id"), "environment_revision_id")
+                if arguments.get("environment_revision_id")
+                else None
             )
+            policy_value = str(arguments.get("policy") or "replay").strip() or "replay"
             outcome = await self._runs.submit_draft(
                 DraftSubmitRequest(
                     workspace_id=workspace_id,
@@ -1071,6 +1175,7 @@ class ChatToolRuntime:
                     case_id=entity.id,
                     content=content,
                     environment_revision_id=env_rev_id,
+                    policy=policy_value,
                 )
             )
             parts: list[ChatMessagePart] = []
@@ -1078,6 +1183,7 @@ class ChatToolRuntime:
                 "run_id": str(outcome.run_id),
                 "case_id": str(entity.id),
                 "status": outcome.status,
+                "policy": policy_value,
                 "blocked": outcome.blocked,
                 "blocked_reasons": list(outcome.blocked_reasons),
                 "planned_executions": outcome.planned_executions,
@@ -1112,7 +1218,7 @@ class ChatToolRuntime:
             return card_data, parts, None
 
         if tool_name == "cancel_active_run":
-            run_id = UUID(str(arguments["run_id"]))
+            run_id = self._require_uuid(arguments.get("run_id"), "run_id")
             reason = str(arguments.get("reason") or "Huỷ từ phiên chat")
             receipt = await self._runs.request_control(
                 workspace_id=workspace_id,
@@ -1143,7 +1249,7 @@ class ChatToolRuntime:
         }:
             if self._browser_engine is None:
                 raise IdentityError(
-                    ErrorCode.CONFLICT,
+                    ErrorCode.CAPABILITY_UNAVAILABLE,
                     "Trình duyệt nhúng chưa được bật trên server hiện tại",
                 )
             ws_key = str(workspace_id)
@@ -1297,13 +1403,39 @@ class ChatToolRuntime:
             ],
         )
         started = time.monotonic()
-        decision_result = await resolved.model.decide(decision_request)
+        cache_hit = False
+        cache_parts = None
+        decision_result: DecisionResult | None = None
+        if self._cache is not None:
+            cache_parts = parts_from_decision(
+                workspace_id=workspace_id,
+                route=resolved.provider_id,
+                requested_model=resolved.model_id,
+                resolved_model=None,
+                question_digest_material=[question.model_dump(mode="json") for question in decision_request.questions],
+                input_digest_material=decision_request.state,
+                prompt_ref="chat/browser-decide@1",
+                profile_version="chat-browser/1",
+                settings={"decision_mode": resolved.decision_mode.value},
+            )
+            async with self._factory() as session, session.begin():
+                await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
+                cached = await self._cache.lookup(session, cache_parts)
+            if cached.state is CacheState.HIT and cached.payload is not None:
+                decision_result = DecisionResult.model_validate(cached.payload)
+                cache_hit = True
+        if decision_result is None:
+            decision_result = await resolved.model.decide(decision_request)
         elapsed_ms = round((time.monotonic() - started) * 1000)
         answer = decision_result.answers.get("next_element")
         choice = answer.choice if isinstance(answer, ChoiceAnswer) else "need_more_context"
         confidence = answer.confidence if isinstance(answer, ChoiceAnswer) else None
         selected = candidate_by_key.get(choice)
         fallback = choice in {"none", "need_more_context"} or selected is None
+        if self._cache is not None and cache_parts is not None and not cache_hit and not fallback:
+            async with self._factory() as session, session.begin():
+                await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
+                await self._cache.store(session, cache_parts, decision_result.model_dump(mode="json"))
         return {
             "goal": goal,
             "url": snapshot.get("url", ""),
@@ -1311,6 +1443,7 @@ class ChatToolRuntime:
             "choice": choice,
             "confidence": confidence,
             "fallback_to_llm": fallback,
+            "cache_hit": cache_hit,
             "selected_element": selected,
             "candidates_count": len(candidate_by_key),
             "model": decision_result.model,
