@@ -388,7 +388,7 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
                   <div className="stack">
                     <YamlEditor value={yamlText} onChange={onYamlChange} />
                     {yamlError ? (
-                      <p role="alert" style={{ color: "var(--color-danger)" }}>
+                      <p role="alert" className="text-danger">
                         YAML chưa hợp lệ, buffer được giữ nguyên: {yamlError}
                       </p>
                     ) : null}
@@ -472,7 +472,7 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
                   </p>
                 ) : null}
                 {runError ? (
-                  <p role="alert" style={{ color: "var(--color-danger)" }}>
+                  <p role="alert" className="text-danger">
                     {runError}
                   </p>
                 ) : null}
@@ -522,7 +522,7 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
             Promote revision
           </button>
           {promoteError ? (
-            <p role="alert" style={{ color: "var(--color-danger)" }}>
+            <p role="alert" className="text-danger">
               {promoteError}
             </p>
           ) : null}
@@ -587,7 +587,7 @@ export function CasesListPage({ workspaceId }: { workspaceId: string }) {
           <p className="muted">Vai trò hiện tại chỉ đọc ca.</p>
         )}
         {error ? (
-          <p role="alert" style={{ color: "var(--color-danger)" }}>
+          <p role="alert" className="text-danger">
             {error}
           </p>
         ) : null}

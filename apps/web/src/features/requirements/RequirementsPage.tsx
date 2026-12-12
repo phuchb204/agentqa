@@ -415,7 +415,7 @@ export function RequirementsPage({
               <p className="muted">Vai trò hiện tại không thể tạo đề xuất.</p>
             )}
             {authoringError ? (
-              <p role="alert" style={{ color: "var(--color-danger)" }}>
+              <p role="alert" className="text-danger">
                 {authoringError}
               </p>
             ) : null}

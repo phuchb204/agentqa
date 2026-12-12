@@ -1,0 +1,197 @@
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { Link, useNavigate } from "@tanstack/react-router";
+
+import type { Workspace } from "../../api/types";
+import { roleLabel } from "../permissions";
+import { useSession } from "../session-context";
+
+const QA_NAV_ITEMS = [
+  { to: "/w/$workspaceId/overview", label: "Tổng quan", glyph: "OV", exact: true },
+  { to: "/w/$workspaceId/requirements", label: "Yêu cầu", glyph: "RQ", exact: false },
+  { to: "/w/$workspaceId/cases", label: "Ca kiểm thử", glyph: "CS", exact: false },
+  { to: "/w/$workspaceId/suites", label: "Bộ ca", glyph: "SU", exact: false },
+  { to: "/w/$workspaceId/runs", label: "Lượt chạy", glyph: "RN", exact: false },
+  { to: "/w/$workspaceId/compare", label: "So sánh", glyph: "CP", exact: false },
+  { to: "/w/$workspaceId/experiments", label: "Thực nghiệm", glyph: "EX", exact: false },
+] as const;
+
+function UserMenu({ role, collapsed }: { role: string | undefined; collapsed: boolean }) {
+  const { user, logout } = useSession();
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        <button
+          type="button"
+          className="v2-sidebar__link"
+          aria-label="Menu người dùng"
+          style={{ width: "100%", justifyContent: collapsed ? "center" : "flex-start" }}
+        >
+          <span className="v2-sidebar__glyph" aria-hidden="true">
+            {user.username.slice(0, 2).toUpperCase()}
+          </span>
+          <span className="v2-sidebar__label">
+            {user.username} · {roleLabel(role as never)}
+          </span>
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content className="v2-dropdown" sideOffset={6} align="start">
+          <DropdownMenu.Item className="muted" disabled>
+            Vai trò: {roleLabel(role as never)}
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild>
+            <button type="button" onClick={() => void logout()}>
+              Đăng xuất
+            </button>
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  );
+}
+
+export function Sidebar({
+  workspaceId,
+  workspaces,
+  role,
+  collapsed,
+  onNavigateItem,
+}: {
+  workspaceId: string | undefined;
+  workspaces: Workspace[];
+  role: string | undefined;
+  collapsed: boolean;
+  onNavigateItem?: () => void;
+}) {
+  const navigate = useNavigate();
+
+  return (
+    <aside
+      className="v2-sidebar"
+      data-collapsed={collapsed ? "true" : "false"}
+      data-testid="v2-sidebar"
+      aria-label="Thanh điều hướng bên trái"
+    >
+      {workspaces.length > 0 ? (
+        <div className="v2-sidebar__workspace">
+          <label className="stack" style={{ gap: 4 }}>
+            <span className="v2-sidebar__heading" style={{ padding: "0 2px" }}>
+              Workspace
+            </span>
+            <select
+              aria-label="Chọn workspace"
+              value={workspaceId ?? ""}
+              onChange={(event) => {
+                const next = event.target.value;
+                if (next) {
+                  void navigate({ to: "/w/$workspaceId", params: { workspaceId: next } });
+                  onNavigateItem?.();
+                }
+              }}
+            >
+              {workspaceId ? null : <option value="">—</option>}
+              {workspaces.map((workspace) => (
+                <option key={workspace.id} value={workspace.id}>
+                  {workspace.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      ) : null}
+
+      {workspaceId ? (
+        <>
+          <div className="v2-sidebar__section">
+            <button
+              type="button"
+              data-variant="primary"
+              className="v2-sidebar__new-chat"
+              data-testid="sidebar-new-chat"
+              onClick={() => {
+                void navigate({ to: "/w/$workspaceId", params: { workspaceId } });
+                onNavigateItem?.();
+              }}
+            >
+              <span aria-hidden="true">+</span>
+              <span className="v2-sidebar__label">Chat mới</span>
+            </button>
+          </div>
+
+          <div className="v2-sidebar__section v2-sidebar__sessions">
+            <span className="v2-sidebar__heading">Phiên chat gần đây</span>
+            <span className="v2-sidebar__session-empty">Sẵn sàng cho Wave 10C</span>
+          </div>
+
+          <nav className="v2-sidebar__nav" aria-label="Điều hướng chính">
+            <span className="v2-sidebar__heading">Không gian QA</span>
+            <Link
+              to="/w/$workspaceId"
+              params={{ workspaceId }}
+              activeOptions={{ exact: true }}
+              activeProps={{ "data-status": "active" }}
+              className="v2-sidebar__link"
+              onClick={onNavigateItem}
+            >
+              <span className="v2-sidebar__glyph" aria-hidden="true">
+                CH
+              </span>
+              <span className="v2-sidebar__label">Chat</span>
+            </Link>
+            {QA_NAV_ITEMS.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                params={{ workspaceId }}
+                activeOptions={{ exact: item.exact }}
+                activeProps={{ "data-status": "active" }}
+                className="v2-sidebar__link"
+                onClick={onNavigateItem}
+              >
+                <span className="v2-sidebar__glyph" aria-hidden="true">
+                  {item.glyph}
+                </span>
+                <span className="v2-sidebar__label">{item.label}</span>
+              </Link>
+            ))}
+          </nav>
+
+          <div className="v2-sidebar__footer">
+            <Link
+              to="/w/$workspaceId/settings/$section"
+              params={{ workspaceId, section: "providers" }}
+              activeOptions={{ exact: true }}
+              activeProps={{ "data-status": "active" }}
+              className="v2-sidebar__link"
+              data-testid="sidebar-providers-link"
+              onClick={onNavigateItem}
+            >
+              <span className="v2-sidebar__glyph" aria-hidden="true">
+                PR
+              </span>
+              <span className="v2-sidebar__label">Providers</span>
+            </Link>
+            <Link
+              to="/w/$workspaceId/settings/$section"
+              params={{ workspaceId, section: "references" }}
+              activeOptions={{ exact: false }}
+              activeProps={{ "data-status": "active" }}
+              className="v2-sidebar__link"
+              onClick={onNavigateItem}
+            >
+              <span className="v2-sidebar__glyph" aria-hidden="true">
+                ST
+              </span>
+              <span className="v2-sidebar__label">Cài đặt</span>
+            </Link>
+            <UserMenu role={role} collapsed={collapsed} />
+          </div>
+        </>
+      ) : (
+        <div className="v2-sidebar__footer">
+          <UserMenu role={role} collapsed={collapsed} />
+        </div>
+      )}
+    </aside>
+  );
+}

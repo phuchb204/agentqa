@@ -11,6 +11,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { useApi } from "../api/context";
 import { LoadingView } from "../components/States";
 import { CaseEditorPage, CasesListPage } from "../features/cases/CaseEditorPage";
+import { ChatPlaceholderPage } from "../features/chat/ChatPlaceholderPage";
 import { ComparePage } from "../features/compare/ComparePage";
 import { ExperimentDetailPage, ExperimentsListPage } from "../features/experiments/ExperimentsPage";
 import { LiveRunPage, RunsListPage } from "../features/live/LiveRunPage";
@@ -56,6 +57,15 @@ const workspaceRoute = createRoute({
   path: "/w/$workspaceId",
   component: function WorkspaceRoute() {
     const { workspaceId } = workspaceRoute.useParams();
+    return <ChatPlaceholderPage workspaceId={workspaceId} />;
+  },
+});
+
+const overviewRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/w/$workspaceId/overview",
+  component: function OverviewRoute() {
+    const { workspaceId } = overviewRoute.useParams();
     return <OverviewPage workspaceId={workspaceId} />;
   },
 });
@@ -128,7 +138,7 @@ const settingsIndexRoute = createRoute({
   path: "/w/$workspaceId/settings",
   component: function SettingsIndexRoute() {
     const { workspaceId } = settingsIndexRoute.useParams();
-    return <SettingsPage workspaceId={workspaceId} section="references" />;
+    return <SettingsPage workspaceId={workspaceId} section="providers" />;
   },
 });
 
@@ -193,6 +203,7 @@ const compareRoute = createRoute({
 export const routeTree = rootRoute.addChildren([
   indexRoute,
   workspaceRoute,
+  overviewRoute,
   requirementsRoute,
   requirementDetailRoute,
   casesRoute,

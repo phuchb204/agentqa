@@ -246,7 +246,11 @@ export function LiveRunPage({
               <img
                 alt={`Frame đã mask #${frame.seq}`}
                 src={`data:image/png;base64,${frame.png}`}
-                style={{ maxWidth: "100%", border: "1px solid var(--color-border)" }}
+                style={{
+                  maxWidth: "100%",
+                  border: "1px solid var(--border-base)",
+                  borderRadius: "var(--radius-sm)",
+                }}
               />
             ) : null}
           </section>

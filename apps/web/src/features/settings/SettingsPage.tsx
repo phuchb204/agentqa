@@ -4,35 +4,46 @@ import { Link } from "@tanstack/react-router";
 
 import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
-import { useWorkspaceRole } from "../../app/use-role";
 import { canManageSettings } from "../../app/permissions";
+import { useWorkspaceRole } from "../../app/use-role";
+import { ProvidersPage } from "../providers/ProvidersPage";
 
 function errorMessage(error: unknown): string {
   return error instanceof ApiClientError ? error.message : "Thao tác thất bại";
 }
 
 const SECTIONS = [
-  { key: "references", label: "Credential references" },
   { key: "providers", label: "Providers" },
-  { key: "workers", label: "Workers & health" },
+  { key: "agent", label: "Agent & Skills" },
+  { key: "mcp", label: "MCP & Quyền" },
+  { key: "references", label: "Credentials" },
+  { key: "workers", label: "Workers & Health" },
   { key: "retention", label: "Retention" },
 ] as const;
 
 export function SettingsPage({ workspaceId, section }: { workspaceId: string; section: string }) {
   const role = useWorkspaceRole(workspaceId);
   const canManage = canManageSettings(role);
-  const active = SECTIONS.some((item) => item.key === section) ? section : "references";
+  const active = SECTIONS.some((item) => item.key === section) ? section : "providers";
 
   return (
     <div className="stack">
       <section className="panel">
-        <h2 className="panel__title">Cài đặt</h2>
-        <nav className="row" aria-label="Mục cài đặt">
+        <div className="page-header">
+          <div>
+            <h2 className="panel__title">Cài đặt Workspace</h2>
+            <p className="muted">
+              Quản lý nhà cung cấp AI, cấu hình agent, credentials và trạng thái vận hành.
+            </p>
+          </div>
+        </div>
+        <nav className="settings-tabs" aria-label="Mục cài đặt">
           {SECTIONS.map((item) => (
             <Link
               key={item.key}
               to="/w/$workspaceId/settings/$section"
               params={{ workspaceId, section: item.key }}
+              className="settings-tabs__link"
               data-status={active === item.key ? "active" : undefined}
               data-testid={`settings-tab-${item.key}`}
             >
@@ -41,13 +52,41 @@ export function SettingsPage({ workspaceId, section }: { workspaceId: string; se
           ))}
         </nav>
       </section>
+      {active === "providers" ? (
+        <ProvidersPage workspaceId={workspaceId} canManage={canManage} />
+      ) : null}
+      {active === "agent" ? <AgentSkillsSection /> : null}
+      {active === "mcp" ? <McpPermissionsSection /> : null}
       {active === "references" ? (
         <ReferencesSection workspaceId={workspaceId} canManage={canManage} />
       ) : null}
-      {active === "providers" ? <ProvidersSection workspaceId={workspaceId} /> : null}
       {active === "workers" ? <WorkersSection /> : null}
       {active === "retention" ? <RetentionSection /> : null}
     </div>
+  );
+}
+
+function AgentSkillsSection() {
+  return (
+    <section className="panel" data-testid="settings-agent">
+      <h3 className="panel__title">Agent & Skills</h3>
+      <p className="muted">
+        Cấu hình vai trò Agent (QA Planner, QA Executor, QA Diagnostician, QA Reviewer), system
+        prompt tùy biến và quản lý Skills sẽ sẵn sàng cùng Workspace Chat trong Wave 10C.
+      </p>
+    </section>
+  );
+}
+
+function McpPermissionsSection() {
+  return (
+    <section className="panel" data-testid="settings-mcp">
+      <h3 className="panel__title">MCP & Quyền</h3>
+      <p className="muted">
+        Cấu hình máy chủ MCP (stdio / Streamable HTTP) và chính sách xác nhận tool theo workspace sẽ
+        được kích hoạt trong Wave 10C.
+      </p>
+    </section>
   );
 }
 
@@ -134,8 +173,8 @@ function ReferencesSection({
           <tbody>
             {references.map((item) => (
               <tr key={`${item.credential_ref}-${item.version}`}>
-                <td>{item.credential_ref}</td>
-                <td>v{item.version}</td>
+                <td className="mono">{item.credential_ref}</td>
+                <td className="mono">v{item.version}</td>
                 <td>{item.kind}</td>
                 <td data-credential-status={item.status}>{item.status}</td>
                 <td>
@@ -214,77 +253,6 @@ function ReferencesSection({
       ) : referencesQuery.isError ? null : (
         <p className="muted">Vai trò hiện tại chỉ đọc cấu hình credential.</p>
       )}
-    </section>
-  );
-}
-
-const FIXED_PROVIDERS = [
-  { route: "opencode_zen", model: "jev-1.13-free", refs: ["opencode_zen"], pair: "opencode" },
-  { route: "opencode_go", model: "deepseek-v4.1-flash", refs: ["opencode_go"], pair: "opencode" },
-  {
-    route: "commandcode_systemone",
-    model: "typesafe/jev",
-    refs: ["commandcode"],
-    pair: "commandcode",
-  },
-  {
-    route: "commandcode_chat",
-    model: "deepseek/deepseek-v4.1-flash",
-    refs: ["commandcode"],
-    pair: "commandcode",
-  },
-];
-
-function ProvidersSection({ workspaceId }: { workspaceId: string }) {
-  const api = useApi();
-  const referencesQuery = useQuery({
-    queryKey: ["credential-references", workspaceId],
-    queryFn: () => api.listCredentialReferences(workspaceId),
-  });
-  const activeRefs = new Set(
-    (referencesQuery.data ?? [])
-      .filter((item) => item.status === "active")
-      .map((item) => item.credential_ref),
-  );
-  const pending = referencesQuery.isPending;
-  return (
-    <section className="panel" data-testid="settings-providers">
-      <h3 className="panel__title">Providers</h3>
-      <p className="muted">
-        Hai cặp route theo pair đang chọn (<code>AGENTQA_MODEL_PAIR</code>: opencode mặc định,
-        commandcode dùng chung <code>AGENTQA_CMD_API_KEY</code>); không có fallback trả phí tự động.
-        Readiness dựa trên credential reference đang active.
-      </p>
-      {referencesQuery.isError ? (
-        <p className="muted" role="status">
-          Không đọc được credential references
-        </p>
-      ) : null}
-      <table>
-        <thead>
-          <tr>
-            <th>Route</th>
-            <th>Model</th>
-            <th>Credential</th>
-            <th>Readiness</th>
-          </tr>
-        </thead>
-        <tbody>
-          {FIXED_PROVIDERS.map((provider) => {
-            const ready = provider.refs.some((ref) => activeRefs.has(ref));
-            return (
-              <tr key={provider.route}>
-                <td>{provider.route}</td>
-                <td>{provider.model}</td>
-                <td>{provider.refs.join(", ")}</td>
-                <td data-readiness={pending ? "loading" : ready ? "ready" : "missing"}>
-                  {pending ? "Đang tải..." : ready ? "Đã cấu hình" : "Chưa cấu hình"}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
     </section>
   );
 }

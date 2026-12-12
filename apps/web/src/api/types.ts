@@ -567,3 +567,123 @@ export interface ExperimentResults {
   slots: ExperimentSlot[];
   analysis: ExperimentAnalysis;
 }
+
+export type ProviderRole = "llm" | "decision";
+
+export type WireProtocol = "openai_chat" | "google_gemini" | "anthropic_messages" | "systemone";
+
+export type AuthScheme = "bearer" | "x_goog_api_key" | "x_api_key" | "custom_header";
+
+export type DecisionMode = "native_systemone" | "structured_llm";
+
+export type ConnectionStatus = "active" | "degraded" | "error" | "disabled";
+
+export interface ProviderModelInfo {
+  model_id: string;
+  display_name: string;
+  roles: ProviderRole[];
+  decision_mode?: DecisionMode | null;
+  context_window?: number | null;
+  supports_tool_calling: boolean;
+  supports_structured_output: boolean;
+  supports_vision: boolean;
+}
+
+export interface ProviderDefinition {
+  provider_id: string;
+  display_name: string;
+  roles: ProviderRole[];
+  default_driver: WireProtocol;
+  supported_drivers: WireProtocol[];
+  default_base_url?: string | null;
+  auth_scheme: AuthScheme;
+  auth_header: string;
+  decision_mode?: DecisionMode | null;
+  key_env?: string | null;
+  base_url_env?: string | null;
+  model_env?: string | null;
+  curated_models: ProviderModelInfo[];
+  supports_model_discovery: boolean;
+  is_custom: boolean;
+  legacy_route?: string | null;
+}
+
+export interface ProviderCapabilitiesReceipt {
+  ok: boolean;
+  checked_at?: string | null;
+  latency_ms?: number | null;
+  discovered_models: string[];
+  tool_calling: boolean;
+  structured_output: boolean;
+  vision: boolean;
+  context_window?: number | null;
+  error?: string | null;
+}
+
+export interface ProviderConnectionSpec {
+  connection_id: string;
+  workspace_id: string;
+  provider_id: string;
+  label: string;
+  driver: WireProtocol;
+  roles: ProviderRole[];
+  base_url: string;
+  auth_scheme: AuthScheme;
+  auth_header_name?: string | null;
+  credential_ref?: string | null;
+  key_hint?: string | null;
+  custom_headers_meta: string[];
+  enabled_models: string[];
+  default_model?: string | null;
+  decision_mode?: DecisionMode | null;
+  status: ConnectionStatus;
+  capabilities_receipt?: ProviderCapabilitiesReceipt | null;
+  last_checked_at?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface ProviderConnectionCreateInput {
+  provider_id: string;
+  label: string;
+  api_key: string;
+  driver?: WireProtocol | null;
+  roles?: ProviderRole[] | null;
+  base_url?: string | null;
+  auth_scheme?: AuthScheme | null;
+  auth_header_name?: string | null;
+  custom_headers_meta?: string[];
+  enabled_models?: string[];
+  default_model?: string | null;
+  decision_mode?: DecisionMode | null;
+}
+
+export interface ProviderConnectionUpdateInput {
+  label?: string | null;
+  base_url?: string | null;
+  enabled_models?: string[] | null;
+  default_model?: string | null;
+  status?: ConnectionStatus | null;
+  custom_headers_meta?: string[] | null;
+}
+
+export interface ProviderProbeResult {
+  connection: ProviderConnectionSpec;
+  receipt: ProviderCapabilitiesReceipt;
+}
+
+export interface WorkspaceModelBinding {
+  workspace_id: string;
+  llm_connection_id?: string | null;
+  llm_model_id?: string | null;
+  decision_connection_id?: string | null;
+  decision_model_id?: string | null;
+  updated_at?: string | null;
+}
+
+export interface WorkspaceModelBindingUpdateInput {
+  llm_connection_id?: string | null;
+  llm_model_id?: string | null;
+  decision_connection_id?: string | null;
+  decision_model_id?: string | null;
+}

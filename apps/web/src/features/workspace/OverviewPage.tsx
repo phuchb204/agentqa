@@ -54,11 +54,35 @@ export function OverviewPage({ workspaceId }: { workspaceId: string }) {
   return (
     <div className="stack">
       <section className="panel">
-        <h2 className="panel__title">Tổng quan workspace</h2>
-        <p className="muted">
-          Dữ liệu lấy trực tiếp từ server theo quyền của bạn; giao diện không tự tính verdict hay
-          trạng thái thay server.
-        </p>
+        <div className="page-header">
+          <div>
+            <h2 className="panel__title">Tổng quan workspace</h2>
+            <p className="muted">
+              Dữ liệu lấy trực tiếp từ server theo quyền của bạn; giao diện không tự tính verdict
+              hay trạng thái thay server.
+            </p>
+          </div>
+          <div className="row">
+            <Link to="/w/$workspaceId" params={{ workspaceId }} className="btn-ghost">
+              Mở Chat
+            </Link>
+            <Link
+              to="/w/$workspaceId/settings/$section"
+              params={{ workspaceId, section: "providers" }}
+              className="btn-ghost"
+            >
+              Cấu hình Providers
+            </Link>
+          </div>
+        </div>
+        <div className="kpi-grid">
+          {counts.map((count) => (
+            <Link key={count.label} to={count.to} params={{ workspaceId }} className="kpi-card">
+              <span className="kpi-card__label">{count.label}</span>
+              <span className="kpi-card__value mono">{count.value}</span>
+            </Link>
+          ))}
+        </div>
         <table>
           <thead>
             <tr>
@@ -71,7 +95,7 @@ export function OverviewPage({ workspaceId }: { workspaceId: string }) {
             {counts.map((count) => (
               <tr key={count.label}>
                 <td>{count.label}</td>
-                <td>{count.value}</td>
+                <td className="mono">{count.value}</td>
                 <td>
                   <Link to={count.to} params={{ workspaceId }}>
                     Mở
