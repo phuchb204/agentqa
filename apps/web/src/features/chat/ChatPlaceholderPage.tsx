@@ -26,9 +26,9 @@ export function ChatPlaceholderPage({ workspaceId }: { workspaceId: string }) {
           </span>
         </Link>
         <Link to="/w/$workspaceId/cases" params={{ workspaceId }} className="v2-chat-welcome__card">
-          <strong>Soạn & chạy ca kiểm thử</strong>
+          <strong>Mở trình soạn thảo YAML</strong>
           <span className="muted">
-            Mở trình soạn thảo cấu trúc/YAML, promote revision và chạy thử trực tiếp.
+            Chỉnh sửa cấu trúc kịch bản, promote revision và kiểm tra nhanh trên trình duyệt.
           </span>
         </Link>
         <Link
@@ -36,9 +36,9 @@ export function ChatPlaceholderPage({ workspaceId }: { workspaceId: string }) {
           params={{ workspaceId }}
           className="v2-chat-welcome__card"
         >
-          <strong>Tổng quan không gian QA</strong>
+          <strong>Bảng tổng hợp workspace</strong>
           <span className="muted">
-            Xem nhanh số lượng yêu cầu, ca kiểm thử, bộ ca và các lượt chạy gần nhất.
+            Theo dõi nhanh các chỉ số và danh mục tài sản kiểm thử trong không gian làm việc.
           </span>
         </Link>
       </div>
