@@ -1304,3 +1304,367 @@ tbody tr:hover {
   font-weight: 600;
   color: var(--text-base);
 }
+
+/* ==========================================================================
+   OpenCode Desktop Visual Refinement Layer
+   Matches opencode/packages/ui & opencode/packages/app minimalist aesthetic
+   ========================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Custom ultra-thin scrollbars (OpenCode style) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-base) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-base);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* OpenCode neutral & contrast button hierarchy */
+button {
+  background: var(--bg-button-neutral);
+  border-color: var(--border-subtle);
+  color: var(--text-base);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-base);
+}
+
+button[data-variant="primary"] {
+  background: var(--bg-contrast);
+  border-color: transparent;
+  color: var(--text-contrast);
+  box-shadow: var(--elevation-button-contrast);
+  font-weight: 500;
+}
+
+button[data-variant="primary"]:hover:not(:disabled) {
+  background: var(--bg-contrast-hover);
+  border-color: transparent;
+}
+
+button[data-variant="ghost"] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+}
+
+button[data-variant="ghost"]:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-base);
+  border-color: transparent;
+}
+
+/* Titlebar: ultra-clean desktop chrome */
+.v2-titlebar {
+  height: var(--titlebar-height);
+  background: var(--bg-deep);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0 10px;
+  gap: 8px;
+}
+
+.v2-titlebar__brand {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-base);
+}
+
+.v2-titlebar__breadcrumb {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.v2-titlebar__sep {
+  color: var(--text-faint);
+}
+
+.v2-titlebar__section {
+  color: var(--text-base);
+  font-weight: 500;
+}
+
+.v2-titlebar__cmd {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-layer-01);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 12px;
+  gap: 8px;
+}
+
+.v2-titlebar__cmd:hover:not(:disabled) {
+  background: var(--bg-layer-02);
+  border-color: var(--border-base);
+  color: var(--text-base);
+}
+
+.v2-titlebar__theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-layer-01);
+  border: 1px solid var(--border-subtle);
+}
+
+.v2-icon-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.v2-icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-base);
+}
+
+.v2-icon-btn[data-active="true"] {
+  background: var(--bg-layer-03);
+  color: var(--text-base);
+}
+
+.v2-contrast-toggle {
+  position: relative;
+}
+
+.v2-kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-layer-02);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+/* Sidebar: OpenCode session-first rail */
+.v2-sidebar {
+  background: var(--bg-deep);
+  border-right: 1px solid var(--border-subtle);
+}
+
+.v2-sidebar__workspace {
+  padding: 10px 10px 6px;
+}
+
+.v2-sidebar__ws-wrap {
+  display: block;
+}
+
+.v2-sidebar__ws-select {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-layer-01);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-base);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.v2-sidebar__ws-select:hover {
+  background: var(--bg-layer-02);
+  border-color: var(--border-base);
+}
+
+.v2-sidebar__new-chat {
+  width: 100%;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 500;
+  justify-content: center;
+}
+
+.v2-sidebar__heading {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+  padding: 4px 8px;
+}
+
+.v2-sidebar__link {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 450;
+  gap: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+.v2-sidebar__link:hover {
+  background: var(--bg-hover);
+  color: var(--text-base);
+  text-decoration: none;
+}
+
+.v2-sidebar__link[data-status="active"] {
+  background: var(--bg-active);
+  color: var(--text-base);
+  font-weight: 500;
+}
+
+.v2-sidebar__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: inherit;
+  opacity: 0.82;
+}
+
+.v2-sidebar__link[data-status="active"] .v2-sidebar__icon {
+  opacity: 1;
+}
+
+.v2-sidebar__mode-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  margin: 0 4px;
+  background: var(--agent-build-solid);
+}
+
+.v2-sidebar__mode-dot[data-mode="plan"] {
+  background: var(--agent-plan-solid);
+}
+
+.v2-sidebar__avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--bg-layer-03);
+  border: 1px solid var(--border-base);
+  color: var(--text-base);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.v2-sidebar__username {
+  color: var(--text-base);
+  font-weight: 500;
+}
+
+.v2-sidebar__role {
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+.v2-sidebar__footer {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 8px;
+}
+
+/* OpenCode floating Chat Composer & crisp cards */
+.chat-composer,
+[data-testid="chat-composer"] {
+  background: var(--bg-layer-01);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-floating);
+}
+
+.chat-composer textarea,
+[data-testid="chat-input"] {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+[data-testid="plan-mode-badge"] {
+  background: var(--agent-plan-bg);
+  color: var(--agent-plan-solid);
+  border: 1px solid var(--agent-plan-border);
+}
+
+/* Refined flat hairline panels & cards */
+.panel,
+.card {
+  background: var(--bg-layer-01);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  background: var(--bg-layer-01);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-sm);
+  color: var(--text-base);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--border-strong);
+  outline: none;
+}
