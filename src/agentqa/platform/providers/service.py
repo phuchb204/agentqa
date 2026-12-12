@@ -23,6 +23,7 @@ from agentqa.contracts.providers import (
 )
 from agentqa.contracts.values import SensitiveValue
 from agentqa.models.catalog import default_decision_mode, get_provider, list_providers
+from agentqa.models.wire import ModelTransportError
 from agentqa.platform.identity.models import IdentityError
 from agentqa.platform.providers.probe import (
     format_key_hint,
@@ -178,7 +179,7 @@ class ProviderService:
     ) -> ProviderConnectionSpec:
         try:
             definition = get_provider(provider_id)
-        except KeyError as exc:
+        except ModelTransportError as exc:
             raise IdentityError(
                 ErrorCode.INPUT_INVALID, f"Provider '{provider_id}' không tồn tại trong catalog"
             ) from exc

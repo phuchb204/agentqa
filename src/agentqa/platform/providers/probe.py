@@ -15,7 +15,7 @@ from agentqa.contracts.providers import (
 )
 from agentqa.contracts.values import SensitiveValue
 from agentqa.models.catalog import get_provider
-from agentqa.models.wire import user_agent
+from agentqa.models.wire import ModelTransportError, user_agent
 from agentqa.platform.security.egress import EgressDenied, Resolver, is_literal_address, system_resolver
 
 ALLOWED_PROVIDER_SCHEMES = frozenset({"http", "https"})
@@ -163,10 +163,11 @@ async def probe_provider_connection(
         connection.base_url,
         allow_private_hosts=allow_private_hosts,
         resolver=resolver,
+        resolve_dns=True,
     )
     try:
         definition = get_provider(connection.provider_id)
-    except KeyError:
+    except ModelTransportError:
         definition = None
     default_vision = connection.driver in (
         WireProtocol.OPENAI_CHAT,
