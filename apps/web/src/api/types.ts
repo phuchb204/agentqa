@@ -161,6 +161,15 @@ export interface DraftRun {
   planned_executions: number;
 }
 
+export interface SubmitRunResult {
+  run_id: string;
+  snapshot_digest: string;
+  planned_executions: number;
+  blocked: boolean;
+  blocked_reasons: string[];
+  status: string;
+}
+
 export interface BindExecution {
   execution_key: string;
   case_logical_key: string;

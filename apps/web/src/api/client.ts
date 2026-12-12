@@ -9,6 +9,7 @@ import type {
   DiffEntry,
   Draft,
   DraftRun,
+  SubmitRunResult,
   DiagnosticSummary,
   Entity,
   ExperimentExecuteSummary,
@@ -91,8 +92,10 @@ export interface ApiClient {
   localSession?(): Promise<{ csrfToken: string; user: SessionInfo } | null>;
   logout(): Promise<void>;
   listWorkspaces(): Promise<Workspace[]>;
-  createWorkspace?(slug: string, name: string): Promise<Workspace>;
+  createWorkspace?(slug: string, name: string, folderPath?: string | null): Promise<Workspace>;
   renameWorkspace?(workspaceId: string, name: string): Promise<Workspace>;
+  deleteWorkspace?(workspaceId: string): Promise<{ workspace_id: string; deleted: boolean }>;
+  pickWorkspaceFolder?(): Promise<{ path: string | null; name: string | null }>;
   listMemberships(workspaceId: string): Promise<Membership[]>;
   listCases(workspaceId: string): Promise<Entity[]>;
   createCase(workspaceId: string, logicalKey: string): Promise<Entity>;
@@ -116,7 +119,19 @@ export interface ApiClient {
     caseId: string,
     idempotencyKey: string,
     environmentRevisionId?: string | null,
+    policy?: string,
   ): Promise<DraftRun>;
+  submitRun(
+    workspaceId: string,
+    body: {
+      case_revision_ids?: string[];
+      suite_revision_id?: string | null;
+      environment_revision_id?: string | null;
+      policy?: string;
+      gate_profile?: string;
+      idempotency_key?: string;
+    },
+  ): Promise<SubmitRunResult>;
   createAuthoringJob(workspaceId: string, payload: Record<string, unknown>): Promise<AuthoringJob>;
   getJob(workspaceId: string, jobId: string): Promise<AuthoringJob>;
   applyProposal(
@@ -300,6 +315,8 @@ export interface ApiClient {
       mode?: AgentBaseMode;
       llm_connection_id?: string | null;
       llm_model_id?: string | null;
+      decision_connection_id?: string | null;
+      decision_model_id?: string | null;
       pinned_context?: ContextPin[];
     },
   ): Promise<ChatSessionSpec>;
@@ -514,9 +531,11 @@ export function createApiClient(
       const result = await client.GET("/api/v1/workspaces");
       return unwrap<Workspace[]>(result);
     },
-    async createWorkspace(slug, name) {
+    async createWorkspace(slug, name, folderPath) {
       return withCsrfRetry(async () => {
-        const result = await client.POST("/api/v1/workspaces", { body: { slug, name } });
+        const result = await client.POST("/api/v1/workspaces", {
+          body: { slug, name, folder_path: folderPath ?? null },
+        });
         return unwrap<Workspace>(result);
       });
     },
@@ -527,6 +546,20 @@ export function createApiClient(
           body: { name },
         });
         return unwrap<Workspace>(result);
+      });
+    },
+    async deleteWorkspace(workspaceId) {
+      return withCsrfRetry(async () => {
+        const result = await client.DELETE("/api/v1/workspaces/{workspace_id}", {
+          params: { path: { workspace_id: workspaceId } },
+        });
+        return unwrap<{ workspace_id: string; deleted: boolean }>(result);
+      });
+    },
+    async pickWorkspaceFolder() {
+      return withCsrfRetry(async () => {
+        const result = await client.POST("/api/v1/workspaces/pick-folder");
+        return unwrap<{ path: string | null; name: string | null }>(result);
       });
     },
     async listMemberships(workspaceId) {
@@ -606,7 +639,7 @@ export function createApiClient(
         updated_at: new Date().toISOString(),
       };
     },
-    async runDraft(workspaceId, caseId, idempotencyKey, environmentRevisionId) {
+    async runDraft(workspaceId, caseId, idempotencyKey, environmentRevisionId, policy) {
       const result = await client.POST(
         "/api/v1/workspaces/{workspace_id}/cases/{case_id}/draft/run",
         {
@@ -615,10 +648,29 @@ export function createApiClient(
             idempotency_key: idempotencyKey,
             environment_revision_id: environmentRevisionId ?? null,
             gate_profile: "strict",
+            policy: policy ?? "replay",
           },
         },
       );
       return unwrap<DraftRun>(result);
+    },
+    async submitRun(workspaceId, body) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST("/api/v1/workspaces/{workspace_id}/runs", {
+          params: { path: { workspace_id: workspaceId } },
+          body: {
+            case_revision_ids: body.case_revision_ids ?? [],
+            suite_revision_id: body.suite_revision_id ?? null,
+            environment_revision_id: body.environment_revision_id ?? null,
+            policy: body.policy ?? "jev_cascade",
+            gate_profile: body.gate_profile ?? "strict",
+            budgets: {},
+            provided_capabilities: [],
+            idempotency_key: body.idempotency_key ?? crypto.randomUUID(),
+          },
+        });
+        return unwrap<SubmitRunResult>(result);
+      });
     },
     async createAuthoringJob(workspaceId, payload) {
       const result = await client.POST("/api/v1/workspaces/{workspace_id}/authoring-jobs", {
@@ -1336,6 +1388,8 @@ export function createApiClient(
             profile_slug: body.profile_slug ?? "build",
             llm_connection_id: body.llm_connection_id ?? null,
             llm_model_id: body.llm_model_id ?? null,
+            decision_connection_id: body.decision_connection_id ?? null,
+            decision_model_id: body.decision_model_id ?? null,
             pinned_context: body.pinned_context ?? [],
           },
         });

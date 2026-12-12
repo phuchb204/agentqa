@@ -170,6 +170,19 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
     })),
     logout: vi.fn(async () => undefined),
     listWorkspaces: vi.fn(async () => [{ id: "w1", slug: "ws", name: "Workspace 1" }]),
+    createWorkspace: vi.fn(async (slug: string, name: string) => ({
+      id: "w-new",
+      slug,
+      name,
+    })),
+    deleteWorkspace: vi.fn(async (workspaceId: string) => ({
+      workspace_id: workspaceId,
+      deleted: true,
+    })),
+    pickWorkspaceFolder: vi.fn(async () => ({
+      path: "D:\\WORK\\DemoProject",
+      name: "DemoProject",
+    })),
     listMemberships: vi.fn(async () => [{ user_id: "u1", role: "editor", permission_flags: [] }]),
     listCases: vi.fn(async () => []),
     createCase: vi.fn(async (_w, logicalKey) => ({ id: "case-new", logical_key: logicalKey })),
@@ -204,6 +217,14 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
       provisional: true,
       blocked: false,
       planned_executions: 1,
+    })),
+    submitRun: vi.fn(async () => ({
+      run_id: "run-2",
+      snapshot_digest: "c".repeat(64),
+      planned_executions: 1,
+      blocked: false,
+      blocked_reasons: [],
+      status: "queued",
     })),
     createAuthoringJob: vi.fn(async () => ({
       job_id: "job-1",
