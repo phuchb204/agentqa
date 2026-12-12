@@ -2,12 +2,13 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
+from typing import Any
 from uuid import UUID
 
 from pydantic import field_validator
 
 from agentqa.contracts.errors import AgentQAValidationError, ErrorCode, field_error
-from agentqa.contracts.values import JsonValue, StrictModel
+from agentqa.contracts.values import StrictModel
 
 
 class PermissionEffect(StrEnum):
@@ -152,7 +153,7 @@ class McpDiscoveredTool(StrictModel):
     name: str
     namespaced_name: str
     description: str = ""
-    input_schema: dict[str, JsonValue] = {}
+    input_schema: dict[str, Any] = {}
     risk_level: ToolRiskLevel = ToolRiskLevel.EXTERNAL
 
 

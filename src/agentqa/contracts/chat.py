@@ -2,14 +2,14 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import field_validator
 
 from agentqa.contracts.agent_runtime import AgentBaseMode, PermissionEffect, ToolRiskLevel, ToolSource
 from agentqa.contracts.errors import AgentQAValidationError, ErrorCode, field_error
-from agentqa.contracts.values import JsonValue, StrictModel
+from agentqa.contracts.values import StrictModel
 
 
 class ChatSessionStatus(StrEnum):
@@ -99,7 +99,7 @@ ChatPartType = Literal[
 class ChatMessagePart(StrictModel):
     type: ChatPartType
     text: str | None = None
-    data: dict[str, JsonValue] = {}
+    data: dict[str, Any] = {}
 
 
 class ChatMessageSpec(StrictModel):
@@ -110,7 +110,7 @@ class ChatMessageSpec(StrictModel):
     role: ChatMessageRole
     parts: list[ChatMessagePart] = []
     model_call_id: UUID | None = None
-    usage_snapshot: dict[str, JsonValue] | None = None
+    usage_snapshot: dict[str, Any] | None = None
     created_at: datetime
 
 
@@ -122,7 +122,7 @@ class ToolApprovalSpec(StrictModel):
     tool_call_id: str
     tool_name: str
     tool_source: ToolSource = ToolSource.BUILTIN
-    arguments_preview: dict[str, JsonValue] = {}
+    arguments_preview: dict[str, Any] = {}
     risk_level: ToolRiskLevel = ToolRiskLevel.WRITE
     status: ApprovalStatus = ApprovalStatus.PENDING
     decided_by: UUID | None = None
@@ -168,5 +168,5 @@ class ChatStreamEvent(StrictModel):
     seq: int
     event_type: str
     session_id: UUID
-    payload: dict[str, JsonValue] = {}
+    payload: dict[str, Any] = {}
     created_at: datetime

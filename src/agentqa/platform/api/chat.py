@@ -18,7 +18,7 @@ from agentqa.contracts.chat import (
     ToolApprovalSpec,
 )
 from agentqa.contracts.errors import ErrorCode
-from agentqa.contracts.values import JsonValue, StrictModel
+from agentqa.contracts.values import StrictModel
 from agentqa.platform.api.deps import authenticate, enforce_browser_guard, get_runtime, to_api_error
 from agentqa.platform.api.error_models import ApiError
 from agentqa.platform.identity.models import IdentityError, Permission
@@ -98,13 +98,13 @@ class ChatCompactResponse(StrictModel):
 
 class ChatApplyProposalRequest(StrictModel):
     kind: str
-    payload: dict[str, JsonValue]
+    payload: dict[str, Any]
     expected_edit_version: int | None = None
 
 
 class ChatApplyProposalResponse(StrictModel):
     applied: bool = True
-    result: dict[str, JsonValue]
+    result: dict[str, Any]
 
 
 class ChatDeletedResponse(StrictModel):

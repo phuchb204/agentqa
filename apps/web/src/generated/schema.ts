@@ -1719,13 +1719,13 @@ export interface components {
             expected_edit_version?: number | null;
             kind: string;
             payload: {
-                [key: string]: components["schemas"]["JsonValue-Input"];
+                [key: string]: unknown;
             };
         };
         ChatApplyProposalResponse: {
             applied: boolean;
             result: {
-                [key: string]: components["schemas"]["JsonValue-Output"];
+                [key: string]: unknown;
             };
         };
         ChatApprovalDecisionRequest: {
@@ -1765,7 +1765,7 @@ export interface components {
         };
         ChatMessagePart: {
             data: {
-                [key: string]: components["schemas"]["JsonValue-Output"];
+                [key: string]: unknown;
             };
             text?: string | null;
             type: "text" | "reasoning" | "context_chip" | "attachment" | "skill_loaded" | "tool_call" | "tool_result" | "diff_proposal" | "run_card" | "verdict_card" | "compaction_marker" | "error";
@@ -1780,7 +1780,7 @@ export interface components {
             seq: number;
             session_id: string;
             usage_snapshot?: {
-                [key: string]: components["schemas"]["JsonValue-Output"];
+                [key: string]: unknown;
             } | null;
             workspace_id: string;
         };
@@ -2219,12 +2219,6 @@ export interface components {
             started_at?: string | null;
             state: string;
         };
-        "JsonValue-Input": string | number | boolean | components["schemas"]["JsonValue-Input"][] | {
-            [key: string]: components["schemas"]["JsonValue-Input"];
-        } | null;
-        "JsonValue-Output": string | number | boolean | components["schemas"]["JsonValue-Output"][] | {
-            [key: string]: components["schemas"]["JsonValue-Output"];
-        } | null;
         LoginRequest: {
             password: string;
             username: string;
@@ -2232,7 +2226,7 @@ export interface components {
         McpDiscoveredTool: {
             description: string;
             input_schema: {
-                [key: string]: components["schemas"]["JsonValue-Output"];
+                [key: string]: unknown;
             };
             name: string;
             namespaced_name: string;
@@ -2731,7 +2725,7 @@ export interface components {
         ToolApprovalSpec: {
             approval_id: string;
             arguments_preview: {
-                [key: string]: components["schemas"]["JsonValue-Output"];
+                [key: string]: unknown;
             };
             created_at: string;
             decided_at?: string | null;

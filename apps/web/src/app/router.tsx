@@ -11,7 +11,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { useApi } from "../api/context";
 import { LoadingView } from "../components/States";
 import { CaseEditorPage, CasesListPage } from "../features/cases/CaseEditorPage";
-import { ChatPlaceholderPage } from "../features/chat/ChatPlaceholderPage";
+import { ChatPage } from "../features/chat/ChatPage";
 import { ComparePage } from "../features/compare/ComparePage";
 import { ExperimentDetailPage, ExperimentsListPage } from "../features/experiments/ExperimentsPage";
 import { LiveRunPage, RunsListPage } from "../features/live/LiveRunPage";
@@ -57,7 +57,16 @@ const workspaceRoute = createRoute({
   path: "/w/$workspaceId",
   component: function WorkspaceRoute() {
     const { workspaceId } = workspaceRoute.useParams();
-    return <ChatPlaceholderPage workspaceId={workspaceId} />;
+    return <ChatPage workspaceId={workspaceId} />;
+  },
+});
+
+const chatSessionRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/w/$workspaceId/chat/$sessionId",
+  component: function ChatSessionRoute() {
+    const { workspaceId, sessionId } = chatSessionRoute.useParams();
+    return <ChatPage workspaceId={workspaceId} sessionId={sessionId} />;
   },
 });
 
@@ -203,6 +212,7 @@ const compareRoute = createRoute({
 export const routeTree = rootRoute.addChildren([
   indexRoute,
   workspaceRoute,
+  chatSessionRoute,
   overviewRoute,
   requirementsRoute,
   requirementDetailRoute,

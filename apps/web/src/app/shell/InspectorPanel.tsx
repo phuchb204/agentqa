@@ -1,10 +1,14 @@
 import * as TabsPrimitive from "@radix-ui/react-tabs";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+
+import { useInspectorState } from "./inspector-context";
 
 export type InspectorTab = "browser" | "context" | "evidence";
 
 export function InspectorPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [tab, setTab] = useState<InspectorTab>("browser");
+  const { state } = useInspectorState();
 
   if (!open) {
     return null;
@@ -42,30 +46,138 @@ export function InspectorPanel({ open, onClose }: { open: boolean; onClose: () =
         <TabsPrimitive.Content className="v2-inspector__body" value="browser">
           <div className="v2-inspector__card" data-testid="inspector-tab-browser">
             <strong>Live Browser Viewport</strong>
-            <p className="muted" style={{ margin: 0 }}>
-              Khung xem trình duyệt CDP Screencast, Action Overlay và Human Takeover sẽ kết nối trực
-              tiếp khi có lượt chạy đang hoạt động.
-            </p>
+            {state.workspaceId && state.activeRunId ? (
+              <div className="stack" style={{ gap: 8, marginTop: 8 }}>
+                <p style={{ margin: 0 }}>
+                  Đang gắn với lượt chạy{" "}
+                  <span className="mono">{state.activeRunId.slice(0, 8)}</span>.
+                </p>
+                <Link
+                  to="/w/$workspaceId/live/$runId"
+                  params={{ workspaceId: state.workspaceId, runId: state.activeRunId }}
+                >
+                  Mở khung Live Browser & Human Takeover
+                </Link>
+              </div>
+            ) : (
+              <p className="muted" style={{ margin: 0 }}>
+                Khung xem trình duyệt CDP Screencast, Action Overlay và Human Takeover sẽ kết nối
+                trực tiếp khi có lượt chạy đang hoạt động.
+              </p>
+            )}
           </div>
         </TabsPrimitive.Content>
 
         <TabsPrimitive.Content className="v2-inspector__body" value="context">
           <div className="v2-inspector__card" data-testid="inspector-tab-context">
             <strong>Context & Skills</strong>
-            <p className="muted" style={{ margin: 0 }}>
-              Hiển thị Workspace Instructions, tài nguyên đã ghim (@case, @req, @run) và các QA
-              Skills đang nạp theo phiên chat.
-            </p>
+            <div className="stack" style={{ gap: 8, marginTop: 8 }}>
+              {state.meter ? (
+                <p className="muted" style={{ margin: 0 }}>
+                  Ngữ cảnh: <strong>{Math.round(state.meter.used_pct)}%</strong> (
+                  {state.meter.used_tokens} / {state.meter.context_window} tokens)
+                </p>
+              ) : null}
+              {state.instructionsMarkdown ? (
+                <div>
+                  <span className="muted" style={{ fontSize: "0.78rem" }}>
+                    Workspace Instructions
+                  </span>
+                  <pre
+                    className="mono"
+                    style={{ margin: "4px 0 0", whiteSpace: "pre-wrap", fontSize: "0.76rem" }}
+                  >
+                    {state.instructionsMarkdown.slice(0, 300)}
+                  </pre>
+                </div>
+              ) : (
+                <p className="muted" style={{ margin: 0 }}>
+                  Chưa có Workspace Instructions.
+                </p>
+              )}
+              <div>
+                <span className="muted" style={{ fontSize: "0.78rem" }}>
+                  Skills đang nạp
+                </span>
+                {state.session?.active_skills && state.session.active_skills.length > 0 ? (
+                  <div className="row" style={{ gap: 6, flexWrap: "wrap", marginTop: 4 }}>
+                    {state.session.active_skills.map((slug) => (
+                      <span key={slug} className="mono" style={{ fontSize: "0.78rem" }}>
+                        @skill:{slug}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="muted" style={{ margin: "4px 0 0" }}>
+                    Chưa có skill nào được nạp.
+                  </p>
+                )}
+              </div>
+              <div>
+                <span className="muted" style={{ fontSize: "0.78rem" }}>
+                  Tài nguyên đã ghim
+                </span>
+                {state.session?.pinned_context && state.session.pinned_context.length > 0 ? (
+                  <ul style={{ margin: "4px 0 0", paddingLeft: 16 }}>
+                    {state.session.pinned_context.map((pin) => (
+                      <li
+                        key={`${pin.kind}:${pin.ref}`}
+                        className="mono"
+                        style={{ fontSize: "0.78rem" }}
+                      >
+                        @{pin.kind}:{pin.ref}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="muted" style={{ margin: "4px 0 0" }}>
+                    Chưa ghim @case, @requirement hay @run nào.
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
         </TabsPrimitive.Content>
 
         <TabsPrimitive.Content className="v2-inspector__body" value="evidence">
           <div className="v2-inspector__card" data-testid="inspector-tab-evidence">
             <strong>Evidence / Diff</strong>
-            <p className="muted" style={{ margin: 0 }}>
-              Xem nhanh diff đề xuất chỉnh sửa ca kiểm thử, ảnh chụp bằng chứng và kết luận độc lập
-              từ lớp Verify.
-            </p>
+            <div className="stack" style={{ gap: 8, marginTop: 8 }}>
+              {state.verdictCards.length > 0 ? (
+                <div>
+                  <span className="muted" style={{ fontSize: "0.78rem" }}>
+                    Kết luận độc lập từ Verify ({state.verdictCards.length})
+                  </span>
+                  {state.verdictCards.map((v, idx) => (
+                    <p key={idx} style={{ margin: "4px 0 0", fontSize: "0.82rem" }}>
+                      <strong>{String(v.data?.verdict ?? "").toUpperCase()}</strong>: {v.text}
+                    </p>
+                  ))}
+                </div>
+              ) : null}
+              {state.diffProposals.length > 0 ? (
+                <div>
+                  <span className="muted" style={{ fontSize: "0.78rem" }}>
+                    Diff proposals ({state.diffProposals.length})
+                  </span>
+                  {state.diffProposals.map((d, idx) => (
+                    <pre
+                      key={idx}
+                      className="mono"
+                      style={{ margin: "4px 0 0", fontSize: "0.74rem", overflowX: "auto" }}
+                    >
+                      {String(d.data?.diff ?? d.text ?? "")}
+                    </pre>
+                  ))}
+                </div>
+              ) : null}
+              {state.verdictCards.length === 0 && state.diffProposals.length === 0 ? (
+                <p className="muted" style={{ margin: 0 }}>
+                  Xem nhanh diff đề xuất chỉnh sửa ca kiểm thử, ảnh chụp bằng chứng và kết luận độc
+                  lập từ lớp Verify.
+                </p>
+              ) : null}
+            </div>
           </div>
         </TabsPrimitive.Content>
       </TabsPrimitive.Root>

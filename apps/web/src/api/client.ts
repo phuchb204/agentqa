@@ -45,6 +45,27 @@ import type {
   Workspace,
   WorkspaceModelBinding,
   WorkspaceModelBindingUpdateInput,
+  AgentBaseMode,
+  AgentProfileCreateInput,
+  AgentProfileSpec,
+  ApprovalDecision,
+  ChatApplyProposalResponse,
+  ChatAttachment,
+  ChatCompactResponse,
+  ChatSessionDetailResponse,
+  ChatSessionSpec,
+  ChatTurnResponse,
+  ContextPin,
+  McpServerCreateInput,
+  McpServerSpec,
+  PermissionEffect,
+  SkillCreateInput,
+  SkillSpec,
+  SkillUpdateInput,
+  SlashCommandCreateInput,
+  SlashCommandSpec,
+  WorkspaceAgentSettings,
+  WorkspaceAgentSettingsUpdateInput,
 } from "./types";
 
 export class ApiClientError extends Error {
@@ -227,6 +248,91 @@ export interface ApiClient {
     workspaceId: string,
     body: WorkspaceModelBindingUpdateInput,
   ): Promise<WorkspaceModelBinding>;
+  getAgentSettings(workspaceId: string): Promise<WorkspaceAgentSettings>;
+  updateAgentSettings(
+    workspaceId: string,
+    body: WorkspaceAgentSettingsUpdateInput,
+  ): Promise<WorkspaceAgentSettings>;
+  listAgentSkills(workspaceId: string): Promise<SkillSpec[]>;
+  createAgentSkill(workspaceId: string, body: SkillCreateInput): Promise<SkillSpec>;
+  importAgentSkill(workspaceId: string, skillMarkdown: string): Promise<SkillSpec>;
+  exportAgentSkill(
+    workspaceId: string,
+    skillId: string,
+  ): Promise<{ slug: string; skill_markdown: string }>;
+  updateAgentSkill(
+    workspaceId: string,
+    skillId: string,
+    body: SkillUpdateInput,
+  ): Promise<SkillSpec>;
+  deleteAgentSkill(workspaceId: string, skillId: string): Promise<void>;
+  listAgentProfiles(workspaceId: string): Promise<AgentProfileSpec[]>;
+  createAgentProfile(workspaceId: string, body: AgentProfileCreateInput): Promise<AgentProfileSpec>;
+  deleteAgentProfile(workspaceId: string, profileId: string): Promise<void>;
+  listMcpServers(workspaceId: string): Promise<McpServerSpec[]>;
+  createMcpServer(workspaceId: string, body: McpServerCreateInput): Promise<McpServerSpec>;
+  syncMcpServer(workspaceId: string, serverId: string): Promise<McpServerSpec>;
+  updateMcpServer(
+    workspaceId: string,
+    serverId: string,
+    body: { enabled?: boolean; url?: string },
+  ): Promise<McpServerSpec>;
+  deleteMcpServer(workspaceId: string, serverId: string): Promise<void>;
+  listAgentCommands(workspaceId: string): Promise<SlashCommandSpec[]>;
+  createAgentCommand(workspaceId: string, body: SlashCommandCreateInput): Promise<SlashCommandSpec>;
+  deleteAgentCommand(workspaceId: string, commandId: string): Promise<void>;
+  listChatSessions(workspaceId: string): Promise<ChatSessionSpec[]>;
+  createChatSession(
+    workspaceId: string,
+    body?: {
+      title?: string;
+      profile_slug?: string;
+      mode?: AgentBaseMode;
+      llm_connection_id?: string | null;
+      llm_model_id?: string | null;
+      pinned_context?: ContextPin[];
+    },
+  ): Promise<ChatSessionSpec>;
+  getChatSession(workspaceId: string, sessionId: string): Promise<ChatSessionDetailResponse>;
+  updateChatSession(
+    workspaceId: string,
+    sessionId: string,
+    body: {
+      title?: string;
+      profile_slug?: string;
+      mode?: AgentBaseMode;
+      llm_connection_id?: string | null;
+      llm_model_id?: string | null;
+      pinned_context?: ContextPin[];
+      active_skills?: string[];
+      permission_overrides?: Record<string, PermissionEffect>;
+    },
+  ): Promise<ChatSessionSpec>;
+  deleteChatSession(workspaceId: string, sessionId: string): Promise<void>;
+  sendChatMessage(
+    workspaceId: string,
+    sessionId: string,
+    body: { content: string; attachments?: ChatAttachment[]; pins?: ContextPin[] },
+  ): Promise<ChatTurnResponse>;
+  resolveChatApproval(
+    workspaceId: string,
+    sessionId: string,
+    approvalId: string,
+    decision: ApprovalDecision,
+  ): Promise<ChatTurnResponse>;
+  compactChatSession(workspaceId: string, sessionId: string): Promise<ChatCompactResponse>;
+  cancelChatSession(
+    workspaceId: string,
+    sessionId: string,
+    activeRunId?: string | null,
+  ): Promise<ChatSessionSpec>;
+  applyChatProposal(
+    workspaceId: string,
+    sessionId: string,
+    body: { kind: string; payload: Record<string, unknown>; expected_edit_version?: number | null },
+    ifMatch?: number | null,
+  ): Promise<ChatApplyProposalResponse>;
+  chatStreamUrl(workspaceId: string, sessionId: string, afterSeq?: number): string;
 }
 
 function fieldErrorsFrom(error: unknown): FieldError[] {
@@ -934,6 +1040,303 @@ export function createApiClient(
         });
         return unwrap<WorkspaceModelBinding>(result);
       });
+    },
+    async getAgentSettings(workspaceId) {
+      const result = await client.GET("/api/v1/workspaces/{workspace_id}/agent/settings", {
+        params: { path: { workspace_id: workspaceId } },
+      });
+      return unwrap<WorkspaceAgentSettings>(result);
+    },
+    async updateAgentSettings(workspaceId, body) {
+      return withCsrfRetry(async () => {
+        const result = await client.PUT("/api/v1/workspaces/{workspace_id}/agent/settings", {
+          params: { path: { workspace_id: workspaceId } },
+          body: body as never,
+        });
+        return unwrap<WorkspaceAgentSettings>(result);
+      });
+    },
+    async listAgentSkills(workspaceId) {
+      const result = await client.GET("/api/v1/workspaces/{workspace_id}/agent/skills", {
+        params: { path: { workspace_id: workspaceId } },
+      });
+      const body = await unwrap<{ items: SkillSpec[] }>(result);
+      return body.items;
+    },
+    async createAgentSkill(workspaceId, body) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST("/api/v1/workspaces/{workspace_id}/agent/skills", {
+          params: { path: { workspace_id: workspaceId } },
+          body: { allowed_tools: [], enabled: true, ...body } as never,
+        });
+        return unwrap<SkillSpec>(result);
+      });
+    },
+    async importAgentSkill(workspaceId, skillMarkdown) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST("/api/v1/workspaces/{workspace_id}/agent/skills/import", {
+          params: { path: { workspace_id: workspaceId } },
+          body: { skill_markdown: skillMarkdown, enabled: true } as never,
+        });
+        return unwrap<SkillSpec>(result);
+      });
+    },
+    async exportAgentSkill(workspaceId, skillId) {
+      const result = await client.GET(
+        "/api/v1/workspaces/{workspace_id}/agent/skills/{skill_id}/export",
+        { params: { path: { workspace_id: workspaceId, skill_id: skillId } } },
+      );
+      return unwrap<{ slug: string; skill_markdown: string }>(result);
+    },
+    async updateAgentSkill(workspaceId, skillId, body) {
+      return withCsrfRetry(async () => {
+        const result = await client.PATCH(
+          "/api/v1/workspaces/{workspace_id}/agent/skills/{skill_id}",
+          {
+            params: { path: { workspace_id: workspaceId, skill_id: skillId } },
+            body: body as never,
+          },
+        );
+        return unwrap<SkillSpec>(result);
+      });
+    },
+    async deleteAgentSkill(workspaceId, skillId) {
+      return withCsrfRetry(async () => {
+        const result = await client.DELETE(
+          "/api/v1/workspaces/{workspace_id}/agent/skills/{skill_id}",
+          { params: { path: { workspace_id: workspaceId, skill_id: skillId } } },
+        );
+        await unwrap(result);
+      });
+    },
+    async listAgentProfiles(workspaceId) {
+      const result = await client.GET("/api/v1/workspaces/{workspace_id}/agent/profiles", {
+        params: { path: { workspace_id: workspaceId } },
+      });
+      const body = await unwrap<{ items: AgentProfileSpec[] }>(result);
+      return body.items;
+    },
+    async createAgentProfile(workspaceId, body) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST("/api/v1/workspaces/{workspace_id}/agent/profiles", {
+          params: { path: { workspace_id: workspaceId } },
+          body: {
+            description: "",
+            base_mode: "build",
+            system_prompt: "",
+            allowed_tools: [],
+            default_skills: [],
+            permission_overrides: {},
+            ...body,
+          } as never,
+        });
+        return unwrap<AgentProfileSpec>(result);
+      });
+    },
+    async deleteAgentProfile(workspaceId, profileId) {
+      return withCsrfRetry(async () => {
+        const result = await client.DELETE(
+          "/api/v1/workspaces/{workspace_id}/agent/profiles/{profile_id}",
+          { params: { path: { workspace_id: workspaceId, profile_id: profileId } } },
+        );
+        await unwrap(result);
+      });
+    },
+    async listMcpServers(workspaceId) {
+      const result = await client.GET("/api/v1/workspaces/{workspace_id}/agent/mcp-servers", {
+        params: { path: { workspace_id: workspaceId } },
+      });
+      const body = await unwrap<{ items: McpServerSpec[] }>(result);
+      return body.items;
+    },
+    async createMcpServer(workspaceId, body) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST("/api/v1/workspaces/{workspace_id}/agent/mcp-servers", {
+          params: { path: { workspace_id: workspaceId } },
+          body: {
+            transport: "streamable_http",
+            custom_headers_meta: [],
+            enabled: true,
+            ...body,
+          } as never,
+        });
+        return unwrap<McpServerSpec>(result);
+      });
+    },
+    async syncMcpServer(workspaceId, serverId) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST(
+          "/api/v1/workspaces/{workspace_id}/agent/mcp-servers/{server_id}/sync",
+          { params: { path: { workspace_id: workspaceId, server_id: serverId } } },
+        );
+        return unwrap<McpServerSpec>(result);
+      });
+    },
+    async updateMcpServer(workspaceId, serverId, body) {
+      return withCsrfRetry(async () => {
+        const result = await client.PATCH(
+          "/api/v1/workspaces/{workspace_id}/agent/mcp-servers/{server_id}",
+          {
+            params: { path: { workspace_id: workspaceId, server_id: serverId } },
+            body: body as never,
+          },
+        );
+        return unwrap<McpServerSpec>(result);
+      });
+    },
+    async deleteMcpServer(workspaceId, serverId) {
+      return withCsrfRetry(async () => {
+        const result = await client.DELETE(
+          "/api/v1/workspaces/{workspace_id}/agent/mcp-servers/{server_id}",
+          { params: { path: { workspace_id: workspaceId, server_id: serverId } } },
+        );
+        await unwrap(result);
+      });
+    },
+    async listAgentCommands(workspaceId) {
+      const result = await client.GET("/api/v1/workspaces/{workspace_id}/agent/commands", {
+        params: { path: { workspace_id: workspaceId } },
+      });
+      const body = await unwrap<{ items: SlashCommandSpec[] }>(result);
+      return body.items;
+    },
+    async createAgentCommand(workspaceId, body) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST("/api/v1/workspaces/{workspace_id}/agent/commands", {
+          params: { path: { workspace_id: workspaceId } },
+          body: { arg_schema: [], enabled: true, ...body } as never,
+        });
+        return unwrap<SlashCommandSpec>(result);
+      });
+    },
+    async deleteAgentCommand(workspaceId, commandId) {
+      return withCsrfRetry(async () => {
+        const result = await client.DELETE(
+          "/api/v1/workspaces/{workspace_id}/agent/commands/{command_id}",
+          { params: { path: { workspace_id: workspaceId, command_id: commandId } } },
+        );
+        await unwrap(result);
+      });
+    },
+    async listChatSessions(workspaceId) {
+      const result = await client.GET("/api/v1/workspaces/{workspace_id}/chat/sessions", {
+        params: { path: { workspace_id: workspaceId } },
+      });
+      const body = await unwrap<{ items: ChatSessionSpec[] }>(result);
+      return body.items;
+    },
+    async createChatSession(workspaceId, body = {}) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST("/api/v1/workspaces/{workspace_id}/chat/sessions", {
+          params: { path: { workspace_id: workspaceId } },
+          body: {
+            title: body.title ?? "Phiên chat mới",
+            profile_slug: body.profile_slug ?? "build",
+            pinned_context: body.pinned_context ?? [],
+            ...body,
+          } as never,
+        });
+        return unwrap<ChatSessionSpec>(result);
+      });
+    },
+    async getChatSession(workspaceId, sessionId) {
+      const result = await client.GET(
+        "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}",
+        { params: { path: { workspace_id: workspaceId, session_id: sessionId } } },
+      );
+      return unwrap<ChatSessionDetailResponse>(result);
+    },
+    async updateChatSession(workspaceId, sessionId, body) {
+      return withCsrfRetry(async () => {
+        const result = await client.PATCH(
+          "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}",
+          {
+            params: { path: { workspace_id: workspaceId, session_id: sessionId } },
+            body: body as never,
+          },
+        );
+        return unwrap<ChatSessionSpec>(result);
+      });
+    },
+    async deleteChatSession(workspaceId, sessionId) {
+      return withCsrfRetry(async () => {
+        const result = await client.DELETE(
+          "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}",
+          { params: { path: { workspace_id: workspaceId, session_id: sessionId } } },
+        );
+        await unwrap(result);
+      });
+    },
+    async sendChatMessage(workspaceId, sessionId, body) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST(
+          "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/messages",
+          {
+            params: { path: { workspace_id: workspaceId, session_id: sessionId } },
+            body: { attachments: [], pins: [], ...body } as never,
+          },
+        );
+        return unwrap<ChatTurnResponse>(result);
+      });
+    },
+    async resolveChatApproval(workspaceId, sessionId, approvalId, decision) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST(
+          "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/approvals/{approval_id}",
+          {
+            params: {
+              path: {
+                workspace_id: workspaceId,
+                session_id: sessionId,
+                approval_id: approvalId,
+              },
+            },
+            body: { decision } as never,
+          },
+        );
+        return unwrap<ChatTurnResponse>(result);
+      });
+    },
+    async compactChatSession(workspaceId, sessionId) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST(
+          "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/compact",
+          { params: { path: { workspace_id: workspaceId, session_id: sessionId } } },
+        );
+        return unwrap<ChatCompactResponse>(result);
+      });
+    },
+    async cancelChatSession(workspaceId, sessionId, activeRunId) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST(
+          "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/cancel",
+          {
+            params: { path: { workspace_id: workspaceId, session_id: sessionId } },
+            body: activeRunId ? ({ active_run_id: activeRunId } as never) : undefined,
+          },
+        );
+        return unwrap<ChatSessionSpec>(result);
+      });
+    },
+    async applyChatProposal(workspaceId, sessionId, body, ifMatch) {
+      return withCsrfRetry(async () => {
+        const headers: Record<string, string> = {};
+        if (ifMatch !== undefined && ifMatch !== null) {
+          headers["If-Match"] = `"${ifMatch}"`;
+        }
+        const result = await client.POST(
+          "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/proposals/apply",
+          {
+            params: { path: { workspace_id: workspaceId, session_id: sessionId } },
+            headers,
+            body: body as never,
+          },
+        );
+        return unwrap<ChatApplyProposalResponse>(result);
+      });
+    },
+    chatStreamUrl(workspaceId, sessionId, afterSeq = 0) {
+      return `/api/v1/workspaces/${workspaceId}/chat/sessions/${sessionId}/stream?after_seq=${afterSeq}`;
     },
   };
 }
