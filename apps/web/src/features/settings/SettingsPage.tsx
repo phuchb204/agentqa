@@ -6,6 +6,7 @@ import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
 import { canManageSettings } from "../../app/permissions";
 import { useWorkspaceRole } from "../../app/use-role";
+import { AgentSkillsTab, McpPermissionsTab } from "../agent-config/AgentSettingsPage";
 import { ProvidersPage } from "../providers/ProvidersPage";
 
 function errorMessage(error: unknown): string {
@@ -55,38 +56,18 @@ export function SettingsPage({ workspaceId, section }: { workspaceId: string; se
       {active === "providers" ? (
         <ProvidersPage workspaceId={workspaceId} canManage={canManage} />
       ) : null}
-      {active === "agent" ? <AgentSkillsSection /> : null}
-      {active === "mcp" ? <McpPermissionsSection /> : null}
+      {active === "agent" ? (
+        <AgentSkillsTab workspaceId={workspaceId} canManage={canManage} />
+      ) : null}
+      {active === "mcp" ? (
+        <McpPermissionsTab workspaceId={workspaceId} canManage={canManage} />
+      ) : null}
       {active === "references" ? (
         <ReferencesSection workspaceId={workspaceId} canManage={canManage} />
       ) : null}
       {active === "workers" ? <WorkersSection /> : null}
       {active === "retention" ? <RetentionSection /> : null}
     </div>
-  );
-}
-
-function AgentSkillsSection() {
-  return (
-    <section className="panel" data-testid="settings-agent">
-      <h3 className="panel__title">Agent & Skills</h3>
-      <p className="muted">
-        Cấu hình vai trò Agent (QA Planner, QA Executor, QA Diagnostician, QA Reviewer), system
-        prompt tùy biến và quản lý Skills sẽ sẵn sàng cùng Workspace Chat trong Wave 10C.
-      </p>
-    </section>
-  );
-}
-
-function McpPermissionsSection() {
-  return (
-    <section className="panel" data-testid="settings-mcp">
-      <h3 className="panel__title">MCP & Quyền</h3>
-      <p className="muted">
-        Cấu hình máy chủ MCP (stdio / Streamable HTTP) và chính sách xác nhận tool theo workspace sẽ
-        được kích hoạt trong Wave 10C.
-      </p>
-    </section>
   );
 }
 

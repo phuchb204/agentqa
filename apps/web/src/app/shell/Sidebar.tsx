@@ -1,6 +1,8 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 
+import { useApi } from "../../api/context";
 import type { Workspace } from "../../api/types";
 import { roleLabel } from "../permissions";
 import { useSession } from "../session-context";
@@ -63,7 +65,15 @@ export function Sidebar({
   collapsed: boolean;
   onNavigateItem?: () => void;
 }) {
+  const api = useApi();
   const navigate = useNavigate();
+
+  const sessionsQuery = useQuery({
+    queryKey: ["chat-sessions", workspaceId],
+    queryFn: () => api.listChatSessions(workspaceId!),
+    enabled: Boolean(workspaceId),
+  });
+  const chatSessions = sessionsQuery.data ?? [];
 
   return (
     <aside
@@ -118,9 +128,33 @@ export function Sidebar({
             </button>
           </div>
 
-          <div className="v2-sidebar__section v2-sidebar__sessions">
+          <div
+            className="v2-sidebar__section v2-sidebar__sessions"
+            data-testid="sidebar-chat-sessions"
+          >
             <span className="v2-sidebar__heading">Phiên chat gần đây</span>
-            <span className="v2-sidebar__session-empty">Sẵn sàng cho Wave 10C</span>
+            {chatSessions.length === 0 ? (
+              <span className="v2-sidebar__session-empty">Chưa có phiên chat nào</span>
+            ) : (
+              <div className="stack" style={{ gap: 2 }}>
+                {chatSessions.slice(0, 10).map((session) => (
+                  <Link
+                    key={session.session_id}
+                    to="/w/$workspaceId/chat/$sessionId"
+                    params={{ workspaceId, sessionId: session.session_id }}
+                    activeProps={{ "data-status": "active" }}
+                    className="v2-sidebar__link"
+                    onClick={onNavigateItem}
+                    title={session.title}
+                  >
+                    <span className="v2-sidebar__glyph" aria-hidden="true">
+                      {session.mode === "plan" ? "PL" : "BD"}
+                    </span>
+                    <span className="v2-sidebar__label">{session.title}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
 
           <nav className="v2-sidebar__nav" aria-label="Điều hướng chính">

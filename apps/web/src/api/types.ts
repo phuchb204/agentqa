@@ -687,3 +687,279 @@ export interface WorkspaceModelBindingUpdateInput {
   decision_connection_id?: string | null;
   decision_model_id?: string | null;
 }
+
+export type AgentBaseMode = "build" | "plan";
+
+export type PermissionEffect = "allow" | "ask" | "deny";
+
+export type SkillSource = "builtin" | "custom";
+
+export type McpTransport = "streamable_http" | "sse";
+
+export type McpServerStatus = "active" | "degraded" | "error" | "disabled";
+
+export type ChatSessionStatus = "idle" | "streaming" | "waiting_approval" | "error";
+
+export type ChatMessageRole = "user" | "assistant" | "system" | "tool";
+
+export type ApprovalDecision = "approved_once" | "approved_session" | "rejected";
+
+export type ApprovalStatus =
+  "pending" | "approved_once" | "approved_session" | "rejected" | "expired";
+
+export type MentionKind = "case" | "requirement" | "suite" | "run" | "source" | "skill";
+
+export interface WorkspaceAgentSettings {
+  workspace_id: string;
+  instructions_markdown: string;
+  default_profile_id?: string | null;
+  default_profile_slug: string;
+  permission_rules: Record<string, PermissionEffect>;
+  compaction_threshold_pct: number;
+  updated_at?: string | null;
+}
+
+export interface WorkspaceAgentSettingsUpdateInput {
+  instructions_markdown?: string | null;
+  default_profile_id?: string | null;
+  default_profile_slug?: string | null;
+  permission_rules?: Record<string, PermissionEffect> | null;
+  compaction_threshold_pct?: number | null;
+}
+
+export interface SkillSpec {
+  skill_id?: string | null;
+  workspace_id?: string | null;
+  slug: string;
+  name: string;
+  description: string;
+  source: SkillSource;
+  allowed_tools: string[];
+  body_markdown: string;
+  enabled: boolean;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface SkillCreateInput {
+  slug: string;
+  name: string;
+  description: string;
+  allowed_tools?: string[];
+  body_markdown: string;
+  enabled?: boolean;
+}
+
+export interface SkillUpdateInput {
+  name?: string | null;
+  description?: string | null;
+  allowed_tools?: string[] | null;
+  body_markdown?: string | null;
+  enabled?: boolean | null;
+}
+
+export interface AgentProfileSpec {
+  profile_id?: string | null;
+  workspace_id?: string | null;
+  slug: string;
+  name: string;
+  description: string;
+  base_mode: AgentBaseMode;
+  is_builtin: boolean;
+  system_prompt: string;
+  allowed_tools: string[];
+  default_skills: string[];
+  permission_overrides: Record<string, PermissionEffect>;
+  preferred_llm_connection_id?: string | null;
+  preferred_llm_model_id?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface AgentProfileCreateInput {
+  slug: string;
+  name: string;
+  description?: string;
+  base_mode?: AgentBaseMode;
+  system_prompt?: string;
+  allowed_tools?: string[];
+  default_skills?: string[];
+  permission_overrides?: Record<string, PermissionEffect>;
+  preferred_llm_connection_id?: string | null;
+  preferred_llm_model_id?: string | null;
+}
+
+export interface McpToolDescriptor {
+  name: string;
+  description: string;
+  input_schema: Record<string, unknown>;
+}
+
+export interface McpServerSpec {
+  server_id: string;
+  workspace_id: string;
+  name: string;
+  transport: McpTransport;
+  url: string;
+  auth_credential_ref?: string | null;
+  custom_headers_meta: string[];
+  discovered_tools: McpToolDescriptor[];
+  status: McpServerStatus;
+  enabled: boolean;
+  last_synced_at?: string | null;
+  last_error?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface McpServerCreateInput {
+  name: string;
+  transport?: McpTransport;
+  url: string;
+  auth_token?: string | null;
+  custom_headers_meta?: string[];
+  enabled?: boolean;
+}
+
+export interface CommandArgSpec {
+  name: string;
+  description: string;
+  required: boolean;
+  default?: string | null;
+}
+
+export interface SlashCommandSpec {
+  command_id?: string | null;
+  workspace_id?: string | null;
+  slug: string;
+  description: string;
+  template_markdown: string;
+  arg_schema: CommandArgSpec[];
+  default_profile_slug?: string | null;
+  is_builtin: boolean;
+  enabled: boolean;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface SlashCommandCreateInput {
+  slug: string;
+  description: string;
+  template_markdown: string;
+  arg_schema?: CommandArgSpec[];
+  default_profile_slug?: string | null;
+  enabled?: boolean;
+}
+
+export interface ContextPin {
+  kind: MentionKind;
+  ref: string;
+  label?: string | null;
+}
+
+export interface ChatAttachment {
+  name: string;
+  media_type: string;
+  artifact_id?: string | null;
+  size_bytes?: number;
+  text_excerpt?: string | null;
+}
+
+export interface ChatMessagePart {
+  type:
+    | "text"
+    | "tool_call"
+    | "tool_result"
+    | "approval_card"
+    | "diff_proposal"
+    | "run_card"
+    | "verdict_card"
+    | "compaction_marker"
+    | "error";
+  text?: string | null;
+  data: Record<string, unknown>;
+}
+
+export interface ChatSessionSpec {
+  session_id: string;
+  workspace_id: string;
+  title: string;
+  profile_slug: string;
+  mode: AgentBaseMode;
+  llm_connection_id?: string | null;
+  llm_model_id?: string | null;
+  status: ChatSessionStatus;
+  pinned_context: ContextPin[];
+  active_skills: string[];
+  permission_overrides: Record<string, PermissionEffect>;
+  compaction_summary?: string | null;
+  compaction_cursor_seq: number;
+  estimated_tokens: number;
+  context_window: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface ChatMessageSpec {
+  message_id: string;
+  session_id: string;
+  workspace_id: string;
+  seq: number;
+  role: ChatMessageRole;
+  parts: ChatMessagePart[];
+  attachments: ChatAttachment[];
+  is_compaction: boolean;
+  compacted_before_seq?: number | null;
+  created_at?: string | null;
+}
+
+export interface ToolApprovalSpec {
+  approval_id: string;
+  session_id: string;
+  workspace_id: string;
+  tool_call_id: string;
+  tool_name: string;
+  tool_source: "builtin" | "mcp";
+  risk_level: "read" | "write" | "execute" | "external";
+  arguments_preview: Record<string, unknown>;
+  status: ApprovalStatus;
+  decided_by?: string | null;
+  decided_at?: string | null;
+  created_at?: string | null;
+}
+
+export interface ContextWindowMeter {
+  used_tokens: number;
+  context_window: number;
+  used_pct: number;
+  threshold_pct: number;
+  should_compact: boolean;
+}
+
+export interface ChatSessionDetailResponse {
+  session: ChatSessionSpec;
+  messages: ChatMessageSpec[];
+  pending_approvals: ToolApprovalSpec[];
+  meter: ContextWindowMeter;
+}
+
+export interface ChatTurnResponse {
+  session: ChatSessionSpec;
+  messages: ChatMessageSpec[];
+  pending_approval?: ToolApprovalSpec | null;
+  meter?: ContextWindowMeter | null;
+  warnings: string[];
+}
+
+export interface ChatCompactResponse {
+  session: ChatSessionSpec;
+  summary: string;
+  compacted_before_seq: number;
+  tokens_before: number;
+  tokens_after: number;
+}
+
+export interface ChatApplyProposalResponse {
+  applied: boolean;
+  result: Record<string, unknown>;
+}

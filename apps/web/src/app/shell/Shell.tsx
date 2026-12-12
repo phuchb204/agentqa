@@ -7,6 +7,7 @@ import { EmptyView, ErrorView, LoadingView } from "../../components/States";
 import { useTheme } from "../theme";
 import { useWorkspaceRole } from "../use-role";
 import { CommandPalette, type CommandItem } from "./CommandPalette";
+import { InspectorProvider } from "./inspector-context";
 import { InspectorPanel } from "./InspectorPanel";
 import { Sidebar } from "./Sidebar";
 import { Titlebar } from "./Titlebar";
@@ -208,54 +209,56 @@ export function Shell() {
   }
 
   return (
-    <div
-      className="v2-shell"
-      data-sidebar-collapsed={sidebarCollapsed ? "true" : "false"}
-      data-mobile-drawer={mobileDrawerOpen ? "true" : "false"}
-      data-inspector-open={inspectorOpen ? "true" : "false"}
-    >
-      <a className="skip-link" href="#main">
-        Bỏ qua điều hướng
-      </a>
-      <Titlebar
-        workspaceName={activeWorkspace?.name}
-        sectionTitle={resolveSectionTitle(pathname)}
-        sidebarCollapsed={sidebarCollapsed}
-        inspectorOpen={inspectorOpen}
-        onToggleSidebar={handleToggleSidebar}
-        onOpenCommandPalette={() => setPaletteOpen(true)}
-        onToggleInspector={() => setInspectorOpen((prev) => !prev)}
-      />
+    <InspectorProvider>
       <div
-        className="v2-sidebar-backdrop"
-        aria-hidden="true"
-        onClick={() => setMobileDrawerOpen(false)}
-      />
-      <Sidebar
-        workspaceId={workspaceId}
-        workspaces={workspaces}
-        role={role}
-        collapsed={sidebarCollapsed}
-        onNavigateItem={() => setMobileDrawerOpen(false)}
-      />
-      <main id="main" className="v2-main">
-        {workspacesQuery.isLoading ? <LoadingView label="Đang tải workspace" /> : null}
-        {workspacesQuery.isError ? (
-          <ErrorView
-            message="Không tải được danh sách workspace"
-            onRetry={() => void workspacesQuery.refetch()}
-          />
-        ) : null}
-        {workspacesQuery.isSuccess && workspaces.length === 0 ? (
-          <EmptyView
-            title="Chưa có workspace"
-            hint="Tạo workspace qua API hoặc công cụ quản trị trước khi sử dụng giao diện."
-          />
-        ) : null}
-        <Outlet />
-      </main>
-      <InspectorPanel open={inspectorOpen} onClose={() => setInspectorOpen(false)} />
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={commandItems} />
-    </div>
+        className="v2-shell"
+        data-sidebar-collapsed={sidebarCollapsed ? "true" : "false"}
+        data-mobile-drawer={mobileDrawerOpen ? "true" : "false"}
+        data-inspector-open={inspectorOpen ? "true" : "false"}
+      >
+        <a className="skip-link" href="#main">
+          Bỏ qua điều hướng
+        </a>
+        <Titlebar
+          workspaceName={activeWorkspace?.name}
+          sectionTitle={resolveSectionTitle(pathname)}
+          sidebarCollapsed={sidebarCollapsed}
+          inspectorOpen={inspectorOpen}
+          onToggleSidebar={handleToggleSidebar}
+          onOpenCommandPalette={() => setPaletteOpen(true)}
+          onToggleInspector={() => setInspectorOpen((prev) => !prev)}
+        />
+        <div
+          className="v2-sidebar-backdrop"
+          aria-hidden="true"
+          onClick={() => setMobileDrawerOpen(false)}
+        />
+        <Sidebar
+          workspaceId={workspaceId}
+          workspaces={workspaces}
+          role={role}
+          collapsed={sidebarCollapsed}
+          onNavigateItem={() => setMobileDrawerOpen(false)}
+        />
+        <main id="main" className="v2-main">
+          {workspacesQuery.isLoading ? <LoadingView label="Đang tải workspace" /> : null}
+          {workspacesQuery.isError ? (
+            <ErrorView
+              message="Không tải được danh sách workspace"
+              onRetry={() => void workspacesQuery.refetch()}
+            />
+          ) : null}
+          {workspacesQuery.isSuccess && workspaces.length === 0 ? (
+            <EmptyView
+              title="Chưa có workspace"
+              hint="Tạo workspace qua API hoặc công cụ quản trị trước khi sử dụng giao diện."
+            />
+          ) : null}
+          <Outlet />
+        </main>
+        <InspectorPanel open={inspectorOpen} onClose={() => setInspectorOpen(false)} />
+        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={commandItems} />
+      </div>
+    </InspectorProvider>
   );
 }

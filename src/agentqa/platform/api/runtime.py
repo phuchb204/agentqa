@@ -10,12 +10,17 @@ import httpx
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from agentqa.contracts.models import ProviderRoute
-from agentqa.contracts.ports import GenerativeModelPort
+from agentqa.contracts.ports import CallLedgerPort, GenerativeModelPort
 from agentqa.platform.artifacts.service import ArtifactService
 from agentqa.platform.artifacts.store import FileSystemBlobStore
 from agentqa.platform.authoring.service import AuthoringService
 from agentqa.platform.bundles.service import BundleService
 from agentqa.platform.cache.service import DecisionCacheService
+from agentqa.platform.chat.mcp import McpClientService
+from agentqa.platform.chat.output_spill import ToolOutputSpiller
+from agentqa.platform.chat.repository import AgentRuntimeRepository
+from agentqa.platform.chat.service import ChatOrchestrator
+from agentqa.platform.chat.tools import AdhocVerifyHook, ChatToolRuntime
 from agentqa.platform.comparison.service import ComparisonService
 from agentqa.platform.datasets.service import DatasetService
 from agentqa.platform.diagnostics.service import DiagnosticService
@@ -109,6 +114,10 @@ class PlatformRuntime:
     scheduler: SchedulerService
     providers: ProviderService
     provider_resolver: ProviderResolver
+    agent_repo: AgentRuntimeRepository
+    mcp: McpClientService
+    chat_tools: ChatToolRuntime
+    chat: ChatOrchestrator
     browser_frames: BrowserFramePort | None
 
     @classmethod
@@ -128,6 +137,10 @@ class PlatformRuntime:
         provider_http_client: httpx.AsyncClient | None = None,
         provider_dns_resolver: Resolver | None = None,
         allow_private_provider_hosts: bool = False,
+        mcp_http_client: httpx.AsyncClient | None = None,
+        allow_private_mcp_hosts: bool = False,
+        adhoc_verify_hook: AdhocVerifyHook | None = None,
+        chat_ledger: CallLedgerPort | None = None,
     ) -> PlatformRuntime:
         engines = {role: create_engine(dsn) for role, dsn in dsn_by_role.items()}
         api_engine = engines[ROLE_API]
@@ -149,6 +162,7 @@ class PlatformRuntime:
         usage = UsageLedgerService()
         artifacts = ArtifactService(api_engine, store, taint=registry)
         runs_service = RunService(api_engine, events=events)
+        comparison = ComparisonService(api_engine)
         providers_service = ProviderService(
             api_engine,
             credentials=credentials,
@@ -158,6 +172,36 @@ class PlatformRuntime:
             dns_resolver=provider_dns_resolver,
         )
         provider_resolver = ProviderResolver(providers_service, http_client=provider_http_client)
+        agent_repo = AgentRuntimeRepository(api_engine)
+        mcp_service = McpClientService(
+            api_engine,
+            repository=agent_repo,
+            credentials=credentials,
+            taint=registry,
+            http_client=mcp_http_client or provider_http_client,
+            allow_private_hosts=allow_private_mcp_hosts or allow_private_provider_hosts,
+            dns_resolver=provider_dns_resolver,
+        )
+        spiller = ToolOutputSpiller(artifacts)
+        chat_tools = ChatToolRuntime(
+            api_engine,
+            repository=agent_repo,
+            revisions=revisions,
+            runs=runs_service,
+            comparison=comparison,
+            artifacts=artifacts,
+            spiller=spiller,
+            mcp=mcp_service,
+            adhoc_verify_hook=adhoc_verify_hook,
+        )
+        chat_orchestrator = ChatOrchestrator(
+            repository=agent_repo,
+            tools=chat_tools,
+            runs=runs_service,
+            provider_resolver=provider_resolver,
+            default_model=generative_model,
+            ledger=chat_ledger,
+        )
         return cls(
             profile=profile,
             engines=engines,
@@ -199,10 +243,14 @@ class PlatformRuntime:
             cache=DecisionCacheService(api_engine),
             diagnostics=DiagnosticService(api_engine, model=generative_model, usage=usage),
             reports=ReportService(api_engine, artifacts),
-            comparison=ComparisonService(api_engine),
+            comparison=comparison,
             scheduler=SchedulerService(api_engine, run_service=runs_service),
             providers=providers_service,
             provider_resolver=provider_resolver,
+            agent_repo=agent_repo,
+            mcp=mcp_service,
+            chat_tools=chat_tools,
+            chat=chat_orchestrator,
             browser_frames=browser_frames
             if browser_frames is not None
             else (

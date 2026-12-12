@@ -5,11 +5,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from agentqa.contracts.errors import AgentQAValidationError, ErrorCode
+from agentqa.platform.api.agent_runtime import router as agent_runtime_router
 from agentqa.platform.api.artifacts import router as artifacts_router
 from agentqa.platform.api.auth import router as auth_router
 from agentqa.platform.api.authoring import router as authoring_router
 from agentqa.platform.api.bundles import router as bundles_router
 from agentqa.platform.api.calibrations import router as calibrations_router
+from agentqa.platform.api.chat import router as chat_router
 from agentqa.platform.api.controls import router as controls_router
 from agentqa.platform.api.error_models import ApiError, ErrorResponse, FieldErrorModel, HealthResponse
 from agentqa.platform.api.events import router as events_router
@@ -141,6 +143,8 @@ def create_application(runtime: PlatformRuntime | None = None) -> FastAPI:
     app.include_router(experiments_router)
     app.include_router(schedules_router)
     app.include_router(providers_router)
+    app.include_router(agent_runtime_router)
+    app.include_router(chat_router)
     app.include_router(settings_router)
     app.include_router(health_router)
     app.include_router(revisions_router)
