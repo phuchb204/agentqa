@@ -1,0 +1,261 @@
+[
+  {
+    "week": "tuan02",
+    "page": 1,
+    "index": 1,
+    "file": "tuan02_p01_a01.png",
+    "quote": "tăng cỡ chữ lên gấp 3"
+  },
+  {
+    "week": "tuan02",
+    "page": 2,
+    "index": 2,
+    "file": "tuan02_p02_a02.png",
+    "quote": "sao ko đánh mục lục luôn?"
+  },
+  {
+    "week": "tuan02",
+    "page": 6,
+    "index": 3,
+    "file": "tuan02_p06_a03.png",
+    "quote": "ngắt dong vô duyên, làm kiểm thử mà cẩu thả ntn à?"
+  },
+  {
+    "week": "tuan02",
+    "page": 7,
+    "index": 4,
+    "file": "tuan02_p07_a04.png",
+    "quote": "ko để khoảng trắng chết ntn trong bc, trừ khi hết chương phải break trang, xem lại toàn bộ"
+  },
+  {
+    "week": "tuan02",
+    "page": 10,
+    "index": 5,
+    "file": "tuan02_p10_a05.png",
+    "quote": "căn lề, xem lại toàn bộ"
+  },
+  {
+    "week": "tuan02",
+    "page": 36,
+    "index": 6,
+    "file": "tuan02_p36_a06.png",
+    "quote": "thu nhỏ chiều rộng 2 cột đầu lại cho bảng ngắn lại"
+  },
+  {
+    "week": "tuan02",
+    "page": 40,
+    "index": 7,
+    "file": "tuan02_p40_a07.png",
+    "quote": "đây có phải các lớp của HT đc thiết kế đâu mà vẽ vào"
+  },
+  {
+    "week": "tuan02",
+    "page": 41,
+    "index": 8,
+    "file": "tuan02_p41_a08.png",
+    "quote": "dữ liệu mà dùng kí hiệu C của class?"
+  },
+  {
+    "week": "tuan02",
+    "page": 53,
+    "index": 9,
+    "file": "tuan02_p53_a09.png",
+    "quote": "thiết kế một đống lớp mà đọc mãi chả thấy cái biểu đồ thiết kế nào? | các lớp quan hệ thế nào? | hoạt động tương tác nhau ntn?"
+  },
+  {
+    "week": "tuan03",
+    "page": 3,
+    "index": 1,
+    "file": "tuan03_p03_a01.png",
+    "quote": "vẫn chưa chịu đổi tên chương"
+  },
+  {
+    "week": "tuan03",
+    "page": 4,
+    "index": 2,
+    "file": "tuan03_p04_a02.png",
+    "quote": "thiếu mục kết luận"
+  },
+  {
+    "week": "tuan03",
+    "page": 8,
+    "index": 3,
+    "file": "tuan03_p08_a03.png",
+    "quote": "căn lề giữa"
+  },
+  {
+    "week": "tuan03",
+    "page": 41,
+    "index": 4,
+    "file": "tuan03_p41_a04.png",
+    "quote": "dùng sai hết kí hiệu quan hệ giữa các lớp | dùng cho đúng tool đễ vẽ UML và vẽ lại toàn bộ BD"
+  },
+  {
+    "week": "tuan03",
+    "page": 43,
+    "index": 5,
+    "file": "tuan03_p43_a05.png",
+    "quote": "phải là các lớp trong bd lớp"
+  },
+  {
+    "week": "tuan03",
+    "page": 43,
+    "index": 6,
+    "file": "tuan03_p43_a06.png",
+    "quote": "mỗi chức năng chỉ trình bày hoặc BD hoạt động, hoặc BD tuần tự thôi"
+  },
+  {
+    "week": "tuan04",
+    "page": 4,
+    "index": 1,
+    "file": "tuan04_p04_a01.png",
+    "quote": "kết quả và thử nghiệm?"
+  },
+  {
+    "week": "tuan04",
+    "page": 7,
+    "index": 2,
+    "file": "tuan04_p07_a02.png",
+    "quote": "mục mở đầu đâu? | Cuối mục mở đầu này nên bổ sung bảng phân công chi tiết các thành viên của nhóm ai làm chức năng gì cho dễ theo dõi"
+  },
+  {
+    "week": "tuan04",
+    "page": 42,
+    "index": 3,
+    "file": "tuan04_p42_a03.png",
+    "quote": "dùng kí hiệu loại lớp cho chuẩn | chỉ được dùng các lớp có trong BD lớp | bên dưới chỉ được dùng các hàm đã có trong BD lớp | rà soát lại toàn bộ"
+  },
+  {
+    "week": "tuan04",
+    "page": 46,
+    "index": 4,
+    "file": "tuan04_p46_a04.png",
+    "quote": "đã dung BD tuần tự thì dùng cho tất cả chức năng | nếu dùng BD action thì dùng cho toàn bộ chức năng mà ko dùng BD tuần tự nữa cho đồng bộ"
+  },
+  {
+    "week": "tuan05",
+    "page": 1,
+    "index": 1,
+    "file": "tuan05_p01_a01.png",
+    "quote": "lớp/ khóa?"
+  },
+  {
+    "week": "tuan05",
+    "page": 6,
+    "index": 2,
+    "file": "tuan05_p06_a02.png",
+    "quote": "chia module chưa đúng, phải chia sao cho mỗi bạn làm chức năng nào thì làm fullstack của chức năng đấy | chia lại đi"
+  },
+  {
+    "week": "tuan05",
+    "page": 36,
+    "index": 3,
+    "file": "tuan05_p36_a03.png",
+    "quote": "chia 7 UC cho từng thành viên này."
+  },
+  {
+    "week": "tuan05",
+    "page": 38,
+    "index": 4,
+    "file": "tuan05_p38_a04.png",
+    "quote": "sao trong thiết kế tổng thể lại trình bày 2 biểu đồ riêng cho 2 chức năng cụ thể này?"
+  },
+  {
+    "week": "tuan05",
+    "page": 46,
+    "index": 5,
+    "file": "tuan05_p46_a05.png",
+    "quote": "trình bày lại với mỗi UC: | - thiết kế tĩnh: biểu đồ lớp | - tke động: hoạt động của agent và của phía end user nếu có | - thực nghiệm và kết quả (nếu mục này đủ dài gần 10 trang thì tách thành chương riêng)"
+  },
+  {
+    "week": "tuan08",
+    "page": 45,
+    "index": 1,
+    "file": "tuan08_p45_a01.png",
+    "quote": "cá hàm tầng control phải đầy đủ tham số vào ra | sửa lại cho toàn bộ các BD"
+  },
+  {
+    "week": "tuan08",
+    "page": 48,
+    "index": 2,
+    "file": "tuan08_p48_a02.png",
+    "quote": "sai logic: hàm nào của lớp này đang thục hiên? | giữa b3 và b4 phải có hàm nào thực hiện chứ? | sửa lại cho toàn bộ các BD"
+  },
+  {
+    "week": "tuan09",
+    "page": 1,
+    "index": 1,
+    "file": "tuan09_p01_a01.png",
+    "quote": "lỗi này, ko xem lại trước khi nộp à? | tự xem lại đi tuần sau nộp lại"
+  },
+  {
+    "week": "tuan10",
+    "page": 39,
+    "index": 1,
+    "file": "tuan10_p39_a01.png",
+    "quote": "giữa các lớp này ko có bất kì một quan hệ đối tượng nào à? | BD tổng thể mà ko thấy lớp biên và lớp control, các hàm được thiết kế ntn?"
+  },
+  {
+    "week": "tuan10",
+    "page": 40,
+    "index": 2,
+    "file": "tuan10_p40_a02.png",
+    "quote": "thược tính đối tượng nào tương ứng với qua hệ này?"
+  },
+  {
+    "week": "tuan10",
+    "page": 44,
+    "index": 3,
+    "file": "tuan10_p44_a03.png",
+    "quote": "lớp này đâu ra? sao ko thấy trong BD này?"
+  },
+  {
+    "week": "tuan10",
+    "page": 46,
+    "index": 4,
+    "file": "tuan10_p46_a04.png",
+    "quote": "đâu ra?"
+  },
+  {
+    "week": "tuan10",
+    "page": 49,
+    "index": 5,
+    "file": "tuan10_p49_a05.png",
+    "quote": "các lớp này đâu ra? | => sửa lại toàn bộ"
+  },
+  {
+    "week": "v2",
+    "page": 2,
+    "index": 1,
+    "file": "v2_p02_a01.png",
+    "quote": "kết luận ch1 đâu? | tương tự với các chương khác?"
+  },
+  {
+    "week": "v2",
+    "page": 20,
+    "index": 2,
+    "file": "v2_p20_a02.png",
+    "quote": "vẽ hình quá tốn không gian"
+  },
+  {
+    "week": "v2",
+    "page": 37,
+    "index": 3,
+    "file": "v2_p37_a03.png",
+    "quote": "vẽ lại tất cả các hình, ko để không gian chết ntn"
+  },
+  {
+    "week": "v2",
+    "page": 47,
+    "index": 4,
+    "file": "v2_p47_a04.png",
+    "quote": "đã dung BD activity để mô tả hoạt động thì dùng cho nhất quá, các chức năng trước dùng activity, đây lại dùng BD cộng tác mà được à?"
+  },
+  {
+    "week": "v2",
+    "page": 48,
+    "index": 5,
+    "file": "v2_p48_a05.png",
+    "quote": "lại thêm BD tuần tự nữa?"
+  }
+]
