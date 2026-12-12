@@ -3,7 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Protocol
-from uuid import uuid4
+from uuid import UUID, uuid4
+
+import httpx
 
 from agentqa.agent.history import ActionHistory
 from agentqa.agent.observation.semantic import RawCandidate, RawScene, SemanticObservationBuilder, semantic_payload
@@ -33,6 +35,7 @@ from agentqa.contracts.policies import PolicyKind, RunMode, validate_mode_policy
 from agentqa.contracts.ports import DecisionModelPort, GenerativeModelPort
 from agentqa.contracts.verification import AssertionResult
 from agentqa.models.usage import CallLedger
+from agentqa.platform.providers.resolver import ProviderResolver
 from agentqa.platform.security.taint import TaintRegistry
 
 
@@ -46,11 +49,14 @@ def _error_code(exc: Exception) -> ErrorCode | None:
 
 
 class LedgeredGenerative:
-    def __init__(self, inner: GenerativeModelPort, ledger: CallLedger, *, route: ProviderRoute) -> None:
+    def __init__(self, inner: GenerativeModelPort, ledger: CallLedger, *, route: ProviderRoute | None = None) -> None:
         self._inner = inner
         self._ledger = ledger
         self._route = route
         self._requested_model = str(getattr(inner, "_model", "") or "unknown")
+        self._provider_id = getattr(inner, "provider_id", None)
+        self._connection_id = getattr(inner, "connection_id", None)
+        self._driver = getattr(inner, "driver", None)
 
     async def generate(self, request: GenerationRequest) -> GenerationResult:
         started = _utc_now()
@@ -63,6 +69,9 @@ class LedgeredGenerative:
                     purpose=request.purpose,
                     requested_model=self._requested_model,
                     route=self._route,
+                    provider_id=self._provider_id,
+                    connection_id=self._connection_id,
+                    driver=self._driver,
                     outcome=ModelCallOutcome.FAILED,
                     error_code=_error_code(exc),
                     started_at=started,
@@ -76,7 +85,10 @@ class LedgeredGenerative:
                 purpose=request.purpose,
                 requested_model=self._requested_model,
                 resolved_model=result.model_resolved or result.model,
-                route=result.route,
+                route=result.route or self._route,
+                provider_id=result.provider_id or self._provider_id,
+                connection_id=result.connection_id or self._connection_id,
+                driver=self._driver,
                 usage=result.usage,
                 outcome=ModelCallOutcome.SUCCEEDED,
                 started_at=started,
@@ -91,7 +103,11 @@ class LedgeredDecision:
         self._inner = inner
         self._ledger = ledger
         self._requested_model = str(getattr(inner, "_model", "") or "unknown")
-        self._route = getattr(inner, "route", ProviderRoute.OPENCODE_ZEN)
+        self._route = getattr(inner, "route", None)
+        self._provider_id = getattr(inner, "provider_id", None)
+        self._connection_id = getattr(inner, "connection_id", None)
+        self._driver = getattr(inner, "driver", None)
+        self._decision_mode = getattr(inner, "decision_mode", None)
 
     async def decide(self, request: DecisionRequest) -> DecisionResult:
         started = _utc_now()
@@ -104,6 +120,10 @@ class LedgeredDecision:
                     purpose=MessagePurpose.DECIDE,
                     requested_model=self._requested_model,
                     route=self._route,
+                    provider_id=self._provider_id,
+                    connection_id=self._connection_id,
+                    driver=self._driver,
+                    decision_mode=self._decision_mode,
                     outcome=ModelCallOutcome.FAILED,
                     error_code=_error_code(exc),
                     started_at=started,
@@ -118,6 +138,10 @@ class LedgeredDecision:
                 requested_model=self._requested_model,
                 resolved_model=result.model,
                 route=self._route,
+                provider_id=result.provider_id or self._provider_id,
+                connection_id=result.connection_id or self._connection_id,
+                driver=self._driver,
+                decision_mode=result.decision_mode or self._decision_mode,
                 usage=result.usage,
                 outcome=ModelCallOutcome.SUCCEEDED,
                 started_at=started,
@@ -128,13 +152,43 @@ class LedgeredDecision:
 
 
 def ledgered_composition(composition: AgentModels, ledger: CallLedger) -> AgentModels:
-    generative_route = getattr(composition.generative, "route", ProviderRoute.OPENCODE_GO)
+    generative_route = getattr(composition.generative, "route", None)
     return AgentModels(
         generative=LedgeredGenerative(composition.generative, ledger, route=generative_route)
         if composition.generative is not None
         else None,
         decision=LedgeredDecision(composition.decision, ledger) if composition.decision is not None else None,
         value_generator=composition.value_generator,
+    )
+
+
+async def resolve_agent_models(
+    resolver: ProviderResolver,
+    *,
+    workspace_id: UUID | None = None,
+    principal_id: UUID | None = None,
+    llm_connection_id: UUID | None = None,
+    llm_model_id: str | None = None,
+    decision_connection_id: UUID | None = None,
+    decision_model_id: str | None = None,
+    ledger: CallLedger | None = None,
+    client: httpx.AsyncClient | None = None,
+    value_generator: ValueGenerator | None = None,
+) -> AgentModels:
+    resolved_llm, resolved_decision = await resolver.resolve_pair(
+        workspace_id=workspace_id,
+        principal_id=principal_id,
+        llm_connection_id=llm_connection_id,
+        llm_model_id=llm_model_id,
+        decision_connection_id=decision_connection_id,
+        decision_model_id=decision_model_id,
+        ledger=ledger,
+        client=client,
+    )
+    return AgentModels(
+        generative=resolved_llm.model if resolved_llm is not None else None,
+        decision=resolved_decision.model if resolved_decision is not None else None,
+        value_generator=value_generator,
     )
 
 

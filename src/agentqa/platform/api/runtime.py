@@ -6,6 +6,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Literal
 
+import httpx
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from agentqa.contracts.models import ProviderRoute
@@ -26,12 +27,15 @@ from agentqa.platform.identity.authorization import AuthorizationService
 from agentqa.platform.identity.bootstrap import LocalBootstrapService
 from agentqa.platform.identity.sessions import DEFAULT_SESSION_TTL, SessionService, TokenService
 from agentqa.platform.identity.users import UserService
+from agentqa.platform.providers.resolver import ProviderResolver
+from agentqa.platform.providers.service import ProviderService
 from agentqa.platform.reports.service import ReportService
 from agentqa.platform.requirements.impact import RequirementImpactService
 from agentqa.platform.revisions.service import RevisionService
 from agentqa.platform.runs.service import RunService
 from agentqa.platform.scheduler import SchedulerService
 from agentqa.platform.security.credentials import CredentialService, EnvelopeService, MasterKeyring
+from agentqa.platform.security.egress import Resolver
 from agentqa.platform.security.grants import GrantService
 from agentqa.platform.security.origin import OriginPolicy
 from agentqa.platform.security.redaction import RedactionService
@@ -103,6 +107,8 @@ class PlatformRuntime:
     reports: ReportService
     comparison: ComparisonService
     scheduler: SchedulerService
+    providers: ProviderService
+    provider_resolver: ProviderResolver
     browser_frames: BrowserFramePort | None
 
     @classmethod
@@ -119,6 +125,9 @@ class PlatformRuntime:
         generative_model: GenerativeModelPort | None = None,
         exploration_port: ExplorationPort | None = None,
         browser_frames: BrowserFramePort | None = None,
+        provider_http_client: httpx.AsyncClient | None = None,
+        provider_dns_resolver: Resolver | None = None,
+        allow_private_provider_hosts: bool = False,
     ) -> PlatformRuntime:
         engines = {role: create_engine(dsn) for role, dsn in dsn_by_role.items()}
         api_engine = engines[ROLE_API]
@@ -140,6 +149,15 @@ class PlatformRuntime:
         usage = UsageLedgerService()
         artifacts = ArtifactService(api_engine, store, taint=registry)
         runs_service = RunService(api_engine, events=events)
+        providers_service = ProviderService(
+            api_engine,
+            credentials=credentials,
+            taint=registry,
+            http_client=provider_http_client,
+            allow_private_hosts=allow_private_provider_hosts,
+            dns_resolver=provider_dns_resolver,
+        )
+        provider_resolver = ProviderResolver(providers_service, http_client=provider_http_client)
         return cls(
             profile=profile,
             engines=engines,
@@ -167,7 +185,13 @@ class PlatformRuntime:
                 taint=registry,
             ),
             requirement_impact=RequirementImpactService(api_engine),
-            authoring=AuthoringService(api_engine, model=generative_model, revisions=revisions, usage=usage),
+            authoring=AuthoringService(
+                api_engine,
+                model=generative_model,
+                revisions=revisions,
+                usage=usage,
+                provider_resolver=provider_resolver,
+            ),
             exploration=ExplorationService(api_engine, port=exploration_port),
             bundles=BundleService(api_engine, revisions=revisions),
             suites=SuiteService(api_engine),
@@ -177,6 +201,8 @@ class PlatformRuntime:
             reports=ReportService(api_engine, artifacts),
             comparison=ComparisonService(api_engine),
             scheduler=SchedulerService(api_engine, run_service=runs_service),
+            providers=providers_service,
+            provider_resolver=provider_resolver,
             browser_frames=browser_frames
             if browser_frames is not None
             else (

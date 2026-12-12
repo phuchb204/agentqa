@@ -623,6 +623,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/providers/bindings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_workspace_model_bindings_api_v1_workspaces__workspace_id__providers_bindings_get"];
+        put: operations["update_workspace_model_bindings_api_v1_workspaces__workspace_id__providers_bindings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/providers/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_provider_catalog_api_v1_workspaces__workspace_id__providers_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/providers/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_provider_connections_api_v1_workspaces__workspace_id__providers_connections_get"];
+        put?: never;
+        post: operations["create_provider_connection_api_v1_workspaces__workspace_id__providers_connections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/providers/connections/{connection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_provider_connection_api_v1_workspaces__workspace_id__providers_connections__connection_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/providers/connections/{connection_id}/probe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["probe_provider_connection_api_v1_workspaces__workspace_id__providers_connections__connection_id__probe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/providers/connections/{connection_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["revoke_provider_connection_api_v1_workspaces__workspace_id__providers_connections__connection_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/providers/connections/{connection_id}/rotate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rotate_provider_connection_key_api_v1_workspaces__workspace_id__providers_connections__connection_id__rotate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/reports/{report_id}/content": {
         parameters: {
             query?: never;
@@ -1185,6 +1297,7 @@ export interface components {
             };
             result: string;
         };
+        AuthScheme: "bearer" | "x_goog_api_key" | "x_api_key" | "custom_header";
         AuthoringJobRequest: {
             expectations: string[];
             goal: string;
@@ -1288,6 +1401,7 @@ export interface components {
             edit_version: number;
             entity_id: string;
         };
+        ConnectionStatus: "active" | "degraded" | "error" | "disabled";
         ContentRequest: {
             content: {
                 [key: string]: unknown;
@@ -1352,6 +1466,7 @@ export interface components {
         CsrfResponse: {
             csrf_token: string;
         };
+        DecisionMode: "native_systemone" | "structured_llm";
         DiagnosticListResponse: {
             items: components["schemas"]["DiagnosticResponse"][];
         };
@@ -1645,6 +1760,106 @@ export interface components {
             status: string;
             title: string;
         };
+        ProviderCapabilitiesReceipt: {
+            checked_at?: string | null;
+            context_window?: number | null;
+            discovered_models: string[];
+            error?: string | null;
+            latency_ms?: number | null;
+            ok: boolean;
+            structured_output: boolean;
+            tool_calling: boolean;
+            vision: boolean;
+        };
+        ProviderCatalogResponse: {
+            items: components["schemas"]["ProviderDefinition"][];
+        };
+        ProviderConnectionCreateRequest: {
+            api_key: string;
+            auth_header_name?: string | null;
+            auth_scheme?: components["schemas"]["AuthScheme"] | null;
+            base_url?: string | null;
+            custom_headers_meta: string[];
+            decision_mode?: components["schemas"]["DecisionMode"] | null;
+            default_model?: string | null;
+            driver?: components["schemas"]["WireProtocol"] | null;
+            enabled_models: string[];
+            label: string;
+            provider_id: string;
+            roles?: components["schemas"]["ProviderRole"][] | null;
+        };
+        ProviderConnectionListResponse: {
+            items: components["schemas"]["ProviderConnectionSpec"][];
+        };
+        ProviderConnectionRevokeRequest: {
+            reason: string;
+        };
+        ProviderConnectionRotateRequest: {
+            api_key: string;
+        };
+        ProviderConnectionSpec: {
+            auth_header_name?: string | null;
+            auth_scheme: components["schemas"]["AuthScheme"];
+            base_url: string;
+            capabilities_receipt?: components["schemas"]["ProviderCapabilitiesReceipt"] | null;
+            connection_id: string;
+            created_at?: string | null;
+            credential_ref?: string | null;
+            custom_headers_meta: string[];
+            decision_mode?: components["schemas"]["DecisionMode"] | null;
+            default_model?: string | null;
+            driver: components["schemas"]["WireProtocol"];
+            enabled_models: string[];
+            key_hint?: string | null;
+            label: string;
+            last_checked_at?: string | null;
+            provider_id: string;
+            roles: components["schemas"]["ProviderRole"][];
+            status: components["schemas"]["ConnectionStatus"];
+            updated_at?: string | null;
+            workspace_id: string;
+        };
+        ProviderConnectionUpdateRequest: {
+            base_url?: string | null;
+            custom_headers_meta?: string[] | null;
+            default_model?: string | null;
+            enabled_models?: string[] | null;
+            label?: string | null;
+            status?: components["schemas"]["ConnectionStatus"] | null;
+        };
+        ProviderDefinition: {
+            auth_header: string;
+            auth_scheme: components["schemas"]["AuthScheme"];
+            base_url_env?: string | null;
+            curated_models: components["schemas"]["ProviderModelInfo"][];
+            decision_mode?: components["schemas"]["DecisionMode"] | null;
+            default_base_url?: string | null;
+            default_driver: components["schemas"]["WireProtocol"];
+            display_name: string;
+            is_custom: boolean;
+            key_env?: string | null;
+            legacy_route?: string | null;
+            model_env?: string | null;
+            provider_id: string;
+            roles: components["schemas"]["ProviderRole"][];
+            supported_drivers: components["schemas"]["WireProtocol"][];
+            supports_model_discovery: boolean;
+        };
+        ProviderModelInfo: {
+            context_window?: number | null;
+            decision_mode?: components["schemas"]["DecisionMode"] | null;
+            display_name: string;
+            model_id: string;
+            roles: components["schemas"]["ProviderRole"][];
+            supports_structured_output: boolean;
+            supports_tool_calling: boolean;
+            supports_vision: boolean;
+        };
+        ProviderProbeResponse: {
+            connection: components["schemas"]["ProviderConnectionSpec"];
+            receipt: components["schemas"]["ProviderCapabilitiesReceipt"];
+        };
+        ProviderRole: "llm" | "decision";
         ReportCreateRequest: {
             format: string;
         };
@@ -1857,9 +2072,24 @@ export interface components {
             msg: string;
             type: string;
         };
+        WireProtocol: "openai_chat" | "google_gemini" | "anthropic_messages" | "systemone";
         WorkspaceCreateRequest: {
             name: string;
             slug: string;
+        };
+        WorkspaceModelBinding: {
+            decision_connection_id?: string | null;
+            decision_model_id?: string | null;
+            llm_connection_id?: string | null;
+            llm_model_id?: string | null;
+            updated_at?: string | null;
+            workspace_id: string;
+        };
+        WorkspaceModelBindingUpdateRequest: {
+            decision_connection_id?: string | null;
+            decision_model_id?: string | null;
+            llm_connection_id?: string | null;
+            llm_model_id?: string | null;
         };
         WorkspacePatchRequest: {
             name: string;
@@ -3376,6 +3606,293 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApplyProposalResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_workspace_model_bindings_api_v1_workspaces__workspace_id__providers_bindings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceModelBinding"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_workspace_model_bindings_api_v1_workspaces__workspace_id__providers_bindings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkspaceModelBindingUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceModelBinding"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_provider_catalog_api_v1_workspaces__workspace_id__providers_catalog_get: {
+        parameters: {
+            query?: {
+                role?: components["schemas"]["ProviderRole"] | null;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderCatalogResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_provider_connections_api_v1_workspaces__workspace_id__providers_connections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderConnectionListResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_provider_connection_api_v1_workspaces__workspace_id__providers_connections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderConnectionCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderConnectionSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_provider_connection_api_v1_workspaces__workspace_id__providers_connections__connection_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderConnectionUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderConnectionSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    probe_provider_connection_api_v1_workspaces__workspace_id__providers_connections__connection_id__probe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderProbeResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_provider_connection_api_v1_workspaces__workspace_id__providers_connections__connection_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderConnectionRevokeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderConnectionSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rotate_provider_connection_key_api_v1_workspaces__workspace_id__providers_connections__connection_id__rotate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderConnectionRotateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderConnectionSpec"];
                 };
             };
             422: {

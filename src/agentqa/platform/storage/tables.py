@@ -24,6 +24,7 @@ AUTHORING_TABLES = ("authoring_jobs", "authoring_proposals", "exploration_result
 HEALING_TABLES = ("healing_records",)
 P28_TABLES = ("evaluation_results",)
 P30_TABLES = ("experiments", "experiment_revisions", "experiment_slots")
+P35_TABLES = ("provider_connections", "workspace_model_bindings")
 P22_TABLES = (
     "decision_cache_entries",
     "decision_cache_receipts",
@@ -1358,6 +1359,74 @@ issue_packages = sa.Table(
     sa.ForeignKeyConstraint(["workspace_id", "run_id"], ["runs.workspace_id", "runs.id"], name="fk_issue_packages_run"),
 )
 
+
+provider_connections = sa.Table(
+    "provider_connections",
+    metadata,
+    _id_col(),
+    _workspace_col(),
+    sa.Column("provider_id", sa.Text, nullable=False),
+    sa.Column("label", sa.Text, nullable=False),
+    sa.Column("driver", sa.Text, nullable=False),
+    sa.Column("roles", postgresql.JSONB, nullable=False, server_default=sa.text("'[]'::jsonb")),
+    sa.Column("base_url", sa.Text, nullable=False),
+    sa.Column("credential_ref", sa.Text),
+    sa.Column("key_hint", sa.Text),
+    sa.Column("auth_scheme", sa.Text, nullable=False, server_default=sa.text("'bearer'")),
+    sa.Column("auth_header_name", sa.Text),
+    sa.Column("custom_headers_meta", postgresql.JSONB, nullable=False, server_default=sa.text("'[]'::jsonb")),
+    sa.Column("enabled_models", postgresql.JSONB, nullable=False, server_default=sa.text("'[]'::jsonb")),
+    sa.Column("default_model", sa.Text),
+    sa.Column("decision_mode", sa.Text),
+    sa.Column("status", sa.Text, nullable=False, server_default=sa.text("'active'")),
+    sa.Column("last_checked_at", sa.DateTime(timezone=True)),
+    sa.Column("capabilities_receipt", postgresql.JSONB),
+    _created_col(),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.text("now()")),
+    _ws_id_unique("provider_connections"),
+    sa.CheckConstraint(
+        "driver IN ('openai_chat', 'google_gemini', 'anthropic_messages', 'systemone')",
+        name="ck_provider_connections_driver",
+    ),
+    sa.CheckConstraint(
+        "auth_scheme IN ('bearer', 'x_goog_api_key', 'x_api_key', 'custom_header')",
+        name="ck_provider_connections_auth_scheme",
+    ),
+    sa.CheckConstraint(
+        "decision_mode IS NULL OR decision_mode IN ('native_systemone', 'structured_llm')",
+        name="ck_provider_connections_decision_mode",
+    ),
+    sa.CheckConstraint(
+        "status IN ('active', 'degraded', 'error', 'disabled')",
+        name="ck_provider_connections_status",
+    ),
+)
+
+workspace_model_bindings = sa.Table(
+    "workspace_model_bindings",
+    metadata,
+    _id_col(),
+    _workspace_col(),
+    sa.Column("llm_connection_id", sa.Uuid),
+    sa.Column("llm_model_id", sa.Text),
+    sa.Column("decision_connection_id", sa.Uuid),
+    sa.Column("decision_model_id", sa.Text),
+    _created_col(),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.text("now()")),
+    _ws_id_unique("workspace_model_bindings"),
+    sa.UniqueConstraint("workspace_id", name="uq_workspace_model_bindings_workspace"),
+    sa.ForeignKeyConstraint(
+        ["workspace_id", "llm_connection_id"],
+        ["provider_connections.workspace_id", "provider_connections.id"],
+        name="fk_workspace_model_bindings_llm_conn",
+    ),
+    sa.ForeignKeyConstraint(
+        ["workspace_id", "decision_connection_id"],
+        ["provider_connections.workspace_id", "provider_connections.id"],
+        name="fk_workspace_model_bindings_decision_conn",
+    ),
+)
+
 WORKSPACE_SCOPED_TABLES: tuple[str, ...] = tuple(
     table.name for table in metadata.sorted_tables if "workspace_id" in table.c and table.name != "run_event_payloads"
 )
@@ -1445,6 +1514,8 @@ API_INSERT_TABLES = (
     "experiments",
     "experiment_revisions",
     "experiment_slots",
+    "provider_connections",
+    "workspace_model_bindings",
 )
 API_UPDATE_TABLES = (
     "users",
@@ -1477,9 +1548,11 @@ API_UPDATE_TABLES = (
     "schedules",
     "webhook_endpoints",
     "experiment_slots",
+    "provider_connections",
+    "workspace_model_bindings",
     *REVISION_TABLES,
 )
-API_DELETE_TABLES = ("memberships",)
+API_DELETE_TABLES = ("memberships", "provider_connections", "workspace_model_bindings")
 WORKER_INSERT_TABLES = (
     "attempts",
     "worker_leases",
@@ -1867,6 +1940,15 @@ def ensure_p23_schema(connection: sa.Connection) -> None:
             "ON executions (run_id, execution_key) WHERE execution_key IS NOT NULL"
         )
     )
+    _grant_privileges(connection)
+
+
+def ensure_p35_schema(connection: sa.Connection) -> None:
+    for table_name in P35_TABLES:
+        metadata.tables[table_name].create(connection, checkfirst=True)
+    _create_functions(connection)
+    _create_triggers(connection)
+    _enable_rls(connection)
     _grant_privileges(connection)
 
 

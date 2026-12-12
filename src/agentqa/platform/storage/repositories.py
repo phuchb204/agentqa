@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
+from typing import Any
 from uuid import UUID
 
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from agentqa.platform.storage import tables
@@ -104,3 +107,87 @@ class SequenceRepository:
             .returning(tables.executions.c.next_execution_seq)
         )
         return result.scalar_one()
+
+
+class ProviderRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def insert_connection(self, values: dict[str, Any]) -> Any:
+        result = await self._session.execute(
+            sa.insert(tables.provider_connections).values(**values).returning(tables.provider_connections)
+        )
+        return result.one()
+
+    async def list_connections(self, *, workspace_id: UUID) -> list[Any]:
+        result = await self._session.execute(
+            sa.select(tables.provider_connections)
+            .where(tables.provider_connections.c.workspace_id == workspace_id)
+            .order_by(tables.provider_connections.c.created_at.asc(), tables.provider_connections.c.id.asc())
+        )
+        return list(result.all())
+
+    async def get_connection(self, *, workspace_id: UUID, connection_id: UUID) -> Any | None:
+        result = await self._session.execute(
+            sa.select(tables.provider_connections).where(
+                tables.provider_connections.c.workspace_id == workspace_id,
+                tables.provider_connections.c.id == connection_id,
+            )
+        )
+        return result.one_or_none()
+
+    async def update_connection(self, *, workspace_id: UUID, connection_id: UUID, values: dict[str, Any]) -> Any | None:
+        payload = {**values, "updated_at": datetime.now(UTC)}
+        result = await self._session.execute(
+            sa.update(tables.provider_connections)
+            .where(
+                tables.provider_connections.c.workspace_id == workspace_id,
+                tables.provider_connections.c.id == connection_id,
+            )
+            .values(**payload)
+            .returning(tables.provider_connections)
+        )
+        return result.one_or_none()
+
+    async def get_bindings(self, *, workspace_id: UUID) -> Any | None:
+        result = await self._session.execute(
+            sa.select(tables.workspace_model_bindings).where(
+                tables.workspace_model_bindings.c.workspace_id == workspace_id
+            )
+        )
+        return result.one_or_none()
+
+    async def upsert_bindings(
+        self,
+        *,
+        workspace_id: UUID,
+        llm_connection_id: UUID | None,
+        llm_model_id: str | None,
+        decision_connection_id: UUID | None,
+        decision_model_id: str | None,
+    ) -> Any:
+        now = datetime.now(UTC)
+        stmt = (
+            postgresql.insert(tables.workspace_model_bindings)
+            .values(
+                workspace_id=workspace_id,
+                llm_connection_id=llm_connection_id,
+                llm_model_id=llm_model_id,
+                decision_connection_id=decision_connection_id,
+                decision_model_id=decision_model_id,
+                updated_at=now,
+            )
+            .on_conflict_do_update(
+                constraint="uq_workspace_model_bindings_workspace",
+                set_={
+                    "llm_connection_id": llm_connection_id,
+                    "llm_model_id": llm_model_id,
+                    "decision_connection_id": decision_connection_id,
+                    "decision_model_id": decision_model_id,
+                    "updated_at": now,
+                },
+            )
+            .returning(tables.workspace_model_bindings)
+        )
+        result = await self._session.execute(stmt)
+        return result.one()

@@ -29,6 +29,7 @@ from agentqa.contracts.models import (
 )
 from agentqa.contracts.ports import GenerativeModelPort
 from agentqa.platform.identity.models import IdentityError
+from agentqa.platform.providers.resolver import ProviderResolver
 from agentqa.platform.revisions.service import DraftState, RevisionConflict, RevisionService
 from agentqa.platform.storage import tables
 from agentqa.platform.storage.database import create_session_factory
@@ -157,11 +158,13 @@ class AuthoringService:
         model: GenerativeModelPort | None,
         revisions: RevisionService,
         usage: UsageLedgerService | None = None,
+        provider_resolver: ProviderResolver | None = None,
     ) -> None:
         self._factory = create_session_factory(engine)
         self._model = model
         self._revisions = revisions
         self._usage = usage or UsageLedgerService()
+        self._provider_resolver = provider_resolver
 
     async def create_job(
         self,
@@ -176,7 +179,15 @@ class AuthoringService:
         sources: list[dict],
         model_requested: str | None = None,
     ) -> JobView:
-        if self._model is None:
+        active_model = self._model
+        if active_model is None and self._provider_resolver is not None:
+            resolved = await self._provider_resolver.resolve_llm(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                model_id=model_requested,
+            )
+            active_model = resolved.model
+        if active_model is None:
             raise IdentityError(ErrorCode.CAPABILITY_UNAVAILABLE, "Model authoring chưa được cấu hình")
         pins = await self._load_sources(workspace_id=workspace_id, principal_id=principal_id, sources=sources)
         if requirement_keys:
@@ -235,7 +246,7 @@ class AuthoringService:
         )
         call_id = await self._start_call(workspace_id=workspace_id, model_requested=model_requested or "")
         try:
-            result = await self._model.generate(request)
+            result = await active_model.generate(request)
         except Exception as error:
             await self._settle_call(
                 workspace_id=workspace_id,

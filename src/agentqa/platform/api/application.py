@@ -16,6 +16,7 @@ from agentqa.platform.api.events import router as events_router
 from agentqa.platform.api.experiments import router as experiments_router
 from agentqa.platform.api.exploration import router as exploration_router
 from agentqa.platform.api.health import router as health_router
+from agentqa.platform.api.providers import router as providers_router
 from agentqa.platform.api.reports import router as reports_router
 from agentqa.platform.api.requirements import router as requirements_router
 from agentqa.platform.api.revisions import router as revisions_router
@@ -139,6 +140,7 @@ def create_application(runtime: PlatformRuntime | None = None) -> FastAPI:
     app.include_router(calibrations_router)
     app.include_router(experiments_router)
     app.include_router(schedules_router)
+    app.include_router(providers_router)
     app.include_router(settings_router)
     app.include_router(health_router)
     app.include_router(revisions_router)
