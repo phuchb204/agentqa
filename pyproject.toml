@@ -51,6 +51,7 @@ package = true
 target-version = "py313"
 line-length = 120
 src = ["src", "tests", "tools"]
+extend-exclude = ["do_an_agentqa"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
