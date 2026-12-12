@@ -7,12 +7,14 @@ export function Modal({
   title,
   description,
   children,
+  showFooterClose = true,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
   children: ReactNode;
+  showFooterClose?: boolean;
 }) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -33,11 +35,13 @@ export function Modal({
             </DialogPrimitive.Description>
           ) : null}
           {children}
-          <div className="row" style={{ justifyContent: "flex-end", marginTop: 12 }}>
-            <DialogPrimitive.Close asChild>
-              <button type="button">Đóng</button>
-            </DialogPrimitive.Close>
-          </div>
+          {showFooterClose ? (
+            <div className="row" style={{ justifyContent: "flex-end", marginTop: 12 }}>
+              <DialogPrimitive.Close asChild>
+                <button type="button">Đóng</button>
+              </DialogPrimitive.Close>
+            </div>
+          ) : null}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
