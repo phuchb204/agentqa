@@ -159,6 +159,198 @@ export interface paths {
         patch: operations["patch_workspace_api_v1_workspaces__workspace_id__patch"];
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/agent/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_agent_commands_api_v1_workspaces__workspace_id__agent_commands_get"];
+        put?: never;
+        post: operations["create_agent_command_api_v1_workspaces__workspace_id__agent_commands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/agent/commands/{command_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_agent_command_api_v1_workspaces__workspace_id__agent_commands__command_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/agent/mcp-servers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_mcp_servers_api_v1_workspaces__workspace_id__agent_mcp_servers_get"];
+        put?: never;
+        post: operations["create_mcp_server_api_v1_workspaces__workspace_id__agent_mcp_servers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/agent/mcp-servers/{server_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_mcp_server_api_v1_workspaces__workspace_id__agent_mcp_servers__server_id__delete"];
+        options?: never;
+        head?: never;
+        patch: operations["update_mcp_server_api_v1_workspaces__workspace_id__agent_mcp_servers__server_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/agent/mcp-servers/{server_id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sync_mcp_server_api_v1_workspaces__workspace_id__agent_mcp_servers__server_id__sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/agent/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_agent_profiles_api_v1_workspaces__workspace_id__agent_profiles_get"];
+        put?: never;
+        post: operations["create_agent_profile_api_v1_workspaces__workspace_id__agent_profiles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/agent/profiles/{profile_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_agent_profile_api_v1_workspaces__workspace_id__agent_profiles__profile_id__delete"];
+        options?: never;
+        head?: never;
+        patch: operations["update_agent_profile_api_v1_workspaces__workspace_id__agent_profiles__profile_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/agent/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_agent_settings_api_v1_workspaces__workspace_id__agent_settings_get"];
+        put: operations["update_agent_settings_api_v1_workspaces__workspace_id__agent_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/agent/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_agent_skills_api_v1_workspaces__workspace_id__agent_skills_get"];
+        put?: never;
+        post: operations["create_agent_skill_api_v1_workspaces__workspace_id__agent_skills_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/agent/skills/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["import_agent_skill_api_v1_workspaces__workspace_id__agent_skills_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/agent/skills/{skill_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_agent_skill_api_v1_workspaces__workspace_id__agent_skills__skill_id__delete"];
+        options?: never;
+        head?: never;
+        patch: operations["update_agent_skill_api_v1_workspaces__workspace_id__agent_skills__skill_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/agent/skills/{skill_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["export_agent_skill_api_v1_workspaces__workspace_id__agent_skills__skill_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/applications": {
         parameters: {
             query?: never;
@@ -377,6 +569,150 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["archive_case_revision_api_v1_workspaces__workspace_id__cases__case_id__revisions__revision_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/chat/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_chat_sessions_api_v1_workspaces__workspace_id__chat_sessions_get"];
+        put?: never;
+        post: operations["create_chat_session_api_v1_workspaces__workspace_id__chat_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_chat_session_api_v1_workspaces__workspace_id__chat_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_chat_session_api_v1_workspaces__workspace_id__chat_sessions__session_id__delete"];
+        options?: never;
+        head?: never;
+        patch: operations["update_chat_session_api_v1_workspaces__workspace_id__chat_sessions__session_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_chat_approvals_api_v1_workspaces__workspace_id__chat_sessions__session_id__approvals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/approvals/{approval_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decide_chat_approval_api_v1_workspaces__workspace_id__chat_sessions__session_id__approvals__approval_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel_chat_session_api_v1_workspaces__workspace_id__chat_sessions__session_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/compact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["compact_chat_session_api_v1_workspaces__workspace_id__chat_sessions__session_id__compact_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_chat_messages_api_v1_workspaces__workspace_id__chat_sessions__session_id__messages_get"];
+        put?: never;
+        post: operations["send_chat_message_api_v1_workspaces__workspace_id__chat_sessions__session_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/proposals/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["apply_chat_proposal_api_v1_workspaces__workspace_id__chat_sessions__session_id__proposals_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["stream_chat_session_api_v1_workspaces__workspace_id__chat_sessions__session_id__stream_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1235,6 +1571,35 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AgentBaseMode: "plan" | "build";
+        AgentProfileSpec: {
+            allowed_tools: string[];
+            base_mode: components["schemas"]["AgentBaseMode"];
+            created_at?: string | null;
+            default_skills: string[];
+            description: string;
+            is_builtin: boolean;
+            name: string;
+            permission_overrides: {
+                [key: string]: components["schemas"]["PermissionEffect"];
+            };
+            preferred_llm_connection_id?: string | null;
+            preferred_llm_model_id?: string | null;
+            profile_id: string;
+            slug: string;
+            system_prompt: string;
+            updated_at?: string | null;
+            workspace_id?: string | null;
+        };
+        AgentSettingsUpdateRequest: {
+            compaction_threshold_pct?: number | null;
+            default_profile_id?: string | null;
+            default_profile_slug?: string | null;
+            instructions_markdown?: string | null;
+            permission_rules?: {
+                [key: string]: components["schemas"]["PermissionEffect"];
+            } | null;
+        };
         AlignmentResponse: {
             a_status?: string | null;
             a_verdict?: string | null;
@@ -1265,6 +1630,8 @@ export interface components {
             edit_version: number;
             proposal_id: string;
         };
+        ApprovalDecision: "approved_once" | "approved_session" | "rejected";
+        ApprovalStatus: "pending" | "approved_once" | "approved_session" | "rejected" | "expired";
         ArtifactResponse: {
             artifact_id: string;
             available_at?: string | null;
@@ -1348,6 +1715,156 @@ export interface components {
             status: string;
             version: string;
         };
+        ChatApplyProposalRequest: {
+            expected_edit_version?: number | null;
+            kind: string;
+            payload: {
+                [key: string]: unknown;
+            };
+        };
+        ChatApplyProposalResponse: {
+            applied: boolean;
+            result: {
+                [key: string]: unknown;
+            };
+        };
+        ChatApprovalDecisionRequest: {
+            decision: components["schemas"]["ApprovalDecision"];
+        };
+        ChatApprovalListResponse: {
+            items: components["schemas"]["ToolApprovalSpec"][];
+        };
+        ChatAttachment: {
+            artifact_id?: string | null;
+            attachment_id: string;
+            excerpt?: string | null;
+            is_image: boolean;
+            media_type: string;
+            name: string;
+            size_bytes: number;
+        };
+        ChatCancelRequest: {
+            active_run_id?: string | null;
+        };
+        ChatCompactResponse: {
+            compacted_up_to_seq: number;
+            preserved_diffs: string[];
+            preserved_pins: string[];
+            preserved_run_ids: string[];
+            preserved_verdicts: string[];
+            session: components["schemas"]["ChatSessionSpec"];
+            summary: string;
+            tokens_after: number;
+            tokens_before: number;
+        };
+        ChatDeletedResponse: {
+            deleted: boolean;
+        };
+        ChatMessageListResponse: {
+            items: components["schemas"]["ChatMessageSpec"][];
+        };
+        ChatMessagePart: {
+            data: {
+                [key: string]: unknown;
+            };
+            text?: string | null;
+            type: "text" | "reasoning" | "context_chip" | "attachment" | "skill_loaded" | "tool_call" | "tool_result" | "diff_proposal" | "run_card" | "verdict_card" | "compaction_marker" | "error";
+        };
+        ChatMessageRole: "user" | "assistant" | "system";
+        ChatMessageSpec: {
+            created_at: string;
+            message_id: string;
+            model_call_id?: string | null;
+            parts: components["schemas"]["ChatMessagePart"][];
+            role: components["schemas"]["ChatMessageRole"];
+            seq: number;
+            session_id: string;
+            usage_snapshot?: {
+                [key: string]: unknown;
+            } | null;
+            workspace_id: string;
+        };
+        ChatSendMessageRequest: {
+            attachments: components["schemas"]["ChatAttachment"][];
+            content: string;
+            pins: components["schemas"]["ContextPin"][];
+        };
+        ChatSessionCreateRequest: {
+            decision_connection_id?: string | null;
+            decision_model_id?: string | null;
+            llm_connection_id?: string | null;
+            llm_model_id?: string | null;
+            pinned_context: components["schemas"]["ContextPin"][];
+            profile_slug?: string | null;
+            title?: string | null;
+        };
+        ChatSessionListResponse: {
+            items: components["schemas"]["ChatSessionSpec"][];
+        };
+        ChatSessionSpec: {
+            active_skills: string[];
+            compacted_summary?: string | null;
+            compacted_up_to_seq: number;
+            context_tokens_limit: number;
+            context_tokens_used: number;
+            created_at: string;
+            created_by: string;
+            decision_connection_id?: string | null;
+            decision_model_id?: string | null;
+            llm_connection_id?: string | null;
+            llm_model_id?: string | null;
+            mode: components["schemas"]["AgentBaseMode"];
+            permission_overrides: {
+                [key: string]: components["schemas"]["PermissionEffect"];
+            };
+            pinned_context: components["schemas"]["ContextPin"][];
+            profile_id?: string | null;
+            profile_slug: string;
+            session_id: string;
+            status: components["schemas"]["ChatSessionStatus"];
+            title: string;
+            updated_at: string;
+            workspace_id: string;
+        };
+        ChatSessionStatus: "idle" | "running" | "waiting_approval" | "cancelled" | "error";
+        ChatSessionUpdateRequest: {
+            active_skills?: string[] | null;
+            decision_connection_id?: string | null;
+            decision_model_id?: string | null;
+            llm_connection_id?: string | null;
+            llm_model_id?: string | null;
+            mode?: components["schemas"]["AgentBaseMode"] | null;
+            permission_overrides?: {
+                [key: string]: components["schemas"]["PermissionEffect"];
+            } | null;
+            pinned_context?: components["schemas"]["ContextPin"][] | null;
+            profile_slug?: string | null;
+            title?: string | null;
+        };
+        ChatTurnResponse: {
+            messages: components["schemas"]["ChatMessageSpec"][];
+            meter?: components["schemas"]["ContextWindowMeter"] | null;
+            pending_approval?: components["schemas"]["ToolApprovalSpec"] | null;
+            session: components["schemas"]["ChatSessionSpec"];
+            warnings: string[];
+        };
+        CommandArgSpec: {
+            default?: string | null;
+            description: string;
+            name: string;
+            required: boolean;
+        };
+        CommandCreateRequest: {
+            arg_schema: components["schemas"]["CommandArgSpec"][];
+            default_profile_slug?: string | null;
+            description: string;
+            enabled: boolean;
+            slug: string;
+            template_markdown: string;
+        };
+        CommandListResponse: {
+            items: components["schemas"]["SlashCommandSpec"][];
+        };
         ComparisonAssertionResponse: {
             a_expected?: string | null;
             a_observed?: string | null;
@@ -1406,6 +1923,24 @@ export interface components {
             content: {
                 [key: string]: unknown;
             };
+        };
+        ContextBreakdownLayer: {
+            label: string;
+            layer: string;
+            tokens: number;
+        };
+        ContextPin: {
+            kind: components["schemas"]["MentionKind"];
+            label: string;
+            ref_id: string;
+        };
+        ContextWindowMeter: {
+            layers: components["schemas"]["ContextBreakdownLayer"][];
+            should_compact: boolean;
+            threshold_pct: number;
+            tokens_limit: number;
+            tokens_used: number;
+            usage_pct: number;
         };
         ControlAction: "pause" | "resume" | "cancel";
         ControlListEntry: {
@@ -1467,6 +2002,9 @@ export interface components {
             csrf_token: string;
         };
         DecisionMode: "native_systemone" | "structured_llm";
+        DeletedResponse: {
+            deleted: boolean;
+        };
         DiagnosticListResponse: {
             items: components["schemas"]["DiagnosticResponse"][];
         };
@@ -1685,6 +2223,49 @@ export interface components {
             password: string;
             username: string;
         };
+        McpDiscoveredTool: {
+            description: string;
+            input_schema: {
+                [key: string]: unknown;
+            };
+            name: string;
+            namespaced_name: string;
+            risk_level: components["schemas"]["ToolRiskLevel"];
+        };
+        McpServerCreateRequest: {
+            auth_token?: string | null;
+            custom_headers_meta: string[];
+            enabled: boolean;
+            name: string;
+            transport: components["schemas"]["McpTransport"];
+            url: string;
+        };
+        McpServerListResponse: {
+            items: components["schemas"]["McpServerSpec"][];
+        };
+        McpServerSpec: {
+            created_at?: string | null;
+            credential_ref?: string | null;
+            custom_headers_meta: string[];
+            discovered_tools: components["schemas"]["McpDiscoveredTool"][];
+            enabled: boolean;
+            key_hint?: string | null;
+            last_error?: string | null;
+            last_synced_at?: string | null;
+            name: string;
+            server_id: string;
+            status: components["schemas"]["McpServerStatus"];
+            transport: components["schemas"]["McpTransport"];
+            updated_at?: string | null;
+            url: string;
+            workspace_id: string;
+        };
+        McpServerStatus: "active" | "error" | "disabled" | "pending";
+        McpServerUpdateRequest: {
+            enabled?: boolean | null;
+            url?: string | null;
+        };
+        McpTransport: "streamable_http" | "sse";
         MembershipCreateRequest: {
             permission_flags: string[];
             role: components["schemas"]["Role"];
@@ -1700,6 +2281,7 @@ export interface components {
             user_id: string;
             workspace_id: string;
         };
+        MentionKind: "case" | "req" | "suite" | "run" | "source" | "skill";
         OccurrenceListResponse: {
             items: components["schemas"]["OccurrenceResponse"][];
         };
@@ -1715,6 +2297,7 @@ export interface components {
             scheduled_at?: string | null;
             state: string;
         };
+        PermissionEffect: "allow" | "ask" | "deny";
         PlannedExecutionResponse: {
             case_logical_key: string;
             case_revision_id?: string | null;
@@ -1729,6 +2312,36 @@ export interface components {
             token_id?: string | null;
             user_id: string;
             username: string;
+        };
+        ProfileCreateRequest: {
+            allowed_tools: string[];
+            base_mode: components["schemas"]["AgentBaseMode"];
+            default_skills: string[];
+            description: string;
+            name: string;
+            permission_overrides: {
+                [key: string]: components["schemas"]["PermissionEffect"];
+            };
+            preferred_llm_connection_id?: string | null;
+            preferred_llm_model_id?: string | null;
+            slug: string;
+            system_prompt: string;
+        };
+        ProfileListResponse: {
+            items: components["schemas"]["AgentProfileSpec"][];
+        };
+        ProfileUpdateRequest: {
+            allowed_tools?: string[] | null;
+            base_mode?: components["schemas"]["AgentBaseMode"] | null;
+            default_skills?: string[] | null;
+            description?: string | null;
+            name?: string | null;
+            permission_overrides?: {
+                [key: string]: components["schemas"]["PermissionEffect"];
+            } | null;
+            preferred_llm_connection_id?: string | null;
+            preferred_llm_model_id?: string | null;
+            system_prompt?: string | null;
         };
         PromotionResponse: {
             content_digest: string;
@@ -1968,6 +2581,60 @@ export interface components {
             user_id: string;
             username: string;
         };
+        SkillCreateRequest: {
+            allowed_tools: string[];
+            body_markdown: string;
+            description: string;
+            enabled: boolean;
+            name: string;
+            slug: string;
+        };
+        SkillExportResponse: {
+            skill_markdown: string;
+            slug: string;
+        };
+        SkillImportRequest: {
+            enabled: boolean;
+            skill_markdown: string;
+        };
+        SkillListResponse: {
+            items: components["schemas"]["SkillSpec"][];
+        };
+        SkillSource: "builtin" | "custom";
+        SkillSpec: {
+            allowed_tools: string[];
+            body_markdown: string;
+            created_at?: string | null;
+            description: string;
+            enabled: boolean;
+            name: string;
+            skill_id: string;
+            slug: string;
+            source: components["schemas"]["SkillSource"];
+            updated_at?: string | null;
+            version: number;
+            workspace_id?: string | null;
+        };
+        SkillUpdateRequest: {
+            allowed_tools?: string[] | null;
+            body_markdown?: string | null;
+            description?: string | null;
+            enabled?: boolean | null;
+            name?: string | null;
+        };
+        SlashCommandSpec: {
+            arg_schema: components["schemas"]["CommandArgSpec"][];
+            command_id?: string | null;
+            created_at?: string | null;
+            default_profile_slug?: string | null;
+            description: string;
+            enabled: boolean;
+            is_system: boolean;
+            slug: string;
+            template_markdown: string;
+            updated_at?: string | null;
+            workspace_id?: string | null;
+        };
         SnapshotSummaryResponse: {
             budgets?: {
                 [key: string]: unknown;
@@ -2055,6 +2722,25 @@ export interface components {
             token: string;
             token_id: string;
         };
+        ToolApprovalSpec: {
+            approval_id: string;
+            arguments_preview: {
+                [key: string]: unknown;
+            };
+            created_at: string;
+            decided_at?: string | null;
+            decided_by?: string | null;
+            message_id?: string | null;
+            risk_level: components["schemas"]["ToolRiskLevel"];
+            session_id: string;
+            status: components["schemas"]["ApprovalStatus"];
+            tool_call_id: string;
+            tool_name: string;
+            tool_source: components["schemas"]["ToolSource"];
+            workspace_id: string;
+        };
+        ToolRiskLevel: "read" | "write" | "execute" | "external";
+        ToolSource: "builtin" | "mcp";
         UsageSummaryResponse: {
             cost_currency?: string | null;
             cost_state: string;
@@ -2073,6 +2759,17 @@ export interface components {
             type: string;
         };
         WireProtocol: "openai_chat" | "google_gemini" | "anthropic_messages" | "systemone";
+        WorkspaceAgentSettings: {
+            compaction_threshold_pct: number;
+            default_profile_id?: string | null;
+            default_profile_slug: string;
+            instructions_markdown: string;
+            permission_rules: {
+                [key: string]: components["schemas"]["PermissionEffect"];
+            };
+            updated_at?: string | null;
+            workspace_id: string;
+        };
         WorkspaceCreateRequest: {
             name: string;
             slug: string;
@@ -2435,6 +3132,631 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkspaceResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_agent_commands_api_v1_workspaces__workspace_id__agent_commands_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandListResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_agent_command_api_v1_workspaces__workspace_id__agent_commands_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommandCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlashCommandSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_agent_command_api_v1_workspaces__workspace_id__agent_commands__command_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                command_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletedResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_mcp_servers_api_v1_workspaces__workspace_id__agent_mcp_servers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["McpServerListResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_mcp_server_api_v1_workspaces__workspace_id__agent_mcp_servers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["McpServerCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["McpServerSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_mcp_server_api_v1_workspaces__workspace_id__agent_mcp_servers__server_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                server_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletedResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_mcp_server_api_v1_workspaces__workspace_id__agent_mcp_servers__server_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                server_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["McpServerUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["McpServerSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_mcp_server_api_v1_workspaces__workspace_id__agent_mcp_servers__server_id__sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                server_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["McpServerSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_agent_profiles_api_v1_workspaces__workspace_id__agent_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileListResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_agent_profile_api_v1_workspaces__workspace_id__agent_profiles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentProfileSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_agent_profile_api_v1_workspaces__workspace_id__agent_profiles__profile_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                profile_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletedResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_agent_profile_api_v1_workspaces__workspace_id__agent_profiles__profile_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                profile_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentProfileSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_agent_settings_api_v1_workspaces__workspace_id__agent_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceAgentSettings"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_agent_settings_api_v1_workspaces__workspace_id__agent_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentSettingsUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceAgentSettings"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_agent_skills_api_v1_workspaces__workspace_id__agent_skills_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillListResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_agent_skill_api_v1_workspaces__workspace_id__agent_skills_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkillCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_agent_skill_api_v1_workspaces__workspace_id__agent_skills_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkillImportRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_agent_skill_api_v1_workspaces__workspace_id__agent_skills__skill_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                skill_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletedResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_agent_skill_api_v1_workspaces__workspace_id__agent_skills__skill_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                skill_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkillUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_agent_skill_api_v1_workspaces__workspace_id__agent_skills__skill_id__export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                skill_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillExportResponse"];
                 };
             };
             422: {
@@ -3005,6 +4327,425 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["agentqa__platform__api__revisions__RevisionResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_chat_sessions_api_v1_workspaces__workspace_id__chat_sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSessionListResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_chat_session_api_v1_workspaces__workspace_id__chat_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatSessionCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSessionSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chat_session_api_v1_workspaces__workspace_id__chat_sessions__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSessionSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_chat_session_api_v1_workspaces__workspace_id__chat_sessions__session_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatDeletedResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_chat_session_api_v1_workspaces__workspace_id__chat_sessions__session_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatSessionUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSessionSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_chat_approvals_api_v1_workspaces__workspace_id__chat_sessions__session_id__approvals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatApprovalListResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_chat_approval_api_v1_workspaces__workspace_id__chat_sessions__session_id__approvals__approval_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                session_id: string;
+                approval_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatApprovalDecisionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatTurnResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_chat_session_api_v1_workspaces__workspace_id__chat_sessions__session_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ChatCancelRequest"] | null;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSessionSpec"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compact_chat_session_api_v1_workspaces__workspace_id__chat_sessions__session_id__compact_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatCompactResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_chat_messages_api_v1_workspaces__workspace_id__chat_sessions__session_id__messages_get: {
+        parameters: {
+            query?: {
+                after_seq?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessageListResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_chat_message_api_v1_workspaces__workspace_id__chat_sessions__session_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatSendMessageRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatTurnResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_chat_proposal_api_v1_workspaces__workspace_id__chat_sessions__session_id__proposals_apply_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-Match"?: string | null;
+            };
+            path: {
+                workspace_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatApplyProposalRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatApplyProposalResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stream_chat_session_api_v1_workspaces__workspace_id__chat_sessions__session_id__stream_get: {
+        parameters: {
+            query?: {
+                after_seq?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             422: {

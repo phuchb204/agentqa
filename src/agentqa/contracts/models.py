@@ -30,6 +30,8 @@ class MessagePurpose(StrEnum):
     REPAIR = "repair"
     VALUE_GENERATION = "value_generation"
     DIAGNOSTIC = "diagnostic"
+    CHAT = "chat"
+    COMPACTION = "compaction"
 
 
 class ModelCallOutcome(StrEnum):
