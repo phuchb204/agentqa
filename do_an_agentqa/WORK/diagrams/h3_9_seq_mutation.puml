@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam SequenceLifeLineBorderColor #2C3E50
+skinparam SequenceGroupBorderColor #2C3E50
+hide footbox
+
+actor "Nhà nghiên cứu" as researcher
+participant "ExperimentRunner" as runner <<class>>
+participant "MutationGenerator" as gen <<class>>
+participant "BenchmarkApp" as bench <<external system>>
+participant "AgentRunner" as loop <<class>>
+participant "Healer" as healer <<class>>
+participant "Oracle" as oracle <<class>>
+participant "TraceStore" as store <<class>>
+
+researcher -> runner : execute(manifest)
+activate runner
+runner -> gen : generate(app, spec)
+activate gen
+gen --> runner : Variant
+deactivate gen
+gen -> bench : deploy(variant)
+activate bench
+bench --> gen : deployed
+deactivate bench
+runner -> bench : reset()
+activate bench
+bench --> runner : Fixture
+deactivate bench
+
+runner -> loop : run_case(case,\npolicy, verifier)
+activate loop
+opt phát hiện mismatch định vị
+  loop -> healer : attempt(mismatch)
+  activate healer
+  alt ứng viên đạt kiểm tra
+    healer --> loop : HealResult(healed)
+  else không ứng viên đạt
+    healer -> healer : refuse(reason)
+    healer --> loop : Refusal
+  end
+  deactivate healer
+end
+loop --> runner : RunTrace
+deactivate loop
+
+runner -> oracle : judge(trace, truth)
+activate oracle
+oracle --> runner : OracleVerdict
+deactivate oracle
+runner -> store : save(trace)
+activate store
+store --> runner : Path
+deactivate store
+runner --> researcher : Bundle
+deactivate runner
+@enduml

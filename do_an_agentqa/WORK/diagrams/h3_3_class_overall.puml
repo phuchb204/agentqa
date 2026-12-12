@@ -1,0 +1,124 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ClassBorderColor #2C3E50
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassAttributeIconSize 0
+skinparam nodesep 8
+skinparam ranksep 24
+skinparam packageStyle rectangle
+hide circle
+hide empty members
+hide methods
+hide fields
+
+package "Contracts: hợp đồng dữ liệu" as C {
+  class TestCaseRevision
+  class AssertionSpec
+  class RunTrace
+  class Evidence
+  class Verdict
+  class ExperimentManifest
+  class Bundle
+  class OracleRecord
+}
+
+package "Agent: thực thi" as A {
+  class AgentRunner
+  class Observation
+  class Executor
+  class Healer
+  class IdentityResolver
+}
+
+package "Verify: kiểm chứng và đánh giá" as V {
+  class Verifier
+  class Gate
+  class Oracle
+  class EvaluationService
+}
+
+package "Platform: nền tảng" as P {
+  class AuthoringService
+  class RevisionService
+  class SuiteService
+  class RunService
+  class JobQueue
+  class RunWorker
+  class TraceStore
+  class ArtifactService
+  class EventService
+  class ReportService
+  class ExperimentService
+  class CalibrationService
+}
+
+package "Policy và mô hình" as M {
+  interface Policy
+  class JevCascadePolicy
+  class LLMPolicy
+  class HybridPolicy
+  class BudgetSelector
+  interface DecisionModelPort
+  interface GenerativeModelPort
+}
+
+class "Chromium\n(Playwright)" as Chromium <<external system>>
+class "BenchmarkApp\n(taskboard/shopflow/canvasdesk)" as BenchApp <<external system>>
+class "ModelAPI\n(OpenCode / Command Code)" as ModelAPI <<external system>>
+
+P --> A : submit / claim
+A --> V : verify
+P --> V : evaluate
+A --> M : decide
+M --> ModelAPI : HTTPS
+A --> C
+V --> C
+P --> C
+Healer --> BenchApp : reset / variant
+Verifier --> BenchApp : read
+A --> Chromium : đọc và thao tác
+
+TestCaseRevision -[hidden]down- AssertionSpec
+AssertionSpec -[hidden]down- RunTrace
+RunTrace -[hidden]down- Evidence
+Evidence -[hidden]down- Verdict
+Verdict -[hidden]down- ExperimentManifest
+ExperimentManifest -[hidden]down- Bundle
+Bundle -[hidden]down- OracleRecord
+
+AgentRunner -[hidden]down- Observation
+Observation -[hidden]down- Executor
+Executor -[hidden]down- Healer
+Healer -[hidden]down- IdentityResolver
+
+Policy -[hidden]down- JevCascadePolicy
+JevCascadePolicy -[hidden]down- LLMPolicy
+LLMPolicy -[hidden]down- HybridPolicy
+HybridPolicy -[hidden]down- BudgetSelector
+BudgetSelector -[hidden]down- DecisionModelPort
+DecisionModelPort -[hidden]down- GenerativeModelPort
+
+AuthoringService -[hidden]down- RevisionService
+RevisionService -[hidden]down- SuiteService
+SuiteService -[hidden]down- RunService
+RunService -[hidden]down- JobQueue
+JobQueue -[hidden]down- RunWorker
+RunWorker -[hidden]down- TraceStore
+TraceStore -[hidden]down- ArtifactService
+ArtifactService -[hidden]down- EventService
+EventService -[hidden]down- ExperimentService
+ExperimentService -[hidden]down- CalibrationService
+CalibrationService -[hidden]down- ReportService
+
+Verifier -[hidden]down- Gate
+Gate -[hidden]down- Oracle
+Oracle -[hidden]down- EvaluationService
+
+C -[hidden]right- A
+A -[hidden]right- P
+P -[hidden]right- V
+@enduml

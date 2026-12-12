@@ -1,0 +1,66 @@
+{
+ "type": "class",
+ "options": {
+  "ascii": true
+ },
+ "layout": "auto",
+ "classes": [
+  {
+   "id": "GDChayCa",
+   "name": "GDChayCa",
+   "attrs": [
+    "-inThamSo,-outKetQua,-subChay"
+   ]
+  },
+  {
+   "id": "RunService",
+   "name": "RunService",
+   "attrs": [
+    " +submitRun()"
+   ]
+  },
+  {
+   "id": "RunWorker",
+   "name": "RunWorker",
+   "attrs": [
+    " +claimJob()"
+   ]
+  },
+  {
+   "id": "Run",
+   "name": "Run",
+   "attrs": [
+    "-maRun : String"
+   ]
+  },
+  {
+   "id": "Verdict",
+   "name": "Verdict",
+   "attrs": [
+    "-ketQua : String"
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "type": "assoc",
+   "from": "GDChayCa",
+   "to": "RunService"
+  },
+  {
+   "type": "assoc",
+   "from": "RunService",
+   "to": "RunWorker"
+  },
+  {
+   "type": "assoc",
+   "from": "RunWorker",
+   "to": "Run"
+  },
+  {
+   "type": "assoc",
+   "from": "Run",
+   "to": "Verdict"
+  }
+ ]
+}

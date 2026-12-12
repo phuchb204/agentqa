@@ -1,0 +1,54 @@
+{
+ "type": "class",
+ "options": {
+  "ascii": true
+ },
+ "layout": "auto",
+ "classes": [
+  {
+   "id": "GDMaTran",
+   "name": "GDMaTran",
+   "attrs": [
+    "-inManifest,-subChay"
+   ]
+  },
+  {
+   "id": "Manifest",
+   "name": "Manifest",
+   "attrs": [
+    "-ban : String"
+   ]
+  },
+  {
+   "id": "MatrixRun",
+   "name": "MatrixRun",
+   "attrs": [
+    "-arm : String"
+   ]
+  },
+  {
+   "id": "Scheduler",
+   "name": "Scheduler",
+   "attrs": [
+    " +lapLich()"
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "type": "assoc",
+   "from": "GDMaTran",
+   "to": "Manifest"
+  },
+  {
+   "type": "assoc",
+   "from": "GDMaTran",
+   "to": "MatrixRun"
+  },
+  {
+   "type": "assoc",
+   "from": "Scheduler",
+   "to": "MatrixRun"
+  }
+ ]
+}

@@ -1,0 +1,130 @@
+{
+  "analysis": {
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261010,
+    "comparisons": [
+      [
+        "llm_agent",
+        "static_baseline"
+      ],
+      [
+        "cascade_agent",
+        "llm_agent"
+      ],
+      [
+        "healing_replay",
+        "strict_replay"
+      ]
+    ],
+    "multiple_comparison": "holm",
+    "primary_endpoints": [
+      "oracle_task_success",
+      "wall_time_seconds",
+      "cost"
+    ]
+  },
+  "arms": [
+    {
+      "arm_id": "static_baseline",
+      "baseline": true,
+      "cohorts": [
+        "static"
+      ],
+      "healing": false,
+      "mode": "replay",
+      "observation": "semantic",
+      "plan_ref": "benchmarks/public/baselines/plans/taskboard/create_item_baseline.yaml",
+      "policy": "replay_strict"
+    },
+    {
+      "arm_id": "llm_agent",
+      "baseline": false,
+      "cohorts": [
+        "agent"
+      ],
+      "healing": false,
+      "mode": "agent",
+      "observation": "hybrid",
+      "plan_ref": null,
+      "policy": "llm"
+    },
+    {
+      "arm_id": "cascade_agent",
+      "baseline": false,
+      "cohorts": [
+        "agent"
+      ],
+      "healing": false,
+      "mode": "agent",
+      "observation": "semantic",
+      "plan_ref": null,
+      "policy": "jev_cascade"
+    },
+    {
+      "arm_id": "strict_replay",
+      "baseline": false,
+      "cohorts": [
+        "replay"
+      ],
+      "healing": false,
+      "mode": "replay",
+      "observation": "semantic",
+      "plan_ref": null,
+      "policy": "replay_strict"
+    },
+    {
+      "arm_id": "healing_replay",
+      "baseline": false,
+      "cohorts": [
+        "replay"
+      ],
+      "healing": true,
+      "mode": "replay",
+      "observation": "semantic",
+      "plan_ref": null,
+      "policy": "replay_healing"
+    }
+  ],
+  "budgets": {
+    "max_calls": 800,
+    "max_cost_usd": 30.0,
+    "model_pair": "commandcode",
+    "routes": {
+      "commandcode_chat": "deepseek/deepseek-v4.1-flash",
+      "commandcode_systemone": "typesafe/jev"
+    }
+  },
+  "cache": {
+    "bypass_local": true,
+    "record_provider_cache": true
+  },
+  "capability_receipts": [],
+  "corpus": {
+    "cases": [
+      "taskboard_create_item",
+      "taskboard_delete_item_healed"
+    ],
+    "data_rows": []
+  },
+  "experiment_id": "rq3-stability-commandcode",
+  "price_receipts": [],
+  "profile_refs": {},
+  "randomisation": {
+    "block_seed": 20261010,
+    "order": "randomised"
+  },
+  "research_question": "rq3",
+  "samples": {
+    "confidence": 0.95,
+    "non_inferiority_margin": null,
+    "pilot_ref": "benchmarks/calibration/manifest-commandcode.yaml",
+    "repetitions": 5,
+    "unit": "case_family"
+  },
+  "schema_version": "experiment-manifest/1",
+  "seeds": [
+    20261010
+  ],
+  "variant_tokens": {},
+  "version": "2"
+}

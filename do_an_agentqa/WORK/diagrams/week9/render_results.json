@@ -1,0 +1,260 @@
+[
+  {
+    "name": "h1_1_quy_trinh_kiem_thu",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h1_2_kien_truc_moi",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h2_2_react",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h2_3_vong_lap_agentqa",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h2_4_cascade_moi",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_10_state_run",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_1_usecase",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_1b_uc02_detail",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_1c_uc04_detail",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_1d_uc05_detail",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_20_state_uc02",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_21_state_uc04",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_22_state_uc05",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_2_architecture",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_30_comm_uc02",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_31_comm_uc04",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_32_comm_uc05",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_3_class_overall",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_50_class_design",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_51_erd",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_60_classdes_uc02",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_61_classdes_uc04",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_62_classdes_uc05",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_70_seqdes_uc02",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_71_seqdes_uc04",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_72_seqdes_uc05",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_80_deploy",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc01_act",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc01_class",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc02_act",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc02_class",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc02_verify_class",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc03_act",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc03_class",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc04_act",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc04_class",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc05_act",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc05_class",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc05_eval_class",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc06_act",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc06_class",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc07_act",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  },
+  {
+    "name": "h3_uc07_class",
+    "exit": 0,
+    "eval": "WORK/eval_skill_20261116",
+    "semantic_equal": true
+  }
+]

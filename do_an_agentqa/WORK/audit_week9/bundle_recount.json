@@ -1,0 +1,199 @@
+{
+  "rq1-observation-commandcode-3-1792647085": {
+    "arms": {
+      "agent_llm_hybrid": {
+        "slots": 25,
+        "product_passed": 7,
+        "oracle_true": 16,
+        "calls": 222,
+        "healing": {
+          "attempts_total": 0,
+          "correct_heals": 0,
+          "refusals": 0,
+          "false_heals": 0
+        },
+        "twins_slots": 0,
+        "twins_gate": {},
+        "unique_analysis_keys": 5
+      },
+      "agent_llm_vision_first": {
+        "slots": 25,
+        "product_passed": 6,
+        "oracle_true": 19,
+        "calls": 246,
+        "healing": {
+          "attempts_total": 0,
+          "correct_heals": 0,
+          "refusals": 0,
+          "false_heals": 0
+        },
+        "twins_slots": 0,
+        "twins_gate": {},
+        "unique_analysis_keys": 5
+      }
+    },
+    "slots_sha256": "2cff92978c80e5ab1236f9635e33bd909a01bc409d28490178f98d481cc1edf9",
+    "status_counts": {
+      "completed": 50
+    }
+  },
+  "rq2-healing-commandcode-3-1792645698": {
+    "arms": {
+      "healing_go_llm": {
+        "slots": 15,
+        "product_passed": 5,
+        "oracle_true": 10,
+        "calls": 10,
+        "healing": {
+          "attempts_total": 10,
+          "correct_heals": 5,
+          "refusals": 5,
+          "false_heals": 0
+        },
+        "twins_slots": 5,
+        "twins_gate": {
+          "refused": 5
+        },
+        "unique_analysis_keys": 3
+      },
+      "heuristic_ranker": {
+        "slots": 15,
+        "product_passed": 5,
+        "oracle_true": 10,
+        "calls": 0,
+        "healing": {
+          "attempts_total": 10,
+          "correct_heals": 5,
+          "refusals": 5,
+          "false_heals": 0
+        },
+        "twins_slots": 5,
+        "twins_gate": {
+          "refused": 5
+        },
+        "unique_analysis_keys": 3
+      },
+      "jev_cascade": {
+        "slots": 15,
+        "product_passed": 5,
+        "oracle_true": 10,
+        "calls": 5,
+        "healing": {
+          "attempts_total": 10,
+          "correct_heals": 5,
+          "refusals": 5,
+          "false_heals": 0
+        },
+        "twins_slots": 5,
+        "twins_gate": {
+          "refused": 5
+        },
+        "unique_analysis_keys": 3
+      },
+      "strict_replay": {
+        "slots": 15,
+        "product_passed": 5,
+        "oracle_true": 5,
+        "calls": 0,
+        "healing": {
+          "attempts_total": 0,
+          "correct_heals": 0,
+          "refusals": 0,
+          "false_heals": 0
+        },
+        "twins_slots": 5,
+        "twins_gate": {
+          "refused": 5
+        },
+        "unique_analysis_keys": 3
+      }
+    },
+    "slots_sha256": "2f82ef49e89b01ceed3e943364c36c5e78072b14a2b6c7eee2f4d71879adf687",
+    "status_counts": {
+      "completed": 60
+    }
+  },
+  "rq3-stability-commandcode-2-1792404305": {
+    "arms": {
+      "cascade_agent": {
+        "slots": 10,
+        "product_passed": 0,
+        "oracle_true": 10,
+        "calls": 85,
+        "healing": {
+          "attempts_total": 0,
+          "correct_heals": 0,
+          "refusals": 0,
+          "false_heals": 0
+        },
+        "twins_slots": 0,
+        "twins_gate": {},
+        "unique_analysis_keys": 2
+      },
+      "healing_replay": {
+        "slots": 10,
+        "product_passed": 5,
+        "oracle_true": 10,
+        "calls": 0,
+        "healing": {
+          "attempts_total": 5,
+          "correct_heals": 5,
+          "refusals": 0,
+          "false_heals": 0
+        },
+        "twins_slots": 0,
+        "twins_gate": {},
+        "unique_analysis_keys": 2
+      },
+      "llm_agent": {
+        "slots": 10,
+        "product_passed": 1,
+        "oracle_true": 4,
+        "calls": 96,
+        "healing": {
+          "attempts_total": 0,
+          "correct_heals": 0,
+          "refusals": 0,
+          "false_heals": 0
+        },
+        "twins_slots": 0,
+        "twins_gate": {},
+        "unique_analysis_keys": 2
+      },
+      "static_baseline": {
+        "slots": 10,
+        "product_passed": 10,
+        "oracle_true": 5,
+        "calls": 0,
+        "healing": {
+          "attempts_total": 0,
+          "correct_heals": 0,
+          "refusals": 0,
+          "false_heals": 0
+        },
+        "twins_slots": 0,
+        "twins_gate": {},
+        "unique_analysis_keys": 2
+      },
+      "strict_replay": {
+        "slots": 10,
+        "product_passed": 5,
+        "oracle_true": 5,
+        "calls": 0,
+        "healing": {
+          "attempts_total": 0,
+          "correct_heals": 0,
+          "refusals": 0,
+          "false_heals": 0
+        },
+        "twins_slots": 0,
+        "twins_gate": {},
+        "unique_analysis_keys": 2
+      }
+    },
+    "slots_sha256": "728db17593d49b71429a48ce48d1bd31f6e34fdffd5591e92b681af3e49e9cb5",
+    "status_counts": {
+      "completed": 50
+    }
+  }
+}

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="659" height="569" viewBox="-78.2 23.0 659.0 569.0" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-78.2" y="23.0" width="659.0" height="569.0" fill="#FFFFFF"/>
+<rect x="232.00" y="43.00" width="154.00" height="529.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="309.00" y="54.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Nền tảng AgentQA</text>
+<polyline points="73.25,452.52 -20.00,452.52 -20.00,239.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="-20.00,226.50 -13.50,239.50 -26.50,239.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="18.25,178.05 265.15,120.26" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="18.25,185.95 260.08,179.34" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="18.25,193.86 263.23,237.79" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="455.25,261.78 340.06,195.79" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="466.50,185.12 357.77,180.21" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="146.75,434.67 280.54,335.17" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="146.75,447.23 271.78,396.96" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="455.25,315.86 344.29,366.04" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="146.75,459.78 260.40,452.93" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="128.12,365.47 274.28,433.77" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="146.75,472.34 265.71,505.82" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="128.12,346.89 277.45,263.60" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="309.00" cy="110.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="309.00" y="110.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Mô tả ca</text>
+<ellipse cx="309.00" cy="178.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="309.00" y="178.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Chạy ca</text>
+<ellipse cx="309.00" cy="246.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="309.00" y="246.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Xem bản ghi</text>
+<ellipse cx="309.00" cy="314.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="309.00" y="307.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Cấu hình chính</text>
+<text x="309.00" y="321.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">sách</text>
+<ellipse cx="309.00" cy="382.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="309.00" y="382.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Sinh biến thể</text>
+<ellipse cx="309.00" cy="450.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="309.00" y="450.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Chạy ma trận</text>
+<ellipse cx="309.00" cy="518.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="309.00" y="511.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Phân tích</text>
+<text x="309.00" y="525.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">bundle</text>
+<ellipse cx="-20.00" cy="156.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="-20.00,163.50 -20.00,185.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="-34.00,169.00 -6.00,169.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="-20.00,185.00 -31.00,205.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="-20.00,185.00 -9.00,205.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="-20.00" y="218.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Người kiểm thử</text>
+<ellipse cx="110.00" cy="431.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="110.00,438.50 110.00,460.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="96.00,444.00 124.00,444.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.00,460.00 99.00,480.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.00,460.00 121.00,480.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="110.00" y="493.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Kỹ sư nền tảng</text>
+<ellipse cx="508.00" cy="261.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="508.00,268.50 508.00,290.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="494.00,274.00 522.00,274.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="508.00,290.00 497.00,310.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="508.00,290.00 519.00,310.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="508.00" y="323.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Ứng dụng benchmark</text>
+<ellipse cx="508.00" cy="156.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="508.00,163.50 508.00,185.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="494.00,169.00 522.00,169.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="508.00,185.00 497.00,205.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="508.00,185.00 519.00,205.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="508.00" y="218.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Provider mô hình</text>
+<ellipse cx="110.00" cy="326.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="110.00,333.50 110.00,355.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="96.00,339.00 124.00,339.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.00,355.00 99.00,375.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.00,355.00 121.00,375.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="110.00" y="388.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Lưu trữ</text>
+</svg>

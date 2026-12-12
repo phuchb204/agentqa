@@ -1,0 +1,121 @@
+{
+  "type": "class",
+  "layout": "manual",
+  "direction": "TB",
+  "gap_layer": 65,
+  "gap_node": 55,
+  "classes": [
+    {
+      "id": "GDChayCa",
+      "name": "GDChayCa",
+      "attrs": [
+        "-inThamSo : SubmitRequest",
+        "-outKetQua : RunResult",
+        "-subChay : Button"
+      ],
+      "ops": [
+        "+submit(request: SubmitRequest) : SubmitOutcome",
+        "+hienThi(outcome: SubmitOutcome) : None"
+      ],
+      "at": [
+        130.125,
+        46.75
+      ]
+    },
+    {
+      "id": "RunService",
+      "name": "RunService",
+      "attrs": [],
+      "ops": [
+        "+submit(request: SubmitRequest) : SubmitOutcome"
+      ],
+      "at": [
+        193.3363037109375,
+        178.5
+      ]
+    },
+    {
+      "id": "RunWorker",
+      "name": "RunWorker",
+      "attrs": [],
+      "ops": [
+        "+run_once() : WorkerSummary | None"
+      ],
+      "at": [
+        412.998046875,
+        46.75
+      ]
+    },
+    {
+      "id": "AgentRunner",
+      "name": "AgentRunner",
+      "attrs": [],
+      "ops": [
+        "+run() : AgentRunOutcome"
+      ],
+      "at": [
+        449.0823974609375,
+        178.5
+      ]
+    },
+    {
+      "id": "Run",
+      "name": "Run",
+      "attrs": [
+        "-id : UUID",
+        "-revisionId : UUID",
+        "-status : ExecutionStatus"
+      ],
+      "ops": [
+        "+ganDuLieu(request: SubmitRequest) : None",
+        "+getTrace(id: UUID) : RunTrace"
+      ],
+      "at": [
+        250.4910888671875,
+        310.25
+      ]
+    },
+    {
+      "id": "Verdict",
+      "name": "Verdict",
+      "kind": "enum",
+      "literals": [
+        "PASSED",
+        "FAILED",
+        "INCONCLUSIVE"
+      ],
+      "at": [
+        250.4910888671875,
+        466.75
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "assoc",
+      "from": "GDChayCa",
+      "to": "RunService"
+    },
+    {
+      "type": "assoc",
+      "from": "RunService",
+      "to": "Run"
+    },
+    {
+      "type": "assoc",
+      "from": "RunWorker",
+      "to": "Run"
+    },
+    {
+      "type": "assoc",
+      "from": "RunWorker",
+      "to": "AgentRunner"
+    },
+    {
+      "type": "assoc",
+      "from": "Run",
+      "to": "Verdict"
+    }
+  ],
+  "options": {}
+}

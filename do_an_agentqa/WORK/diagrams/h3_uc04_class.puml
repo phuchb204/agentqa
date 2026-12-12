@@ -1,0 +1,77 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ClassBorderColor #2C3E50
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassAttributeIconSize 0
+skinparam nodesep 14
+skinparam ranksep 30
+hide circle
+hide empty members
+
+package "Chính sách quyết định" {
+  interface Policy {
+    + decide(goal, snapshot, history) : PolicyResult
+  }
+  class JevCascadePolicy {
+    - confidence_min = 0.6
+    - p_max_min = 0.5
+    - margin_min = 0.2
+    + decide(goal, snapshot, history) : PolicyResult
+  }
+  class LLMPolicy {
+    + decide(goal, snapshot, history) : PolicyResult
+  }
+}
+
+package "Chế độ quan sát" {
+  class Observation {
+    + observe(mode) : ObservationSnapshot
+  }
+  class HybridPolicy {
+    + select(snapshot) : ObservationMode
+  }
+  class BudgetSelector {
+    + select(candidates, budget) : SelectionResult
+  }
+}
+
+package "Tầng mô hình" {
+  interface DecisionModelPort {
+    + decide(questions) : DecisionResult
+  }
+  interface GenerativeModelPort {
+    + generate(request) : GeneratedText
+  }
+  class ZenJevAdapter
+  class CommandCodeJevAdapter
+  class GoChatAdapter
+  class CommandCodeChatAdapter
+}
+
+class "ModelAPI\n(OpenCode / Command Code)" as ModelAPI <<external system>>
+
+Policy <|.. JevCascadePolicy
+Policy <|.. LLMPolicy
+JevCascadePolicy --> DecisionModelPort : hỏi Choice/Noul/Score
+JevCascadePolicy --> GenerativeModelPort : leo thang
+LLMPolicy --> GenerativeModelPort : sinh hành động
+DecisionModelPort <|.. ZenJevAdapter
+DecisionModelPort <|.. CommandCodeJevAdapter
+GenerativeModelPort <|.. GoChatAdapter
+GenerativeModelPort <|.. CommandCodeChatAdapter
+ZenJevAdapter ..> ModelAPI : HTTPS
+CommandCodeJevAdapter ..> ModelAPI : HTTPS
+GoChatAdapter ..> ModelAPI : HTTPS
+CommandCodeChatAdapter ..> ModelAPI : HTTPS
+Observation --> HybridPolicy : chọn chế độ
+HybridPolicy --> BudgetSelector : cắt ngân sách ảnh
+
+JevCascadePolicy -[hidden]down- LLMPolicy
+Observation -[hidden]down- HybridPolicy
+HybridPolicy -[hidden]down- BudgetSelector
+DecisionModelPort -[hidden]down- GenerativeModelPort
+@enduml

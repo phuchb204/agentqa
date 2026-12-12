@@ -1,0 +1,61 @@
+{
+  "type": "activity",
+  "options": {},
+  "layout": "auto",
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial",
+      "name": "Bắt đầu"
+    },
+    {
+      "id": "a1",
+      "name": "Fan-out Choice/Noul/Score"
+    },
+    {
+      "id": "a2",
+      "name": "Tổng hợp theo guard"
+    },
+    {
+      "id": "a3",
+      "name": "Nhận hành động từ Jev"
+    },
+    {
+      "id": "a4",
+      "name": "Leo thang sang LLM"
+    },
+    {
+      "id": "e",
+      "kind": "final",
+      "name": "Kết thúc"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s",
+      "to": "a1"
+    },
+    {
+      "from": "a1",
+      "to": "a2"
+    },
+    {
+      "from": "a2",
+      "to": "a3",
+      "guard": "đạt ngưỡng"
+    },
+    {
+      "from": "a2",
+      "to": "a4",
+      "guard": "thiếu tự tin"
+    },
+    {
+      "from": "a3",
+      "to": "e"
+    },
+    {
+      "from": "a4",
+      "to": "e"
+    }
+  ]
+}

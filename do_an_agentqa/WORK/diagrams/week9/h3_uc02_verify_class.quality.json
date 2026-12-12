@@ -1,0 +1,81 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 4,
+    "connectors": 3,
+    "texts": 8,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 4,
+    "straight_connectors": 1,
+    "turnbacks": 0,
+    "endpoint_gaps": 0
+  },
+  "line_jumps": 0,
+  "semantic_equal": true,
+  "source_sha256": "bb756e94c00f55541caf2d304ed606e43d8bc783ee1ed194c80b263af01469b2",
+  "edges": [
+    [
+      "RunWorker",
+      "Verifier",
+      [
+        [
+          190.0,
+          80.0
+        ],
+        [
+          190.0,
+          180.0
+        ]
+      ]
+    ],
+    [
+      "RunWorker",
+      "Gate",
+      [
+        [
+          287.748046875,
+          60.0
+        ],
+        [
+          390,
+          60
+        ],
+        [
+          390,
+          340
+        ],
+        [
+          291.25,
+          340.0
+        ]
+      ]
+    ],
+    [
+      "RunWorker",
+      "TraceStore",
+      [
+        [
+          92.251953125,
+          60.0
+        ],
+        [
+          10,
+          60
+        ],
+        [
+          10,
+          480
+        ],
+        [
+          114.12890625,
+          480.0
+        ]
+      ]
+    ]
+  ],
+  "roundtrip_equal": true,
+  "original_source_sha256": "bb756e94c00f55541caf2d304ed606e43d8bc783ee1ed194c80b263af01469b2"
+}

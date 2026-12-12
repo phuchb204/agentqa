@@ -1,0 +1,65 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 4,
+    "connectors": 3,
+    "texts": 14,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 0,
+    "straight_connectors": 3,
+    "turnbacks": 0,
+    "endpoint_gaps": 0
+  },
+  "line_jumps": 0,
+  "semantic_equal": true,
+  "source_sha256": "9e17b325fee2edcd100585d5997469b97091b5a319ce6cae6b88dd5904fdfe0d",
+  "edges": [
+    [
+      "GDPhanTich",
+      "Bundle",
+      [
+        [
+          106.8562109375,
+          93.5
+        ],
+        [
+          106.8562109375,
+          158.5
+        ]
+      ]
+    ],
+    [
+      "GDPhanTich",
+      "Scoring",
+      [
+        [
+          226.524140625,
+          93.5
+        ],
+        [
+          226.524140625,
+          171.75
+        ]
+      ]
+    ],
+    [
+      "Scoring",
+      "Oracle",
+      [
+        [
+          290.4921875,
+          211.75
+        ],
+        [
+          290.4921875,
+          290.0
+        ]
+      ]
+    ]
+  ],
+  "roundtrip_equal": true,
+  "original_source_sha256": "9e17b325fee2edcd100585d5997469b97091b5a319ce6cae6b88dd5904fdfe0d"
+}

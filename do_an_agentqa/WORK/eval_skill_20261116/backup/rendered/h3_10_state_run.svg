@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="529" viewBox="15.0 -9.0 990.0 529.0" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="15.0" y="-9.0" width="990.0" height="529.0" fill="#FFFFFF"/>
+<ellipse cx="350.00" cy="20.00" rx="9.00" ry="9.00" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="285.00" y="80.00" width="130.00" height="40.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="350.00" y="100.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">queued</text>
+<rect x="285.00" y="240.00" width="130.00" height="40.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="350.00" y="260.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">running</text>
+<rect x="585.00" y="240.00" width="130.00" height="40.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="650.00" y="260.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">waiting</text>
+<rect x="585.00" y="80.00" width="130.00" height="40.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="650.00" y="100.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">cancel_requested</text>
+<rect x="855.00" y="80.00" width="130.00" height="40.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="920.00" y="100.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">cancelled</text>
+<rect x="35.00" y="130.00" width="130.00" height="40.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="100.00" y="150.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">succeeded</text>
+<rect x="35.00" y="240.00" width="130.00" height="40.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="100.00" y="260.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">failed</text>
+<rect x="35.00" y="20.00" width="130.00" height="40.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="100.00" y="40.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">skipped</text>
+<rect x="35.00" y="350.00" width="130.00" height="40.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="100.00" y="370.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">error</text>
+<rect x="35.00" y="460.00" width="130.00" height="40.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="100.00" y="480.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">inconclusive</text>
+<polyline points="350.00,29.00 350.00,80.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="345.50,70.00 350.00,80.00 354.50,70.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="325.62" y="54.50" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">submit</text>
+<polyline points="350.00,120.00 350.00,240.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="345.50,230.00 350.00,240.00 354.50,230.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="302.12" y="180.00" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">claim và execute</text>
+<polyline points="285.00,100.00 240.00,100.00 240.00,40.00 165.00,40.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="175.00,35.50 165.00,40.00 175.00,44.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="202.50" y="25.23" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">bỏ qua</text>
+<polyline points="415.00,267.20 443.00,267.20 443.00,260.00 585.00,260.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="575.00,264.50 585.00,260.00 575.00,255.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="563.70" y="245.22" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">pause</text>
+<polyline points="650.00,280.00 650.00,330.00 376.00,330.00 376.00,280.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="380.50,290.00 376.00,280.00 371.50,290.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="513.00" y="315.23" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">resume</text>
+<polyline points="415.00,250.00 535.00,250.00 535.00,160.00 617.50,160.00 617.50,120.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="622.00,130.00 617.50,120.00 613.00,130.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="475.00" y="235.22" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">cancel</text>
+<polyline points="415.00,100.00 585.00,100.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="575.00,104.50 585.00,100.00 575.00,95.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="500.00" y="85.22" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">cancel</text>
+<polyline points="682.50,240.00 682.50,120.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="687.00,130.00 682.50,120.00 678.00,130.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="658.50" y="180.00" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">cancel</text>
+<polyline points="715.00,100.00 855.00,100.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="845.00,104.50 855.00,100.00 845.00,95.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="785.00" y="85.22" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">ack cancel</text>
+<polyline points="285.00,250.00 230.00,250.00 230.00,150.00 165.00,150.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="175.00,145.50 165.00,150.00 175.00,154.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="176.00" y="200.00" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">hoàn thành thực thi</text>
+<polyline points="285.00,260.00 165.00,260.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="175.00,255.50 165.00,260.00 175.00,264.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="201.00" y="245.22" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">thất bại</text>
+<polyline points="285.00,270.00 230.00,270.00 230.00,370.00 165.00,370.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="175.00,365.50 165.00,370.00 175.00,374.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="197.00" y="320.00" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">lỗi hạ tầng</text>
+<polyline points="285.00,278.00 250.00,278.00 250.00,480.00 165.00,480.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="175.00,475.50 165.00,480.00 175.00,484.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="195.38" y="419.40" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">chưa kết luận được</text>
+</svg>

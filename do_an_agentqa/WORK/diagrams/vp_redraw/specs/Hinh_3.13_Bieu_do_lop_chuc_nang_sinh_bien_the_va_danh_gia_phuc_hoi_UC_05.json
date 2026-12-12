@@ -1,0 +1,194 @@
+{
+  "project": "AgentQA - Hình 3.13 - Biểu đồ lớp chức năng sinh biến thể và đánh giá phục hồi (UC-05)",
+  "diagrams": [
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDBienThe",
+          "name": "GDBienThe",
+          "attributes": [
+            {
+              "name": "inApp",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "inToanTu",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "outDeXuat",
+              "type": "HealingRecord",
+              "visibility": "-"
+            },
+            {
+              "name": "subSinh",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "sinh",
+              "visibility": "+",
+              "returnType": "Mutation",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "MutationRequest"
+                }
+              ]
+            },
+            {
+              "name": "ghi",
+              "visibility": "+",
+              "returnType": "UUID",
+              "params": [
+                {
+                  "name": "result",
+                  "type": "HealingResult"
+                }
+              ]
+            },
+            {
+              "name": "hienThi",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "UUID"
+                }
+              ]
+            },
+            {
+              "name": "danhGia",
+              "visibility": "+",
+              "returnType": "HealingResult",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "HealingRequest"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Mutation",
+          "name": "Mutation",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "groundTruth",
+              "type": "OracleSpec",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "sinh",
+              "visibility": "+",
+              "returnType": "Mutation",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "MutationRequest"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Healer",
+          "name": "Healer",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "phucHoi",
+              "visibility": "+",
+              "returnType": "HealingResult",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "HealingRequest"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HealingRecord",
+          "name": "HealingRecord",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "runId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "ketQua",
+              "type": "HealingStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "ganDuLieu",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "result",
+                  "type": "HealingResult"
+                }
+              ]
+            },
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "ValidationResult",
+              "params": []
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDBienThe",
+          "to": "Mutation"
+        },
+        {
+          "type": "association",
+          "from": "GDBienThe",
+          "to": "Healer"
+        },
+        {
+          "type": "association",
+          "from": "GDBienThe",
+          "to": "HealingRecord"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.13 - Biểu đồ lớp chức năng sinh biến thể và đánh giá phục hồi (UC-05)"
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1214" height="1146" viewBox="13.5 -20.0 1213.8 1145.5" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="13.5" y="-20.0" width="1213.8" height="1145.5" fill="#FFFFFF"/>
+<polyline points="658.19,207.47 658.19,170.52" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="658.19,157.52 664.69,170.52 651.69,170.52" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1037.10,363.89 1009.10,363.89 1009.10,78.77 751.63,78.77" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="738.63,78.77 751.63,72.27 751.63,85.27" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="616.26,359.01 616.26,283.47" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="616.26,270.47 622.76,283.47 609.76,283.47" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="310.26,359.01 310.26,314.74 616.26,314.74 616.26,283.47" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="616.26,270.47 622.76,283.47 609.76,283.47" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="938.23,359.01 938.23,314.74 616.26,314.74 616.26,283.47" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="616.26,270.47 622.76,283.47 609.76,283.47" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="469.25,359.01 469.25,314.74 616.26,314.74 616.26,283.47" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="616.26,270.47 622.76,283.47 609.76,283.47" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="438.26,1042.49 438.26,1005.49" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="438.26,992.49 444.76,1005.49 431.76,1005.49" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="119.25,534.74 119.25,450.51" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="119.25,437.51 125.75,450.51 112.75,450.51" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1108.22,534.74 1108.22,423.51" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="1108.22,410.51 1114.72,423.51 1101.72,423.51" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1179.35,394.76 1207.35,394.76 1207.35,659.49 689.37,659.49 689.37,605.61 661.37,605.61" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1200.35" y="380.71" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="699.50" y="591.56" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<polyline points="367.00,386.21 395.00,386.21 395.00,427.01 451.14,427.01 451.14,566.24 479.14,566.24" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="388.00" y="372.16" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="441.01" y="552.19" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<polyline points="498.38,399.01 498.38,487.49" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="487.38" y="417.01" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="482.26" y="469.49" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<polyline points="556.26,664.99 556.26,694.99" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="556.26,644.99 561.76,654.99 556.26,664.99 550.76,654.99" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="545.26" y="662.99" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="540.13" y="676.99" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1..*</text>
+<polyline points="556.26,784.99 556.26,806.99 469.52,806.99 469.52,834.99" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="546.13" y="814.99" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">*</text>
+<text x="458.52" y="816.99" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<polyline points="177.00,379.01 205.00,379.01 205.00,566.24 243.14,566.24" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="198.00" y="364.96" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="217.01" y="552.19" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<polyline points="310.26,399.01 310.26,500.99" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="299.26" y="417.01" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="294.13" y="482.99" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<polyline points="347.26,651.49 347.26,694.99" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="347.26,631.49 352.76,641.49 347.26,651.49 341.76,641.49" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="336.26" y="649.49" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="331.13" y="676.99" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1..*</text>
+<polyline points="393.34,784.99 393.34,834.99" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="383.22" y="802.99" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">*</text>
+<text x="382.34" y="816.99" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<polyline points="1037.10,394.13 1009.10,394.13 1009.10,566.24 905.62,566.24" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1016.10" y="380.08" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="931.75" y="552.19" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<polyline points="938.23,399.01 938.23,472.99 864.42,472.99 864.42,500.99" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="927.23" y="417.01" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="848.30" y="482.99" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<polyline points="808.19,651.49 808.19,694.99" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="808.19,631.49 813.69,641.49 808.19,651.49 802.69,641.49" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="797.19" y="649.49" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="792.06" y="676.99" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1..*</text>
+<polyline points="737.01,739.99 709.01,739.99 709.01,913.74 503.38,913.74" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="716.88" y="725.94" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">*</text>
+<text x="524.38" y="899.69" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<polyline points="61.50,400.07 33.50,400.07 33.50,875.94 373.13,875.94" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="40.50" y="386.02" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1</text>
+<text x="347.01" y="861.89" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">0..*</text>
+<polyline points="818.07,417.26 818.07,500.99" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 3"/>
+<polyline points="813.57,490.99 818.07,500.99 822.57,490.99" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="715.24,379.01 687.24,379.01 687.24,594.59 661.37,594.59" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 3"/>
+<polyline points="671.37,590.09 661.37,594.59 671.37,599.09" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="637.88" y="0.02" width="100.75" height="157.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="688.26" y="9.02" font-size="11" font-weight="bold" font-style="italic" text-anchor="middle" dominant-baseline="central" fill="#000000">User6</text>
+<polyline points="637.88,18.02 738.63,18.02" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="640.88" y="26.77" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : integer</text>
+<text x="640.88" y="40.27" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-username : String</text>
+<text x="640.88" y="53.77" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-password : String</text>
+<text x="640.88" y="67.27" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-fullName : String</text>
+<text x="640.88" y="80.77" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-dateOfBirth : Date</text>
+<text x="640.88" y="94.27" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-address : String</text>
+<text x="640.88" y="107.77" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-email : String</text>
+<text x="640.88" y="121.27" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-phone : String</text>
+<text x="640.88" y="134.77" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-role : String</text>
+<rect x="554.01" y="207.47" width="124.50" height="63.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="616.26" y="216.47" font-size="11" font-weight="bold" font-style="italic" text-anchor="middle" dominant-baseline="central" fill="#000000">Employee6</text>
+<polyline points="554.01,225.47 678.51,225.47" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="557.01" y="234.22" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-employeeCode : String</text>
+<text x="557.01" y="247.72" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-position : String</text>
+<rect x="571.26" y="359.01" width="90.00" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="616.26" y="368.01" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Manager6</text>
+<polyline points="571.26,377.01 661.26,377.01" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="253.51" y="359.01" width="113.49" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="310.26" y="368.01" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">WarehouseStaff6</text>
+<polyline points="253.51,377.01 367.00,377.01" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="893.23" y="359.01" width="90.00" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="938.23" y="368.01" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">SalesStaff6</text>
+<polyline points="893.23,377.01 983.23,377.01" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="420.88" y="359.01" width="96.75" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="469.25" y="368.01" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">DeliveryStaff6</text>
+<polyline points="420.88,377.01 517.63,377.01" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="1037.10" y="347.51" width="142.25" height="63.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="1108.22" y="356.51" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Customer6</text>
+<polyline points="1037.10,365.51 1179.35,365.51" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1040.10" y="374.26" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-customerCode : String</text>
+<text x="1040.10" y="387.76" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-membershipStatus : String</text>
+<rect x="61.50" y="320.51" width="115.50" height="117.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="119.25" y="329.51" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Supplier6</text>
+<polyline points="61.50,338.51 177.00,338.51" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="64.50" y="347.26" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : integer</text>
+<text x="64.50" y="360.76" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-supplierCode : String</text>
+<text x="64.50" y="374.26" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-name : String</text>
+<text x="64.50" y="387.76" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-address : String</text>
+<text x="64.50" y="401.26" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-email : String</text>
+<text x="64.50" y="414.76" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-phone : String</text>
+<rect x="373.13" y="834.99" width="130.25" height="157.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="438.26" y="843.99" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Product6</text>
+<polyline points="373.13,852.99 503.38,852.99" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="376.13" y="861.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : integer</text>
+<text x="376.13" y="875.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-productCode : String</text>
+<text x="376.13" y="888.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-name : String</text>
+<text x="376.13" y="902.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-category : String</text>
+<text x="376.13" y="915.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-brand : String</text>
+<text x="376.13" y="929.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-price : float</text>
+<text x="376.13" y="942.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-quantityInStock : integer</text>
+<text x="376.13" y="956.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-description : String</text>
+<text x="376.13" y="969.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-supplier : Supplier6</text>
+<rect x="243.14" y="500.99" width="182.23" height="130.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="334.25" y="509.99" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">ImportReceipt6</text>
+<polyline points="243.14,518.99 425.37,518.99" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="246.14" y="527.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : integer</text>
+<text x="246.14" y="541.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-receiptCode : String</text>
+<text x="246.14" y="554.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-importDate : Date</text>
+<text x="246.14" y="568.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-totalPrice : float</text>
+<text x="246.14" y="581.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-supplier : Supplier6</text>
+<text x="246.14" y="595.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-warehouseStaff : WarehouseStaff6</text>
+<text x="246.14" y="608.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-details : ImportReceiptDetail6[]</text>
+<rect x="280.51" y="694.99" width="133.50" height="90.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="347.26" y="703.99" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">ImportReceiptDetail6</text>
+<polyline points="280.51,712.99 414.01,712.99" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="283.51" y="721.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : integer</text>
+<text x="283.51" y="735.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-quantity : integer</text>
+<text x="283.51" y="748.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-importPrice : float</text>
+<text x="283.51" y="762.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-product : Product6</text>
+<rect x="479.14" y="487.49" width="182.23" height="157.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="570.25" y="496.49" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">OnlineOrder6</text>
+<polyline points="479.14,505.49 661.37,505.49" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="482.14" y="514.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : integer</text>
+<text x="482.14" y="527.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-orderCode : String</text>
+<text x="482.14" y="541.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-orderDate : Date</text>
+<text x="482.14" y="554.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-totalPrice : float</text>
+<text x="482.14" y="568.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-status : String</text>
+<text x="482.14" y="581.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-customer : Customer6</text>
+<text x="482.14" y="595.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-warehouseStaff : WarehouseStaff6</text>
+<text x="482.14" y="608.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-deliveryStaff : DeliveryStaff6</text>
+<text x="482.14" y="622.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-details : OnlineOrderDetail6[]</text>
+<rect x="494.51" y="694.99" width="123.50" height="90.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="556.26" y="703.99" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">OnlineOrderDetail6</text>
+<polyline points="494.51,712.99 618.01,712.99" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="497.51" y="721.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : integer</text>
+<text x="497.51" y="735.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-quantity : integer</text>
+<text x="497.51" y="748.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-price : float</text>
+<text x="497.51" y="762.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-product : Product6</text>
+<rect x="776.87" y="500.99" width="128.75" height="130.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="841.25" y="509.99" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Invoice6</text>
+<polyline points="776.87,518.99 905.62,518.99" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="779.87" y="527.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : integer</text>
+<text x="779.87" y="541.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-invoiceCode : String</text>
+<text x="779.87" y="554.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-issueDate : Date</text>
+<text x="779.87" y="568.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-totalPrice : float</text>
+<text x="779.87" y="581.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-customer : Customer6</text>
+<text x="779.87" y="595.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-salesStaff : SalesStaff6</text>
+<text x="779.87" y="608.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-details : InvoiceDetail6[]</text>
+<rect x="737.01" y="694.99" width="102.50" height="90.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="788.26" y="703.99" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">InvoiceDetail6</text>
+<polyline points="737.01,712.99 839.51,712.99" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="740.01" y="721.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : integer</text>
+<text x="740.01" y="735.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-quantity : integer</text>
+<text x="740.01" y="748.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-price : float</text>
+<text x="740.01" y="762.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-product : Product6</text>
+<rect x="378.26" y="1042.49" width="120.00" height="63.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="438.26" y="1051.49" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">ProductStatistics6</text>
+<polyline points="378.26,1060.49 498.26,1060.49" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="381.26" y="1069.24" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-quantitySold : integer</text>
+<text x="381.26" y="1082.74" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-revenue : float</text>
+<rect x="49.75" y="534.74" width="139.00" height="63.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="119.25" y="543.74" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">SupplierStatistics6</text>
+<polyline points="49.75,552.74 188.75,552.74" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="52.75" y="561.49" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-importedQuantity : integer</text>
+<text x="52.75" y="574.99" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-productCount : integer</text>
+<rect x="715.24" y="340.76" width="124.00" height="76.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="777.24" y="349.76" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">RevenueStatistics6</text>
+<polyline points="715.24,358.76 839.24,358.76" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="718.24" y="367.51" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-startDate : Date</text>
+<text x="718.24" y="381.01" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-endDate : Date</text>
+<text x="718.24" y="394.51" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-revenue : float</text>
+<rect x="1020.60" y="534.74" width="175.25" height="63.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="1108.22" y="543.74" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">CustomerRevenueStatistics6</text>
+<polyline points="1020.60,552.74 1195.85,552.74" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1023.60" y="561.49" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-revenue : float</text>
+<text x="1023.60" y="574.99" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-transactionCount : integer</text>
+<ellipse cx="808.19" cy="659.49" rx="4.00" ry="4.00" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<polyline points="814.19,659.49 802.19,659.49" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+</svg>

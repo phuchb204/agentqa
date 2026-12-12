@@ -1,0 +1,79 @@
+{
+ "type": "timing",
+ "options": {
+  "ascii": true
+ },
+ "duration": 100,
+ "tick": 10,
+ "lifelines": [
+  {
+   "id": "cl",
+   "name": "Trinh duyet",
+   "states": [
+    "Cho",
+    "Gui",
+    "Nhan"
+   ],
+   "changes": [
+    [
+     0,
+     "Cho"
+    ],
+    [
+     15,
+     "Gui"
+    ],
+    [
+     30,
+     "Cho"
+    ],
+    [
+     60,
+     "Nhan"
+    ],
+    [
+     85,
+     "Cho"
+    ]
+   ]
+  },
+  {
+   "id": "sv",
+   "name": "May chu",
+   "states": [
+    "Ranh",
+    "Xu ly"
+   ],
+   "changes": [
+    [
+     0,
+     "Ranh"
+    ],
+    [
+     32,
+     "Xu ly"
+    ],
+    [
+     58,
+     "Ranh"
+    ]
+   ]
+  }
+ ],
+ "messages": [
+  {
+   "from": "cl",
+   "at": 15,
+   "to": "sv",
+   "to_at": 32,
+   "text": "yeu cau"
+  },
+  {
+   "from": "sv",
+   "at": 58,
+   "to": "cl",
+   "to_at": 60,
+   "text": "phan hoi"
+  }
+ ]
+}

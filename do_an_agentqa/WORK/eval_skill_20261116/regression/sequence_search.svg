@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="879" height="742" viewBox="21.1 4.5 878.4 741.5" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="21.1" y="4.5" width="878.4" height="741.5" fill="#FFFFFF"/>
+<ellipse cx="70.00" cy="32.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="70.00,39.50 70.00,61.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="56.00,45.00 84.00,45.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="70.00,61.00 59.00,81.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="70.00,61.00 81.00,81.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="70.00" y="94.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Ban doc678</text>
+<polyline points="70.00,111.00 70.00,726.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="225.00,30.00 225.00,60.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="225.00,45.00 239.00,45.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="254.00" cy="45.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="247.00" y="78.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">GDTrangChu678</text>
+<polyline points="240.00,102.00 240.00,726.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="395.00,30.00 395.00,60.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="395.00,45.00 409.00,45.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="424.00" cy="45.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="417.00" y="78.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">GDTimTaiLieu678</text>
+<polyline points="410.00,102.00 410.00,726.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="565.00,30.00 565.00,60.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="565.00,45.00 579.00,45.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="594.00" cy="45.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="587.00" y="78.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">GDChiTietTaiLieu678</text>
+<polyline points="580.00,102.00 580.00,726.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<ellipse cx="750.00" cy="45.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="732.00,60.00 768.00,60.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="750.00" y="78.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">TaiLieu678</text>
+<polyline points="750.00,102.00 750.00,726.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<rect x="64.00" y="110.00" width="12.00" height="616.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="234.00" y="108.00" width="12.00" height="74.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="404.00" y="162.00" width="12.00" height="460.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="574.00" y="602.00" width="12.00" height="74.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="744.00" y="324.00" width="12.00" height="136.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="76.00,118.00 222.00,118.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="234.00,118.00 222.00,123.00 222.00,113.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="155.00" y="108.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1: click chon menu tim tai lieu</text>
+<polyline points="246.00,172.00 392.00,172.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="404.00,172.00 392.00,177.00 392.00,167.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="325.00" y="162.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">2: goi</text>
+<polyline points="404.00,226.00 76.00,226.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="86.00,221.50 76.00,226.00 86.00,230.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="240.00" y="216.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">3: hien thi</text>
+<polyline points="76.00,280.00 392.00,280.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="404.00,280.00 392.00,285.00 392.00,275.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="240.00" y="270.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">4: nhap ten tai lieu</text>
+<polyline points="416.00,334.00 732.00,334.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="744.00,334.00 732.00,339.00 732.00,329.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="580.00" y="324.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">5: goi</text>
+<polyline points="756.00,380.00 786.00,380.00 786.00,398.00 768.00,398.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="756.00,398.00 768.00,393.00 768.00,403.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="794.00" y="389.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">6: getDSTaiLieu()</text>
+<polyline points="744.00,450.00 416.00,450.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="426.00,445.50 416.00,450.00 426.00,454.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="580.00" y="440.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">7: tra ve</text>
+<polyline points="404.00,504.00 76.00,504.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="86.00,499.50 76.00,504.00 86.00,508.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="240.00" y="494.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">8: hien thi</text>
+<polyline points="76.00,558.00 392.00,558.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="404.00,558.00 392.00,563.00 392.00,553.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="240.00" y="548.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">9: click vao mot tai lieu</text>
+<polyline points="416.00,612.00 562.00,612.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="574.00,612.00 562.00,617.00 562.00,607.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="495.00" y="602.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">10: goi</text>
+<polyline points="574.00,666.00 76.00,666.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="86.00,661.50 76.00,666.00 86.00,670.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="325.00" y="656.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">11: hien thi</text>
+</svg>

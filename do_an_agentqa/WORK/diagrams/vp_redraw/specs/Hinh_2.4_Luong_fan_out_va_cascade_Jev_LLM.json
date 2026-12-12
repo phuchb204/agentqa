@@ -1,0 +1,79 @@
+{
+  "project": "AgentQA - Hình 2.4 - Luồng fan-out và cascade Jev - LLM",
+  "diagrams": [
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 325,
+          "y": 30
+        },
+        {
+          "id": "a1",
+          "kind": "action",
+          "name": "Fan-out Choice/Noul/Score",
+          "x": 305,
+          "y": 100
+        },
+        {
+          "id": "a2",
+          "kind": "action",
+          "name": "Tổng hợp theo guard",
+          "x": 305,
+          "y": 200
+        },
+        {
+          "id": "a3",
+          "kind": "action",
+          "name": "Nhận hành động từ Jev",
+          "x": 100,
+          "y": 320
+        },
+        {
+          "id": "a4",
+          "kind": "action",
+          "name": "Leo thang sang LLM",
+          "x": 510,
+          "y": 320
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 393,
+          "y": 460
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "a2"
+        },
+        {
+          "from": "a2",
+          "to": "a3",
+          "name": "đạt ngưỡng"
+        },
+        {
+          "from": "a2",
+          "to": "a4",
+          "name": "thiếu tự tin"
+        },
+        {
+          "from": "a3",
+          "to": "e"
+        },
+        {
+          "from": "a4",
+          "to": "e"
+        }
+      ],
+      "name": "Hình 2.4 - Luồng fan-out và cascade Jev - LLM"
+    }
+  ]
+}

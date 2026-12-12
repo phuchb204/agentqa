@@ -1,0 +1,117 @@
+{
+ "type": "sequence",
+ "options": {
+  "ascii": true
+ },
+ "participants": [
+  {
+   "id": "u",
+   "name": "Ban doc",
+   "kind": "actor"
+  },
+  {
+   "id": "gd",
+   "name": "GDDangNhap",
+   "kind": "boundary"
+  },
+  {
+   "id": "ctl",
+   "name": "XuLyDangNhap",
+   "kind": "control"
+  },
+  {
+   "id": "tk",
+   "name": "TaiKhoan",
+   "kind": "entity"
+  }
+ ],
+ "messages": [
+  {
+   "kind": "ref",
+   "over": [
+    "u",
+    "gd"
+   ],
+   "text": "Mo trang dang nhap"
+  },
+  {
+   "from": "u",
+   "to": "gd",
+   "text": "nhap thong tin"
+  },
+  {
+   "from": "gd",
+   "to": "ctl",
+   "text": "dangNhap()",
+   "kind": "async"
+  },
+  {
+   "from": "ctl",
+   "to": "tk",
+   "text": "tao phien",
+   "kind": "create"
+  },
+  {
+   "from": "ctl",
+   "to": "tk",
+   "text": "kiemTra()"
+  },
+  {
+   "from": "tk",
+   "to": "ctl",
+   "text": "ket qua",
+   "kind": "return"
+  },
+  {
+   "from": "ctl",
+   "to": "gd",
+   "text": "hop le",
+   "kind": "return"
+  },
+  {
+   "from": "ctl",
+   "to": "gd",
+   "text": "bao loi",
+   "kind": "return"
+  },
+  {
+   "from": "gd",
+   "to": "u",
+   "text": "thong bao",
+   "kind": "return"
+  },
+  {
+   "from": "ctl",
+   "to": "tk",
+   "text": "huy phien",
+   "kind": "destroy"
+  }
+ ],
+ "fragments": [
+  {
+   "op": "alt",
+   "from": 6,
+   "to": 8,
+   "operands": [
+    {
+     "guard": "[hop le]",
+     "start": 6
+    },
+    {
+     "guard": "[else]",
+     "start": 7
+    }
+   ]
+  },
+  {
+   "op": "loop",
+   "from": 5,
+   "to": 8,
+   "operands": [
+    {
+     "guard": "[toi da 3 lan]"
+    }
+   ]
+  }
+ ]
+}

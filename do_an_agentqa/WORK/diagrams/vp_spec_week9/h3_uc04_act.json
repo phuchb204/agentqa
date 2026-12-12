@@ -1,0 +1,190 @@
+{
+  "type": "activity",
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial",
+      "name": "Bắt đầu",
+      "at": [
+        140,
+        33.4
+      ]
+    },
+    {
+      "id": "a0",
+      "name": "GDCauHinh.luu(config)",
+      "at": [
+        140,
+        98.0
+      ],
+      "size": [
+        245,
+        42
+      ]
+    },
+    {
+      "id": "a1",
+      "name": "RouteModel.kiemTra(routeId)",
+      "at": [
+        140,
+        172.8
+      ],
+      "size": [
+        245,
+        42
+      ]
+    },
+    {
+      "id": "a2",
+      "name": "PolicyProfile.capNhat(config)",
+      "at": [
+        140,
+        298.6
+      ],
+      "size": [
+        245,
+        42
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "PolicyProfile.kiemTra()",
+      "at": [
+        140,
+        373.40000000000003
+      ],
+      "size": [
+        245,
+        42
+      ]
+    },
+    {
+      "id": "d",
+      "kind": "decision",
+      "name": "",
+      "at": [
+        140,
+        230.20000000000002
+      ],
+      "size": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": "x",
+      "name": "Thông báo lỗi; giữ dữ liệu cũ",
+      "at": [
+        420,
+        230.20000000000002
+      ],
+      "size": [
+        190,
+        42
+      ]
+    },
+    {
+      "id": "e",
+      "kind": "final",
+      "name": "Kết thúc",
+      "at": [
+        140,
+        565.4000000000001
+      ]
+    },
+    {
+      "id": "a4",
+      "name": "PolicyDAO.luu(profile)",
+      "at": [
+        140,
+        485.40000000000003
+      ],
+      "size": [
+        245,
+        42
+      ]
+    },
+    {
+      "id": "valid",
+      "kind": "decision",
+      "name": "",
+      "at": [
+        140,
+        429.40000000000003
+      ],
+      "size": [
+        28,
+        28
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "s",
+      "to": "a0"
+    },
+    {
+      "from": "a0",
+      "to": "a1"
+    },
+    {
+      "from": "a1",
+      "to": "d"
+    },
+    {
+      "from": "d",
+      "to": "a2",
+      "guard": "hợp lệ"
+    },
+    {
+      "from": "d",
+      "to": "x",
+      "guard": "không hợp lệ"
+    },
+    {
+      "from": "x",
+      "to": "e",
+      "via": [
+        [
+          535,
+          230.20000000000002
+        ],
+        [
+          535,
+          565.4000000000001
+        ]
+      ]
+    },
+    {
+      "from": "a2",
+      "to": "a3"
+    },
+    {
+      "from": "a3",
+      "to": "valid"
+    },
+    {
+      "from": "valid",
+      "to": "a4",
+      "guard": "cấu hình hợp lệ"
+    },
+    {
+      "from": "valid",
+      "to": "x",
+      "guard": "cấu hình lỗi",
+      "from_side": "right",
+      "to_side": "bottom",
+      "via": [
+        [
+          420,
+          429.40000000000003
+        ]
+      ]
+    },
+    {
+      "from": "a4",
+      "to": "e"
+    }
+  ],
+  "options": {}
+}

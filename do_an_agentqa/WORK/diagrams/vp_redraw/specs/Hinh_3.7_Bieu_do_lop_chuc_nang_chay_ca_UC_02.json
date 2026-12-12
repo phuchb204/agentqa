@@ -1,0 +1,198 @@
+{
+  "project": "AgentQA - Hình 3.7 - Biểu đồ lớp chức năng chạy ca (UC-02)",
+  "diagrams": [
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDChayCa",
+          "name": "GDChayCa",
+          "attributes": [
+            {
+              "name": "inThamSo",
+              "type": "SubmitRequest",
+              "visibility": "-"
+            },
+            {
+              "name": "outKetQua",
+              "type": "RunResult",
+              "visibility": "-"
+            },
+            {
+              "name": "subChay",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "submit",
+              "visibility": "+",
+              "returnType": "SubmitOutcome",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "SubmitRequest"
+                }
+              ]
+            },
+            {
+              "name": "hienThi",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "outcome",
+                  "type": "SubmitOutcome"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "RunService",
+          "name": "RunService",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "submit",
+              "visibility": "+",
+              "returnType": "SubmitOutcome",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "SubmitRequest"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "RunWorker",
+          "name": "RunWorker",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "run_once",
+              "visibility": "+",
+              "returnType": "WorkerSummary | None",
+              "params": []
+            }
+          ]
+        },
+        {
+          "id": "AgentRunner",
+          "name": "AgentRunner",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "run",
+              "visibility": "+",
+              "returnType": "AgentRunOutcome",
+              "params": []
+            }
+          ]
+        },
+        {
+          "id": "Run",
+          "name": "Run",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "revisionId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "status",
+              "type": "ExecutionStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "ganDuLieu",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "SubmitRequest"
+                }
+              ]
+            },
+            {
+              "name": "getTrace",
+              "visibility": "+",
+              "returnType": "RunTrace",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Verdict",
+          "name": "Verdict",
+          "stereotype": "enumeration",
+          "attributes": [
+            {
+              "name": "PASSED",
+              "visibility": "+"
+            },
+            {
+              "name": "FAILED",
+              "visibility": "+"
+            },
+            {
+              "name": "INCONCLUSIVE",
+              "visibility": "+"
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDChayCa",
+          "to": "RunService"
+        },
+        {
+          "type": "association",
+          "from": "RunService",
+          "to": "Run"
+        },
+        {
+          "type": "association",
+          "from": "RunWorker",
+          "to": "Run"
+        },
+        {
+          "type": "association",
+          "from": "RunWorker",
+          "to": "AgentRunner"
+        },
+        {
+          "type": "association",
+          "from": "Run",
+          "to": "Verdict"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.7 - Biểu đồ lớp chức năng chạy ca (UC-02)"
+    }
+  ]
+}

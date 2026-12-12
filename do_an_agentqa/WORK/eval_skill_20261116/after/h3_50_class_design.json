@@ -1,0 +1,154 @@
+{
+  "type": "class",
+  "layout": "auto",
+  "direction": "TB",
+  "gap_layer": 65,
+  "gap_node": 55,
+  "classes": [
+    {
+      "id": "TestCase",
+      "name": "TestCase",
+      "attrs": [
+        "-id : UUID",
+        "-moTa : String"
+      ],
+      "ops": []
+    },
+    {
+      "id": "Revision",
+      "name": "Revision",
+      "attrs": [
+        "-id : UUID",
+        "-lifecycle : RevisionLifecycle"
+      ],
+      "ops": []
+    },
+    {
+      "id": "Run",
+      "name": "Run",
+      "attrs": [
+        "-id : UUID",
+        "-revisionId : UUID",
+        "-status : ExecutionStatus"
+      ],
+      "ops": []
+    },
+    {
+      "id": "RunTrace",
+      "name": "RunTrace",
+      "attrs": [
+        "-id : UUID",
+        "-runId : UUID",
+        "-buoc : StepResult[]"
+      ],
+      "ops": []
+    },
+    {
+      "id": "Evidence",
+      "name": "Evidence",
+      "attrs": [
+        "-id : UUID",
+        "-artifactRef : String"
+      ],
+      "ops": []
+    },
+    {
+      "id": "HealingRecord",
+      "name": "HealingRecord",
+      "attrs": [
+        "-id : UUID",
+        "-runId : UUID",
+        "-ketQua : HealingStatus"
+      ],
+      "ops": []
+    },
+    {
+      "id": "PolicyProfile",
+      "name": "PolicyProfile",
+      "attrs": [
+        "-id : UUID",
+        "-confidenceMin : Float",
+        "-pMaxMin : Float",
+        "-marginMin : Float"
+      ],
+      "ops": []
+    },
+    {
+      "id": "Manifest",
+      "name": "Manifest",
+      "attrs": [
+        "-id : UUID",
+        "-seed : Integer"
+      ],
+      "ops": []
+    },
+    {
+      "id": "Bundle",
+      "name": "Bundle",
+      "attrs": [
+        "-id : UUID",
+        "-digest : String"
+      ],
+      "ops": []
+    }
+  ],
+  "relations": [
+    {
+      "type": "composition",
+      "from": "TestCase",
+      "to": "Revision",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "type": "assoc",
+      "from": "Revision",
+      "to": "Run",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "type": "composition",
+      "from": "Run",
+      "to": "RunTrace",
+      "from_mult": "1",
+      "to_mult": "0..1"
+    },
+    {
+      "type": "assoc",
+      "from": "RunTrace",
+      "to": "Evidence",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "type": "assoc",
+      "from": "Run",
+      "to": "HealingRecord",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "type": "assoc",
+      "from": "PolicyProfile",
+      "to": "Run",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "type": "assoc",
+      "from": "Manifest",
+      "to": "Run",
+      "from_mult": "0..1",
+      "to_mult": "0..*"
+    },
+    {
+      "type": "assoc",
+      "from": "Manifest",
+      "to": "Bundle",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    }
+  ],
+  "options": {}
+}

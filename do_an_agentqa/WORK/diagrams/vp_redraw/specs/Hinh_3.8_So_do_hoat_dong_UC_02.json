@@ -1,0 +1,155 @@
+{
+  "project": "AgentQA - Hình 3.8 - Sơ đồ hoạt động UC-02",
+  "diagrams": [
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 125,
+          "y": 18,
+          "w": 30,
+          "h": 30
+        },
+        {
+          "id": "a0",
+          "kind": "action",
+          "name": "GDChayCa.submit(request)",
+          "x": 18,
+          "y": 77,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a1",
+          "kind": "action",
+          "name": "RunService.submit(request)",
+          "x": 18,
+          "y": 152,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a2",
+          "kind": "action",
+          "name": "RunWorker.run_once()",
+          "x": 18,
+          "y": 278,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a3",
+          "kind": "action",
+          "name": "AgentRunner.run()",
+          "x": 18,
+          "y": 352,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "d",
+          "kind": "decision",
+          "x": 116,
+          "y": 206,
+          "w": 48,
+          "h": 48
+        },
+        {
+          "id": "x",
+          "kind": "action",
+          "name": "Thông báo lỗi; giữ dữ liệu cũ",
+          "x": 325,
+          "y": 209,
+          "w": 190,
+          "h": 42
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 123,
+          "y": 656,
+          "w": 34,
+          "h": 34
+        },
+        {
+          "id": "a4",
+          "kind": "action",
+          "name": "Verifier.danhGia(checkpoint)",
+          "x": 18,
+          "y": 427,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a5",
+          "kind": "action",
+          "name": "Gate.apCong(input)",
+          "x": 18,
+          "y": 502,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a6",
+          "kind": "action",
+          "name": "TraceStore.luu(trace)",
+          "x": 18,
+          "y": 577,
+          "w": 245,
+          "h": 42
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "a0"
+        },
+        {
+          "from": "a0",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "d"
+        },
+        {
+          "from": "d",
+          "to": "a2",
+          "name": "hợp lệ"
+        },
+        {
+          "from": "d",
+          "to": "x",
+          "name": "không hợp lệ"
+        },
+        {
+          "from": "x",
+          "to": "e"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        },
+        {
+          "from": "a4",
+          "to": "a5"
+        },
+        {
+          "from": "a5",
+          "to": "a6"
+        },
+        {
+          "from": "a6",
+          "to": "e"
+        }
+      ],
+      "name": "Hình 3.8 - Sơ đồ hoạt động UC-02"
+    }
+  ]
+}

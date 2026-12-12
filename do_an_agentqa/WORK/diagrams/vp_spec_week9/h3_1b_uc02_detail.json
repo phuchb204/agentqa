@@ -1,0 +1,50 @@
+{
+  "type": "usecase",
+  "options": {},
+  "actors": [
+    {
+      "id": "t",
+      "name": "Người kiểm thử"
+    }
+  ],
+  "usecases": [
+    {
+      "id": "u",
+      "name": "Chạy ca"
+    },
+    {
+      "id": "a",
+      "name": "Chọn tham số"
+    },
+    {
+      "id": "b",
+      "name": "Submit run"
+    },
+    {
+      "id": "c",
+      "name": "Đọc kết luận"
+    }
+  ],
+  "relations": [
+    {
+      "from": "t",
+      "to": "u"
+    },
+    {
+      "type": "include",
+      "from": "u",
+      "to": "a"
+    },
+    {
+      "type": "include",
+      "from": "u",
+      "to": "b"
+    },
+    {
+      "type": "include",
+      "from": "u",
+      "to": "c"
+    }
+  ],
+  "layout": "auto"
+}

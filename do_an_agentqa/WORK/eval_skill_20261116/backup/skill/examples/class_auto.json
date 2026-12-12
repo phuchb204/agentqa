@@ -1,0 +1,134 @@
+{
+ "type": "class",
+ "options": {
+  "suffix": "678"
+ },
+ "classes": [
+  {
+   "id": "gdtc",
+   "name": "GDTrangChu",
+   "attrs": [
+    "-subTimTaiLieu"
+   ]
+  },
+  {
+   "id": "gdxbc",
+   "name": "GDXemBaoCao",
+   "attrs": [
+    "-subTKBanDoc",
+    "-subTKNhaCungCap",
+    "-subTKTaiLieu"
+   ]
+  },
+  {
+   "id": "gdtk",
+   "name": "GDTKBanDoc",
+   "attrs": [
+    "-inNgayBatDau",
+    "-inNgayKetThuc",
+    "-outsubDSTKBanDoc"
+   ]
+  },
+  {
+   "id": "tk",
+   "name": "TKBanDoc",
+   "attrs": [
+    "-soLuongMuon : integer"
+   ],
+   "ops": [
+    "+getDSTKBanDoc()"
+   ]
+  },
+  {
+   "id": "bd",
+   "name": "BanDoc",
+   "attrs": [
+    "-maBanDoc : integer"
+   ]
+  },
+  {
+   "id": "pm",
+   "name": "PhieuMuon",
+   "attrs": [
+    "-maPhieuMuon : Date",
+    "-thoiGianMuon : Date",
+    "-thoiHanTra : Date"
+   ],
+   "ops": [
+    "+getDSPhieuMuon()",
+    "+getPhieuMuon()"
+   ]
+  },
+  {
+   "id": "tv",
+   "name": "ThanhVien",
+   "attrs": [
+    "-ten : String",
+    "-tenDangNhap : String",
+    "-matKhau : String",
+    "-ngaySinh : Date",
+    "-sdt : String"
+   ]
+  },
+  {
+   "id": "nv",
+   "name": "NhanVien",
+   "attrs": [
+    "-maNV : integer",
+    "-chucVu : String"
+   ]
+  },
+  {
+   "id": "nvtv",
+   "name": "NhanVienThuVien"
+  }
+ ],
+ "relations": [
+  {
+   "type": "assoc",
+   "from": "gdtc",
+   "to": "gdxbc"
+  },
+  {
+   "type": "assoc",
+   "from": "gdxbc",
+   "to": "gdtk"
+  },
+  {
+   "type": "assoc",
+   "from": "gdtk",
+   "to": "tk"
+  },
+  {
+   "type": "generalize",
+   "from": "tk",
+   "to": "bd"
+  },
+  {
+   "type": "aggregation",
+   "from": "pm",
+   "to": "bd"
+  },
+  {
+   "type": "aggregation",
+   "from": "pm",
+   "to": "nvtv"
+  },
+  {
+   "type": "generalize",
+   "from": "bd",
+   "to": "tv"
+  },
+  {
+   "type": "generalize",
+   "from": "nv",
+   "to": "tv"
+  },
+  {
+   "type": "generalize",
+   "from": "nvtv",
+   "to": "nv"
+  }
+ ],
+ "layout": "auto"
+}

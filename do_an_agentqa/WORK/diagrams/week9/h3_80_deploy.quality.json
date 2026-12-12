@@ -1,0 +1,51 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 4,
+    "connectors": 2,
+    "texts": 10,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 0,
+    "straight_connectors": 2,
+    "turnbacks": 0,
+    "endpoint_gaps": 0
+  },
+  "line_jumps": 0,
+  "semantic_equal": true,
+  "source_sha256": "75aafff21c12d13d74021c13f730bf8092e156298f0f1e5608f8a964a06db677",
+  "edges": [
+    [
+      "dev",
+      "srv",
+      [
+        [
+          180.75,
+          150.0
+        ],
+        [
+          180.75,
+          250.0
+        ]
+      ]
+    ],
+    [
+      "srv",
+      "db",
+      [
+        [
+          180.75,
+          400.0
+        ],
+        [
+          180.75,
+          500.0
+        ]
+      ]
+    ]
+  ],
+  "roundtrip_equal": true,
+  "original_source_sha256": "75aafff21c12d13d74021c13f730bf8092e156298f0f1e5608f8a964a06db677"
+}

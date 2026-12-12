@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="561" height="629" viewBox="-20.6 1.4 560.7 628.2" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.6" y="1.4" width="560.7" height="628.2" fill="#FFFFFF"/>
+<polyline points="85.00,66.00 85.00,275.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="44.50" y="170.50" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1: luu(config)</text>
+<polygon points="3.00,174.50 -0.60,166.50 6.60,166.50" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="97.34,298.53 477.59,561.57" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="310.46" y="396.80" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">2: kiemTra(routeId)</text>
+<polygon points="257.26,399.08 248.63,397.49 252.73,391.57" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="100.00,290.00 280.00,290.00 280.00,130.00 490.00,130.00 490.00,215.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="350.00" y="114.95" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">3: capNhat(config)</text>
+<polygon points="299.50,114.95 291.50,118.55 291.50,111.35" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="385.00" y="145.05" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">5: validation: ValidationResult</text>
+<polygon points="299.63,145.05 307.63,141.45 307.63,148.65" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="478.00,221.00 450.00,221.00 450.00,239.00 478.00,239.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="457.00" y="205.95" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">4: kiemTra()</text>
+<polygon points="417.38,209.95 413.78,201.95 420.98,201.95" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="85.00" cy="53.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="85.00,60.50 85.00,82.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="71.00,66.00 99.00,66.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="85.00,82.00 74.00,102.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="85.00,82.00 96.00,102.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="85.00" y="28.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Kỹ sư</text>
+<polyline points="56.00,275.00 56.00,305.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="56.00,290.00 70.00,290.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="85.00" cy="290.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="78.00" y="323.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">GDCauHinh</text>
+<ellipse cx="490.00" cy="230.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="472.00,245.00 508.00,245.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="490.00" y="263.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">PolicyProfile</text>
+<ellipse cx="490.00" cy="570.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="472.00,585.00 508.00,585.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="490.00" y="603.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">RouteModel</text>
+</svg>

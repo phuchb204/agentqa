@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="709" viewBox="35.8 4.5 519.4 708.5" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="35.8" y="4.5" width="519.4" height="708.5" fill="#FFFFFF"/>
+<ellipse cx="70.00" cy="32.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="70.00,39.50 70.00,61.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="56.00,45.00 84.00,45.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="70.00,61.00 59.00,81.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="70.00,61.00 81.00,81.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="70.00" y="94.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Kỹ sư</text>
+<polyline points="70.00,111.00 70.00,693.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="200.00,30.00 200.00,60.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="200.00,45.00 214.00,45.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="229.00" cy="45.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="222.00" y="78.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">GDCauHinh</text>
+<polyline points="215.00,102.00 215.00,693.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<ellipse cx="360.00" cy="45.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="357.00,25.00 363.00,30.00 357.00,35.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="360.00" y="78.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">PolicyDAO</text>
+<polyline points="360.00,102.00 360.00,693.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<ellipse cx="505.00" cy="45.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="487.00,60.00 523.00,60.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="505.00" y="78.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">PolicyProfile</text>
+<polyline points="505.00,102.00 505.00,693.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<rect x="64.00" y="110.00" width="12.00" height="583.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="209.00" y="108.00" width="12.00" height="535.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="354.00" y="162.00" width="12.00" height="365.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="499.00" y="216.00" width="12.00" height="195.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="76.00,118.00 197.00,118.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="209.00,118.00 197.00,123.00 197.00,113.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="142.50" y="108.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1: luu(config)</text>
+<polyline points="221.00,172.00 342.00,172.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="354.00,172.00 342.00,177.00 342.00,167.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="287.50" y="162.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">2: luuCauHinh(config)</text>
+<polyline points="366.00,226.00 487.00,226.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="499.00,226.00 487.00,231.00 487.00,221.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="432.50" y="216.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">3: capNhat(config)</text>
+<polyline points="499.00,280.00 366.00,280.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="376.00,275.50 366.00,280.00 376.00,284.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="432.50" y="270.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">4: None</text>
+<polyline points="366.00,334.00 487.00,334.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="499.00,334.00 487.00,339.00 487.00,329.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="432.50" y="324.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">5: kiemTra()</text>
+<polyline points="499.00,401.00 366.00,401.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="376.00,396.50 366.00,401.00 376.00,405.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="432.50" y="378.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">6: validation:</text>
+<text x="432.50" y="391.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">ValidationResult</text>
+<polyline points="366.00,447.00 396.00,447.00 396.00,465.00 378.00,465.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="366.00,465.00 378.00,460.00 378.00,470.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="404.00" y="456.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">7: luu(profile)</text>
+<polyline points="354.00,517.00 221.00,517.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="231.00,512.50 221.00,517.00 231.00,521.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="287.50" y="507.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">8: profile: PolicyProfile</text>
+<polyline points="221.00,563.00 251.00,563.00 251.00,581.00 233.00,581.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="221.00,581.00 233.00,576.00 233.00,586.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="259.00" y="572.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">9: hienThi(profile)</text>
+<polyline points="209.00,633.00 76.00,633.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="86.00,628.50 76.00,633.00 86.00,637.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="142.50" y="623.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">10: Cấu hình đã lưu</text>
+</svg>

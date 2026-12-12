@@ -1,0 +1,91 @@
+{
+  "type": "class",
+  "layout": "manual",
+  "direction": "TB",
+  "gap_layer": 65,
+  "gap_node": 55,
+  "classes": [
+    {
+      "id": "GDBienThe",
+      "name": "GDBienThe",
+      "attrs": [
+        "-inApp : String",
+        "-inToanTu : String",
+        "-outDeXuat : HealingRecord",
+        "-subSinh : Button"
+      ],
+      "ops": [
+        "+sinh(request: MutationRequest) : Mutation",
+        "+ghi(result: HealingResult) : UUID",
+        "+hienThi(id: UUID) : None",
+        "+danhGia(request: HealingRequest) : HealingResult"
+      ],
+      "at": [
+        403.4583333333333,
+        67.0
+      ]
+    },
+    {
+      "id": "Mutation",
+      "name": "Mutation",
+      "attrs": [
+        "-id : UUID",
+        "-groundTruth : OracleSpec"
+      ],
+      "ops": [
+        "+sinh(request: MutationRequest) : Mutation"
+      ],
+      "at": [
+        109.625,
+        245.75
+      ]
+    },
+    {
+      "id": "Healer",
+      "name": "Healer",
+      "attrs": [],
+      "ops": [
+        "+phucHoi(request: HealingRequest) : HealingResult"
+      ],
+      "at": [
+        404.625,
+        245.75
+      ]
+    },
+    {
+      "id": "HealingRecord",
+      "name": "HealingRecord",
+      "attrs": [
+        "-id : UUID",
+        "-runId : UUID",
+        "-ketQua : HealingStatus"
+      ],
+      "ops": [
+        "+ganDuLieu(result: HealingResult) : None",
+        "+kiemTra() : ValidationResult"
+      ],
+      "at": [
+        696.125,
+        245.75
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "assoc",
+      "from": "GDBienThe",
+      "to": "Mutation"
+    },
+    {
+      "type": "assoc",
+      "from": "GDBienThe",
+      "to": "Healer"
+    },
+    {
+      "type": "assoc",
+      "from": "GDBienThe",
+      "to": "HealingRecord"
+    }
+  ],
+  "options": {}
+}

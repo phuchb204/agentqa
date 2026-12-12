@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="359" height="553" viewBox="17.2 50.0 358.8 552.6" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="17.2" y="50.0" width="358.8" height="552.6" fill="#FFFFFF"/>
+<polyline points="126.75,433.25 230.20,428.32" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="142.75,511.79 247.42,445.88" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="279.00,400.00 279.00,336.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<polyline points="283.50,346.00 279.00,336.00 274.50,346.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="239.50" y="368.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;Include&gt;&gt;</text>
+<polyline points="261.36,401.74 261.36,373.74 202.00,373.74 202.00,254.00 279.00,254.00 279.00,226.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<polyline points="283.50,236.00 279.00,226.00 274.50,236.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="162.50" y="313.87" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;Include&gt;&gt;</text>
+<polyline points="296.64,401.74 296.64,373.74 356.00,373.74 356.00,144.00 279.00,144.00 279.00,116.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<polyline points="283.50,126.00 279.00,116.00 274.50,126.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="316.50" y="258.87" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;Include&gt;&gt;</text>
+<ellipse cx="279.00" cy="426.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="279.00" y="419.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Đánh giá phục</text>
+<text x="279.00" y="433.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">hồi</text>
+<ellipse cx="279.00" cy="313.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="279.00" y="313.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Sinh biến thể</text>
+<ellipse cx="279.00" cy="203.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="279.00" y="203.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Chạy phục hồi</text>
+<ellipse cx="279.00" cy="93.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="279.00" y="93.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Chấm oracle</text>
+<ellipse cx="90.00" cy="404.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="90.00,411.50 90.00,433.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="76.00,417.00 104.00,417.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="90.00,433.00 79.00,453.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="90.00,433.00 101.00,453.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="90.00" y="466.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Kỹ sư nền tảng</text>
+<ellipse cx="90.00" cy="514.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="90.00,521.50 90.00,543.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="76.00,527.00 104.00,527.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="90.00,543.00 79.00,563.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="90.00,543.00 101.00,563.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="90.00" y="576.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Ứng dụng benchmark</text>
+</svg>

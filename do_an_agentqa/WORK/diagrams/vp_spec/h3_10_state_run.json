@@ -1,0 +1,69 @@
+{
+ "type": "state",
+ "options": {},
+ "states": [
+  {
+   "id": "s0",
+   "kind": "initial"
+  },
+  {
+   "id": "q",
+   "name": "Chờ nhận"
+  },
+  {
+   "id": "r",
+   "name": "Đang chạy"
+  },
+  {
+   "id": "v",
+   "name": "Đang kiểm chứng"
+  },
+  {
+   "id": "d",
+   "name": "Đã xong"
+  },
+  {
+   "id": "h",
+   "name": "Đã huỷ"
+  },
+  {
+   "id": "e",
+   "kind": "final"
+  }
+ ],
+ "transitions": [
+  {
+   "from": "s0",
+   "to": "q"
+  },
+  {
+   "from": "q",
+   "to": "r",
+   "event": "claimJob"
+  },
+  {
+   "from": "r",
+   "to": "v",
+   "event": "hết bước"
+  },
+  {
+   "from": "v",
+   "to": "d",
+   "event": "áp gate"
+  },
+  {
+   "from": "q",
+   "to": "h",
+   "event": "huỷ"
+  },
+  {
+   "from": "r",
+   "to": "h",
+   "event": "huỷ"
+  },
+  {
+   "from": "d",
+   "to": "e"
+  }
+ ]
+}

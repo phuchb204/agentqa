@@ -1,0 +1,116 @@
+{
+  "project": "AgentQA - Hình 3.12c - Sơ đồ giao tiếp phân tích UC-04",
+  "diagrams": [
+    {
+      "type": "communication",
+      "actors": [
+        {
+          "id": "u",
+          "name": "Kỹ sư",
+          "x": 205,
+          "y": 25,
+          "w": 80,
+          "h": 100
+        }
+      ],
+      "objects": [
+        {
+          "id": "g",
+          "name": "GDCauHinh",
+          "stereotype": "boundary",
+          "x": 210,
+          "y": 255,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "id": "d",
+          "name": "PolicyProfile",
+          "stereotype": "entity",
+          "x": 615,
+          "y": 195,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "id": "r",
+          "name": "RouteModel",
+          "stereotype": "entity",
+          "x": 615,
+          "y": 535,
+          "w": 70,
+          "h": 70
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": "u",
+          "to": "g"
+        },
+        {
+          "id": "l2",
+          "from": "g",
+          "to": "r"
+        },
+        {
+          "id": "l3",
+          "from": "g",
+          "to": "d",
+          "points": [
+            [
+              280,
+              290
+            ],
+            [
+              280,
+              130
+            ],
+            [
+              490,
+              130
+            ]
+          ]
+        },
+        {
+          "id": "l4",
+          "from": "d",
+          "to": "d"
+        }
+      ],
+      "messages": [
+        {
+          "from": "u",
+          "to": "g",
+          "name": "luu(config)",
+          "kind": "sync"
+        },
+        {
+          "from": "g",
+          "to": "r",
+          "name": "kiemTra(routeId)",
+          "kind": "sync"
+        },
+        {
+          "from": "g",
+          "to": "d",
+          "name": "capNhat(config)",
+          "kind": "sync"
+        },
+        {
+          "from": "d",
+          "to": "d",
+          "name": "kiemTra()",
+          "kind": "sync"
+        },
+        {
+          "from": "d",
+          "to": "g",
+          "name": "validation: ValidationResult",
+          "kind": "return"
+        }
+      ],
+      "name": "Hình 3.12c - Sơ đồ giao tiếp phân tích UC-04"
+    }
+  ]
+}

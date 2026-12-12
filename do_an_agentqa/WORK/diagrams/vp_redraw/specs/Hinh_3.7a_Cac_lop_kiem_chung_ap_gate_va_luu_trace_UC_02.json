@@ -1,0 +1,115 @@
+{
+  "project": "AgentQA - Hình 3.7a - Các lớp kiểm chứng, áp gate và lưu trace (UC-02)",
+  "diagrams": [
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "RunWorker",
+          "name": "RunWorker",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "run_once",
+              "visibility": "+",
+              "returnType": "WorkerSummary | None",
+              "params": []
+            }
+          ],
+          "x": 200,
+          "y": 30,
+          "w": 306,
+          "h": 58
+        },
+        {
+          "id": "Verifier",
+          "name": "Verifier",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "danhGia",
+              "visibility": "+",
+              "returnType": "AssertionResult[]",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "CheckpointRequest"
+                }
+              ]
+            }
+          ],
+          "x": 20,
+          "y": 240,
+          "w": 360,
+          "h": 58
+        },
+        {
+          "id": "Gate",
+          "name": "Gate",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "apCong",
+              "visibility": "+",
+              "returnType": "GateResult",
+              "params": [
+                {
+                  "name": "input",
+                  "type": "GateInput"
+                }
+              ]
+            }
+          ],
+          "x": 400,
+          "y": 240,
+          "w": 337,
+          "h": 58
+        },
+        {
+          "id": "TraceStore",
+          "name": "TraceStore",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "luu",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "trace",
+                  "type": "RunTrace"
+                }
+              ]
+            }
+          ],
+          "x": 200,
+          "y": 450,
+          "w": 260,
+          "h": 58
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "RunWorker",
+          "to": "Verifier"
+        },
+        {
+          "type": "association",
+          "from": "RunWorker",
+          "to": "Gate"
+        },
+        {
+          "type": "association",
+          "from": "RunWorker",
+          "to": "TraceStore"
+        }
+      ],
+      "layout": {
+        "engine": "manual"
+      },
+      "name": "Hình 3.7a - Các lớp kiểm chứng, áp gate và lưu trace (UC-02)"
+    }
+  ]
+}

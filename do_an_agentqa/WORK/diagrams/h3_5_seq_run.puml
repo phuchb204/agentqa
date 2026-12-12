@@ -1,0 +1,78 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam SequenceLifeLineBorderColor #2C3E50
+skinparam SequenceGroupBorderColor #2C3E50
+hide footbox
+
+actor "Người chạy" as user
+participant "RunService" as svc <<class>>
+participant "RunWorker" as worker <<class>>
+participant "AgentRunner" as loop <<class>>
+participant "Observation" as obs <<class>>
+participant "Policy" as policy <<interface>>
+participant "Executor" as exec <<class>>
+participant "BrowserActionPort" as actport <<interface>>
+participant "Verifier" as chk <<class>>
+participant "BrowserReadPort" as readport <<interface>>
+participant "Gate" as gate <<class>>
+participant "TraceStore" as store <<class>>
+
+user -> svc : submit_run(spec)
+activate svc
+svc --> user : RunId
+deactivate svc
+
+worker -> svc : claim_next()
+activate svc
+svc --> worker : Job
+deactivate svc
+
+worker -> loop : run_case(case,\npolicy, verifier)
+activate loop
+loop -> obs : observe(mode)
+activate obs
+obs -> readport : readObservation(mode)
+readport --> obs : ObservationSnapshot
+obs --> loop : ObservationSnapshot
+deactivate obs
+
+loop -> policy : decide(goal,\nsnapshot, history)
+activate policy
+policy --> loop : PolicyResult\n(action, receipt)
+deactivate policy
+
+loop -> exec : execute(action)
+activate exec
+exec -> actport : dispatch(action)
+actport --> exec : ActionOutcome
+exec --> loop : StepResult
+deactivate exec
+loop -> loop : record_step(step)
+
+loop -> chk : evaluate(checkpoint)
+activate chk
+chk -> readport : readEvidence()
+readport --> chk : Evidence
+chk --> loop : Verdict
+deactivate chk
+
+loop -> gate : apply(verdict, healing)
+activate gate
+gate --> loop : GateDecision
+deactivate gate
+
+loop -> store : save(trace)
+activate store
+store --> loop : Path
+deactivate store
+loop --> worker : RunTrace
+deactivate loop
+
+user -> svc : get_state(run_id)
+activate svc
+svc --> user : RunState
+deactivate svc
+@enduml

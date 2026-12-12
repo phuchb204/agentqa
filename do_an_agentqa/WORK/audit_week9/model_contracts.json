@@ -1,0 +1,328 @@
+{
+  "GDChinh": [
+    [
+      "-subMoTa : Button"
+    ],
+    [
+      "+moSoanCa() : None"
+    ]
+  ],
+  "GDSoanCa": [
+    [
+      "-inMoTa : String",
+      "-outLoi : String",
+      "-subLuu : Button"
+    ],
+    [
+      "+luu(content: CaseContent) : Revision"
+    ]
+  ],
+  "Validator": [
+    [],
+    [
+      "+kiemTra(content: CaseContent) : ValidationResult"
+    ]
+  ],
+  "TestCase": [
+    [
+      "-id : UUID",
+      "-moTa : String"
+    ],
+    [
+      "+getRevision(id: UUID) : Revision"
+    ]
+  ],
+  "Revision": [
+    [
+      "-id : UUID",
+      "-lifecycle : RevisionLifecycle"
+    ],
+    [
+      "+luu(content: CaseContent) : Revision",
+      "+promote(id: UUID) : Revision"
+    ]
+  ],
+  "GDChayCa": [
+    [
+      "-inThamSo : SubmitRequest",
+      "-outKetQua : RunResult",
+      "-subChay : Button"
+    ],
+    [
+      "+submit(request: SubmitRequest) : SubmitOutcome",
+      "+hienThi(outcome: SubmitOutcome) : None"
+    ]
+  ],
+  "RunService": [
+    [],
+    [
+      "+submit(request: SubmitRequest) : SubmitOutcome"
+    ]
+  ],
+  "RunWorker": [
+    [],
+    [
+      "+run_once() : WorkerSummary | None"
+    ]
+  ],
+  "AgentRunner": [
+    [],
+    [
+      "+run() : AgentRunOutcome"
+    ]
+  ],
+  "RunDAO": [
+    [
+      "-connection : Connection"
+    ],
+    [
+      "+submitRun(request: SubmitRequest) : SubmitOutcome",
+      "+kiemTra(request: SubmitRequest) : ValidationResult",
+      "+luu(run: Run) : UUID"
+    ]
+  ],
+  "Run": [
+    [
+      "-id : UUID",
+      "-revisionId : UUID",
+      "-status : ExecutionStatus"
+    ],
+    [
+      "+ganDuLieu(request: SubmitRequest) : None",
+      "+getTrace(id: UUID) : RunTrace"
+    ]
+  ],
+  "Verdict": [
+    [
+      "+PASSED",
+      "+FAILED",
+      "+INCONCLUSIVE"
+    ],
+    []
+  ],
+  "GDBanGhi": [
+    [
+      "-inRunId : UUID",
+      "-outBuoc : RunTrace",
+      "-subLoc : Button"
+    ],
+    [
+      "+xem(runId: UUID) : RunTrace"
+    ]
+  ],
+  "RunTrace": [
+    [
+      "-id : UUID",
+      "-runId : UUID",
+      "-buoc : StepResult[]"
+    ],
+    [
+      "+nap(runId: UUID) : RunTrace",
+      "+getReceipt(runId: UUID) : CallReceipt[]"
+    ]
+  ],
+  "Evidence": [
+    [
+      "-id : UUID",
+      "-artifactRef : String"
+    ],
+    [
+      "+doc(ref: String) : Evidence"
+    ]
+  ],
+  "ArtifactStore": [
+    [],
+    [
+      "+docVatChung(ref: String) : Bytes | None"
+    ]
+  ],
+  "GDCauHinh": [
+    [
+      "-inNguong : PolicyConfig",
+      "-outLoi : String",
+      "-subLuu : Button"
+    ],
+    [
+      "+luu(config: PolicyConfig) : PolicyProfile",
+      "+hienThi(profile: PolicyProfile) : None"
+    ]
+  ],
+  "PolicyProfile": [
+    [
+      "-id : UUID",
+      "-confidenceMin : Float",
+      "-pMaxMin : Float",
+      "-marginMin : Float"
+    ],
+    [
+      "+capNhat(config: PolicyConfig) : None",
+      "+kiemTra() : ValidationResult",
+      "+getNguong(id: UUID) : PolicyConfig"
+    ]
+  ],
+  "RouteModel": [
+    [
+      "-id : UUID",
+      "-provider : String",
+      "-model : String"
+    ],
+    [
+      "+kiemTra(routeId: UUID) : Boolean"
+    ]
+  ],
+  "PolicyDAO": [
+    [
+      "-connection : Connection"
+    ],
+    [
+      "+luuCauHinh(config: PolicyConfig) : PolicyProfile",
+      "+luu(profile: PolicyProfile) : UUID"
+    ]
+  ],
+  "GDBienThe": [
+    [
+      "-inApp : String",
+      "-inToanTu : String",
+      "-outDeXuat : HealingRecord",
+      "-subSinh : Button"
+    ],
+    [
+      "+sinh(request: MutationRequest) : Mutation",
+      "+ghi(result: HealingResult) : UUID",
+      "+hienThi(id: UUID) : None",
+      "+danhGia(request: HealingRequest) : HealingResult"
+    ]
+  ],
+  "Mutation": [
+    [
+      "-id : UUID",
+      "-groundTruth : OracleSpec"
+    ],
+    [
+      "+sinh(request: MutationRequest) : Mutation"
+    ]
+  ],
+  "HealingRecord": [
+    [
+      "-id : UUID",
+      "-runId : UUID",
+      "-ketQua : HealingStatus"
+    ],
+    [
+      "+ganDuLieu(result: HealingResult) : None",
+      "+kiemTra() : ValidationResult"
+    ]
+  ],
+  "IdentityPort": [
+    [],
+    [
+      "+resolve(descriptor: TargetDescriptor, context_key: String) : CandidateProof[]",
+      "+rank(candidates: CandidateProof[], descriptor: TargetDescriptor) : CandidateProof[]"
+    ]
+  ],
+  "HealingDAO": [
+    [
+      "-connection : Connection"
+    ],
+    [
+      "+ghiHeal(result: HealingResult) : UUID",
+      "+luu(record: HealingRecord) : UUID"
+    ]
+  ],
+  "Verifier": [
+    [],
+    [
+      "+danhGia(request: CheckpointRequest) : AssertionResult[]"
+    ]
+  ],
+  "Gate": [
+    [],
+    [
+      "+apCong(input: GateInput) : GateResult"
+    ]
+  ],
+  "GDMaTran": [
+    [
+      "-inManifest : Manifest",
+      "-outBundle : Bundle",
+      "-subChay : Button"
+    ],
+    [
+      "+chay(manifest: Manifest) : Bundle"
+    ]
+  ],
+  "Manifest": [
+    [
+      "-id : UUID",
+      "-seed : Integer"
+    ],
+    [
+      "+kiemTra() : ValidationResult"
+    ]
+  ],
+  "MatrixRun": [
+    [
+      "-id : UUID",
+      "-slots : Slot[]"
+    ],
+    [
+      "+chay(manifest: Manifest) : Bundle"
+    ]
+  ],
+  "Scheduler": [
+    [],
+    [
+      "+lapLich(manifest: Manifest) : Slot[]"
+    ]
+  ],
+  "GDPhanTich": [
+    [
+      "-inBundle : Bundle",
+      "-outSoSanh : Comparison",
+      "-subRecompute : Button"
+    ],
+    [
+      "+tinhLai(bundle: Bundle) : Metrics",
+      "+soSanh(old: Metrics, new: Metrics) : Comparison"
+    ]
+  ],
+  "Bundle": [
+    [
+      "-id : UUID",
+      "-digest : String"
+    ],
+    [
+      "+kiemTraDigest() : Boolean"
+    ]
+  ],
+  "Scoring": [
+    [],
+    [
+      "+tinhDiem(bundle: Bundle) : Metrics"
+    ]
+  ],
+  "Oracle": [
+    [],
+    [
+      "+kiemTra(trace: RunTrace, truth: OracleSpec) : OracleResult"
+    ]
+  ],
+  "BenchmarkApp": [
+    [
+      "-ten : String"
+    ],
+    []
+  ],
+  "Healer": [
+    [],
+    [
+      "+phucHoi(request: HealingRequest) : HealingResult"
+    ]
+  ],
+  "TraceStore": [
+    [],
+    [
+      "+luu(trace: RunTrace) : None"
+    ]
+  ]
+}

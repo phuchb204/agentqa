@@ -1,0 +1,62 @@
+{
+  "type": "class",
+  "layout": "auto",
+  "direction": "TB",
+  "gap_layer": 65,
+  "gap_node": 55,
+  "classes": [
+    {
+      "id": "GDCauHinh",
+      "name": "GDCauHinh",
+      "attrs": [
+        "-inNguong : PolicyConfig",
+        "-outLoi : String",
+        "-subLuu : Button"
+      ],
+      "ops": [
+        "+luu(config: PolicyConfig) : PolicyProfile",
+        "+hienThi(profile: PolicyProfile) : None"
+      ]
+    },
+    {
+      "id": "PolicyProfile",
+      "name": "PolicyProfile",
+      "attrs": [
+        "-id : UUID",
+        "-confidenceMin : Float",
+        "-pMaxMin : Float",
+        "-marginMin : Float"
+      ],
+      "ops": [
+        "+capNhat(config: PolicyConfig) : None",
+        "+kiemTra() : ValidationResult",
+        "+getNguong(id: UUID) : PolicyConfig"
+      ]
+    },
+    {
+      "id": "RouteModel",
+      "name": "RouteModel",
+      "attrs": [
+        "-id : UUID",
+        "-provider : String",
+        "-model : String"
+      ],
+      "ops": [
+        "+kiemTra(routeId: UUID) : Boolean"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "assoc",
+      "from": "GDCauHinh",
+      "to": "PolicyProfile"
+    },
+    {
+      "type": "assoc",
+      "from": "GDCauHinh",
+      "to": "RouteModel"
+    }
+  ],
+  "options": {}
+}

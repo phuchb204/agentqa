@@ -1,0 +1,68 @@
+{
+  "project": "AgentQA - Hình 2.2 - Vòng lặp ReAct - suy luận xen kẽ hành động",
+  "diagrams": [
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 285,
+          "y": 30
+        },
+        {
+          "id": "a1",
+          "kind": "action",
+          "name": "Suy luận (thought)",
+          "x": 205,
+          "y": 100
+        },
+        {
+          "id": "a2",
+          "kind": "action",
+          "name": "Hành động (action)",
+          "x": 205,
+          "y": 220
+        },
+        {
+          "id": "a3",
+          "kind": "action",
+          "name": "Quan sát (observation)",
+          "x": 205,
+          "y": 340
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 283,
+          "y": 470
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "a2"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a3",
+          "to": "a1",
+          "name": "chưa đạt mục tiêu"
+        },
+        {
+          "from": "a3",
+          "to": "e",
+          "name": "đạt mục tiêu"
+        }
+      ],
+      "name": "Hình 2.2 - Vòng lặp ReAct - suy luận xen kẽ hành động"
+    }
+  ]
+}

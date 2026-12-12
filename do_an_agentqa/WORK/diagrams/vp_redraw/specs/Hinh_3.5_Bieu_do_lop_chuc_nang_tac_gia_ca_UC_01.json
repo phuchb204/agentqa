@@ -1,0 +1,180 @@
+{
+  "project": "AgentQA - Hình 3.5 - Biểu đồ lớp chức năng tác giả ca (UC-01)",
+  "diagrams": [
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDChinh",
+          "name": "GDChinh",
+          "attributes": [
+            {
+              "name": "subMoTa",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "moSoanCa",
+              "visibility": "+",
+              "returnType": "None",
+              "params": []
+            }
+          ]
+        },
+        {
+          "id": "GDSoanCa",
+          "name": "GDSoanCa",
+          "attributes": [
+            {
+              "name": "inMoTa",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "outLoi",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "subLuu",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "luu",
+              "visibility": "+",
+              "returnType": "Revision",
+              "params": [
+                {
+                  "name": "content",
+                  "type": "CaseContent"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Validator",
+          "name": "Validator",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "ValidationResult",
+              "params": [
+                {
+                  "name": "content",
+                  "type": "CaseContent"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "TestCase",
+          "name": "TestCase",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "moTa",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "getRevision",
+              "visibility": "+",
+              "returnType": "Revision",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Revision",
+          "name": "Revision",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "lifecycle",
+              "type": "RevisionLifecycle",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "luu",
+              "visibility": "+",
+              "returnType": "Revision",
+              "params": [
+                {
+                  "name": "content",
+                  "type": "CaseContent"
+                }
+              ]
+            },
+            {
+              "name": "promote",
+              "visibility": "+",
+              "returnType": "Revision",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDChinh",
+          "to": "GDSoanCa"
+        },
+        {
+          "type": "association",
+          "from": "GDSoanCa",
+          "to": "Validator"
+        },
+        {
+          "type": "association",
+          "from": "GDSoanCa",
+          "to": "Revision"
+        },
+        {
+          "type": "association",
+          "from": "TestCase",
+          "to": "Revision"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.5 - Biểu đồ lớp chức năng tác giả ca (UC-01)"
+    }
+  ]
+}

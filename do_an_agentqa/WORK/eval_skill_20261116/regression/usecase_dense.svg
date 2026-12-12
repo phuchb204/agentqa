@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="859" height="1079" viewBox="21.2 -93.5 858.7 1078.5" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="21.2" y="-93.5" width="858.7" height="1078.5" fill="#FFFFFF"/>
+<rect x="212.00" y="73.00" width="452.00" height="892.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="438.00" y="84.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Hệ thống quản lý siêu thị điện máy</text>
+<polyline points="100.00,212.88 41.25,212.88 41.25,-73.50 443.00,-73.50 443.00,-62.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="443.00,-49.50 436.50,-62.50 449.50,-62.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="786.00,576.88 859.99,576.88 859.99,-73.50 443.00,-73.50 443.00,-62.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="443.00,-49.50 436.50,-62.50 449.50,-62.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="100.00,781.88 41.25,781.88 41.25,-73.50 443.00,-73.50 443.00,-62.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="443.00,-49.50 436.50,-62.50 449.50,-62.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="786.00,335.88 859.99,335.88 859.99,-73.50 443.00,-73.50 443.00,-62.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="443.00,-49.50 436.50,-62.50 449.50,-62.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="786.00,691.88 859.99,691.88 859.99,-73.50 443.00,-73.50 443.00,-62.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="443.00,-49.50 436.50,-62.50 449.50,-62.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="348.00,304.00 390.00,304.00 390.00,222.00 361.00,222.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="348.00,222.00 361.00,215.50 361.00,228.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="348.00,386.00 390.00,386.00 390.00,222.00 361.00,222.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="348.00,222.00 361.00,215.50 361.00,228.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="348.00,468.00 390.00,468.00 390.00,222.00 361.00,222.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="348.00,222.00 361.00,215.50 361.00,228.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="358.00,550.00 390.00,550.00 390.00,222.00 361.00,222.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="348.00,222.00 361.00,215.50 361.00,228.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="439.83,-7.24 439.83,89.00 443.00,89.00 443.00,117.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="100.00,222.12 128.00,222.12 128.00,222.00 250.00,222.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="781.95,316.69 781.95,222.00 636.00,222.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="786.00,339.31 758.00,339.31 758.00,304.00 636.00,304.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="786.00,343.19 664.00,343.19 664.00,386.00 636.00,386.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="786.00,347.06 841.75,347.06 841.75,468.00 636.00,468.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="786.00,582.25 758.00,582.25 758.00,586.00 636.00,586.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="786.00,701.12 510.00,701.12 510.00,468.00 538.00,468.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="95.95,762.69 95.95,668.00 250.00,668.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="100.00,785.32 128.00,785.32 128.00,750.00 250.00,750.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="100.00,789.18 222.00,789.18 222.00,832.00 250.00,832.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="100.00,793.05 58.00,793.05 58.00,914.00 250.00,914.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="443.00" cy="140.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="443.00" y="140.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Login 6</text>
+<ellipse cx="299.00" cy="222.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="299.00" y="222.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">ViewStatistics 6</text>
+<ellipse cx="299.00" cy="304.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="299.00" y="297.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">ViewProduct</text>
+<text x="299.00" y="311.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Statistics 6</text>
+<ellipse cx="299.00" cy="386.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="299.00" y="379.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">ViewSupplier</text>
+<text x="299.00" y="393.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Statistics 6</text>
+<ellipse cx="299.00" cy="468.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="299.00" y="461.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">ViewRevenue</text>
+<text x="299.00" y="475.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Statistics 6</text>
+<ellipse cx="299.00" cy="550.00" rx="59.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="299.00" y="543.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">ViewCustomer</text>
+<text x="299.00" y="557.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">RevenueStatistics 6</text>
+<ellipse cx="587.00" cy="222.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="587.00" y="222.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">ImportGoods 6</text>
+<ellipse cx="587.00" cy="304.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="587.00" y="297.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">UpdateProduct</text>
+<text x="587.00" y="311.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Information 6</text>
+<ellipse cx="587.00" cy="386.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="587.00" y="379.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">UpdateSupplier</text>
+<text x="587.00" y="393.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Information 6</text>
+<ellipse cx="587.00" cy="468.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="587.00" y="461.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">ApproveOnline</text>
+<text x="587.00" y="475.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Order 6</text>
+<ellipse cx="587.00" cy="586.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="587.00" y="586.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">SellAtCounter 6</text>
+<ellipse cx="299.00" cy="668.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="299.00" y="661.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Register</text>
+<text x="299.00" y="675.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Membership 6</text>
+<ellipse cx="299.00" cy="750.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="299.00" y="743.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">SearchProduct</text>
+<text x="299.00" y="757.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">6</text>
+<ellipse cx="299.00" cy="832.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="299.00" y="832.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">OrderOnline 6</text>
+<ellipse cx="299.00" cy="914.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="299.00" y="914.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">BuyAtCounter 6</text>
+<ellipse cx="443.00" cy="-42.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="443.00,-34.50 443.00,-13.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="429.00,-29.00 457.00,-29.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="443.00,-13.00 432.00,7.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="443.00,-13.00 454.00,7.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="404.38" y="-24.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">User6</text>
+<ellipse cx="100.00" cy="200.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="100.00,207.50 100.00,229.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="86.00,213.00 114.00,213.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="100.00,229.00 89.00,249.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="100.00,229.00 111.00,249.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="100.00" y="262.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Manager6</text>
+<ellipse cx="786.00" cy="323.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="786.00,330.50 786.00,352.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="772.00,336.00 800.00,336.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="786.00,352.00 775.00,372.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="786.00,352.00 797.00,372.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="786.00" y="385.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">WarehouseStaff6</text>
+<ellipse cx="786.00" cy="564.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="786.00,571.50 786.00,593.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="772.00,577.00 800.00,577.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="786.00,593.00 775.00,613.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="786.00,593.00 797.00,613.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="786.00" y="626.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">SalesStaff6</text>
+<ellipse cx="786.00" cy="679.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="786.00,686.50 786.00,708.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="772.00,692.00 800.00,692.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="786.00,708.00 775.00,728.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="786.00,708.00 797.00,728.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="786.00" y="741.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">DeliveryStaff6</text>
+<ellipse cx="100.00" cy="769.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="100.00,776.50 100.00,798.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="86.00,782.00 114.00,782.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="100.00,798.00 89.00,818.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="100.00,798.00 111.00,818.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="100.00" y="831.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Customer6</text>
+</svg>

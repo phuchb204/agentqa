@@ -1,0 +1,153 @@
+{
+  "project": "AgentQA - Hình 3.13a - Các lớp đánh giá phục hồi và oracle (UC-05)",
+  "diagrams": [
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "Healer",
+          "name": "Healer",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "phucHoi",
+              "visibility": "+",
+              "returnType": "HealingResult",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "HealingRequest"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "IdentityPort",
+          "name": "IdentityPort",
+          "interface": true,
+          "attributes": [],
+          "operations": [
+            {
+              "name": "resolve",
+              "visibility": "+",
+              "returnType": "CandidateProof[]",
+              "params": [
+                {
+                  "name": "descriptor",
+                  "type": "TargetDescriptor"
+                },
+                {
+                  "name": "context_key",
+                  "type": "String"
+                }
+              ]
+            },
+            {
+              "name": "rank",
+              "visibility": "+",
+              "returnType": "CandidateProof[]",
+              "params": [
+                {
+                  "name": "candidates",
+                  "type": "CandidateProof[]"
+                },
+                {
+                  "name": "descriptor",
+                  "type": "TargetDescriptor"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Oracle",
+          "name": "Oracle",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "OracleResult",
+              "params": [
+                {
+                  "name": "trace",
+                  "type": "RunTrace"
+                },
+                {
+                  "name": "truth",
+                  "type": "OracleSpec"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HealingRecord",
+          "name": "HealingRecord",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "runId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "ketQua",
+              "type": "HealingStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "ganDuLieu",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "result",
+                  "type": "HealingResult"
+                }
+              ]
+            },
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "ValidationResult",
+              "params": []
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "Healer",
+          "to": "IdentityPort"
+        },
+        {
+          "type": "association",
+          "from": "Healer",
+          "to": "HealingRecord"
+        },
+        {
+          "type": "association",
+          "from": "HealingRecord",
+          "to": "Oracle"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.13a - Các lớp đánh giá phục hồi và oracle (UC-05)"
+    }
+  ]
+}

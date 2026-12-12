@@ -1,0 +1,37 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam componentStyle rectangle
+skinparam ComponentBorderColor #2C3E50
+
+package "Nền tảng AgentQA" {
+  [Lớp Contracts\nmô hình + port dùng chung] as contracts
+  [Lớp Models\nOpenCode Go (LLM) + Zen (Jev)\n+ cặp dự phòng Command Code] as models
+  [Lớp Agent\nAgentRunner: quan sát hybrid/vision-first\ncascade Jev–LLM, replay, phục hồi] as agent
+  [Lớp Verify\nassertion độc lập, verdict, gate] as verify
+  [Lớp Platform\nRunService, RunWorker, supervisor\nscheduler, evaluator, web UI, CLI] as platform
+}
+
+[Benchmark apps\ntaskboard, shopflow, canvasdesk\n+ biến thể có ground truth] as bench <<external system>>
+[PostgreSQL 18 + artifact store\nnguồn sự thật run/queue/ledger] as store <<external system>>
+[Provider mô hình qua API] as api <<external system>>
+
+agent --> bench : điều khiển kịch bản (Playwright)
+verify --> bench : chạy assertion độc lập
+agent --> models : quyết định + sinh văn bản
+models --> api : HTTPS (OpenCode + Command Code)
+platform --> agent : điều phối run
+agent --> platform : ghi bản ghi lần chạy
+platform --> store : bền hóa run/queue/ledger
+platform --> contracts
+agent --> contracts
+verify --> contracts
+models --> contracts
+
+note bottom of contracts
+  Mọi mô-đun dùng chung mô hình dữ liệu
+  được đóng bằng phiên bản (versioned)
+end note
+@enduml

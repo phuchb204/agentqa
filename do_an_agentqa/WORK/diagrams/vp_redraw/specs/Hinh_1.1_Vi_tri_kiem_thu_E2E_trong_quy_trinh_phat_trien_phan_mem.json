@@ -1,0 +1,84 @@
+{
+  "project": "AgentQA - Hình 1.1 - Vị trí kiểm thử E2E trong quy trình phát triển phần mềm",
+  "diagrams": [
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 285,
+          "y": 30
+        },
+        {
+          "id": "a1",
+          "kind": "action",
+          "name": "Thu thập yêu cầu",
+          "x": 205,
+          "y": 90
+        },
+        {
+          "id": "a2",
+          "kind": "action",
+          "name": "Thiết kế",
+          "x": 205,
+          "y": 190
+        },
+        {
+          "id": "a3",
+          "kind": "action",
+          "name": "Lập trình",
+          "x": 205,
+          "y": 290
+        },
+        {
+          "id": "a4",
+          "kind": "action",
+          "name": "Kiểm thử E2E",
+          "x": 205,
+          "y": 390
+        },
+        {
+          "id": "a5",
+          "kind": "action",
+          "name": "Triển khai",
+          "x": 205,
+          "y": 490
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 283,
+          "y": 600
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "a2"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        },
+        {
+          "from": "a4",
+          "to": "a5"
+        },
+        {
+          "from": "a5",
+          "to": "e"
+        }
+      ],
+      "name": "Hình 1.1 - Vị trí kiểm thử E2E trong quy trình phát triển phần mềm"
+    }
+  ]
+}

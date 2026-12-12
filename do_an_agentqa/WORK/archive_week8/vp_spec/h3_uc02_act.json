@@ -1,0 +1,58 @@
+{
+ "type": "activity",
+ "options": {},
+ "layout": "auto",
+ "nodes": [
+  {
+   "id": "s",
+   "kind": "initial",
+   "name": "Bắt đầu"
+  },
+  {
+   "id": "a0",
+   "name": "Mở giao diện chạy ca"
+  },
+  {
+   "id": "a1",
+   "name": "Submit run"
+  },
+  {
+   "id": "a2",
+   "name": "Thực thi các bước"
+  },
+  {
+   "id": "a3",
+   "name": "Áp gate"
+  },
+  {
+   "id": "e",
+   "kind": "final",
+   "name": "Kết thúc"
+  }
+ ],
+ "edges": [
+  {
+   "from": "s",
+   "to": "a0"
+  },
+  {
+   "from": "a0",
+   "to": "a1",
+   "guard": "submit"
+  },
+  {
+   "from": "a1",
+   "to": "a2",
+   "guard": "chạy xong"
+  },
+  {
+   "from": "a2",
+   "to": "a3",
+   "guard": "có verdict"
+  },
+  {
+   "from": "a3",
+   "to": "e"
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "type": "usecase",
+ "options": {
+  "ascii": true,
+  "suffix": " 678"
+ },
+ "system": {
+  "name": "He thong thu vien"
+ },
+ "actors": [
+  {
+   "id": "tv",
+   "name": "Thanh vien"
+  },
+  {
+   "id": "bd",
+   "name": "Ban doc"
+  },
+  {
+   "id": "nvtv",
+   "name": "Nhan vien thu vien"
+  },
+  {
+   "id": "ql",
+   "name": "Quan ly"
+  }
+ ],
+ "usecases": [
+  {
+   "id": "dn",
+   "name": "Dang nhap"
+  },
+  {
+   "id": "dx",
+   "name": "Dang xuat"
+  },
+  {
+   "id": "tk",
+   "name": "Tim kiem tai lieu"
+  },
+  {
+   "id": "dk",
+   "name": "Dang ky lam the"
+  },
+  {
+   "id": "pm",
+   "name": "Tao phieu muon"
+  },
+  {
+   "id": "pt",
+   "name": "Tao phieu tra"
+  },
+  {
+   "id": "tkbd",
+   "name": "Xem thong ke ban doc"
+  },
+  {
+   "id": "tktl",
+   "name": "Xem thong ke tai lieu"
+  },
+  {
+   "id": "ctl",
+   "name": "Cap nhat tai lieu"
+  },
+  {
+   "id": "ctt",
+   "name": "Xem chi tiet tai lieu"
+  }
+ ],
+ "relations": [
+  {
+   "type": "generalize",
+   "from": "bd",
+   "to": "tv"
+  },
+  {
+   "type": "generalize",
+   "from": "nvtv",
+   "to": "tv"
+  },
+  {
+   "type": "generalize",
+   "from": "ql",
+   "to": "nvtv"
+  },
+  {
+   "from": "tv",
+   "to": "dn"
+  },
+  {
+   "from": "tv",
+   "to": "dx"
+  },
+  {
+   "from": "bd",
+   "to": "tk"
+  },
+  {
+   "from": "bd",
+   "to": "dk"
+  },
+  {
+   "type": "extend",
+   "from": "ctt",
+   "to": "tk"
+  },
+  {
+   "from": "nvtv",
+   "to": "pm"
+  },
+  {
+   "from": "nvtv",
+   "to": "pt"
+  },
+  {
+   "from": "nvtv",
+   "to": "ctl"
+  },
+  {
+   "from": "ql",
+   "to": "tkbd"
+  },
+  {
+   "from": "ql",
+   "to": "tktl"
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "type": "usecase",
+ "options": {
+  "ascii": true
+ },
+ "systems": [
+  {
+   "id": "s1",
+   "name": "He thong ban hang"
+  },
+  {
+   "id": "s2",
+   "name": "He thong kho"
+  }
+ ],
+ "actors": [
+  {
+   "id": "kh",
+   "name": "Khach hang"
+  },
+  {
+   "id": "nvk",
+   "name": "Nhan vien kho"
+  },
+  {
+   "id": "tt",
+   "name": "Cong thanh toan",
+   "kind": "system",
+   "side": "right"
+  }
+ ],
+ "usecases": [
+  {
+   "id": "dh",
+   "name": "Dat hang",
+   "system": "s1"
+  },
+  {
+   "id": "thanhtoan",
+   "name": "Thanh toan",
+   "system": "s1"
+  },
+  {
+   "id": "nk",
+   "name": "Nhap kho",
+   "system": "s2"
+  },
+  {
+   "id": "xk",
+   "name": "Xuat kho",
+   "system": "s2"
+  }
+ ],
+ "relations": [
+  {
+   "from": "kh",
+   "to": "dh"
+  },
+  {
+   "type": "include",
+   "from": "dh",
+   "to": "thanhtoan"
+  },
+  {
+   "from": "tt",
+   "to": "thanhtoan"
+  },
+  {
+   "from": "nvk",
+   "to": "nk"
+  },
+  {
+   "from": "nvk",
+   "to": "xk"
+  },
+  {
+   "type": "extend",
+   "from": "xk",
+   "to": "dh"
+  }
+ ]
+}

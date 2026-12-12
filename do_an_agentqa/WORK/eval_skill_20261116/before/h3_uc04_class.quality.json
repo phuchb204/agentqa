@@ -1,0 +1,64 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 3,
+    "connectors": 2,
+    "texts": 19,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 4,
+    "straight_connectors": 0,
+    "turnbacks": 0
+  },
+  "line_jumps": 0,
+  "semantic_equal": true,
+  "source_sha256": "c6bfc91c00e5c421351c596308399f2e17f4417f24203d32868f0f9e8a020670",
+  "edges": [
+    [
+      "GDCauHinh",
+      "PolicyProfile",
+      [
+        [
+          182.118046875,
+          93.5
+        ],
+        [
+          182.118046875,
+          130.5
+        ],
+        [
+          97.625,
+          130.5
+        ],
+        [
+          97.625,
+          158.5
+        ]
+      ]
+    ],
+    [
+      "GDCauHinh",
+      "RouteModel",
+      [
+        [
+          255.37804687500002,
+          93.5
+        ],
+        [
+          255.37804687500002,
+          150.75
+        ],
+        [
+          339.87109375,
+          150.75
+        ],
+        [
+          339.87109375,
+          178.75
+        ]
+      ]
+    ]
+  ]
+}

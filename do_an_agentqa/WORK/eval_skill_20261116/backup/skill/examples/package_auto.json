@@ -1,0 +1,50 @@
+{
+ "type": "package",
+ "packages": [
+  {
+   "id": "view",
+   "name": "view",
+   "children": [
+    {
+     "id": "p1",
+     "name": "thanhvien"
+    },
+    {
+     "id": "p2",
+     "name": "nhanvien"
+    },
+    {
+     "id": "p3",
+     "name": "quanly"
+    },
+    {
+     "id": "p4",
+     "name": "nhanvienthuvien"
+    },
+    {
+     "id": "p5",
+     "name": "bandoc"
+    }
+   ]
+  },
+  {
+   "id": "dao",
+   "name": "dao"
+  },
+  {
+   "id": "model",
+   "name": "model"
+  }
+ ],
+ "relations": [
+  {
+   "from": "view",
+   "to": "dao"
+  },
+  {
+   "from": "dao",
+   "to": "model"
+  }
+ ],
+ "layout": "auto"
+}

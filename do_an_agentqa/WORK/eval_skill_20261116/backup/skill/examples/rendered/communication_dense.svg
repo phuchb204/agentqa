@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="918" viewBox="78.4 -8.4 1599.4 918.0" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="78.4" y="-8.4" width="1599.4" height="918.0" fill="#FFFFFF"/>
+<polyline points="885.00,47.92 857.00,47.92 857.00,33.25 131.84,33.25 131.84,412.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="494.42" y="18.20" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1: chọn báo cáo</text>
+<polygon points="441.92,18.20 449.92,14.60 449.92,21.80" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="174.00,436.48 202.00,436.48 202.00,430.00 462.00,430.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="332.00" y="414.95" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">2: gọi</text>
+<polygon points="312.75,414.95 304.75,418.55 304.75,411.35" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="481.84,412.00 481.84,68.08 885.00,68.08" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="562.47" y="53.03" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">3: hiển thị</text>
+<polygon points="524.97,53.03 532.97,49.43 532.97,56.63" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="804.37" y="53.03" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">4: chọn thống kê KH</text>
+<polygon points="741.24,53.03 749.24,49.43 749.24,56.63" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="524.00,436.48 552.00,436.48 552.00,430.00 812.00,430.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="682.00" y="414.95" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">5: gọi</text>
+<polygon points="662.75,414.95 654.75,418.55 654.75,411.35" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="858.50,412.00 858.50,72.00 885.00,72.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="826.00" y="344.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">6: hiển thị</text>
+<polygon points="792.50,348.00 788.90,340.00 796.10,340.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="811.38" y="140.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">7: chọn kỳ, xem</text>
+<polygon points="763.25,144.00 759.65,136.00 766.85,136.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="874.00,430.00 1162.00,430.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1018.00" y="414.95" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">8: gọi</text>
+<polygon points="998.75,414.95 990.75,418.55 990.75,411.35" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1162.00,439.00 1102.00,439.00 1102.00,804.00 1160.00,804.00 1160.00,832.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1079.75" y="621.50" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">9: gọi</text>
+<polygon points="1056.50,625.50 1052.90,617.50 1060.10,617.50" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1070.38" y="530.25" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">11: trả về</text>
+<polygon points="1037.76,534.25 1034.16,526.25 1041.36,526.25" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1130.00,839.20 1102.00,839.20 1102.00,860.80 1130.00,860.80" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1005.38" y="850.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">10: getCustomerRevenueStatistics()</text>
+<polygon points="903.75,850.00 911.75,846.40 911.75,853.60" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1193.00,412.00 1193.00,68.08 915.00,68.08" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1139.25" y="360.41" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">12: hiển thị DS KH</text>
+<polygon points="1084.50,364.41 1080.90,356.41 1088.10,356.41" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1155.12" y="240.04" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">13: click KH</text>
+<polygon points="1116.25,244.04 1112.65,236.04 1119.85,236.04" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1141.38" y="119.67" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">21: hiển thị lại DS</text>
+<polygon points="1092.75,119.67 1084.75,123.27 1084.75,116.07" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1224.00,430.00 1252.00,430.00 1252.00,436.48 1512.00,436.48" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1382.00" y="421.43" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">14: gọi</text>
+<polygon points="1359.75,421.43 1351.75,425.03 1351.75,417.83" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1317.00" y="421.43" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">20: gọi</text>
+<polygon points="1286.75,421.43 1294.75,417.83 1294.75,425.03" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1574.00,430.00 1657.75,430.00 1657.75,850.00 1620.00,850.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1632.50" y="640.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">15: gọi</text>
+<polygon points="1606.25,644.00 1602.65,636.00 1609.85,636.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1626.12" y="535.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">17: trả về</text>
+<polygon points="1593.50,539.00 1589.90,531.00 1597.10,531.00" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1580.00,839.20 1552.00,839.20 1552.00,860.80 1580.00,860.80" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1566.00" y="824.15" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">16: getCustomerTransactions()</text>
+<polygon points="1480.75,828.15 1477.15,820.15 1484.35,820.15" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1531.84,412.00 1531.84,58.00 915.00,58.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1408.47" y="42.95" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">18: hiển thị giao dịch</text>
+<polygon points="1352.72,42.95 1344.72,46.55 1344.72,39.35" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1038.37" y="42.95" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">19: click quay lại</text>
+<polygon points="992.37,42.95 984.37,46.55 984.37,39.35" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="900.00" cy="38.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="900.00,45.50 900.00,67.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="886.00,51.00 914.00,51.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="900.00,67.00 889.00,87.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="900.00,67.00 911.00,87.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="900.00" y="100.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Manager6</text>
+<polyline points="121.00,415.00 121.00,445.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="121.00,430.00 135.00,430.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="150.00" cy="430.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="143.00" y="463.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">GDManagerMain6</text>
+<polyline points="471.00,415.00 471.00,445.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="471.00,430.00 485.00,430.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="500.00" cy="430.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="493.00" y="463.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">GDSelectStatistics6</text>
+<polyline points="821.00,415.00 821.00,445.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="821.00,430.00 835.00,430.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="850.00" cy="430.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="843.00" y="463.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">GDSelectStatisticsPeriod6</text>
+<polyline points="1171.00,415.00 1171.00,445.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1171.00,430.00 1185.00,430.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="1200.00" cy="430.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="1193.00" y="463.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">GDCustomerRevenueList6</text>
+<polyline points="1521.00,415.00 1521.00,445.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1521.00,430.00 1535.00,430.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="1550.00" cy="430.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="1543.00" y="463.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">GDCustomerTransactions6</text>
+<ellipse cx="1150.00" cy="850.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="1132.00,865.00 1168.00,865.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1150.00" y="883.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">CustomerRevenueStatistics6</text>
+<ellipse cx="1600.00" cy="850.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="1582.00,865.00 1618.00,865.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="1600.00" y="883.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Customer6</text>
+</svg>

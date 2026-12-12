@@ -1,0 +1,109 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 5,
+    "connectors": 5,
+    "texts": 7,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 4,
+    "straight_connectors": 4,
+    "turnbacks": 0,
+    "endpoint_gaps": 0
+  },
+  "line_jumps": 0,
+  "semantic_equal": true,
+  "source_sha256": "0a7078b4dcf2801113b6cfb5887e30bf38fd67dec032726b91a3d8730c009059",
+  "edges": [
+    [
+      "s",
+      "a1",
+      [
+        [
+          69.375,
+          18.0
+        ],
+        [
+          69.375,
+          99.0
+        ]
+      ]
+    ],
+    [
+      "a1",
+      "a2",
+      [
+        [
+          48.36,
+          141.0
+        ],
+        [
+          48.36,
+          196.0
+        ]
+      ]
+    ],
+    [
+      "a2",
+      "a3",
+      [
+        [
+          69.375,
+          238.0
+        ],
+        [
+          69.375,
+          293.0
+        ]
+      ]
+    ],
+    [
+      "a3",
+      "a1",
+      [
+        [
+          94.35000000000001,
+          293.0
+        ],
+        [
+          94.35000000000001,
+          265.0
+        ],
+        [
+          155.75,
+          265.0
+        ],
+        [
+          155.75,
+          169.0
+        ],
+        [
+          90.39,
+          169.0
+        ],
+        [
+          90.39,
+          141.0
+        ]
+      ]
+    ],
+    [
+      "a3",
+      "e",
+      [
+        [
+          69.375,
+          335.0
+        ],
+        [
+          69.375,
+          401.0
+        ]
+      ]
+    ]
+  ],
+  "roundtrip_equal": true,
+  "original_source_sha256": "0a7078b4dcf2801113b6cfb5887e30bf38fd67dec032726b91a3d8730c009059"
+}

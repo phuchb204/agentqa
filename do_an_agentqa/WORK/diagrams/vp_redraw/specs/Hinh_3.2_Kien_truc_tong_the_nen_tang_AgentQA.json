@@ -1,0 +1,65 @@
+{
+  "project": "AgentQA - Hình 3.2 - Kiến trúc tổng thể nền tảng AgentQA",
+  "diagrams": [
+    {
+      "type": "package",
+      "packages": [
+        {
+          "id": "ui",
+          "name": "Giao diện web",
+          "x": 300,
+          "y": 40,
+          "w": 220,
+          "h": 110
+        },
+        {
+          "id": "api",
+          "name": "API",
+          "x": 300,
+          "y": 190,
+          "w": 220,
+          "h": 110
+        },
+        {
+          "id": "wk",
+          "name": "Worker",
+          "x": 300,
+          "y": 340,
+          "w": 220,
+          "h": 110
+        },
+        {
+          "id": "db",
+          "name": "Lưu trữ",
+          "x": 620,
+          "y": 340,
+          "w": 220,
+          "h": 110
+        }
+      ],
+      "relations": [
+        {
+          "type": "dependency",
+          "from": "ui",
+          "to": "api"
+        },
+        {
+          "type": "dependency",
+          "from": "api",
+          "to": "wk"
+        },
+        {
+          "type": "dependency",
+          "from": "wk",
+          "to": "db"
+        },
+        {
+          "type": "dependency",
+          "from": "api",
+          "to": "db"
+        }
+      ],
+      "name": "Hình 3.2 - Kiến trúc tổng thể nền tảng AgentQA"
+    }
+  ]
+}

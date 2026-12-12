@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="407" height="480" viewBox="113.5 10.5 406.6 479.1" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="113.5" y="10.5" width="406.6" height="479.1" fill="#FFFFFF"/>
+<polyline points="383.00,85.57 180.44,283.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="247.82" y="149.51" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1: chọn profile, route</text>
+<polygon points="287.89,199.21 292.72,186.97 300.26,194.71" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="194.00,288.89 450.00,197.17" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="312.62" y="216.84" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">2: getNguong()</text>
+<polygon points="332.71,255.13 323.23,264.26 319.59,254.09" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="194.00,313.13 450.00,421.53" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="333.52" y="340.13" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">3: lưu cấu hình</text>
+<polygon points="321.68,383.48 308.52,383.77 312.73,373.83" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="400.00" cy="38.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="400.00,45.50 400.00,67.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="386.00,51.00 414.00,51.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="400.00,67.00 389.00,87.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="400.00,67.00 411.00,87.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="400.00" y="100.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Kỹ sư</text>
+<polyline points="141.00,285.00 141.00,315.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="141.00,300.00 155.00,300.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="170.00" cy="300.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="163.00" y="333.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">GDCauHinh</text>
+<ellipse cx="470.00" cy="190.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="452.00,205.00 488.00,205.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="470.00" y="223.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">PolicyProfile</text>
+<ellipse cx="470.00" cy="430.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="452.00,445.00 488.00,445.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="470.00" y="463.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">RouteModel</text>
+</svg>

@@ -1,0 +1,54 @@
+{
+ "type": "class",
+ "options": {
+  "ascii": true
+ },
+ "layout": "auto",
+ "classes": [
+  {
+   "id": "GDBanGhi",
+   "name": "GDBanGhi",
+   "attrs": [
+    "-outBuoc,-subLoc"
+   ]
+  },
+  {
+   "id": "RunTrace",
+   "name": "RunTrace",
+   "attrs": [
+    "-buoc : String"
+   ]
+  },
+  {
+   "id": "Evidence",
+   "name": "Evidence",
+   "attrs": [
+    "-anh : String"
+   ]
+  },
+  {
+   "id": "ArtifactStore",
+   "name": "ArtifactStore",
+   "attrs": [
+    " +luuVatChung()"
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "type": "assoc",
+   "from": "GDBanGhi",
+   "to": "RunTrace"
+  },
+  {
+   "type": "aggregation",
+   "from": "RunTrace",
+   "to": "Evidence"
+  },
+  {
+   "type": "assoc",
+   "from": "RunTrace",
+   "to": "ArtifactStore"
+  }
+ ]
+}

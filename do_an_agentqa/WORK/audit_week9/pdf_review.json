@@ -1,0 +1,1307 @@
+{
+  "actual_pdf_pages": 93,
+  "issues": [],
+  "caption_pages": {
+    "Hình 1.1. Vị trí kiểm thử E2E trong quy trình phát triển phần mềm": [
+      13
+    ],
+    "Hình 1.2. Kiến trúc giải pháp AgentQA": [
+      20
+    ],
+    "Hình 2.1. Kiến trúc Transformer lược giản": [
+      23
+    ],
+    "Hình 2.2. Vòng lặp ReAct: suy luận xen kẽ hành động": [
+      25
+    ],
+    "Hình 2.3. Vòng lặp quan sát – quyết định – hành động – kiểm chứng của AgentQA": [
+      27
+    ],
+    "Hình 2.4. Luồng fan-out và cascade Jev – LLM": [
+      31
+    ],
+    "Hình 2.5. Kiến trúc Playwright": [
+      32
+    ],
+    "Hình 3.1. Sơ đồ ca sử dụng của nền tảng AgentQA": [
+      38
+    ],
+    "Hình 3.2. Kiến trúc tổng thể nền tảng AgentQA": [
+      40
+    ],
+    "Hình 3.2a. Sơ đồ triển khai nền tảng AgentQA": [
+      41
+    ],
+    "Hình 3.3. Biểu đồ lớp tổng thể nền tảng AgentQA": [
+      42
+    ],
+    "Hình 3.3a. Biểu đồ lớp thực thể pha thiết kế": [
+      43
+    ],
+    "Hình 3.3b. Sơ đồ CSDL nền tảng AgentQA": [
+      44
+    ],
+    "Hình 3.4. Sơ đồ trạng thái vòng đời một lần chạy (mô tả vòng đời thực thể Run)": [
+      46
+    ],
+    "Hình 3.5. Biểu đồ lớp chức năng tác giả ca (UC-01)": [
+      48
+    ],
+    "Hình 3.6. Sơ đồ hoạt động UC-01 (luồng xử lý chức năng)": [
+      49
+    ],
+    "Hình 3.7. Biểu đồ lớp chức năng chạy ca (UC-02)": [
+      50
+    ],
+    "Hình 3.7a. Các lớp kiểm chứng, áp gate và lưu trace của UC-02": [
+      51
+    ],
+    "Hình 3.8. Sơ đồ hoạt động UC-02 (luồng xử lý chức năng)": [
+      52
+    ],
+    "Hình 3.8a. Sơ đồ ca sử dụng chi tiết UC-02": [
+      53
+    ],
+    "Hình 3.8b. Sơ đồ trạng thái UC-02": [
+      54
+    ],
+    "Hình 3.8c. Sơ đồ giao tiếp phân tích UC-02": [
+      55
+    ],
+    "Hình 3.8d. Biểu đồ lớp thiết kế UC-02 (có DAO)": [
+      56
+    ],
+    "Hình 3.8e. Sơ đồ tuần tự thiết kế UC-02": [
+      57
+    ],
+    "Hình 3.9. Biểu đồ lớp chức năng xem bản ghi và vật chứng (UC-03)": [
+      58
+    ],
+    "Hình 3.10. Sơ đồ hoạt động UC-03 (luồng xử lý chức năng)": [
+      59
+    ],
+    "Hình 3.11. Biểu đồ lớp chức năng cấu hình chính sách và quan sát (UC-04)": [
+      60
+    ],
+    "Hình 3.12. Sơ đồ hoạt động UC-04 (luồng xử lý chức năng)": [
+      61
+    ],
+    "Hình 3.12a. Sơ đồ ca sử dụng chi tiết UC-04": [
+      62
+    ],
+    "Hình 3.12b. Sơ đồ trạng thái UC-04": [
+      63
+    ],
+    "Hình 3.12c. Sơ đồ giao tiếp phân tích UC-04": [
+      64
+    ],
+    "Hình 3.12d. Biểu đồ lớp thiết kế UC-04 (có DAO)": [
+      65
+    ],
+    "Hình 3.12e. Sơ đồ tuần tự thiết kế UC-04": [
+      66
+    ],
+    "Hình 3.13. Biểu đồ lớp chức năng sinh biến thể và đánh giá phục hồi (UC-05)": [
+      68
+    ],
+    "Hình 3.13a. Các lớp đánh giá phục hồi và oracle của UC-05": [
+      69
+    ],
+    "Hình 3.14. Sơ đồ hoạt động UC-05 (luồng xử lý chức năng)": [
+      70
+    ],
+    "Hình 3.14a. Sơ đồ ca sử dụng chi tiết UC-05": [
+      71
+    ],
+    "Hình 3.14b. Sơ đồ trạng thái UC-05": [
+      72
+    ],
+    "Hình 3.14c. Sơ đồ giao tiếp phân tích UC-05": [
+      73
+    ],
+    "Hình 3.14d. Biểu đồ lớp thiết kế UC-05 (có DAO)": [
+      74
+    ],
+    "Hình 3.14e. Sơ đồ tuần tự thiết kế UC-05": [
+      75
+    ],
+    "Hình 3.15. Biểu đồ lớp chức năng chạy ma trận thí nghiệm (UC-06)": [
+      76
+    ],
+    "Hình 3.16. Sơ đồ hoạt động UC-06 (luồng xử lý chức năng)": [
+      77
+    ],
+    "Hình 3.17. Biểu đồ lớp chức năng phân tích và recompute bundle (UC-07)": [
+      78
+    ],
+    "Hình 3.18. Sơ đồ hoạt động UC-07 (luồng xử lý chức năng)": [
+      79
+    ],
+    "Hình 3.19. Trình soạn ca với tám bước, validation schema và revision đã promote (UC-01)": [
+      81
+    ],
+    "Hình 3.20. Kết luận lượt chạy với verdict, gate và bảng assertion độc lập (UC-02)": [
+      82
+    ],
+    "Hình 3.21. Theo dõi trực tiếp chuỗi sự kiện theo run_seq của một lượt chạy (UC-02, UC-03)": [
+      82
+    ],
+    "Hình 3.22. Cấu hình bốn route mô hình theo hai cặp dự phòng (UC-04)": [
+      83
+    ],
+    "Hình 3.23. Bản ghi phục hồi định vị kèm guard check và postcondition (UC-05)": [
+      84
+    ],
+    "Hình 3.24. Kết quả một lần chạy ma trận thí nghiệm theo arm và khoảng oracle (UC-06)": [
+      84
+    ],
+    "Hình 3.25. So sánh hai lượt chạy, khác biệt cấu hình hiển thị trước metrics (UC-07)": [
+      85
+    ],
+    "Hình 3.26. Kết quả RQ1: tỉ lệ đạt sản phẩm và thành công theo oracle": [
+      86
+    ],
+    "Hình 3.27. Kết quả RQ2: phục hồi đúng, từ chối và phục hồi sai theo arm": [
+      87
+    ],
+    "Hình 3.28. Kết quả RQ3: oracle so với product pass theo arm và false pass của baseline": [
+      88
+    ]
+  },
+  "pages": [
+    {
+      "physical": 1,
+      "page_number": "Hà Nội 2026",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 383,
+      "image_bboxes": [
+        [
+          233.85000610351562,
+          109.45075988769531,
+          389.75,
+          197.1507568359375
+        ]
+      ]
+    },
+    {
+      "physical": 2,
+      "page_number": "i",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2983,
+      "image_bboxes": []
+    },
+    {
+      "physical": 3,
+      "page_number": "ii",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 3066,
+      "image_bboxes": []
+    },
+    {
+      "physical": 4,
+      "page_number": "iii",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2384,
+      "image_bboxes": []
+    },
+    {
+      "physical": 5,
+      "page_number": "iv",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 977,
+      "image_bboxes": []
+    },
+    {
+      "physical": 6,
+      "page_number": "v",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 3943,
+      "image_bboxes": []
+    },
+    {
+      "physical": 7,
+      "page_number": "vi",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2234,
+      "image_bboxes": []
+    },
+    {
+      "physical": 8,
+      "page_number": "vii",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2311,
+      "image_bboxes": []
+    },
+    {
+      "physical": 9,
+      "page_number": "1",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2380,
+      "image_bboxes": []
+    },
+    {
+      "physical": 10,
+      "page_number": "2",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 1826,
+      "image_bboxes": []
+    },
+    {
+      "physical": 11,
+      "page_number": "3",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2520,
+      "image_bboxes": []
+    },
+    {
+      "physical": 12,
+      "page_number": "4",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 1639,
+      "image_bboxes": []
+    },
+    {
+      "physical": 13,
+      "page_number": "5",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 462,
+      "image_bboxes": [
+        [
+          249.85000610351562,
+          56.6507568359375,
+          373.79998779296875,
+          606.80078125
+        ]
+      ]
+    },
+    {
+      "physical": 14,
+      "page_number": "6",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2439,
+      "image_bboxes": []
+    },
+    {
+      "physical": 15,
+      "page_number": "7",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2319,
+      "image_bboxes": []
+    },
+    {
+      "physical": 16,
+      "page_number": "8",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2110,
+      "image_bboxes": []
+    },
+    {
+      "physical": 17,
+      "page_number": "9",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2562,
+      "image_bboxes": []
+    },
+    {
+      "physical": 18,
+      "page_number": "10",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2532,
+      "image_bboxes": []
+    },
+    {
+      "physical": 19,
+      "page_number": "11",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2462,
+      "image_bboxes": []
+    },
+    {
+      "physical": 20,
+      "page_number": "12",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 1284,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          356.6507568359375,
+          547.6499633789062,
+          653.1507568359375
+        ]
+      ]
+    },
+    {
+      "physical": 21,
+      "page_number": "13",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2189,
+      "image_bboxes": []
+    },
+    {
+      "physical": 22,
+      "page_number": "14",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 887,
+      "image_bboxes": []
+    },
+    {
+      "physical": 23,
+      "page_number": "15",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 2051,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          480.0508117675781,
+          547.6499633789062,
+          557.7008056640625
+        ]
+      ]
+    },
+    {
+      "physical": 24,
+      "page_number": "16",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2666,
+      "image_bboxes": []
+    },
+    {
+      "physical": 25,
+      "page_number": "17",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 1042,
+      "image_bboxes": [
+        [
+          190.35000610351562,
+          359.05078125,
+          433.29998779296875,
+          750.5007934570312
+        ]
+      ]
+    },
+    {
+      "physical": 26,
+      "page_number": "18",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 1330,
+      "image_bboxes": []
+    },
+    {
+      "physical": 27,
+      "page_number": "19",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 667,
+      "image_bboxes": [
+        [
+          147.60000610351562,
+          82.05072021484375,
+          476.0500183105469,
+          635.500732421875
+        ]
+      ]
+    },
+    {
+      "physical": 28,
+      "page_number": "20",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2456,
+      "image_bboxes": []
+    },
+    {
+      "physical": 29,
+      "page_number": "21",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2383,
+      "image_bboxes": []
+    },
+    {
+      "physical": 30,
+      "page_number": "22",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 1515,
+      "image_bboxes": []
+    },
+    {
+      "physical": 31,
+      "page_number": "23",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 1072,
+      "image_bboxes": [
+        [
+          169.5,
+          56.6507568359375,
+          454.20001220703125,
+          448.10076904296875
+        ]
+      ]
+    },
+    {
+      "physical": 32,
+      "page_number": "24",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 2204,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          237.25076293945312,
+          547.6499633789062,
+          337.7507629394531
+        ]
+      ]
+    },
+    {
+      "physical": 33,
+      "page_number": "25",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2346,
+      "image_bboxes": []
+    },
+    {
+      "physical": 34,
+      "page_number": "26",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2646,
+      "image_bboxes": []
+    },
+    {
+      "physical": 35,
+      "page_number": "27",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 1778,
+      "image_bboxes": []
+    },
+    {
+      "physical": 36,
+      "page_number": "28",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 1836,
+      "image_bboxes": []
+    },
+    {
+      "physical": 37,
+      "page_number": "29",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 1805,
+      "image_bboxes": []
+    },
+    {
+      "physical": 38,
+      "page_number": "30",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 330,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          101.45074462890625,
+          547.6499633789062,
+          658.500732421875
+        ]
+      ]
+    },
+    {
+      "physical": 39,
+      "page_number": "31",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 1259,
+      "image_bboxes": []
+    },
+    {
+      "physical": 40,
+      "page_number": "32",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 337,
+      "image_bboxes": [
+        [
+          222.64999389648438,
+          56.650787353515625,
+          401.0,
+          501.7007751464844
+        ]
+      ]
+    },
+    {
+      "physical": 41,
+      "page_number": "33",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 510,
+      "image_bboxes": [
+        [
+          147.60000610351562,
+          56.6507568359375,
+          476.0500183105469,
+          621.1007690429688
+        ]
+      ]
+    },
+    {
+      "physical": 42,
+      "page_number": "34",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 425,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          185.05078125,
+          540.7999877929688,
+          732.3507690429688
+        ]
+      ]
+    },
+    {
+      "physical": 43,
+      "page_number": "35",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 610,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          198.4508056640625,
+          540.7999877929688,
+          745.7507934570312
+        ]
+      ]
+    },
+    {
+      "physical": 44,
+      "page_number": "36",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 396,
+      "image_bboxes": [
+        [
+          132.0500030517578,
+          56.6507568359375,
+          491.5999755859375,
+          595.750732421875
+        ]
+      ]
+    },
+    {
+      "physical": 45,
+      "page_number": "37",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 1597,
+      "image_bboxes": []
+    },
+    {
+      "physical": 46,
+      "page_number": "38",
+      "landscape": true,
+      "images": 1,
+      "text_chars": 82,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.650970458984375,
+          794.25,
+          430.7509765625
+        ]
+      ]
+    },
+    {
+      "physical": 47,
+      "page_number": "39",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2164,
+      "image_bboxes": []
+    },
+    {
+      "physical": 48,
+      "page_number": "40",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 1137,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          422.95074462890625,
+          547.6499633789062,
+          720.1507568359375
+        ]
+      ]
+    },
+    {
+      "physical": 49,
+      "page_number": "41",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 1084,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.6507568359375,
+          547.6499633789062,
+          451.2507629394531
+        ]
+      ]
+    },
+    {
+      "physical": 50,
+      "page_number": "42",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 660,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          223.85076904296875,
+          547.6499633789062,
+          670.9007568359375
+        ]
+      ]
+    },
+    {
+      "physical": 51,
+      "page_number": "43",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 65,
+      "image_bboxes": [
+        [
+          140.0500030517578,
+          56.650787353515625,
+          483.6500244140625,
+          465.7007751464844
+        ]
+      ]
+    },
+    {
+      "physical": 52,
+      "page_number": "44",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 563,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.6507568359375,
+          547.6499633789062,
+          631.30078125
+        ]
+      ]
+    },
+    {
+      "physical": 53,
+      "page_number": "45",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 212,
+      "image_bboxes": [
+        [
+          171.14999389648438,
+          101.45077514648438,
+          452.54998779296875,
+          461.0007629394531
+        ]
+      ]
+    },
+    {
+      "physical": 54,
+      "page_number": "46",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 37,
+      "image_bboxes": [
+        [
+          250.5,
+          56.650787353515625,
+          373.20001220703125,
+          536.05078125
+        ]
+      ]
+    },
+    {
+      "physical": 55,
+      "page_number": "47",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 46,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.650787353515625,
+          547.6499633789062,
+          459.05078125
+        ]
+      ]
+    },
+    {
+      "physical": 56,
+      "page_number": "48",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 50,
+      "image_bboxes": [
+        [
+          180.9499969482422,
+          56.6507568359375,
+          442.75,
+          414.1507568359375
+        ]
+      ]
+    },
+    {
+      "physical": 57,
+      "page_number": "49",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 336,
+      "image_bboxes": [
+        [
+          94.6500015258789,
+          56.6507568359375,
+          529.0499877929688,
+          609.250732421875
+        ]
+      ]
+    },
+    {
+      "physical": 58,
+      "page_number": "50",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 386,
+      "image_bboxes": [
+        [
+          104.25,
+          165.65078735351562,
+          519.4000244140625,
+          501.05078125
+        ]
+      ]
+    },
+    {
+      "physical": 59,
+      "page_number": "51",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 915,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.6507568359375,
+          547.6499633789062,
+          451.2507629394531
+        ]
+      ]
+    },
+    {
+      "physical": 60,
+      "page_number": "52",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 76,
+      "image_bboxes": [
+        [
+          120.0,
+          56.6507568359375,
+          503.6499938964844,
+          317.60076904296875
+        ]
+      ]
+    },
+    {
+      "physical": 61,
+      "page_number": "53",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 533,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.650726318359375,
+          547.6499633789062,
+          545.500732421875
+        ]
+      ]
+    },
+    {
+      "physical": 62,
+      "page_number": "54",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 47,
+      "image_bboxes": [
+        [
+          171.75,
+          56.650787353515625,
+          451.95001220703125,
+          416.2007751464844
+        ]
+      ]
+    },
+    {
+      "physical": 63,
+      "page_number": "55",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 38,
+      "image_bboxes": [
+        [
+          250.5,
+          56.650787353515625,
+          373.20001220703125,
+          536.05078125
+        ]
+      ]
+    },
+    {
+      "physical": 64,
+      "page_number": "56",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 47,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.6507568359375,
+          547.6499633789062,
+          493.9007568359375
+        ]
+      ]
+    },
+    {
+      "physical": 65,
+      "page_number": "57",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 51,
+      "image_bboxes": [
+        [
+          194.85000610351562,
+          56.650787353515625,
+          428.79998779296875,
+          425.2007751464844
+        ]
+      ]
+    },
+    {
+      "physical": 66,
+      "page_number": "58",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 415,
+      "image_bboxes": [
+        [
+          99.55000305175781,
+          56.6507568359375,
+          524.0999755859375,
+          636.250732421875
+        ]
+      ]
+    },
+    {
+      "physical": 67,
+      "page_number": "59",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 850,
+      "image_bboxes": []
+    },
+    {
+      "physical": 68,
+      "page_number": "60",
+      "landscape": true,
+      "images": 1,
+      "text_chars": 79,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.65093994140625,
+          782.8999633789062,
+          328.65093994140625
+        ]
+      ]
+    },
+    {
+      "physical": 69,
+      "page_number": "61",
+      "landscape": true,
+      "images": 1,
+      "text_chars": 61,
+      "image_bboxes": [
+        [
+          119.94999694824219,
+          56.65093994140625,
+          750.2999877929688,
+          337.65093994140625
+        ]
+      ]
+    },
+    {
+      "physical": 70,
+      "page_number": "62",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 553,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.6507568359375,
+          547.6499633789062,
+          519.8507690429688
+        ]
+      ]
+    },
+    {
+      "physical": 71,
+      "page_number": "63",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 47,
+      "image_bboxes": [
+        [
+          165.1999969482422,
+          56.6507568359375,
+          458.45001220703125,
+          508.6507568359375
+        ]
+      ]
+    },
+    {
+      "physical": 72,
+      "page_number": "64",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 38,
+      "image_bboxes": [
+        [
+          246.1999969482422,
+          56.650787353515625,
+          377.5,
+          536.05078125
+        ]
+      ]
+    },
+    {
+      "physical": 73,
+      "page_number": "65",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 47,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.650787353515625,
+          547.6499633789062,
+          484.9507751464844
+        ]
+      ]
+    },
+    {
+      "physical": 74,
+      "page_number": "66",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 51,
+      "image_bboxes": [
+        [
+          188.5,
+          56.6507568359375,
+          435.1499938964844,
+          436.2507629394531
+        ]
+      ]
+    },
+    {
+      "physical": 75,
+      "page_number": "67",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 142,
+      "image_bboxes": [
+        [
+          97.0999984741211,
+          56.6507568359375,
+          526.5999755859375,
+          636.250732421875
+        ]
+      ]
+    },
+    {
+      "physical": 76,
+      "page_number": "68",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 718,
+      "image_bboxes": [
+        [
+          221.64999389648438,
+          274.6507568359375,
+          402.04998779296875,
+          673.9007568359375
+        ]
+      ]
+    },
+    {
+      "physical": 77,
+      "page_number": "69",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 828,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.6507568359375,
+          547.6499633789062,
+          451.2507629394531
+        ]
+      ]
+    },
+    {
+      "physical": 78,
+      "page_number": "70",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 74,
+      "image_bboxes": [
+        [
+          114.5,
+          56.6507568359375,
+          509.20001220703125,
+          359.35076904296875
+        ]
+      ]
+    },
+    {
+      "physical": 79,
+      "page_number": "71",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 843,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.650787353515625,
+          547.6499633789062,
+          459.7007751464844
+        ]
+      ]
+    },
+    {
+      "physical": 80,
+      "page_number": "72",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2123,
+      "image_bboxes": []
+    },
+    {
+      "physical": 81,
+      "page_number": "73",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 1179,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          319.45074462890625,
+          547.6499633789062,
+          602.9007568359375
+        ]
+      ]
+    },
+    {
+      "physical": 82,
+      "page_number": "74",
+      "landscape": false,
+      "images": 2,
+      "text_chars": 469,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.6507568359375,
+          547.6499633789062,
+          340.10076904296875
+        ],
+        [
+          94.0999984741211,
+          451.60076904296875,
+          547.6499633789062,
+          735.05078125
+        ]
+      ]
+    },
+    {
+      "physical": 83,
+      "page_number": "75",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 662,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          140.25076293945312,
+          547.6499633789062,
+          423.7007751464844
+        ]
+      ]
+    },
+    {
+      "physical": 84,
+      "page_number": "76",
+      "landscape": false,
+      "images": 2,
+      "text_chars": 557,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.6507568359375,
+          547.6499633789062,
+          340.10076904296875
+        ],
+        [
+          94.0999984741211,
+          432.20074462890625,
+          547.6499633789062,
+          715.6507568359375
+        ]
+      ]
+    },
+    {
+      "physical": 85,
+      "page_number": "77",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 1237,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          101.45074462890625,
+          547.6499633789062,
+          384.9007568359375
+        ]
+      ]
+    },
+    {
+      "physical": 86,
+      "page_number": "78",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 987,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.65077209472656,
+          547.6499633789062,
+          306.10076904296875
+        ]
+      ]
+    },
+    {
+      "physical": 87,
+      "page_number": "79",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 1448,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.65077209472656,
+          547.6499633789062,
+          306.10076904296875
+        ]
+      ]
+    },
+    {
+      "physical": 88,
+      "page_number": "80",
+      "landscape": false,
+      "images": 1,
+      "text_chars": 1278,
+      "image_bboxes": [
+        [
+          94.0999984741211,
+          56.65077209472656,
+          547.6499633789062,
+          306.10076904296875
+        ]
+      ]
+    },
+    {
+      "physical": 89,
+      "page_number": "81",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2643,
+      "image_bboxes": []
+    },
+    {
+      "physical": 90,
+      "page_number": "82",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 206,
+      "image_bboxes": []
+    },
+    {
+      "physical": 91,
+      "page_number": "83",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2446,
+      "image_bboxes": []
+    },
+    {
+      "physical": 92,
+      "page_number": "84",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 2443,
+      "image_bboxes": []
+    },
+    {
+      "physical": 93,
+      "page_number": "85",
+      "landscape": false,
+      "images": 0,
+      "text_chars": 1945,
+      "image_bboxes": []
+    }
+  ]
+}

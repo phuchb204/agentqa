@@ -1,0 +1,89 @@
+{
+  "analysis": {
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261010,
+    "comparisons": [
+      [
+        "agent_llm_hybrid",
+        "agent_llm_vision_first"
+      ]
+    ],
+    "multiple_comparison": "holm",
+    "primary_endpoints": [
+      "oracle_task_success"
+    ]
+  },
+  "arms": [
+    {
+      "arm_id": "agent_llm_hybrid",
+      "baseline": false,
+      "cohorts": [
+        "default"
+      ],
+      "gate_profile": "strict",
+      "healing": false,
+      "mode": "agent",
+      "observation": "hybrid",
+      "plan_ref": null,
+      "policy": "llm"
+    },
+    {
+      "arm_id": "agent_llm_vision_first",
+      "baseline": false,
+      "cohorts": [
+        "default"
+      ],
+      "gate_profile": "strict",
+      "healing": false,
+      "mode": "agent",
+      "observation": "vision_first",
+      "plan_ref": null,
+      "policy": "llm"
+    }
+  ],
+  "budgets": {
+    "max_calls": 1200,
+    "max_cost_usd": 60.0,
+    "model_pair": "commandcode",
+    "routes": {
+      "commandcode_chat": "deepseek/deepseek-v4.1-flash",
+      "commandcode_systemone": "typesafe/jev"
+    }
+  },
+  "cache": {
+    "bypass_local": true,
+    "record_provider_cache": true
+  },
+  "capability_receipts": [],
+  "corpus": {
+    "cases": [
+      "taskboard_create_item",
+      "taskboard_delete_item_healed",
+      "shopflow_cart_checkout_async",
+      "shopflow_search_filter",
+      "canvasdesk_hotspot_select"
+    ],
+    "data_rows": []
+  },
+  "experiment_id": "rq1-observation-commandcode",
+  "price_receipts": [],
+  "profile_refs": {},
+  "randomisation": {
+    "block_seed": 20261010,
+    "order": "randomised"
+  },
+  "research_question": "rq1",
+  "samples": {
+    "confidence": 0.95,
+    "non_inferiority_margin": 0.05,
+    "pilot_ref": "benchmarks/calibration/manifest-commandcode.yaml",
+    "repetitions": 5,
+    "unit": "case_family"
+  },
+  "schema_version": "experiment-manifest/1",
+  "seeds": [
+    20261010
+  ],
+  "variant_tokens": {},
+  "version": "3"
+}

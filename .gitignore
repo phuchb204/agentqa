@@ -23,5 +23,9 @@ test-results/
 /artifacts/
 *.tsbuildinfo
 
-/do_an_agentqa
+/do_an_agentqa/**/lo_profile/
+/do_an_agentqa/**/*.bak_*
+/do_an_agentqa/**/*.log
+/do_an_agentqa/**/*.tmp
+/do_an_agentqa/**/*.zip
 /.playwright-cli

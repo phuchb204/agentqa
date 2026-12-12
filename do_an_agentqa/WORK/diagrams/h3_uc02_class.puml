@@ -1,0 +1,88 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ClassBorderColor #2C3E50
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassAttributeIconSize 0
+skinparam nodesep 14
+skinparam ranksep 30
+hide circle
+hide empty members
+
+package "Điều phối" {
+  class RunService {
+    + submit_run(spec) : RunId
+    + get_state(run_id) : RunState
+    + cancel(run_id)
+  }
+  class JobQueue {
+    + enqueue(job)
+    + claim_next() : Job
+  }
+  class RunWorker {
+    + run_until_idle(max_jobs)
+    + report_result(job, outcome)
+  }
+}
+
+package "Vòng lặp thực thi" {
+  class AgentRunner {
+    + run_case(case, policy, verifier) : RunTrace
+    - record_step(step)
+  }
+  class Observation {
+    + observe(mode) : ObservationSnapshot
+  }
+  class Executor {
+    + execute(action) : StepResult
+  }
+}
+
+package "Kiểm chứng" {
+  class Verifier {
+    + evaluate(checkpoint) : Verdict
+  }
+  class Gate {
+    + apply(verdict, healing) : GateDecision
+  }
+  class TraceStore {
+    + save(trace) : Path
+  }
+}
+
+interface BrowserReadPort {
+  + readObservation(mode) : ObservationSnapshot
+  + readEvidence() : Evidence
+}
+interface BrowserActionPort {
+  + dispatch(action) : ActionOutcome
+}
+class "Chromium\n(Playwright)" as Chromium <<external system>>
+class "Web UI / CLI" as Client <<external system>>
+
+Client --> RunService : gửi ca
+RunService --> JobQueue : xếp hàng
+JobQueue --> RunWorker : lease
+RunWorker --> AgentRunner : chạy ca
+AgentRunner --> Observation : quan sát
+AgentRunner --> Executor : hành động
+AgentRunner --> Verifier : kết thúc
+Verifier --> Gate : áp cổng
+AgentRunner --> TraceStore : bền hóa
+Observation ..> BrowserReadPort : read
+Verifier ..> BrowserReadPort : assert
+Executor ..> BrowserActionPort : act
+Chromium ..|> BrowserReadPort
+Chromium ..|> BrowserActionPort
+
+RunService -[hidden]down- JobQueue
+JobQueue -[hidden]down- RunWorker
+RunWorker -[hidden]down- AgentRunner
+AgentRunner -[hidden]down- Observation
+Observation -[hidden]down- Executor
+Executor -[hidden]down- Verifier
+Verifier -[hidden]down- Gate
+@enduml

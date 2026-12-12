@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="683" height="645" viewBox="-136.3 -24.6 682.5 644.2" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-136.3" y="-24.6" width="682.5" height="644.2" fill="#FFFFFF"/>
+<polyline points="100.00,73.00 128.00,73.00 128.00,294.06 109.00,294.06" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="81.12" y="183.53" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1: sinh(request)</text>
+<polygon points="33.25,187.53 29.65,179.53 36.85,179.53" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="47.00,283.52 19.00,283.52 19.00,17.00 490.00,17.00 490.00,272.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="176.00" y="1.95" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">2: sinh(request)</text>
+<polygon points="132.12,1.95 124.12,5.55 124.12,-1.65" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="333.00" y="1.95" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">3: mutation: Mutation</text>
+<polygon points="268.25,1.95 276.25,-1.65 276.25,5.55" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="109.00,296.48 137.00,296.48 137.00,514.00 480.40,514.00 480.40,542.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="251.47" y="498.95" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">6: ganDuLieu(result)</text>
+<polygon points="196.09,498.95 188.09,502.55 188.09,495.35" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="394.55" y="498.95" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">8: validation: ValidationResult</text>
+<polygon points="309.18,498.95 317.18,495.35 317.18,502.55" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="470.00,549.20 442.00,549.20 442.00,570.80 470.00,570.80" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="449.00" y="534.15" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">7: kiemTra()</text>
+<polygon points="409.38,538.15 405.78,530.15 412.98,530.15" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="47.00,294.06 19.00,294.06 19.00,560.00 65.00,560.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="-37.88" y="382.71" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">4: phucHoi(request)</text>
+<polygon points="-95.75,386.71 -99.35,378.71 -92.15,378.71" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="-46.38" y="471.35" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">5: result: HealingResult</text>
+<polygon points="-112.75,467.35 -109.15,475.35 -116.35,475.35" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="85.00" cy="53.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="85.00,60.50 85.00,82.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="71.00,66.00 99.00,66.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="85.00,82.00 74.00,102.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="85.00,82.00 96.00,102.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="85.00" y="115.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Kỹ sư</text>
+<polyline points="56.00,275.00 56.00,305.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="56.00,290.00 70.00,290.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="85.00" cy="290.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="78.00" y="323.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">GDBienThe</text>
+<ellipse cx="490.00" cy="290.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="472.00,305.00 508.00,305.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="490.00" y="323.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Mutation</text>
+<ellipse cx="490.00" cy="560.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="472.00,575.00 508.00,575.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="490.00" y="593.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">HealingRecord</text>
+<ellipse cx="85.00" cy="560.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="82.00,540.00 88.00,545.00 82.00,550.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="85.00" y="593.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Healer</text>
+</svg>

@@ -1,0 +1,300 @@
+{
+  "type": "usecase",
+  "system": {
+    "name": "Hệ thống quản lý siêu thị điện máy",
+    "id": "_sys"
+  },
+  "actors": [
+    {
+      "id": "user",
+      "name": "User6",
+      "at": [
+        443.0,
+        -20
+      ]
+    },
+    {
+      "id": "mgr",
+      "name": "Manager6",
+      "at": [
+        100,
+        222.0
+      ]
+    },
+    {
+      "id": "wh",
+      "name": "WarehouseStaff6",
+      "at": [
+        786,
+        345.0
+      ]
+    },
+    {
+      "id": "sales",
+      "name": "SalesStaff6",
+      "at": [
+        786,
+        586.0
+      ]
+    },
+    {
+      "id": "deliv",
+      "name": "DeliveryStaff6",
+      "at": [
+        786,
+        701.0
+      ]
+    },
+    {
+      "id": "cus",
+      "name": "Customer6",
+      "at": [
+        100,
+        791.0
+      ]
+    }
+  ],
+  "usecases": [
+    {
+      "id": "login",
+      "name": "Login 6",
+      "at": [
+        443.0,
+        140
+      ]
+    },
+    {
+      "id": "vs",
+      "name": "ViewStatistics 6",
+      "at": [
+        299.0,
+        222
+      ]
+    },
+    {
+      "id": "vprod",
+      "name": "ViewProductStatistics 6",
+      "at": [
+        299.0,
+        304
+      ]
+    },
+    {
+      "id": "vsup",
+      "name": "ViewSupplierStatistics 6",
+      "at": [
+        299.0,
+        386
+      ]
+    },
+    {
+      "id": "vrev",
+      "name": "ViewRevenueStatistics 6",
+      "at": [
+        299.0,
+        468
+      ]
+    },
+    {
+      "id": "vcus",
+      "name": "ViewCustomerRevenueStatistics 6",
+      "at": [
+        299.0,
+        550
+      ]
+    },
+    {
+      "id": "imp",
+      "name": "ImportGoods 6",
+      "at": [
+        587.0,
+        222
+      ]
+    },
+    {
+      "id": "updprod",
+      "name": "UpdateProductInformation 6",
+      "at": [
+        587.0,
+        304
+      ]
+    },
+    {
+      "id": "updsup",
+      "name": "UpdateSupplierInformation 6",
+      "at": [
+        587.0,
+        386
+      ]
+    },
+    {
+      "id": "appr",
+      "name": "ApproveOnlineOrder 6",
+      "at": [
+        587.0,
+        468
+      ]
+    },
+    {
+      "id": "sell",
+      "name": "SellAtCounter 6",
+      "at": [
+        587.0,
+        586
+      ]
+    },
+    {
+      "id": "reg",
+      "name": "RegisterMembership 6",
+      "at": [
+        299.0,
+        668
+      ]
+    },
+    {
+      "id": "search",
+      "name": "SearchProduct 6",
+      "at": [
+        299.0,
+        750
+      ]
+    },
+    {
+      "id": "order",
+      "name": "OrderOnline 6",
+      "at": [
+        299.0,
+        832
+      ]
+    },
+    {
+      "id": "buy",
+      "name": "BuyAtCounter 6",
+      "at": [
+        299.0,
+        914
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "generalize",
+      "from": "mgr",
+      "to": "user",
+      "route": "orthogonal"
+    },
+    {
+      "type": "generalize",
+      "from": "sales",
+      "to": "user",
+      "route": "orthogonal"
+    },
+    {
+      "type": "generalize",
+      "from": "cus",
+      "to": "user",
+      "route": "orthogonal"
+    },
+    {
+      "type": "generalize",
+      "from": "wh",
+      "to": "user",
+      "route": "orthogonal"
+    },
+    {
+      "type": "generalize",
+      "from": "deliv",
+      "to": "user",
+      "route": "orthogonal"
+    },
+    {
+      "type": "generalize",
+      "from": "vprod",
+      "to": "vs",
+      "route": "orthogonal"
+    },
+    {
+      "type": "generalize",
+      "from": "vsup",
+      "to": "vs",
+      "route": "orthogonal"
+    },
+    {
+      "type": "generalize",
+      "from": "vrev",
+      "to": "vs",
+      "route": "orthogonal"
+    },
+    {
+      "type": "generalize",
+      "from": "vcus",
+      "to": "vs",
+      "route": "orthogonal"
+    },
+    {
+      "from": "user",
+      "to": "login",
+      "route": "orthogonal"
+    },
+    {
+      "from": "mgr",
+      "to": "vs",
+      "route": "orthogonal"
+    },
+    {
+      "from": "wh",
+      "to": "imp",
+      "route": "orthogonal"
+    },
+    {
+      "from": "wh",
+      "to": "updprod",
+      "route": "orthogonal"
+    },
+    {
+      "from": "wh",
+      "to": "updsup",
+      "route": "orthogonal"
+    },
+    {
+      "from": "wh",
+      "to": "appr",
+      "route": "orthogonal"
+    },
+    {
+      "from": "sales",
+      "to": "sell",
+      "route": "orthogonal"
+    },
+    {
+      "from": "deliv",
+      "to": "appr",
+      "route": "orthogonal"
+    },
+    {
+      "from": "cus",
+      "to": "reg",
+      "route": "orthogonal"
+    },
+    {
+      "from": "cus",
+      "to": "search",
+      "route": "orthogonal"
+    },
+    {
+      "from": "cus",
+      "to": "order",
+      "route": "orthogonal"
+    },
+    {
+      "from": "cus",
+      "to": "buy",
+      "route": "orthogonal"
+    }
+  ],
+  "layout": "manual",
+  "quality": {
+    "max_crossings": 0,
+    "max_overlaps": 0
+  }
+}

@@ -1,0 +1,64 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ClassBorderColor #2C3E50
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassAttributeIconSize 0
+skinparam nodesep 14
+skinparam ranksep 32
+hide circle
+hide empty members
+
+package "Tính toán lại" {
+  class ExperimentService {
+    + recompute(bundle) : Report
+    + load(bundle_id) : Bundle
+  }
+  class EvaluationService {
+    + aggregate(records) : EvaluationResult
+  }
+  class ReportService {
+    + build(bundle) : ReportView
+    + diff(stored, fresh) : ReportDiff
+  }
+}
+
+package "Thống kê" {
+  class PairedResult {
+    + estimate : float
+    + ci_low : float
+    + ci_high : float
+  }
+  class HolmResult {
+    + adjusted_p : float
+  }
+}
+
+package "Hợp đồng" {
+  class Bundle {
+    + digest : str
+  }
+  class Report {
+    + metrics
+    + digest
+  }
+}
+
+class "Web UI / CLI" as Client <<external system>>
+
+Client --> ExperimentService : yêu cầu recompute
+ExperimentService --> Bundle : đọc bundle
+ExperimentService --> EvaluationService : tính chỉ số
+EvaluationService --> PairedResult
+EvaluationService --> HolmResult
+ExperimentService --> Report : dựng báo cáo
+ReportService --> Report
+ReportService --> Bundle : đối chiếu digest
+Client --> ReportService : xem báo cáo
+
+ExperimentService -[hidden]down- EvaluationService
+EvaluationService -[hidden]down- ReportService
+@enduml

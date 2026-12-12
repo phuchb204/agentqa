@@ -1,0 +1,130 @@
+{
+ "type": "erd",
+ "tables": [
+  {
+   "id": "thanhvien",
+   "name": "tblThanhVien",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer(10)",
+     "pk": true
+    },
+    {
+     "name": "ten",
+     "type": "varchar(255)"
+    },
+    {
+     "name": "tenDangNhap",
+     "type": "varchar(255)",
+     "unique": true
+    },
+    {
+     "name": "matKhau",
+     "type": "varchar(255)"
+    },
+    {
+     "name": "ngaySinh",
+     "type": "date"
+    },
+    {
+     "name": "sdt",
+     "type": "varchar(255)",
+     "unique": true
+    }
+   ]
+  },
+  {
+   "id": "bandoc",
+   "name": "tblBanDoc",
+   "columns": [
+    {
+     "name": "maBanDoc",
+     "type": "integer(10)",
+     "pk": true
+    },
+    {
+     "name": "tblThanhVienid",
+     "type": "integer(10)",
+     "fk": true
+    }
+   ]
+  },
+  {
+   "id": "nhanvien",
+   "name": "tblNhanVien",
+   "columns": [
+    {
+     "name": "maNV",
+     "type": "integer(10)",
+     "pk": true
+    },
+    {
+     "name": "chucVu",
+     "type": "varchar(255)"
+    },
+    {
+     "name": "tblThanhVienid",
+     "type": "integer(10)",
+     "fk": true
+    }
+   ]
+  },
+  {
+   "id": "phieumuon",
+   "name": "tblPhieuMuon",
+   "columns": [
+    {
+     "name": "maPhieuMuon",
+     "type": "integer(10)",
+     "pk": true
+    },
+    {
+     "name": "thoiGianMuon",
+     "type": "date"
+    },
+    {
+     "name": "thoiHanTra",
+     "type": "date"
+    },
+    {
+     "name": "tblBanDocmaBanDoc",
+     "type": "integer(10)",
+     "fk": true
+    },
+    {
+     "name": "tblNhanVienmaNV",
+     "type": "integer(10)",
+     "fk": true
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": "bandoc",
+   "to": "thanhvien",
+   "from_card": "one",
+   "to_card": "one"
+  },
+  {
+   "from": "nhanvien",
+   "to": "thanhvien",
+   "from_card": "one",
+   "to_card": "one"
+  },
+  {
+   "from": "bandoc",
+   "to": "phieumuon",
+   "from_card": "one",
+   "to_card": "zero_many"
+  },
+  {
+   "from": "nhanvien",
+   "to": "phieumuon",
+   "from_card": "one",
+   "to_card": "zero_many"
+  }
+ ],
+ "layout": "auto"
+}

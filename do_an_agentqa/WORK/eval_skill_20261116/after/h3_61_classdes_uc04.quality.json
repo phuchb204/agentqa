@@ -1,0 +1,50 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 3,
+    "connectors": 2,
+    "texts": 18,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 0,
+    "straight_connectors": 2,
+    "turnbacks": 0,
+    "endpoint_gaps": 0
+  },
+  "line_jumps": 0,
+  "semantic_equal": true,
+  "source_sha256": "7c755e9ba13b0c55a16096946f8a2846fd2ef6caa456b56345cd3ff8e4d86436",
+  "edges": [
+    [
+      "GDCauHinh",
+      "PolicyDAO",
+      [
+        [
+          123.0,
+          93.5
+        ],
+        [
+          123.0,
+          158.5
+        ]
+      ]
+    ],
+    [
+      "PolicyDAO",
+      "PolicyProfile",
+      [
+        [
+          123.0,
+          225.0
+        ],
+        [
+          123.0,
+          290.0
+        ]
+      ]
+    ]
+  ],
+  "roundtrip_equal": true
+}

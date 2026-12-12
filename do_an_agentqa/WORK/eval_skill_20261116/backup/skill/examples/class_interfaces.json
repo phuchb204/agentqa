@@ -1,0 +1,112 @@
+{
+ "type": "class",
+ "options": {
+  "suffix": ""
+ },
+ "layout": "auto",
+ "classes": [
+  {
+   "id": "shape",
+   "name": "Shape",
+   "kind": "interface",
+   "ops": [
+    "+area() : double",
+    "+perimeter() : double"
+   ]
+  },
+  {
+   "id": "base",
+   "name": "AbstractShape",
+   "kind": "abstract",
+   "attrs": [
+    "-id : int"
+   ],
+   "ops": [
+    "*+draw()",
+    "_+count() : int"
+   ]
+  },
+  {
+   "id": "circle",
+   "name": "Circle",
+   "attrs": [
+    "-r : double"
+   ],
+   "ops": [
+    "+area() : double"
+   ]
+  },
+  {
+   "id": "rect",
+   "name": "Rectangle",
+   "attrs": [
+    "-w : double",
+    "-h : double"
+   ],
+   "ops": [
+    "+area() : double"
+   ]
+  },
+  {
+   "id": "color",
+   "name": "Color",
+   "kind": "enum",
+   "literals": [
+    "RED",
+    "GREEN",
+    "BLUE"
+   ]
+  },
+  {
+   "id": "canvas",
+   "name": "Canvas",
+   "attrs": [
+    "-shapes : List"
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "type": "realization",
+   "from": "base",
+   "to": "shape"
+  },
+  {
+   "type": "generalize",
+   "from": "circle",
+   "to": "base"
+  },
+  {
+   "type": "generalize",
+   "from": "rect",
+   "to": "base"
+  },
+  {
+   "type": "composition",
+   "from": "canvas",
+   "to": "base",
+   "from_mult": "1",
+   "to_mult": "0..*",
+   "to_role": "shapes"
+  },
+  {
+   "type": "assoc",
+   "from": "base",
+   "to": "color",
+   "from_mult": "*",
+   "to_mult": "1",
+   "to_role": "fill"
+  }
+ ],
+ "notes": [
+  {
+   "id": "n1",
+   "text": "Moi hinh co mot mau",
+   "at": [
+    640,
+    250
+   ],
+   "attach": "color"
+  }
+ ]
+}

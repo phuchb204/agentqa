@@ -1,0 +1,66 @@
+{
+ "type": "class",
+ "options": {
+  "ascii": true
+ },
+ "layout": "auto",
+ "classes": [
+  {
+   "id": "GDChinh",
+   "name": "GDChinh",
+   "attrs": [
+    "-subMoTa"
+   ]
+  },
+  {
+   "id": "GDSoanCa",
+   "name": "GDSoanCa",
+   "attrs": [
+    "-inMoTa,-outLoi,-subLuu"
+   ]
+  },
+  {
+   "id": "TestCase",
+   "name": "TestCase",
+   "attrs": [
+    "-maCa : String"
+   ]
+  },
+  {
+   "id": "Revision",
+   "name": "Revision",
+   "attrs": [
+    "-ban : integer"
+   ]
+  },
+  {
+   "id": "Validator",
+   "name": "Validator",
+   "attrs": [
+    " +kiemTra()"
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "type": "assoc",
+   "from": "GDChinh",
+   "to": "GDSoanCa"
+  },
+  {
+   "type": "assoc",
+   "from": "GDSoanCa",
+   "to": "TestCase"
+  },
+  {
+   "type": "aggregation",
+   "from": "TestCase",
+   "to": "Revision"
+  },
+  {
+   "type": "assoc",
+   "from": "GDSoanCa",
+   "to": "Validator"
+  }
+ ]
+}

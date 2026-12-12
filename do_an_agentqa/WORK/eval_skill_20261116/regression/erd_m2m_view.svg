@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="721" height="455" viewBox="-20.0 -20.0 720.2 455.0" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-20.0" width="720.2" height="455.0" fill="#FFFFFF"/>
+<polyline points="141.91,232.50 141.91,331.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="146.91,240.50 136.91,240.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="141.91,321.00 135.91,331.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="141.91,321.00 141.91,331.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="141.91,321.00 147.91,331.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="141.91" cy="316.50" rx="3.60" ry="3.60" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="284.79,241.00 284.79,331.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="289.79,249.00 279.79,249.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="284.79,321.00 278.79,331.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="284.79,321.00 284.79,331.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="284.79,321.00 290.79,331.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="284.79" cy="316.50" rx="3.60" ry="3.60" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="89.62,67.00 89.62,165.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="94.62,75.00 84.62,75.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="89.62,155.50 83.62,165.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="89.62,155.50 89.62,165.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="89.62,155.50 95.62,165.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="89.62" cy="151.00" rx="3.60" ry="3.60" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<rect x="6.26" y="165.50" width="166.73" height="67.00" rx="9" fill="#F5B67A" stroke="#000000" stroke-width="1"/>
+<text x="89.62" y="174.50" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">tblSinhVien</text>
+<polyline points="6.26,182.50 172.99,182.50" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<ellipse cx="17.26" cy="190.00" rx="3.30" ry="3.30" fill="#F2C500" stroke="#8A6D00" stroke-width="1"/>
+<polyline points="17.26,193.00 17.26,201.00" fill="none" stroke="#8A6D00" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="17.26,201.00 20.26,201.00" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="17.26,197.00 19.76,197.00" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="32.26" y="193.00" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">maSV</text>
+<text x="80.99" y="193.00" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">integer(10)</text>
+<text x="158.99" y="193.00" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#C00000">U</text>
+<polyline points="7.26,201.50 171.99,201.50" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="13.26" y="204.00" width="10.00" height="12.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="13.26" y="204.00" width="10.00" height="3.50" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="16.26,210.00 20.26,210.00" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="16.26,213.00 20.26,213.00" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<text x="32.26" y="210.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">hoTen</text>
+<text x="80.99" y="210.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">varchar(255)</text>
+<rect x="252.99" y="157.00" width="169.00" height="84.00" rx="9" fill="#F5B67A" stroke="#000000" stroke-width="1"/>
+<text x="337.49" y="166.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">tblMonHoc</text>
+<polyline points="252.99,174.00 421.99,174.00" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<ellipse cx="263.99" cy="181.50" rx="3.30" ry="3.30" fill="#F2C500" stroke="#8A6D00" stroke-width="1"/>
+<polyline points="263.99,184.50 263.99,192.50" fill="none" stroke="#8A6D00" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="263.99,192.50 266.99,192.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="263.99,188.50 266.49,188.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="278.99" y="184.50" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">maMH</text>
+<text x="329.99" y="184.50" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">integer(10)</text>
+<text x="407.99" y="184.50" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#C00000">U</text>
+<polyline points="253.99,193.00 420.99,193.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="259.99" y="195.50" width="10.00" height="12.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="259.99" y="195.50" width="10.00" height="3.50" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="262.99,201.50 266.99,201.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="262.99,204.50 266.99,204.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<text x="278.99" y="201.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">tenMH</text>
+<text x="329.99" y="201.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">varchar(255)</text>
+<polyline points="253.99,210.00 420.99,210.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="259.99" y="212.50" width="10.00" height="12.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="259.99" y="212.50" width="10.00" height="3.50" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="262.99,218.50 266.99,218.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="262.99,221.50 266.99,221.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<text x="278.99" y="218.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">soTC</text>
+<text x="329.99" y="218.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">integer(10)</text>
+<rect x="0.00" y="0.00" width="179.25" height="67.00" rx="9" fill="#F5B67A" stroke="#000000" stroke-width="1"/>
+<text x="89.62" y="9.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">tblKhoa</text>
+<polyline points="0.00,17.00 179.25,17.00" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<ellipse cx="11.00" cy="24.50" rx="3.30" ry="3.30" fill="#F2C500" stroke="#8A6D00" stroke-width="1"/>
+<polyline points="11.00,27.50 11.00,35.50" fill="none" stroke="#8A6D00" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="11.00,35.50 14.00,35.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="11.00,31.50 13.50,31.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="26.00" y="27.50" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">maKhoa</text>
+<text x="87.25" y="27.50" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">integer(10)</text>
+<text x="165.25" y="27.50" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#C00000">U</text>
+<polyline points="1.00,36.00 178.25,36.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="7.00" y="38.50" width="10.00" height="12.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="7.00" y="38.50" width="10.00" height="3.50" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="10.00,44.50 14.00,44.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="10.00,47.50 14.00,47.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<text x="26.00" y="44.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">tenKhoa</text>
+<text x="87.25" y="44.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">varchar(255)</text>
+<text x="165.25" y="44.50" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#C00000">U</text>
+<rect x="511.99" y="0.00" width="168.25" height="96.00" rx="9" fill="#F5B67A" stroke="#000000" stroke-width="1"/>
+<text x="596.12" y="7.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;view&gt;&gt;</text>
+<text x="596.12" y="19.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">vwBangDiem</text>
+<polyline points="511.99,29.00 680.24,29.00" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="518.99" y="33.50" width="10.00" height="12.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="518.99" y="33.50" width="10.00" height="3.50" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="521.99,39.50 525.99,39.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="521.99,42.50 525.99,42.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<text x="537.99" y="39.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">hoTen</text>
+<text x="588.24" y="39.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">varchar(255)</text>
+<polyline points="512.99,48.00 679.24,48.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="518.99" y="50.50" width="10.00" height="12.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="518.99" y="50.50" width="10.00" height="3.50" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="521.99,56.50 525.99,56.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="521.99,59.50 525.99,59.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<text x="537.99" y="56.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">tenMH</text>
+<text x="588.24" y="56.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">varchar(255)</text>
+<polyline points="512.99,65.00 679.24,65.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="518.99" y="67.50" width="10.00" height="12.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="518.99" y="67.50" width="10.00" height="3.50" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="521.99,73.50 525.99,73.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="521.99,76.50 525.99,76.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<text x="537.99" y="73.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">diem</text>
+<text x="588.24" y="73.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">float(10)</text>
+<rect x="103.31" y="331.00" width="220.50" height="84.00" rx="9" fill="#F5B67A" stroke="#000000" stroke-width="1"/>
+<text x="213.56" y="340.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">tblDangKy</text>
+<polyline points="103.31,348.00 323.81,348.00" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<ellipse cx="114.31" cy="355.50" rx="3.30" ry="3.30" fill="#F2C500" stroke="#8A6D00" stroke-width="1"/>
+<polyline points="114.31,358.50 114.31,366.50" fill="none" stroke="#8A6D00" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="114.31,366.50 117.31,366.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="114.31,362.50 116.81,362.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="129.31" y="358.50" font-size="11" font-weight="bold" font-style="italic" text-anchor="start" dominant-baseline="central" fill="#000000">tblSinhVienmaSV</text>
+<text x="237.81" y="358.50" font-size="11" font-weight="bold" font-style="italic" text-anchor="start" dominant-baseline="central" fill="#000000">integer(10)</text>
+<text x="309.81" y="358.50" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#C00000">U</text>
+<polyline points="104.31,367.00 322.81,367.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="114.31" cy="372.50" rx="3.30" ry="3.30" fill="#F2C500" stroke="#8A6D00" stroke-width="1"/>
+<polyline points="114.31,375.50 114.31,383.50" fill="none" stroke="#8A6D00" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="114.31,383.50 117.31,383.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="114.31,379.50 116.81,379.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="129.31" y="375.50" font-size="11" font-weight="bold" font-style="italic" text-anchor="start" dominant-baseline="central" fill="#000000">tblMonHocmaMH</text>
+<text x="237.81" y="375.50" font-size="11" font-weight="bold" font-style="italic" text-anchor="start" dominant-baseline="central" fill="#000000">integer(10)</text>
+<text x="309.81" y="375.50" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#C00000">U</text>
+<polyline points="104.31,384.00 322.81,384.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="110.31" y="386.50" width="10.00" height="12.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="110.31" y="386.50" width="10.00" height="3.50" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="113.31,392.50 117.31,392.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="113.31,395.50 117.31,395.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<text x="129.31" y="392.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">diem</text>
+<text x="237.81" y="392.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">float(10)</text>
+</svg>

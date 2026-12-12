@@ -1,0 +1,105 @@
+{
+  "type": "class",
+  "layout": "manual",
+  "direction": "TB",
+  "gap_layer": 65,
+  "gap_node": 55,
+  "classes": [
+    {
+      "id": "GDChinh",
+      "name": "GDChinh",
+      "attrs": [
+        "-subMoTa : Button"
+      ],
+      "ops": [
+        "+moSoanCa() : None"
+      ],
+      "at": [
+        219.10791015625,
+        26.5
+      ]
+    },
+    {
+      "id": "GDSoanCa",
+      "name": "GDSoanCa",
+      "attrs": [
+        "-inMoTa : String",
+        "-outLoi : String",
+        "-subLuu : Button"
+      ],
+      "ops": [
+        "+luu(content: CaseContent) : Revision"
+      ],
+      "at": [
+        219.10791015625,
+        158.0
+      ]
+    },
+    {
+      "id": "Validator",
+      "name": "Validator",
+      "attrs": [],
+      "ops": [
+        "+kiemTra(content: CaseContent) : ValidationResult"
+      ],
+      "at": [
+        128.240234375,
+        303.0
+      ]
+    },
+    {
+      "id": "TestCase",
+      "name": "TestCase",
+      "attrs": [
+        "-id : UUID",
+        "-moTa : String"
+      ],
+      "ops": [
+        "+getRevision(id: UUID) : Revision"
+      ],
+      "at": [
+        458.10791015625,
+        158.0
+      ]
+    },
+    {
+      "id": "Revision",
+      "name": "Revision",
+      "attrs": [
+        "-id : UUID",
+        "-lifecycle : RevisionLifecycle"
+      ],
+      "ops": [
+        "+luu(content: CaseContent) : Revision",
+        "+promote(id: UUID) : Revision"
+      ],
+      "at": [
+        408.73046875,
+        303.0
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "assoc",
+      "from": "GDChinh",
+      "to": "GDSoanCa"
+    },
+    {
+      "type": "assoc",
+      "from": "GDSoanCa",
+      "to": "Validator"
+    },
+    {
+      "type": "assoc",
+      "from": "GDSoanCa",
+      "to": "Revision"
+    },
+    {
+      "type": "assoc",
+      "from": "TestCase",
+      "to": "Revision"
+    }
+  ],
+  "options": {}
+}

@@ -1,0 +1,126 @@
+{
+  "project": "AgentQA - Hình 3.3b - Sơ đồ CSDL nền tảng AgentQA",
+  "diagrams": [
+    {
+      "type": "erd",
+      "tables": [
+        {
+          "id": "tc",
+          "name": "tblTestCase",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "pk": true
+            },
+            {
+              "name": "moTa",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "id": "rev",
+          "name": "tblRevision",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "pk": true
+            },
+            {
+              "name": "lifecycle",
+              "type": "varchar(16)"
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "name": "tblRun",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "pk": true
+            },
+            {
+              "name": "status",
+              "type": "varchar(24)"
+            }
+          ]
+        },
+        {
+          "id": "trace",
+          "name": "tblRunTrace",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "pk": true
+            },
+            {
+              "name": "buoc",
+              "type": "jsonb"
+            }
+          ]
+        },
+        {
+          "id": "heal",
+          "name": "tblHealing",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "pk": true
+            },
+            {
+              "name": "ketQua",
+              "type": "varchar(24)"
+            }
+          ]
+        }
+      ],
+      "foreignKeys": [
+        {
+          "from": "rev",
+          "to": "tc",
+          "fromMultiplicity": "0..*",
+          "toMultiplicity": "1",
+          "identifying": false,
+          "fromColumn": "testCaseId"
+        },
+        {
+          "from": "run",
+          "to": "rev",
+          "fromMultiplicity": "0..*",
+          "toMultiplicity": "1",
+          "identifying": false,
+          "fromColumn": "revisionId"
+        },
+        {
+          "from": "trace",
+          "to": "run",
+          "fromMultiplicity": "0..1",
+          "toMultiplicity": "1",
+          "identifying": false,
+          "fromColumn": "runId"
+        },
+        {
+          "from": "heal",
+          "to": "run",
+          "fromMultiplicity": "0..*",
+          "toMultiplicity": "1",
+          "identifying": false,
+          "fromColumn": "runId"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1300,
+        "nodeGap": 70,
+        "layerGap": 90
+      },
+      "name": "Hình 3.3b - Sơ đồ CSDL nền tảng AgentQA"
+    }
+  ]
+}

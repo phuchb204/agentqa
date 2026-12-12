@@ -1,0 +1,73 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ClassBorderColor #2C3E50
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassAttributeIconSize 0
+skinparam nodesep 10
+skinparam ranksep 36
+hide circle
+
+class RunService {
+  + submit_run(spec) : RunId
+  + get_state(run_id) : RunState
+  + cancel(run_id)
+}
+class RunWorker {
+  + claim_next() : Job
+  + run_until_idle(max_jobs)
+  + report_result(job, outcome)
+}
+class AgentRunner {
+  + run_case(case, policy, verifier) : RunTrace
+  - record_step(step)
+}
+class Observation {
+  + observe(mode) : ObservationSnapshot
+}
+interface Policy {
+  + decide(goal, snapshot, history) : PolicyResult
+  + aclose()
+}
+class Executor {
+  + execute(action) : StepResult
+}
+interface BrowserReadPort {
+  + readObservation(mode) : ObservationSnapshot
+  + readEvidence() : Evidence
+}
+interface BrowserActionPort {
+  + dispatch(action) : ActionOutcome
+}
+class "Chromium\n(Playwright)" as Chromium <<external system>> {
+  + readObservation(mode) : ObservationSnapshot
+  + readEvidence() : Evidence
+  + dispatch(action) : ActionOutcome
+}
+class Verifier {
+  + evaluate(checkpoint) : Verdict
+}
+class Gate {
+  + apply(verdict, healing) : GateDecision
+}
+class TraceStore {
+  + save(trace) : Path
+  + append_event(event)
+}
+
+RunWorker ..> RunService : claim
+RunWorker "1" --> "1" AgentRunner : uses
+AgentRunner "1" --> "1" Observation : observes
+AgentRunner "1" --> "1" Policy : decides
+AgentRunner "1" --> "1" Executor : executes
+AgentRunner "1" --> "1" Verifier : verifies
+AgentRunner "1" --> "1" Gate : gates
+AgentRunner "1" --> "1" TraceStore : persists
+Observation ..> BrowserReadPort : read
+Executor ..> BrowserActionPort : act
+Verifier ..> BrowserReadPort : assert
+Chromium ..|> BrowserReadPort
+Chromium ..|> BrowserActionPort
+@enduml

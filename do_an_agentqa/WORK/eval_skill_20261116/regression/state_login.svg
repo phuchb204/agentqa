@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="788" viewBox="-20.0 -20.0 440.0 788.0" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-20.0" width="440.0" height="788.0" fill="#FFFFFF"/>
+<ellipse cx="191.67" cy="9.00" rx="9.00" ry="9.00" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="136.67" y="88.00" width="110.00" height="40.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="191.67" y="108.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Chua dang nhap</text>
+<rect x="156.51" y="198.00" width="146.97" height="68.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="230.00" y="211.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Dang xac thuc</text>
+<polyline points="156.51,224.00 303.49,224.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="164.51" y="237.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">entry / kiemTraTaiKhoan()</text>
+<text x="164.51" y="251.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">exit / xoaMatKhauTam()</text>
+<polygon points="230.00,336.00 243.00,349.00 230.00,362.00 217.00,349.00" fill="#7ACFF5" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="0.00" y="432.00" width="230.00" height="228.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="115.00" y="445.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Da dang nhap</text>
+<polyline points="0.00,457.00 230.00,457.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="24.00" y="486.00" width="110.00" height="40.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="79.00" y="506.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Trang chu</text>
+<rect x="24.00" y="582.00" width="110.00" height="54.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="79.00" y="595.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Chinh sua ho so</text>
+<polyline points="24.00,608.00 134.00,608.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="32.00" y="621.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">do / luuNhap()</text>
+<ellipse cx="195.00" cy="497.00" rx="11.00" ry="11.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="195.00" y="497.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">H</text>
+<rect x="290.00" y="526.00" width="110.00" height="40.00" rx="12" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="345.00" y="546.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Bi khoa</text>
+<ellipse cx="345.00" cy="739.00" rx="9.00" ry="9.00" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<ellipse cx="345.00" cy="739.00" rx="5.50" ry="5.50" fill="#000000" stroke="#000000" stroke-width="1"/>
+<polyline points="191.67,18.00 191.67,88.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="187.17,78.00 191.67,88.00 196.17,78.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="191.67,128.00 191.67,170.00 230.00,170.00 230.00,198.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="225.50,188.00 230.00,198.00 234.50,188.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="153.89" y="184.00" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">nhapThongTin / guiYeuCau()</text>
+<polyline points="230.00,266.00 230.00,312.68 234.68,312.68 234.68,340.68" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="230.18,330.68 234.68,340.68 239.18,330.68" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="225.32,357.32 225.32,404.00 156.40,404.00 156.40,432.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="151.90,422.00 156.40,432.00 160.90,422.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="190.86" y="389.23" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">[hopLe]</text>
+<polyline points="238.32,344.32 331.49,344.32 331.49,117.60 246.56,117.60" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="256.56,113.10 246.56,117.60 256.56,122.10" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="303.86" y="276.30" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">[sai &lt; 3]</text>
+<polyline points="234.68,357.32 234.68,385.32 345.00,385.32 345.00,526.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="340.50,516.00 345.00,526.00 349.50,516.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="314.25" y="455.66" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">[sai &gt;= 3]</text>
+<polyline points="59.20,526.00 59.20,582.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="54.70,572.00 59.20,582.00 63.70,572.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="29.70" y="554.00" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">chonSua</text>
+<polyline points="98.80,582.00 98.80,526.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="103.30,536.00 98.80,526.00 94.30,536.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="82.93" y="554.00" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">luu</text>
+<polyline points="73.60,432.00 73.60,156.00 165.27,156.00 165.27,128.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="169.77,138.00 165.27,128.00 160.77,138.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="42.35" y="294.00" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">dangXuat</text>
+<polyline points="137.35,96.00 109.35,96.00 109.35,120.00 137.35,120.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="127.35,124.50 137.35,120.00 127.35,115.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="123.35" y="81.22" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">huy</text>
+<polyline points="345.00,566.00 345.00,730.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="340.50,720.00 345.00,730.00 349.50,720.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="319.25" y="648.00" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">hetHan</text>
+</svg>

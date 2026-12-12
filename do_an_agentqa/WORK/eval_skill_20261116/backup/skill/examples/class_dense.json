@@ -1,0 +1,425 @@
+{
+  "type": "class",
+  "classes": [
+    {
+      "id": "user",
+      "name": "User6",
+      "attrs": [
+        "-id : integer",
+        "-username : String",
+        "-password : String",
+        "-fullName : String",
+        "-dateOfBirth : Date",
+        "-address : String",
+        "-email : String",
+        "-phone : String",
+        "-role : String"
+      ],
+      "kind": "abstract",
+      "at": [
+        688.2552000000001,
+        78.7679999999998
+      ]
+    },
+    {
+      "id": "emp",
+      "name": "Employee6",
+      "attrs": [
+        "-employeeCode : String",
+        "-position : String"
+      ],
+      "kind": "abstract",
+      "at": [
+        616.2552000000001,
+        238.96799999999985
+      ]
+    },
+    {
+      "id": "mgr",
+      "name": "Manager6",
+      "at": [
+        616.2552000000001,
+        379.0079999999998
+      ]
+    },
+    {
+      "id": "wh",
+      "name": "WarehouseStaff6",
+      "at": [
+        310.2552,
+        379.0079999999998
+      ]
+    },
+    {
+      "id": "sales",
+      "name": "SalesStaff6",
+      "at": [
+        938.2320000000001,
+        379.0079999999998
+      ]
+    },
+    {
+      "id": "deliv",
+      "name": "DeliveryStaff6",
+      "at": [
+        469.25280000000004,
+        379.0079999999998
+      ]
+    },
+    {
+      "id": "cus",
+      "name": "Customer6",
+      "attrs": [
+        "-customerCode : String",
+        "-membershipStatus : String"
+      ],
+      "at": [
+        1108.224,
+        379.0079999999998
+      ]
+    },
+    {
+      "id": "sup",
+      "name": "Supplier6",
+      "attrs": [
+        "-id : integer",
+        "-supplierCode : String",
+        "-name : String",
+        "-address : String",
+        "-email : String",
+        "-phone : String"
+      ],
+      "at": [
+        119.2536,
+        379.0079999999998
+      ]
+    },
+    {
+      "id": "prod",
+      "name": "Product6",
+      "attrs": [
+        "-id : integer",
+        "-productCode : String",
+        "-name : String",
+        "-category : String",
+        "-brand : String",
+        "-price : float",
+        "-quantityInStock : integer",
+        "-description : String",
+        "-supplier : Supplier6"
+      ],
+      "at": [
+        438.2568,
+        913.7375999999998
+      ]
+    },
+    {
+      "id": "ir",
+      "name": "ImportReceipt6",
+      "attrs": [
+        "-id : integer",
+        "-receiptCode : String",
+        "-importDate : Date",
+        "-totalPrice : float",
+        "-supplier : Supplier6",
+        "-warehouseStaff : WarehouseStaff6",
+        "-details : ImportReceiptDetail6[]"
+      ],
+      "at": [
+        334.25280000000004,
+        566.2367999999998
+      ]
+    },
+    {
+      "id": "ird",
+      "name": "ImportReceiptDetail6",
+      "attrs": [
+        "-id : integer",
+        "-quantity : integer",
+        "-importPrice : float",
+        "-product : Product6"
+      ],
+      "at": [
+        347.25600000000003,
+        739.9871999999998
+      ]
+    },
+    {
+      "id": "oo",
+      "name": "OnlineOrder6",
+      "attrs": [
+        "-id : integer",
+        "-orderCode : String",
+        "-orderDate : Date",
+        "-totalPrice : float",
+        "-status : String",
+        "-customer : Customer6",
+        "-warehouseStaff : WarehouseStaff6",
+        "-deliveryStaff : DeliveryStaff6",
+        "-details : OnlineOrderDetail6[]"
+      ],
+      "at": [
+        570.2544,
+        566.2367999999998
+      ]
+    },
+    {
+      "id": "ood",
+      "name": "OnlineOrderDetail6",
+      "attrs": [
+        "-id : integer",
+        "-quantity : integer",
+        "-price : float",
+        "-product : Product6"
+      ],
+      "at": [
+        556.2575999999999,
+        739.9871999999998
+      ]
+    },
+    {
+      "id": "inv",
+      "name": "Invoice6",
+      "attrs": [
+        "-id : integer",
+        "-invoiceCode : String",
+        "-issueDate : Date",
+        "-totalPrice : float",
+        "-customer : Customer6",
+        "-salesStaff : SalesStaff6",
+        "-details : InvoiceDetail6[]"
+      ],
+      "at": [
+        841.2479999999999,
+        566.2367999999998
+      ]
+    },
+    {
+      "id": "invd",
+      "name": "InvoiceDetail6",
+      "attrs": [
+        "-id : integer",
+        "-quantity : integer",
+        "-price : float",
+        "-product : Product6"
+      ],
+      "at": [
+        788.2560000000001,
+        739.9871999999998
+      ]
+    },
+    {
+      "id": "pstat",
+      "name": "ProductStatistics6",
+      "attrs": [
+        "-quantitySold : integer",
+        "-revenue : float"
+      ],
+      "at": [
+        438.2568,
+        1073.9879999999998
+      ]
+    },
+    {
+      "id": "sstat",
+      "name": "SupplierStatistics6",
+      "attrs": [
+        "-importedQuantity : integer",
+        "-productCount : integer"
+      ],
+      "at": [
+        119.2536,
+        566.2367999999998
+      ]
+    },
+    {
+      "id": "rstat",
+      "name": "RevenueStatistics6",
+      "attrs": [
+        "-startDate : Date",
+        "-endDate : Date",
+        "-revenue : float"
+      ],
+      "at": [
+        777.24,
+        379.0079999999998
+      ]
+    },
+    {
+      "id": "cstat",
+      "name": "CustomerRevenueStatistics6",
+      "attrs": [
+        "-revenue : float",
+        "-transactionCount : integer"
+      ],
+      "at": [
+        1108.224,
+        566.2367999999998
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "generalize",
+      "from": "emp",
+      "to": "user"
+    },
+    {
+      "type": "generalize",
+      "from": "cus",
+      "to": "user"
+    },
+    {
+      "type": "generalize",
+      "from": "mgr",
+      "to": "emp"
+    },
+    {
+      "type": "generalize",
+      "from": "wh",
+      "to": "emp"
+    },
+    {
+      "type": "generalize",
+      "from": "sales",
+      "to": "emp"
+    },
+    {
+      "type": "generalize",
+      "from": "deliv",
+      "to": "emp"
+    },
+    {
+      "type": "generalize",
+      "from": "pstat",
+      "to": "prod"
+    },
+    {
+      "type": "generalize",
+      "from": "sstat",
+      "to": "sup"
+    },
+    {
+      "type": "generalize",
+      "from": "cstat",
+      "to": "cus"
+    },
+    {
+      "type": "assoc",
+      "from": "cus",
+      "to": "oo",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "type": "assoc",
+      "from": "wh",
+      "to": "oo",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "type": "assoc",
+      "from": "deliv",
+      "to": "oo",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "type": "composition",
+      "from": "oo",
+      "to": "ood",
+      "from_mult": "1",
+      "to_mult": "1..*"
+    },
+    {
+      "type": "assoc",
+      "from": "ood",
+      "to": "prod",
+      "from_mult": "*",
+      "to_mult": "1"
+    },
+    {
+      "type": "assoc",
+      "from": "sup",
+      "to": "ir",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "type": "assoc",
+      "from": "wh",
+      "to": "ir",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "type": "composition",
+      "from": "ir",
+      "to": "ird",
+      "from_mult": "1",
+      "to_mult": "1..*"
+    },
+    {
+      "type": "assoc",
+      "from": "ird",
+      "to": "prod",
+      "from_mult": "*",
+      "to_mult": "1"
+    },
+    {
+      "type": "assoc",
+      "from": "cus",
+      "to": "inv",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "type": "assoc",
+      "from": "sales",
+      "to": "inv",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "type": "composition",
+      "from": "inv",
+      "to": "invd",
+      "from_mult": "1",
+      "to_mult": "1..*"
+    },
+    {
+      "type": "assoc",
+      "from": "invd",
+      "to": "prod",
+      "from_mult": "*",
+      "to_mult": "1"
+    },
+    {
+      "type": "assoc",
+      "from": "sup",
+      "to": "prod",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "type": "dependency",
+      "from": "rstat",
+      "to": "inv"
+    },
+    {
+      "type": "dependency",
+      "from": "rstat",
+      "to": "oo"
+    }
+  ],
+  "layout": "manual",
+  "layout_engine": "graphviz",
+  "gap_layer": 50.4,
+  "routing_order": "short",
+  "gap_node": 54,
+  "quality": {
+    "max_crossings": 1,
+    "max_overlaps": 0
+  }
+}

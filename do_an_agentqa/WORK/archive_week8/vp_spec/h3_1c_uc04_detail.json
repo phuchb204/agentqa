@@ -1,0 +1,69 @@
+{
+ "type": "usecase",
+ "options": {},
+ "actors": [
+  {
+   "id": "k",
+   "name": "Kỹ sư nền tảng",
+   "at": [
+    60,
+    220
+   ]
+  }
+ ],
+ "usecases": [
+  {
+   "id": "u",
+   "name": "Cấu hình",
+   "at": [
+    430,
+    220
+   ]
+  },
+  {
+   "id": "a",
+   "name": "Chọn profile",
+   "at": [
+    430,
+    90
+   ]
+  },
+  {
+   "id": "b",
+   "name": "Chọn route",
+   "at": [
+    430,
+    350
+   ]
+  },
+  {
+   "id": "c",
+   "name": "Lưu cấu hình",
+   "at": [
+    700,
+    220
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": "k",
+   "to": "u"
+  },
+  {
+   "type": "include",
+   "from": "u",
+   "to": "a"
+  },
+  {
+   "type": "include",
+   "from": "u",
+   "to": "b"
+  },
+  {
+   "type": "include",
+   "from": "u",
+   "to": "c"
+  }
+ ]
+}

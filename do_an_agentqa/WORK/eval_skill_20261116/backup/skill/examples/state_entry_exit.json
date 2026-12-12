@@ -1,0 +1,78 @@
+{
+ "type": "state",
+ "options": {
+  "ascii": true
+ },
+ "states": [
+  {
+   "id": "i",
+   "kind": "initial"
+  },
+  {
+   "id": "login",
+   "name": "Dang nhap",
+   "submachine": "LuongDangNhap"
+  },
+  {
+   "id": "main",
+   "name": "Phien lam viec",
+   "children": [
+    {
+     "id": "w1",
+     "name": "Xem"
+    },
+    {
+     "id": "w2",
+     "name": "Sua"
+    }
+   ]
+  },
+  {
+   "id": "ein",
+   "kind": "entry_point",
+   "of": "main",
+   "side": "top",
+   "name": "vao"
+  },
+  {
+   "id": "eout",
+   "kind": "exit_point",
+   "of": "main",
+   "side": "right",
+   "name": "thoat"
+  },
+  {
+   "id": "f",
+   "kind": "final"
+  }
+ ],
+ "transitions": [
+  {
+   "from": "i",
+   "to": "login"
+  },
+  {
+   "from": "login",
+   "to": "ein",
+   "event": "thanhCong"
+  },
+  {
+   "from": "ein",
+   "to": "w1"
+  },
+  {
+   "from": "w1",
+   "to": "w2",
+   "event": "chonSua"
+  },
+  {
+   "from": "w2",
+   "to": "eout",
+   "event": "luu"
+  },
+  {
+   "from": "eout",
+   "to": "f"
+  }
+ ]
+}

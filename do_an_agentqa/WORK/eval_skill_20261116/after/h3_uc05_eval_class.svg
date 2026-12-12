@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="771" height="344" viewBox="-20.0 -20.0 770.8 343.5" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-20.0" width="770.8" height="343.5" fill="#FFFFFF"/>
+<polyline points="346.55,40.00 346.55,118.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="440.42,40.00 440.42,77.00 578.35,77.00 578.35,105.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="578.35,198.50 578.35,263.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="263.11" y="0.00" width="260.75" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="393.48" y="9.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Healer</text>
+<polyline points="263.11,18.00 523.86,18.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="263.11,22.00 523.86,22.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="266.11" y="30.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+phucHoi(request: HealingRequest) : HealingResult</text>
+<rect x="0.00" y="118.75" width="417.23" height="66.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="208.61" y="127.75" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;interface&gt;&gt;</text>
+<text x="208.61" y="139.75" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">IdentityPort</text>
+<polyline points="0.00,149.75 417.23,149.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="0.00,153.75 417.23,153.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="162.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+resolve(descriptor: TargetDescriptor, context_key: String) : CandidateProof[]</text>
+<text x="3.00" y="176.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+rank(candidates: CandidateProof[], descriptor: TargetDescriptor) : CandidateProof[]</text>
+<rect x="425.86" y="263.50" width="304.98" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="578.35" y="272.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Oracle</text>
+<polyline points="425.86,281.50 730.84,281.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="425.86,285.50 730.84,285.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="428.86" y="294.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+kiemTra(trace: RunTrace, truth: OracleSpec) : OracleResult</text>
+<rect x="472.23" y="105.00" width="212.25" height="93.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="578.35" y="114.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">HealingRecord</text>
+<polyline points="472.23,123.00 684.48,123.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="475.23" y="131.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="475.23" y="145.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-runId : UUID</text>
+<text x="475.23" y="158.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-ketQua : HealingStatus</text>
+<polyline points="472.23,167.50 684.48,167.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="475.23" y="176.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+ganDuLieu(result: HealingResult) : None</text>
+<text x="475.23" y="189.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+kiemTra() : ValidationResult</text>
+</svg>

@@ -1,0 +1,90 @@
+{
+  "project": "AgentQA - Hình 3.2a - Sơ đồ triển khai nền tảng AgentQA",
+  "diagrams": [
+    {
+      "type": "deployment",
+      "nodes": [
+        {
+          "id": "dev",
+          "name": "Máy phát triển",
+          "kind": "device",
+          "x": 40,
+          "y": 80,
+          "w": 280,
+          "h": 140,
+          "children": [
+            {
+              "id": "code",
+              "name": "Mã nguồn AgentQA",
+              "kind": "component",
+              "x": 60,
+              "y": 130,
+              "w": 240,
+              "h": 46
+            }
+          ]
+        },
+        {
+          "id": "srv",
+          "name": "Máy chủ ứng dụng",
+          "kind": "device",
+          "x": 380,
+          "y": 60,
+          "w": 340,
+          "h": 190,
+          "children": [
+            {
+              "id": "api",
+              "name": "API",
+              "kind": "component",
+              "x": 400,
+              "y": 110,
+              "w": 300,
+              "h": 46
+            },
+            {
+              "id": "wk",
+              "name": "Worker",
+              "kind": "component",
+              "x": 400,
+              "y": 170,
+              "w": 300,
+              "h": 46
+            }
+          ]
+        },
+        {
+          "id": "db",
+          "name": "Máy chủ CSDL",
+          "kind": "device",
+          "x": 780,
+          "y": 80,
+          "w": 280,
+          "h": 140,
+          "children": [
+            {
+              "id": "pg",
+              "name": "PostgreSQL",
+              "kind": "component",
+              "x": 800,
+              "y": 130,
+              "w": 240,
+              "h": 46
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "dev",
+          "to": "srv"
+        },
+        {
+          "from": "srv",
+          "to": "db"
+        }
+      ],
+      "name": "Hình 3.2a - Sơ đồ triển khai nền tảng AgentQA"
+    }
+  ]
+}

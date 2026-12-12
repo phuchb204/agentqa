@@ -1,0 +1,346 @@
+[
+  {
+    "index": 2,
+    "uml": "h1_1_quy_trinh_kiem_thu",
+    "width_mm": 43.72,
+    "height_mm": 194.08,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 3,
+    "uml": "h1_2_kien_truc_moi",
+    "width_mm": 160.0,
+    "height_mm": 104.6,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 5,
+    "uml": "h2_2_react",
+    "width_mm": 57.14,
+    "height_mm": 138.1,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 6,
+    "uml": "h2_3_vong_lap_agentqa",
+    "width_mm": 115.87,
+    "height_mm": 195.24,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 7,
+    "uml": "h2_4_cascade_moi",
+    "width_mm": 100.43,
+    "height_mm": 138.1,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 9,
+    "uml": "h3_1_usecase",
+    "width_mm": 160.0,
+    "height_mm": 200.54,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 10,
+    "uml": "h3_2_architecture",
+    "width_mm": 62.91,
+    "height_mm": 157.0,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 11,
+    "uml": "h3_80_deploy",
+    "width_mm": 115.87,
+    "height_mm": 199.13,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 12,
+    "uml": "h3_3_class_overall",
+    "width_mm": 157.58,
+    "height_mm": 193.07,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 13,
+    "uml": "h3_50_class_design",
+    "width_mm": 157.58,
+    "height_mm": 193.07,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 14,
+    "uml": "h3_51_erd",
+    "width_mm": 126.84,
+    "height_mm": 190.19,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 15,
+    "uml": "h3_10_state_run",
+    "width_mm": 247.0,
+    "height_mm": 131.98,
+    "section_width_mm": 247.0,
+    "section_height_mm": 170.0
+  },
+  {
+    "index": 16,
+    "uml": "h3_uc01_class",
+    "width_mm": 160.0,
+    "height_mm": 104.84,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 17,
+    "uml": "h3_uc01_act",
+    "width_mm": 160.0,
+    "height_mm": 141.2,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 18,
+    "uml": "h3_uc02_class",
+    "width_mm": 160.0,
+    "height_mm": 157.71,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 19,
+    "uml": "h3_uc02_verify_class",
+    "width_mm": 121.21,
+    "height_mm": 144.3,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 20,
+    "uml": "h3_uc02_act",
+    "width_mm": 160.0,
+    "height_mm": 205.64,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 21,
+    "uml": "h3_1b_uc02_detail",
+    "width_mm": 154.11,
+    "height_mm": 89.47,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 22,
+    "uml": "h3_20_state_uc02",
+    "width_mm": 43.29,
+    "height_mm": 169.12,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 23,
+    "uml": "h3_30_comm_uc02",
+    "width_mm": 160.0,
+    "height_mm": 165.22,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 24,
+    "uml": "h3_60_classdes_uc02",
+    "width_mm": 92.35,
+    "height_mm": 126.12,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 25,
+    "uml": "h3_70_seqdes_uc02",
+    "width_mm": 153.25,
+    "height_mm": 194.95,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 26,
+    "uml": "h3_uc03_class",
+    "width_mm": 146.46,
+    "height_mm": 118.33,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 27,
+    "uml": "h3_uc03_act",
+    "width_mm": 160.0,
+    "height_mm": 141.2,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 28,
+    "uml": "h3_uc04_class",
+    "width_mm": 135.35,
+    "height_mm": 92.06,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 29,
+    "uml": "h3_uc04_act",
+    "width_mm": 160.0,
+    "height_mm": 174.93,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 30,
+    "uml": "h3_1c_uc04_detail",
+    "width_mm": 153.68,
+    "height_mm": 89.47,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 31,
+    "uml": "h3_21_state_uc04",
+    "width_mm": 43.29,
+    "height_mm": 169.12,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 32,
+    "uml": "h3_31_comm_uc04",
+    "width_mm": 160.0,
+    "height_mm": 179.27,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 33,
+    "uml": "h3_61_classdes_uc04",
+    "width_mm": 82.54,
+    "height_mm": 130.01,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 34,
+    "uml": "h3_71_seqdes_uc04",
+    "width_mm": 149.78,
+    "height_mm": 204.47,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 35,
+    "uml": "h3_uc05_class",
+    "width_mm": 243.0,
+    "height_mm": 95.96,
+    "section_width_mm": 247.0,
+    "section_height_mm": 170.0
+  },
+  {
+    "index": 36,
+    "uml": "h3_uc05_eval_class",
+    "width_mm": 222.37,
+    "height_mm": 99.13,
+    "section_width_mm": 247.0,
+    "section_height_mm": 170.0
+  },
+  {
+    "index": 37,
+    "uml": "h3_uc05_act",
+    "width_mm": 160.0,
+    "height_mm": 165.74,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 38,
+    "uml": "h3_1d_uc05_detail",
+    "width_mm": 158.3,
+    "height_mm": 98.27,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 39,
+    "uml": "h3_22_state_uc05",
+    "width_mm": 46.32,
+    "height_mm": 169.12,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 40,
+    "uml": "h3_32_comm_uc05",
+    "width_mm": 160.0,
+    "height_mm": 169.17,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 41,
+    "uml": "h3_62_classdes_uc05",
+    "width_mm": 87.01,
+    "height_mm": 133.91,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 42,
+    "uml": "h3_72_seqdes_uc05",
+    "width_mm": 151.51,
+    "height_mm": 204.47,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 43,
+    "uml": "h3_uc06_class",
+    "width_mm": 63.64,
+    "height_mm": 140.84,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 44,
+    "uml": "h3_uc06_act",
+    "width_mm": 160.0,
+    "height_mm": 141.2,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 45,
+    "uml": "h3_uc07_class",
+    "width_mm": 139.25,
+    "height_mm": 106.78,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  },
+  {
+    "index": 46,
+    "uml": "h3_uc07_act",
+    "width_mm": 160.0,
+    "height_mm": 144.22,
+    "section_width_mm": 160.0,
+    "section_height_mm": 257.0
+  }
+]

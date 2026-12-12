@@ -1,0 +1,579 @@
+{
+  "activity_auto_containers": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 8,
+      "connectors": 6,
+      "texts": 14,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 8,
+      "straight_connectors": 3
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.42
+  },
+  "activity_containers": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 8,
+      "connectors": 6,
+      "texts": 14,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 2,
+      "straight_connectors": 5
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.207
+  },
+  "activity_simple": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 5,
+      "connectors": 4,
+      "texts": 7,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 0,
+      "straight_connectors": 4
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.112
+  },
+  "activity_swimlane": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 10,
+      "connectors": 9,
+      "texts": 12,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 11,
+      "straight_connectors": 3
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.418
+  },
+  "activity_swimlane_h": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 10,
+      "connectors": 9,
+      "texts": 9,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 11,
+      "straight_connectors": 3
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.384
+  },
+  "class_auto": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 9,
+      "connectors": 9,
+      "texts": 31,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 15,
+      "straight_connectors": 2
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.438
+  },
+  "class_dense": {
+    "errors": [],
+    "warnings": [
+      "CROSSING: cus -> oo crosses inv -> invd"
+    ],
+    "metrics": {
+      "nodes": 19,
+      "connectors": 25,
+      "texts": 119,
+      "text_collisions": 0,
+      "crossing_pairs": 1,
+      "unintentional_overlap_pairs": 0,
+      "bends": 36,
+      "straight_connectors": 9
+    },
+    "line_jump_count": 1,
+    "budget": {
+      "max_crossings": 1,
+      "max_overlaps": 0
+    },
+    "status": "ok",
+    "seconds": 4.734
+  },
+  "class_interfaces": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 6,
+      "connectors": 5,
+      "texts": 29,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 10,
+      "straight_connectors": 0
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.184
+  },
+  "class_module": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 9,
+      "connectors": 9,
+      "texts": 31,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 2,
+      "straight_connectors": 8
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.271
+  },
+  "communication_auto": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 5,
+      "connectors": 7,
+      "texts": 14,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 15,
+      "straight_connectors": 0
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.307
+  },
+  "communication_dense": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 8,
+      "connectors": 13,
+      "texts": 29,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 22,
+      "straight_connectors": 1
+    },
+    "line_jump_count": 0,
+    "budget": {
+      "max_crossings": 0,
+      "max_overlaps": 0
+    },
+    "status": "ok",
+    "seconds": 1.723
+  },
+  "communication_search": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 5,
+      "connectors": 7,
+      "texts": 14,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 15,
+      "straight_connectors": 0
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.301
+  },
+  "deployment_web": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 4,
+      "connectors": 2,
+      "texts": 13,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 0,
+      "straight_connectors": 2
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.135
+  },
+  "erd_auto": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 4,
+      "connectors": 4,
+      "texts": 42,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 6,
+      "straight_connectors": 2
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.183
+  },
+  "erd_dense": {
+    "errors": [],
+    "warnings": [
+      "CROSSING: cus -> oo crosses emp -> inv"
+    ],
+    "metrics": {
+      "nodes": 11,
+      "connectors": 15,
+      "texts": 152,
+      "text_collisions": 0,
+      "crossing_pairs": 1,
+      "unintentional_overlap_pairs": 0,
+      "bends": 28,
+      "straight_connectors": 3
+    },
+    "line_jump_count": 1,
+    "budget": {
+      "max_crossings": 1,
+      "max_overlaps": 0
+    },
+    "status": "ok",
+    "seconds": 1.569
+  },
+  "erd_library": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 4,
+      "connectors": 4,
+      "texts": 42,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 4,
+      "straight_connectors": 2
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.199
+  },
+  "erd_m2m_view": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 5,
+      "connectors": 3,
+      "texts": 38,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 4,
+      "straight_connectors": 1
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.187
+  },
+  "package_auto": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 7,
+      "connectors": 2,
+      "texts": 8,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 0,
+      "straight_connectors": 2
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.159
+  },
+  "package_layers": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 7,
+      "connectors": 2,
+      "texts": 8,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 0,
+      "straight_connectors": 2
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.248
+  },
+  "sequence_dense": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 10,
+      "connectors": 27,
+      "texts": 61,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 8,
+      "straight_connectors": 23
+    },
+    "line_jump_count": 0,
+    "budget": {
+      "max_crossings": 0,
+      "max_overlaps": 0
+    },
+    "status": "ok",
+    "seconds": 1.181
+  },
+  "sequence_fragments": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 4,
+      "connectors": 9,
+      "texts": 20,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 0,
+      "straight_connectors": 9
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.243
+  },
+  "sequence_search": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 5,
+      "connectors": 11,
+      "texts": 16,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 2,
+      "straight_connectors": 10
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.31
+  },
+  "state_entry_exit": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 5,
+      "connectors": 6,
+      "texts": 9,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 7,
+      "straight_connectors": 4
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.075
+  },
+  "state_login": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 9,
+      "connectors": 11,
+      "texts": 19,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 14,
+      "straight_connectors": 4
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.294
+  },
+  "timing_request": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 0,
+      "connectors": 2,
+      "texts": 20,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 0,
+      "straight_connectors": 2
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.1
+  },
+  "usecase_auto_detail": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 6,
+      "connectors": 6,
+      "texts": 13,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 0,
+      "straight_connectors": 6
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.123
+  },
+  "usecase_auto_overview": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 14,
+      "connectors": 13,
+      "texts": 24,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 31,
+      "straight_connectors": 1
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.497
+  },
+  "usecase_dense": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 21,
+      "connectors": 21,
+      "texts": 31,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 47,
+      "straight_connectors": 0
+    },
+    "line_jump_count": 0,
+    "budget": {
+      "max_crossings": 0,
+      "max_overlaps": 0
+    },
+    "status": "ok",
+    "seconds": 0.951
+  },
+  "usecase_detail": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 6,
+      "connectors": 6,
+      "texts": 13,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 0,
+      "straight_connectors": 6
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.134
+  },
+  "usecase_multi_system": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 7,
+      "connectors": 6,
+      "texts": 12,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 0,
+      "straight_connectors": 6
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 0.123
+  },
+  "usecase_overview": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 19,
+      "connectors": 21,
+      "texts": 32,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 10,
+      "straight_connectors": 15
+    },
+    "line_jump_count": 0,
+    "budget": {},
+    "status": "ok",
+    "seconds": 1.203
+  }
+}

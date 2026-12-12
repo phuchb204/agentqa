@@ -1,0 +1,88 @@
+{
+  "project": "AgentQA - Hình 1.2 - Kiến trúc giải pháp AgentQA",
+  "diagrams": [
+    {
+      "type": "package",
+      "packages": [
+        {
+          "id": "c",
+          "name": "Contracts",
+          "x": 360,
+          "y": 40,
+          "w": 260,
+          "h": 110
+        },
+        {
+          "id": "m",
+          "name": "Models",
+          "x": 80,
+          "y": 220,
+          "w": 220,
+          "h": 120
+        },
+        {
+          "id": "a",
+          "name": "Agent",
+          "x": 340,
+          "y": 220,
+          "w": 220,
+          "h": 120
+        },
+        {
+          "id": "v",
+          "name": "Verify",
+          "x": 600,
+          "y": 220,
+          "w": 220,
+          "h": 120
+        },
+        {
+          "id": "p",
+          "name": "Platform",
+          "x": 340,
+          "y": 400,
+          "w": 300,
+          "h": 140
+        }
+      ],
+      "relations": [
+        {
+          "type": "dependency",
+          "from": "m",
+          "to": "c"
+        },
+        {
+          "type": "dependency",
+          "from": "a",
+          "to": "c"
+        },
+        {
+          "type": "dependency",
+          "from": "v",
+          "to": "c"
+        },
+        {
+          "type": "dependency",
+          "from": "p",
+          "to": "c"
+        },
+        {
+          "type": "dependency",
+          "from": "p",
+          "to": "m"
+        },
+        {
+          "type": "dependency",
+          "from": "p",
+          "to": "a"
+        },
+        {
+          "type": "dependency",
+          "from": "p",
+          "to": "v"
+        }
+      ],
+      "name": "Hình 1.2 - Kiến trúc giải pháp AgentQA"
+    }
+  ]
+}

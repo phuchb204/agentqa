@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="291" height="369" viewBox="-20.0 -20.0 290.5 368.5" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-20.0" width="290.5" height="368.5" fill="#FFFFFF"/>
+<polyline points="125.12,49.50 125.12,139.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="113.72,209.00 113.72,225.00 45.00,225.00 45.00,279.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="113.72,189.00 119.22,199.00 113.72,209.00 108.22,199.00" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="136.53,189.00 136.53,243.00 205.25,243.00 205.25,279.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="77.50" y="0.00" width="95.25" height="49.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="125.12" y="9.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">GDBanGhi</text>
+<polyline points="77.50,18.00 172.75,18.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="80.50" y="26.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-outBuoc,-subLoc</text>
+<rect x="80.12" y="139.50" width="90.00" height="49.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="125.12" y="148.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">RunTrace</text>
+<polyline points="80.12,157.50 170.12,157.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="83.12" y="166.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-buoc : String</text>
+<rect x="0.00" y="279.00" width="90.00" height="49.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="45.00" y="288.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Evidence</text>
+<polyline points="0.00,297.00 90.00,297.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="305.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-anh : String</text>
+<rect x="160.00" y="279.00" width="90.50" height="49.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="205.25" y="288.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">ArtifactStore</text>
+<polyline points="160.00,297.00 250.50,297.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="163.00" y="305.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000"> +luuVatChung()</text>
+</svg>

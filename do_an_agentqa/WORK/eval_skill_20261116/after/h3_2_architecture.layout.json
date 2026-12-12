@@ -1,0 +1,73 @@
+{
+  "type": "package",
+  "options": {},
+  "layout": "manual",
+  "packages": [
+    {
+      "id": "ui",
+      "name": "Giao diện web",
+      "at": [
+        75.0,
+        35.0
+      ],
+      "size": [
+        150,
+        70
+      ]
+    },
+    {
+      "id": "api",
+      "name": "API",
+      "at": [
+        75.0,
+        175.0
+      ],
+      "size": [
+        150,
+        70
+      ]
+    },
+    {
+      "id": "wk",
+      "name": "Worker",
+      "at": [
+        75.0,
+        315.0
+      ],
+      "size": [
+        150,
+        70
+      ]
+    },
+    {
+      "id": "db",
+      "name": "Lưu trữ",
+      "at": [
+        75.0,
+        455.0
+      ],
+      "size": [
+        150,
+        70
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "ui",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "wk"
+    },
+    {
+      "from": "wk",
+      "to": "db"
+    },
+    {
+      "from": "api",
+      "to": "db"
+    }
+  ]
+}

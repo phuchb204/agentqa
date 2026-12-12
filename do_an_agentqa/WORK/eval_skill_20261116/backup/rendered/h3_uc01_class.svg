@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="585" height="383" viewBox="-20.0 -20.0 584.9 383.0" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-20.0" width="584.9" height="383.0" fill="#FFFFFF"/>
+<polyline points="219.11,53.00 219.11,118.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="184.10,198.00 184.10,255.00 128.24,255.00 128.24,283.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="254.12,198.00 254.12,235.00 373.72,235.00 373.72,263.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="458.11,191.25 458.11,235.00 443.74,235.00 443.74,263.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="162.36" y="0.00" width="113.50" height="53.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="219.11" y="9.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">GDChinh</text>
+<polyline points="162.36,18.00 275.86,18.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="165.36" y="26.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-subMoTa : Button</text>
+<polyline points="162.36,35.50 275.86,35.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="165.36" y="44.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+moSoanCa() : None</text>
+<rect x="121.86" y="118.00" width="194.50" height="80.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="219.11" y="127.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">GDSoanCa</text>
+<polyline points="121.86,136.00 316.36,136.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="124.86" y="144.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-inMoTa : String</text>
+<text x="124.86" y="158.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-outLoi : String</text>
+<text x="124.86" y="171.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-subLuu : Button</text>
+<polyline points="121.86,180.50 316.36,180.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="124.86" y="189.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+luu(content: CaseContent) : Revision</text>
+<rect x="0.00" y="283.00" width="256.48" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="128.24" y="292.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Validator</text>
+<polyline points="0.00,301.00 256.48,301.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="0.00,305.00 256.48,305.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="313.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+kiemTra(content: CaseContent) : ValidationResult</text>
+<rect x="371.36" y="124.75" width="173.50" height="66.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="458.11" y="133.75" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">TestCase</text>
+<polyline points="371.36,142.75 544.86,142.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="374.36" y="151.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="374.36" y="165.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-moTa : String</text>
+<polyline points="371.36,173.75 544.86,173.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="374.36" y="182.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+getRevision(id: UUID) : Revision</text>
+<rect x="311.48" y="263.00" width="194.50" height="80.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="408.73" y="272.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Revision</text>
+<polyline points="311.48,281.00 505.98,281.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="314.48" y="289.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="314.48" y="303.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-lifecycle : RevisionLifecycle</text>
+<polyline points="311.48,312.00 505.98,312.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="314.48" y="320.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+luu(content: CaseContent) : Revision</text>
+<text x="314.48" y="334.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+promote(id: UUID) : Revision</text>
+</svg>

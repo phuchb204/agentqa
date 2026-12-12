@@ -1,0 +1,79 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 5,
+    "connectors": 4,
+    "texts": 8,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 0,
+    "straight_connectors": 4,
+    "turnbacks": 0,
+    "endpoint_gaps": 0
+  },
+  "line_jumps": 0,
+  "semantic_equal": true,
+  "source_sha256": "042f76491722e291d0d2b8f48daeea6387d6407402dc5492229a4616d715c1a9",
+  "edges": [
+    [
+      "t",
+      "u",
+      [
+        [
+          100,
+          205.0
+        ],
+        [
+          230.27871716442053,
+          207.44967343866043
+        ]
+      ]
+    ],
+    [
+      "u",
+      "a",
+      [
+        [
+          312.85173086683653,
+          188.37107957418556
+        ],
+        [
+          473.14826913316347,
+          109.62892042581443
+        ]
+      ]
+    ],
+    [
+      "u",
+      "b",
+      [
+        [
+          328.0,
+          205.0
+        ],
+        [
+          458.0,
+          205.0
+        ]
+      ]
+    ],
+    [
+      "u",
+      "c",
+      [
+        [
+          312.85173086683653,
+          221.62892042581444
+        ],
+        [
+          473.14826913316347,
+          300.37107957418556
+        ]
+      ]
+    ]
+  ],
+  "roundtrip_equal": true,
+  "original_source_sha256": "042f76491722e291d0d2b8f48daeea6387d6407402dc5492229a4616d715c1a9"
+}
