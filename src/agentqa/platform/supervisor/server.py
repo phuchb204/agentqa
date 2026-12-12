@@ -235,6 +235,7 @@ class SupervisorServer:
                         if payload.get("healing_profile")
                         else None
                     ),
+                    cache_profile=str(payload.get("cache_profile", "off")),
                     case_id=UUID(payload["case_id"]) if payload.get("case_id") else None,
                     case_revision_id=(UUID(payload["case_revision_id"]) if payload.get("case_revision_id") else None),
                 )

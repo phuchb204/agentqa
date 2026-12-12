@@ -63,6 +63,10 @@ class DecisionCacheService:
     def __init__(self, engine: AsyncEngine) -> None:
         self._engine = engine
 
+    @property
+    def engine(self) -> AsyncEngine:
+        return self._engine
+
     async def lookup(
         self,
         session: AsyncSession,

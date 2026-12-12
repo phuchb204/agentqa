@@ -32,9 +32,11 @@ from agentqa.contracts.verification import (
     EvidenceStatus,
 )
 from agentqa.models.usage import CallLedger
+from agentqa.platform.cache.service import DecisionCacheService
 from agentqa.platform.fixtures import FixtureRegistry
 from agentqa.platform.runs.composition import (
     AgentModels,
+    CachedDecision,
     bundle_from_replay,
     ledgered_composition,
     run_agent_bundle,
@@ -80,6 +82,7 @@ class ExecutionSpec:
     snapshot_digest: str = ""
     provisional: bool = False
     healing_profile: CalibrationProfile | None = None
+    cache_profile: str = "off"
     case_id: UUID | None = None
     case_revision_id: UUID | None = None
 
@@ -637,6 +640,7 @@ class RunCoordinator:
         taint: Any = None,
         fixture_runs: Any = None,
         baseline_resolver: Callable[[str], bytes | None] | None = None,
+        cache: DecisionCacheService | None = None,
     ) -> None:
         self.runtime = runtime
         self.contexts = contexts
@@ -652,6 +656,7 @@ class RunCoordinator:
         self._agent_models_provider = agent_models_provider
         self.taint = taint
         self.baseline_resolver = baseline_resolver
+        self.cache = cache
         self.active_healer: Healer | None = None
 
     async def apply_control(self, control_id: UUID) -> dict[str, Any]:
@@ -770,12 +775,32 @@ class RunCoordinator:
         await self.contexts.open(context_key)
         hooks = _CoordinatorHooks(self, spec, session_key, context_key)
         ledger = CallLedger()
+        needs_models = agent_policy or spec.policy == "replay_healing"
         base_models = (
             await self._agent_models_provider(spec)
-            if agent_policy and self._agent_models_provider is not None
+            if needs_models and self._agent_models_provider is not None
             else self.agent_models
         )
         models = ledgered_composition(base_models, ledger)
+        research_locked = bool(self.runtime.control_state(context_key).get("research_lock", False))
+        if (
+            self.cache is not None
+            and models.decision is not None
+            and not research_locked
+            and spec.cache_profile not in {"off", "bypass", "research"}
+        ):
+            models = AgentModels(
+                generative=models.generative,
+                decision=CachedDecision(
+                    models.decision,
+                    self.cache,
+                    workspace_id=spec.workspace_id,
+                    principal_id=spec.principal_id,
+                    run_id=spec.run_id,
+                    profile_version=spec.cache_profile,
+                ),
+                value_generator=models.value_generator,
+            )
         self.active_healer = self._build_healer(spec, models)
         if agent_policy:
             bundle = await run_agent_bundle(

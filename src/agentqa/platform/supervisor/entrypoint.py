@@ -17,6 +17,7 @@ from agentqa.agent.browser.journals import DownloadJournal, NetworkJournal
 from agentqa.agent.replay import PlaywrightSceneProvider
 from agentqa.contracts.actions import ActionCommand, ActionReceipt
 from agentqa.contracts.values import SensitiveValue
+from agentqa.platform.cache.service import DecisionCacheService
 from agentqa.platform.fixtures import (
     CanvasdeskFixture,
     FixtureRegistry,
@@ -282,6 +283,7 @@ async def run(args: argparse.Namespace) -> None:
         taint=taint,
         fixture_runs=fixture_runs,
         baseline_resolver=baseline_resolver,
+        cache=DecisionCacheService(byok_engine) if byok_engine is not None else None,
     )
     screencast = CdpScreencastController(image_format="jpeg", quality=75, max_fps=12)
 

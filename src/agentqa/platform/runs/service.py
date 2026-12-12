@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 import sqlalchemy as sa
 import yaml
 from sqlalchemy.dialects.postgresql import insert as pg_insert
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from agentqa.contracts.canonical import digest_content, digest_run_snapshot
 from agentqa.contracts.compiler import compile_case_document
@@ -83,6 +83,7 @@ class DraftSubmitRequest:
     case_id: UUID
     content: dict
     environment_revision_id: UUID | None = None
+    policy: str = "replay"
     observation_mode: Modality = Modality.SEMANTIC
     gate_profile: str = "strict"
     provided_capabilities: frozenset[str] = frozenset()
@@ -92,6 +93,7 @@ class DraftSubmitRequest:
             "case_id": str(self.case_id),
             "content_digest": digest_content(self.content),
             "environment_revision_id": str(self.environment_revision_id) if self.environment_revision_id else None,
+            "policy": self.policy,
             "observation_mode": self.observation_mode.value,
             "gate_profile": self.gate_profile,
             "provided_capabilities": sorted(self.provided_capabilities),
@@ -318,11 +320,12 @@ class RunService:
                 .where(tables.runs.c.id == run_id)
                 .values(snapshot_id=None, updated_at=datetime.now(UTC))
             )
+            resolved_provider_refs = await self._resolve_provider_refs(session, request.workspace_id, request.policy)
             resource_keys = build_resource_keys(
                 workspace_id=request.workspace_id,
                 environment_revision_id=request.environment_revision_id,
                 environment_content=environment_content,
-                provider_refs=provider_refs_for_policy(request.policy),
+                provider_refs=resolved_provider_refs,
             )
             resource_payload = [key.as_dict() for key in resource_keys]
             planned = 0
@@ -511,7 +514,7 @@ class RunService:
                 snapshot_version=1,
                 content_digests=[content_digest],
                 environment_revision=request.environment_revision_id,
-                policy="replay",
+                policy=request.policy,
                 observation_mode=request.observation_mode,
                 gate_profile=request.gate_profile,
                 provisional=True,
@@ -551,6 +554,17 @@ class RunService:
                         status="queued",
                     )
                 )
+                resolved_provider_refs = await self._resolve_provider_refs(
+                    session, request.workspace_id, request.policy
+                )
+                draft_resource_keys = [
+                    key.as_dict()
+                    for key in build_resource_keys(
+                        workspace_id=request.workspace_id,
+                        environment_revision_id=request.environment_revision_id,
+                        provider_refs=resolved_provider_refs,
+                    )
+                ]
                 await session.execute(
                     sa.insert(tables.jobs).values(
                         workspace_id=request.workspace_id,
@@ -558,6 +572,7 @@ class RunService:
                         execution_id=execution_id,
                         kind="browser_run",
                         state="queued",
+                        payload={"resource_keys": draft_resource_keys},
                     )
                 )
                 planned = 1
@@ -719,3 +734,40 @@ class RunService:
                 payload={"action": action.value, "reason": reason},
             )
         return ControlReceipt(control_id=control_id, control_revision=control_revision)
+
+    async def _resolve_provider_refs(self, session: AsyncSession, workspace_id: UUID, policy: str) -> tuple[str, ...]:
+        if policy not in ("llm", "jev_cascade", "replay_healing"):
+            return provider_refs_for_policy(policy)
+        binding = (
+            await session.execute(
+                sa.select(
+                    tables.workspace_model_bindings.c.llm_connection_id,
+                    tables.workspace_model_bindings.c.decision_connection_id,
+                ).where(tables.workspace_model_bindings.c.workspace_id == workspace_id)
+            )
+        ).one_or_none()
+        if binding is None:
+            return provider_refs_for_policy(policy)
+        needed_ids: list[UUID] = []
+        if policy in ("llm", "jev_cascade") and binding.llm_connection_id is not None:
+            needed_ids.append(binding.llm_connection_id)
+        if policy in ("jev_cascade", "replay_healing") and binding.decision_connection_id is not None:
+            needed_ids.append(binding.decision_connection_id)
+        if not needed_ids:
+            return provider_refs_for_policy(policy)
+        rows = (
+            (
+                await session.execute(
+                    sa.select(tables.provider_connections.c.provider_id).where(
+                        tables.provider_connections.c.workspace_id == workspace_id,
+                        tables.provider_connections.c.id.in_(needed_ids),
+                        tables.provider_connections.c.status != "disabled",
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        if rows:
+            return tuple(sorted(set(rows)))
+        return provider_refs_for_policy(policy)

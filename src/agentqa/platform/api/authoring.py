@@ -80,6 +80,7 @@ class DraftRunRequest(StrictModel):
     environment_revision_id: UUID | None = None
     idempotency_key: str
     gate_profile: str = "strict"
+    policy: str = "replay"
 
 
 class DraftRunResponse(StrictModel):
@@ -246,6 +247,7 @@ async def run_draft(request: Request, workspace_id: UUID, case_id: UUID, payload
             case_id=case_id,
             content=draft.content,
             environment_revision_id=payload.environment_revision_id,
+            policy=payload.policy,
             gate_profile=payload.gate_profile,
         )
     )

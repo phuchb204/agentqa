@@ -159,7 +159,10 @@ class RemoteCoordinator:
                 "observation_mode": spec.observation_mode,
                 "snapshot_digest": spec.snapshot_digest,
                 "provisional": spec.provisional,
+                "cache_profile": spec.cache_profile,
             }
+            if spec.healing_profile is not None:
+                payload["healing_profile"] = spec.healing_profile.model_dump(mode="json")
             if spec.case_id is not None:
                 payload["case_id"] = str(spec.case_id)
             if spec.case_revision_id is not None:

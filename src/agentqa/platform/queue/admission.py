@@ -14,6 +14,7 @@ DEFAULT_CAPACITIES: dict[str, int] = {
 POLICY_PROVIDER_REFS: dict[str, tuple[str, ...]] = {
     "llm": ("opencode_go",),
     "jev_cascade": ("opencode_zen", "opencode_go"),
+    "replay_healing": ("opencode_zen",),
 }
 
 
