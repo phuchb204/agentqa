@@ -25,6 +25,16 @@ HEALING_TABLES = ("healing_records",)
 P28_TABLES = ("evaluation_results",)
 P30_TABLES = ("experiments", "experiment_revisions", "experiment_slots")
 P35_TABLES = ("provider_connections", "workspace_model_bindings")
+P39_TABLES = (
+    "workspace_agent_settings",
+    "workspace_skills",
+    "workspace_agent_profiles",
+    "workspace_mcp_servers",
+    "workspace_commands",
+    "chat_sessions",
+    "chat_messages",
+    "chat_tool_approvals",
+)
 P22_TABLES = (
     "decision_cache_entries",
     "decision_cache_receipts",
@@ -1427,6 +1437,200 @@ workspace_model_bindings = sa.Table(
     ),
 )
 
+
+workspace_agent_settings = sa.Table(
+    "workspace_agent_settings",
+    metadata,
+    _id_col(),
+    _workspace_col(),
+    sa.Column("instructions_markdown", sa.Text, nullable=False, server_default=sa.text("''")),
+    sa.Column("default_profile_id", sa.Uuid),
+    sa.Column("default_profile_slug", sa.Text, nullable=False, server_default=sa.text("'build'")),
+    sa.Column("permission_rules", postgresql.JSONB, nullable=False, server_default=sa.text("'{}'::jsonb")),
+    sa.Column("compaction_threshold_pct", sa.Integer, nullable=False, server_default=sa.text("80")),
+    _created_col(),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.text("now()")),
+    _ws_id_unique("workspace_agent_settings"),
+    sa.UniqueConstraint("workspace_id", name="uq_workspace_agent_settings_workspace"),
+    sa.CheckConstraint(
+        "compaction_threshold_pct >= 40 AND compaction_threshold_pct <= 95",
+        name="ck_workspace_agent_settings_compaction_pct",
+    ),
+)
+
+workspace_skills = sa.Table(
+    "workspace_skills",
+    metadata,
+    _id_col(),
+    _workspace_col(),
+    sa.Column("slug", sa.Text, nullable=False),
+    sa.Column("name", sa.Text, nullable=False),
+    sa.Column("description", sa.Text, nullable=False),
+    sa.Column("allowed_tools", postgresql.JSONB, nullable=False, server_default=sa.text("'[]'::jsonb")),
+    sa.Column("body_markdown", sa.Text, nullable=False, server_default=sa.text("''")),
+    sa.Column("enabled", sa.Boolean, nullable=False, server_default=sa.text("true")),
+    sa.Column("source", sa.Text, nullable=False, server_default=sa.text("'custom'")),
+    sa.Column("version", sa.Integer, nullable=False, server_default=sa.text("1")),
+    _created_col(),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.text("now()")),
+    _ws_id_unique("workspace_skills"),
+    sa.UniqueConstraint("workspace_id", "slug", name="uq_workspace_skills_ws_slug"),
+    sa.CheckConstraint("source IN ('builtin', 'custom')", name="ck_workspace_skills_source"),
+)
+
+workspace_agent_profiles = sa.Table(
+    "workspace_agent_profiles",
+    metadata,
+    _id_col(),
+    _workspace_col(),
+    sa.Column("slug", sa.Text, nullable=False),
+    sa.Column("name", sa.Text, nullable=False),
+    sa.Column("description", sa.Text, nullable=False, server_default=sa.text("''")),
+    sa.Column("base_mode", sa.Text, nullable=False, server_default=sa.text("'build'")),
+    sa.Column("system_prompt", sa.Text, nullable=False, server_default=sa.text("''")),
+    sa.Column("allowed_tools", postgresql.JSONB, nullable=False, server_default=sa.text("'[]'::jsonb")),
+    sa.Column("default_skills", postgresql.JSONB, nullable=False, server_default=sa.text("'[]'::jsonb")),
+    sa.Column("permission_overrides", postgresql.JSONB, nullable=False, server_default=sa.text("'{}'::jsonb")),
+    sa.Column("preferred_llm_connection_id", sa.Uuid),
+    sa.Column("preferred_llm_model_id", sa.Text),
+    sa.Column("is_builtin", sa.Boolean, nullable=False, server_default=sa.text("false")),
+    _created_col(),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.text("now()")),
+    _ws_id_unique("workspace_agent_profiles"),
+    sa.UniqueConstraint("workspace_id", "slug", name="uq_workspace_agent_profiles_ws_slug"),
+    sa.CheckConstraint("base_mode IN ('plan', 'build')", name="ck_workspace_agent_profiles_mode"),
+)
+
+workspace_mcp_servers = sa.Table(
+    "workspace_mcp_servers",
+    metadata,
+    _id_col(),
+    _workspace_col(),
+    sa.Column("name", sa.Text, nullable=False),
+    sa.Column("transport", sa.Text, nullable=False, server_default=sa.text("'streamable_http'")),
+    sa.Column("url", sa.Text, nullable=False),
+    sa.Column("credential_ref", sa.Text),
+    sa.Column("key_hint", sa.Text),
+    sa.Column("custom_headers_meta", postgresql.JSONB, nullable=False, server_default=sa.text("'[]'::jsonb")),
+    sa.Column("enabled", sa.Boolean, nullable=False, server_default=sa.text("true")),
+    sa.Column("discovered_tools", postgresql.JSONB, nullable=False, server_default=sa.text("'[]'::jsonb")),
+    sa.Column("status", sa.Text, nullable=False, server_default=sa.text("'pending'")),
+    sa.Column("last_error", sa.Text),
+    sa.Column("last_synced_at", sa.DateTime(timezone=True)),
+    _created_col(),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.text("now()")),
+    _ws_id_unique("workspace_mcp_servers"),
+    sa.UniqueConstraint("workspace_id", "name", name="uq_workspace_mcp_servers_ws_name"),
+    sa.CheckConstraint("transport IN ('streamable_http', 'sse')", name="ck_workspace_mcp_servers_transport"),
+    sa.CheckConstraint("status IN ('active', 'error', 'disabled', 'pending')", name="ck_workspace_mcp_servers_status"),
+)
+
+workspace_commands = sa.Table(
+    "workspace_commands",
+    metadata,
+    _id_col(),
+    _workspace_col(),
+    sa.Column("slug", sa.Text, nullable=False),
+    sa.Column("description", sa.Text, nullable=False),
+    sa.Column("template_markdown", sa.Text, nullable=False, server_default=sa.text("''")),
+    sa.Column("arg_schema", postgresql.JSONB, nullable=False, server_default=sa.text("'[]'::jsonb")),
+    sa.Column("default_profile_slug", sa.Text),
+    sa.Column("enabled", sa.Boolean, nullable=False, server_default=sa.text("true")),
+    _created_col(),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.text("now()")),
+    _ws_id_unique("workspace_commands"),
+    sa.UniqueConstraint("workspace_id", "slug", name="uq_workspace_commands_ws_slug"),
+)
+
+chat_sessions = sa.Table(
+    "chat_sessions",
+    metadata,
+    _id_col(),
+    _workspace_col(),
+    sa.Column("created_by", sa.Uuid, sa.ForeignKey("users.id"), nullable=False),
+    sa.Column("title", sa.Text, nullable=False),
+    sa.Column("profile_id", sa.Uuid),
+    sa.Column("profile_slug", sa.Text, nullable=False, server_default=sa.text("'build'")),
+    sa.Column("mode", sa.Text, nullable=False, server_default=sa.text("'build'")),
+    sa.Column("permission_overrides", postgresql.JSONB, nullable=False, server_default=sa.text("'{}'::jsonb")),
+    sa.Column("llm_connection_id", sa.Uuid),
+    sa.Column("llm_model_id", sa.Text),
+    sa.Column("decision_connection_id", sa.Uuid),
+    sa.Column("decision_model_id", sa.Text),
+    sa.Column("pinned_context", postgresql.JSONB, nullable=False, server_default=sa.text("'[]'::jsonb")),
+    sa.Column("active_skills", postgresql.JSONB, nullable=False, server_default=sa.text("'[]'::jsonb")),
+    sa.Column("compacted_summary", sa.Text),
+    sa.Column("compacted_up_to_seq", sa.Integer, nullable=False, server_default=sa.text("0")),
+    sa.Column("context_tokens_used", sa.Integer, nullable=False, server_default=sa.text("0")),
+    sa.Column("context_tokens_limit", sa.Integer, nullable=False, server_default=sa.text("128000")),
+    sa.Column("status", sa.Text, nullable=False, server_default=sa.text("'idle'")),
+    _created_col(),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.text("now()")),
+    _ws_id_unique("chat_sessions"),
+    sa.CheckConstraint("mode IN ('plan', 'build')", name="ck_chat_sessions_mode"),
+    sa.CheckConstraint(
+        "status IN ('idle', 'running', 'waiting_approval', 'cancelled', 'error')",
+        name="ck_chat_sessions_status",
+    ),
+)
+
+chat_messages = sa.Table(
+    "chat_messages",
+    metadata,
+    _id_col(),
+    _workspace_col(),
+    sa.Column("session_id", sa.Uuid, nullable=False),
+    sa.Column("seq", sa.Integer, nullable=False),
+    sa.Column("role", sa.Text, nullable=False),
+    sa.Column("parts", postgresql.JSONB, nullable=False, server_default=sa.text("'[]'::jsonb")),
+    sa.Column("model_call_id", sa.Uuid),
+    sa.Column("usage_snapshot", postgresql.JSONB),
+    _created_col(),
+    _ws_id_unique("chat_messages"),
+    sa.UniqueConstraint("session_id", "seq", name="uq_chat_messages_session_seq"),
+    sa.ForeignKeyConstraint(
+        ["workspace_id", "session_id"],
+        ["chat_sessions.workspace_id", "chat_sessions.id"],
+        ondelete="CASCADE",
+        name="fk_chat_messages_session",
+    ),
+    sa.CheckConstraint("role IN ('user', 'assistant', 'system')", name="ck_chat_messages_role"),
+)
+
+chat_tool_approvals = sa.Table(
+    "chat_tool_approvals",
+    metadata,
+    _id_col(),
+    _workspace_col(),
+    sa.Column("session_id", sa.Uuid, nullable=False),
+    sa.Column("message_id", sa.Uuid),
+    sa.Column("tool_call_id", sa.Text, nullable=False),
+    sa.Column("tool_name", sa.Text, nullable=False),
+    sa.Column("tool_source", sa.Text, nullable=False, server_default=sa.text("'builtin'")),
+    sa.Column("arguments_preview", postgresql.JSONB, nullable=False, server_default=sa.text("'{}'::jsonb")),
+    sa.Column("risk_level", sa.Text, nullable=False, server_default=sa.text("'write'")),
+    sa.Column("status", sa.Text, nullable=False, server_default=sa.text("'pending'")),
+    sa.Column("decided_by", sa.Uuid),
+    sa.Column("decided_at", sa.DateTime(timezone=True)),
+    _created_col(),
+    _ws_id_unique("chat_tool_approvals"),
+    sa.ForeignKeyConstraint(
+        ["workspace_id", "session_id"],
+        ["chat_sessions.workspace_id", "chat_sessions.id"],
+        ondelete="CASCADE",
+        name="fk_chat_tool_approvals_session",
+    ),
+    sa.CheckConstraint("tool_source IN ('builtin', 'mcp')", name="ck_chat_tool_approvals_source"),
+    sa.CheckConstraint(
+        "risk_level IN ('read', 'write', 'execute', 'external')",
+        name="ck_chat_tool_approvals_risk",
+    ),
+    sa.CheckConstraint(
+        "status IN ('pending', 'approved_once', 'approved_session', 'rejected', 'expired')",
+        name="ck_chat_tool_approvals_status",
+    ),
+)
+
 WORKSPACE_SCOPED_TABLES: tuple[str, ...] = tuple(
     table.name for table in metadata.sorted_tables if "workspace_id" in table.c and table.name != "run_event_payloads"
 )
@@ -1516,6 +1720,7 @@ API_INSERT_TABLES = (
     "experiment_slots",
     "provider_connections",
     "workspace_model_bindings",
+    *P39_TABLES,
 )
 API_UPDATE_TABLES = (
     "users",
@@ -1550,9 +1755,15 @@ API_UPDATE_TABLES = (
     "experiment_slots",
     "provider_connections",
     "workspace_model_bindings",
+    *P39_TABLES,
     *REVISION_TABLES,
 )
-API_DELETE_TABLES = ("memberships", "provider_connections", "workspace_model_bindings")
+API_DELETE_TABLES = (
+    "memberships",
+    "provider_connections",
+    "workspace_model_bindings",
+    *P39_TABLES,
+)
 WORKER_INSERT_TABLES = (
     "attempts",
     "worker_leases",
@@ -1945,6 +2156,15 @@ def ensure_p23_schema(connection: sa.Connection) -> None:
 
 def ensure_p35_schema(connection: sa.Connection) -> None:
     for table_name in P35_TABLES:
+        metadata.tables[table_name].create(connection, checkfirst=True)
+    _create_functions(connection)
+    _create_triggers(connection)
+    _enable_rls(connection)
+    _grant_privileges(connection)
+
+
+def ensure_p39_schema(connection: sa.Connection) -> None:
+    for table_name in P39_TABLES:
         metadata.tables[table_name].create(connection, checkfirst=True)
     _create_functions(connection)
     _create_triggers(connection)
