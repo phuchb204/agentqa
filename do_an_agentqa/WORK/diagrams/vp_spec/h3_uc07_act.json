@@ -1,0 +1,58 @@
+{
+ "type": "activity",
+ "options": {},
+ "layout": "auto",
+ "nodes": [
+  {
+   "id": "s",
+   "kind": "initial",
+   "name": "Bắt đầu"
+  },
+  {
+   "id": "a0",
+   "name": "Mở giao diện phân tích"
+  },
+  {
+   "id": "a1",
+   "name": "Chọn bundle"
+  },
+  {
+   "id": "a2",
+   "name": "So sánh chỉ số"
+  },
+  {
+   "id": "a3",
+   "name": "Recompute"
+  },
+  {
+   "id": "e",
+   "kind": "final",
+   "name": "Kết thúc"
+  }
+ ],
+ "edges": [
+  {
+   "from": "s",
+   "to": "a0"
+  },
+  {
+   "from": "a0",
+   "to": "a1",
+   "guard": "chọn xong"
+  },
+  {
+   "from": "a1",
+   "to": "a2",
+   "guard": "so xong"
+  },
+  {
+   "from": "a2",
+   "to": "a3",
+   "guard": "tính xong"
+  },
+  {
+   "from": "a3",
+   "to": "e"
+  }
+ ]
+}

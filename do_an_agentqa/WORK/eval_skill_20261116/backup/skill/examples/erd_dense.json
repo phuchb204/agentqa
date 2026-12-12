@@ -1,0 +1,503 @@
+{
+  "type": "erd",
+  "layout": "manual",
+  "tables": [
+    {
+      "id": "user",
+      "name": "tblUser6",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer(10)",
+          "pk": true
+        },
+        {
+          "name": "username",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "password",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "fullName",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "dateOfBirth",
+          "type": "date"
+        },
+        {
+          "name": "address",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "email",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "phone",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "role",
+          "type": "varchar(255)"
+        }
+      ],
+      "at": [
+        815.976,
+        93.00959999999986
+      ]
+    },
+    {
+      "id": "emp",
+      "name": "tblEmployee6",
+      "columns": [
+        {
+          "name": "employeeCode",
+          "type": "varchar(255)",
+          "pk": true
+        },
+        {
+          "name": "position",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "tblUser6id",
+          "type": "integer(10)",
+          "fk": true
+        }
+      ],
+      "at": [
+        677.9952000000001,
+        303.5087999999999
+      ]
+    },
+    {
+      "id": "cus",
+      "name": "tblCustomer6",
+      "columns": [
+        {
+          "name": "customerCode",
+          "type": "varchar(255)",
+          "pk": true
+        },
+        {
+          "name": "membershipStatus",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "tblUser6id",
+          "type": "integer(10)",
+          "fk": true
+        }
+      ],
+      "at": [
+        955.0079999999999,
+        303.5087999999999
+      ]
+    },
+    {
+      "id": "sup",
+      "name": "tblSupplier6",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer(10)",
+          "pk": true
+        },
+        {
+          "name": "supplierCode",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "address",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "email",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "phone",
+          "type": "varchar(255)"
+        }
+      ],
+      "at": [
+        259.992,
+        303.5087999999999
+      ]
+    },
+    {
+      "id": "prod",
+      "name": "tblProduct6",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer(10)",
+          "pk": true
+        },
+        {
+          "name": "productCode",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "category",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "brand",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "price",
+          "type": "float(10)"
+        },
+        {
+          "name": "quantityInStock",
+          "type": "integer(10)"
+        },
+        {
+          "name": "description",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "tblSupplier6id",
+          "type": "integer(10)",
+          "fk": true
+        }
+      ],
+      "at": [
+        398.9952,
+        514.0079999999999
+      ]
+    },
+    {
+      "id": "ir",
+      "name": "tblImportReceipt6",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer(10)",
+          "pk": true
+        },
+        {
+          "name": "receiptCode",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "importDate",
+          "type": "date"
+        },
+        {
+          "name": "totalPrice",
+          "type": "float(10)"
+        },
+        {
+          "name": "tblSupplier6id",
+          "type": "integer(10)",
+          "fk": true
+        },
+        {
+          "name": "tblWarehouseStaff6id",
+          "type": "varchar(255)",
+          "fk": true
+        }
+      ],
+      "at": [
+        119.99520000000001,
+        514.0079999999999
+      ]
+    },
+    {
+      "id": "ird",
+      "name": "tblImportReceiptDetail6",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer(10)",
+          "pk": true
+        },
+        {
+          "name": "quantity",
+          "type": "integer(10)"
+        },
+        {
+          "name": "importPrice",
+          "type": "float(10)"
+        },
+        {
+          "name": "tblImportReceipt6id",
+          "type": "integer(10)",
+          "fk": true
+        },
+        {
+          "name": "tblProduct6id",
+          "type": "integer(10)",
+          "fk": true
+        }
+      ],
+      "at": [
+        197.9928,
+        716.0083199999999
+      ]
+    },
+    {
+      "id": "oo",
+      "name": "tblOnlineOrder6",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer(10)",
+          "pk": true
+        },
+        {
+          "name": "orderCode",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "orderDate",
+          "type": "date"
+        },
+        {
+          "name": "totalPrice",
+          "type": "float(10)"
+        },
+        {
+          "name": "status",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "tblCustomer6id",
+          "type": "varchar(255)",
+          "fk": true
+        },
+        {
+          "name": "tblWarehouseStaff6id",
+          "type": "varchar(255)",
+          "fk": true
+        },
+        {
+          "name": "tblDeliveryStaff6id",
+          "type": "varchar(255)",
+          "fk": true
+        }
+      ],
+      "at": [
+        677.9952000000001,
+        514.0079999999999
+      ]
+    },
+    {
+      "id": "ood",
+      "name": "tblOnlineOrderDetail6",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer(10)",
+          "pk": true
+        },
+        {
+          "name": "quantity",
+          "type": "integer(10)"
+        },
+        {
+          "name": "price",
+          "type": "float(10)"
+        },
+        {
+          "name": "tblOnlineOrder6id",
+          "type": "integer(10)",
+          "fk": true
+        },
+        {
+          "name": "tblProduct6id",
+          "type": "integer(10)",
+          "fk": true
+        }
+      ],
+      "at": [
+        473.99760000000003,
+        716.0083199999999
+      ]
+    },
+    {
+      "id": "inv",
+      "name": "tblInvoice6",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer(10)",
+          "pk": true
+        },
+        {
+          "name": "invoiceCode",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "issueDate",
+          "type": "date"
+        },
+        {
+          "name": "totalPrice",
+          "type": "float(10)"
+        },
+        {
+          "name": "tblCustomer6id",
+          "type": "varchar(255)",
+          "fk": true
+        },
+        {
+          "name": "tblSalesStaff6id",
+          "type": "varchar(255)",
+          "fk": true
+        }
+      ],
+      "at": [
+        957.96,
+        514.0079999999999
+      ]
+    },
+    {
+      "id": "invd",
+      "name": "tblInvoiceDetail6",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer(10)",
+          "pk": true
+        },
+        {
+          "name": "quantity",
+          "type": "integer(10)"
+        },
+        {
+          "name": "price",
+          "type": "float(10)"
+        },
+        {
+          "name": "tblInvoice6id",
+          "type": "integer(10)",
+          "fk": true
+        },
+        {
+          "name": "tblProduct6id",
+          "type": "integer(10)",
+          "fk": true
+        }
+      ],
+      "at": [
+        883.0079999999999,
+        716.0083199999999
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "user",
+      "to": "emp",
+      "from_card": "one",
+      "to_card": "zero_one"
+    },
+    {
+      "from": "user",
+      "to": "cus",
+      "from_card": "one",
+      "to_card": "zero_one"
+    },
+    {
+      "from": "sup",
+      "to": "prod",
+      "from_card": "one",
+      "to_card": "zero_many"
+    },
+    {
+      "from": "sup",
+      "to": "ir",
+      "from_card": "one",
+      "to_card": "zero_many"
+    },
+    {
+      "from": "emp",
+      "to": "ir",
+      "from_card": "one",
+      "to_card": "zero_many"
+    },
+    {
+      "from": "ir",
+      "to": "ird",
+      "from_card": "one",
+      "to_card": "one_many"
+    },
+    {
+      "from": "prod",
+      "to": "ird",
+      "from_card": "one",
+      "to_card": "zero_many"
+    },
+    {
+      "from": "cus",
+      "to": "oo",
+      "from_card": "one",
+      "to_card": "zero_many"
+    },
+    {
+      "from": "emp",
+      "to": "oo",
+      "from_card": "one",
+      "to_card": "zero_many"
+    },
+    {
+      "from": "oo",
+      "to": "ood",
+      "from_card": "one",
+      "to_card": "one_many"
+    },
+    {
+      "from": "prod",
+      "to": "ood",
+      "from_card": "one",
+      "to_card": "zero_many"
+    },
+    {
+      "from": "cus",
+      "to": "inv",
+      "from_card": "one",
+      "to_card": "zero_many"
+    },
+    {
+      "from": "emp",
+      "to": "inv",
+      "from_card": "one",
+      "to_card": "zero_many"
+    },
+    {
+      "from": "inv",
+      "to": "invd",
+      "from_card": "one",
+      "to_card": "one_many"
+    },
+    {
+      "from": "prod",
+      "to": "invd",
+      "from_card": "one",
+      "to_card": "zero_many"
+    }
+  ],
+  "layout_engine": "graphviz",
+  "gap_layer": 50.4,
+  "routing_order": "short",
+  "gap_node": 54,
+  "quality": {
+    "max_crossings": 1,
+    "max_overlaps": 0
+  }
+}

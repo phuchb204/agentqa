@@ -1,0 +1,71 @@
+{
+ "type": "communication",
+ "options": {},
+ "nodes": [
+  {
+   "id": "u",
+   "name": "Kỹ sư",
+   "kind": "actor",
+   "at": [
+    400,
+    60
+   ]
+  },
+  {
+   "id": "g",
+   "name": "GDCauHinh",
+   "kind": "boundary",
+   "at": [
+    170,
+    300
+   ]
+  },
+  {
+   "id": "p",
+   "name": "PolicyProfile",
+   "kind": "entity",
+   "at": [
+    470,
+    190
+   ]
+  },
+  {
+   "id": "m",
+   "name": "RouteModel",
+   "kind": "entity",
+   "at": [
+    470,
+    430
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "u",
+   "b": "g",
+   "messages": [
+    {
+     "text": "1: chọn profile, route"
+    }
+   ]
+  },
+  {
+   "a": "g",
+   "b": "p",
+   "messages": [
+    {
+     "text": "2: getNguong()"
+    }
+   ]
+  },
+  {
+   "a": "g",
+   "b": "m",
+   "messages": [
+    {
+     "text": "3: lưu cấu hình"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+  "project": "AgentQA - Hình 3.12e - Sơ đồ tuần tự thiết kế UC-04",
+  "diagrams": [
+    {
+      "type": "sequence",
+      "participants": [
+        {
+          "id": "u",
+          "name": "Kỹ sư",
+          "kind": "actor"
+        },
+        {
+          "id": "g",
+          "name": "GDCauHinh",
+          "kind": "boundary"
+        },
+        {
+          "id": "d",
+          "name": "PolicyDAO",
+          "kind": "control"
+        },
+        {
+          "id": "r",
+          "name": "PolicyProfile",
+          "kind": "entity"
+        }
+      ],
+      "messages": [
+        {
+          "from": "u",
+          "to": "g",
+          "kind": "sync",
+          "name": "luu(config)"
+        },
+        {
+          "from": "g",
+          "to": "d",
+          "kind": "sync",
+          "name": "luuCauHinh(config)"
+        },
+        {
+          "from": "d",
+          "to": "r",
+          "kind": "sync",
+          "name": "capNhat(config)"
+        },
+        {
+          "from": "r",
+          "to": "d",
+          "kind": "return",
+          "name": "None"
+        },
+        {
+          "from": "d",
+          "to": "r",
+          "kind": "sync",
+          "name": "kiemTra()"
+        },
+        {
+          "from": "r",
+          "to": "d",
+          "kind": "return",
+          "name": "validation: ValidationResult"
+        },
+        {
+          "from": "d",
+          "to": "d",
+          "kind": "self",
+          "name": "luu(profile)"
+        },
+        {
+          "from": "d",
+          "to": "g",
+          "kind": "return",
+          "name": "profile: PolicyProfile"
+        },
+        {
+          "from": "g",
+          "to": "g",
+          "kind": "self",
+          "name": "hienThi(profile)"
+        },
+        {
+          "from": "g",
+          "to": "u",
+          "kind": "return",
+          "name": "Cấu hình đã lưu"
+        }
+      ],
+      "layout": {
+        "messageStep": 44,
+        "messageStart": 120,
+        "margin": 60
+      },
+      "name": "Hình 3.12e - Sơ đồ tuần tự thiết kế UC-04"
+    }
+  ]
+}

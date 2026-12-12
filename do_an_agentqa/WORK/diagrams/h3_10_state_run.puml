@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam StateBorderColor #2C3E50
+skinparam StateBackgroundColor #FFFFFF
+
+[*] --> queued : submit_run
+queued --> leased : claim_next
+queued --> cancelled : cancel
+leased --> running : worker khởi động
+leased --> cancelled : cancel
+running --> verifying : agent kết thúc / cạn ngân sách
+running --> error : lỗi hạ tầng không phục hồi
+verifying --> passed : verdict passed + gate passed
+verifying --> failed : verdict failed / gate refused kéo failed
+verifying --> error : lỗi tầng kiểm chứng
+passed --> [*]
+failed --> [*]
+error --> [*]
+cancelled --> [*]
+@enduml

@@ -1,0 +1,70 @@
+{
+  "type": "activity",
+  "layout": "auto",
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial",
+      "name": "Bắt đầu"
+    },
+    {
+      "id": "o",
+      "name": "Quan sát"
+    },
+    {
+      "id": "p",
+      "name": "Quyết định"
+    },
+    {
+      "id": "a",
+      "name": "Thực thi hành động"
+    },
+    {
+      "id": "d",
+      "kind": "decision",
+      "name": "Tiếp tục?"
+    },
+    {
+      "id": "v",
+      "name": "Kiểm chứng và áp gate độc lập"
+    },
+    {
+      "id": "e",
+      "kind": "final",
+      "name": "Kết thúc"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s",
+      "to": "o"
+    },
+    {
+      "from": "o",
+      "to": "p"
+    },
+    {
+      "from": "p",
+      "to": "a"
+    },
+    {
+      "from": "a",
+      "to": "d"
+    },
+    {
+      "from": "d",
+      "to": "o",
+      "guard": "chưa xong, còn ngân sách"
+    },
+    {
+      "from": "d",
+      "to": "v",
+      "guard": "kết thúc hoặc hết ngân sách"
+    },
+    {
+      "from": "v",
+      "to": "e"
+    }
+  ],
+  "options": {}
+}

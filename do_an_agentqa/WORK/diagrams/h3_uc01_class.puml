@@ -1,0 +1,65 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ClassBorderColor #2C3E50
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassAttributeIconSize 0
+skinparam nodesep 14
+skinparam ranksep 34
+hide circle
+hide empty members
+
+package "Tác giả ca" {
+  class AuthoringService {
+    + propose(requirement) : AuthoringProposal
+    + apply(proposal) : AuthoringResult
+  }
+  class RevisionService {
+    + save_draft(entity, content) : RevisionView
+    + promote(revision, note) : PromotionReceipt
+  }
+  class SuiteService {
+    + bind(suite, cases) : SuiteBindResult
+  }
+  class RevisionRepository {
+    + save(revision)
+    + list(entity)
+  }
+}
+
+package "Hợp đồng" {
+  class TestCaseRevision {
+    + content : CaseContent
+    + revision_no : int
+  }
+  class AssertionSpec {
+    + checkpoint
+    + condition
+  }
+  class SuiteRevisionContent {
+    + case_refs : SuiteCaseRef[]
+  }
+}
+
+interface GenerativeModelPort {
+  + generate(request) : GeneratedText
+}
+
+class "Web UI\n(React)" as WebUI <<external system>>
+
+WebUI --> AuthoringService : mô tả ca
+AuthoringService --> GenerativeModelPort : soạn nháp
+AuthoringService --> RevisionService : chấp nhận nháp
+RevisionService --> RevisionRepository : ghi revision
+RevisionService --> TestCaseRevision : tạo bản
+TestCaseRevision --> AssertionSpec : khai báo
+RevisionService --> SuiteService : gắn bộ ca
+SuiteService --> SuiteRevisionContent
+
+AuthoringService -[hidden]down- RevisionService
+RevisionService -[hidden]down- SuiteService
+SuiteService -[hidden]down- RevisionRepository
+@enduml

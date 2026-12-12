@@ -1,0 +1,80 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 4,
+    "connectors": 3,
+    "texts": 21,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 4,
+    "straight_connectors": 1,
+    "turnbacks": 0,
+    "endpoint_gaps": 0
+  },
+  "line_jumps": 0,
+  "semantic_equal": true,
+  "source_sha256": "a1c50106028371dcadca1b708f5c43aee13e4de194f977763f6bf1d00ebcb05a",
+  "edges": [
+    [
+      "GDBienThe",
+      "Mutation",
+      [
+        [
+          272.5833333333333,
+          67.0
+        ],
+        [
+          244.58333333333331,
+          67.0
+        ],
+        [
+          244.58333333333331,
+          245.75
+        ],
+        [
+          219.25,
+          245.75
+        ]
+      ]
+    ],
+    [
+      "GDBienThe",
+      "Healer",
+      [
+        [
+          404.29166666666663,
+          134.0
+        ],
+        [
+          404.29166666666663,
+          225.75
+        ]
+      ]
+    ],
+    [
+      "GDBienThe",
+      "HealingRecord",
+      [
+        [
+          534.3333333333333,
+          67.0
+        ],
+        [
+          562.3333333333333,
+          67.0
+        ],
+        [
+          562.3333333333333,
+          245.75
+        ],
+        [
+          590.0,
+          245.75
+        ]
+      ]
+    ]
+  ],
+  "roundtrip_equal": true
+}

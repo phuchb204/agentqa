@@ -1,0 +1,127 @@
+{
+ "type": "communication",
+ "options": {
+  "ascii": true,
+  "suffix": "678"
+ },
+ "nodes": [
+  {
+   "id": "bd",
+   "name": "Ban doc",
+   "kind": "actor",
+   "at": [
+    560,
+    60
+   ]
+  },
+  {
+   "id": "tc",
+   "name": "GDTrangChu",
+   "kind": "boundary",
+   "at": [
+    100,
+    250
+   ]
+  },
+  {
+   "id": "tim",
+   "name": "GDTimTaiLieu",
+   "kind": "boundary",
+   "at": [
+    400,
+    250
+   ]
+  },
+  {
+   "id": "ct",
+   "name": "GDChiTietTaiLieu",
+   "kind": "boundary",
+   "at": [
+    760,
+    250
+   ]
+  },
+  {
+   "id": "tl",
+   "name": "TaiLieu",
+   "kind": "entity",
+   "at": [
+    400,
+    470
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "bd",
+   "b": "tc",
+   "messages": [
+    {
+     "text": "1: click chon menu tim tai lieu"
+    }
+   ]
+  },
+  {
+   "a": "tc",
+   "b": "tim",
+   "messages": [
+    {
+     "text": "2: goi"
+    }
+   ]
+  },
+  {
+   "a": "bd",
+   "b": "tim",
+   "messages": [
+    {
+     "text": "4: nhap ten tai lieu"
+    },
+    {
+     "text": "3: hien thi",
+     "dir": "back"
+    }
+   ]
+  },
+  {
+   "a": "tim",
+   "b": "tl",
+   "messages": [
+    {
+     "text": "5: goi"
+    },
+    {
+     "text": "7: tra ve",
+     "dir": "back"
+    }
+   ]
+  },
+  {
+   "a": "tim",
+   "b": "ct",
+   "messages": [
+    {
+     "text": "10: goi"
+    }
+   ]
+  },
+  {
+   "a": "ct",
+   "b": "bd",
+   "messages": [
+    {
+     "text": "11: hien thi"
+    }
+   ]
+  },
+  {
+   "a": "tl",
+   "b": "tl",
+   "messages": [
+    {
+     "text": "6: getDSTaiLieu()"
+    }
+   ]
+  }
+ ]
+}

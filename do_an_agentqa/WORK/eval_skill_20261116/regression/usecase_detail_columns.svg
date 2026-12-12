@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="316" viewBox="64.5 50.0 511.5 316.0" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="64.5" y="50.0" width="511.5" height="316.0" fill="#FFFFFF"/>
+<polyline points="100.00,208.00 230.28,210.45" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="312.85,191.37 471.04,113.66" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<polyline points="464.05,122.11 471.04,113.66 460.08,114.03" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="379.66" y="127.50" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;Include&gt;&gt;</text>
+<polyline points="327.98,208.64 458.02,210.36" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<polyline points="447.96,214.72 458.02,210.36 448.08,205.72" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="393.20" y="194.05" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;Include&gt;&gt;</text>
+<polyline points="312.38,224.84 473.62,306.16" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<polyline points="462.66,305.68 473.62,306.16 466.72,297.64" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="405.67" y="240.38" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;Include&gt;&gt;</text>
+<ellipse cx="279.00" cy="208.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="279.00" y="208.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Run case</text>
+<ellipse cx="507.00" cy="96.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="507.00" y="89.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Choose</text>
+<text x="507.00" y="103.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">parameters</text>
+<ellipse cx="507.00" cy="211.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="507.00" y="211.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Submit run</text>
+<ellipse cx="507.00" cy="323.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="507.00" y="323.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Read verdict</text>
+<ellipse cx="100.00" cy="195.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="100.00,202.50 100.00,224.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="86.00,208.00 114.00,208.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="100.00,224.00 89.00,244.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="100.00,224.00 111.00,244.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="100.00" y="257.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Tester</text>
+</svg>

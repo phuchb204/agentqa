@@ -1,0 +1,29 @@
+{
+  "seeds": [
+    20261010
+  ],
+  "settings": {
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261010,
+    "comparisons": [
+      [
+        "llm_agent",
+        "static_baseline"
+      ],
+      [
+        "cascade_agent",
+        "llm_agent"
+      ],
+      [
+        "healing_replay",
+        "strict_replay"
+      ]
+    ],
+    "multiple_comparison": "holm",
+    "primary_endpoints": [
+      "oracle_task_success",
+      "wall_time_seconds",
+      "cost"
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+ "type": "sequence",
+ "options": {},
+ "participants": [
+  {
+   "id": "u",
+   "name": "Người kiểm thử",
+   "kind": "actor"
+  },
+  {
+   "id": "g",
+   "name": "GDChayCa",
+   "kind": "boundary"
+  },
+  {
+   "id": "d",
+   "name": "RunDAO",
+   "kind": "control"
+  },
+  {
+   "id": "r",
+   "name": "Run",
+   "kind": "entity"
+  }
+ ],
+ "messages": [
+  {
+   "from": "u",
+   "to": "g",
+   "text": "1: submit"
+  },
+  {
+   "from": "g",
+   "to": "d",
+   "text": "2: submitRun()"
+  },
+  {
+   "from": "d",
+   "to": "r",
+   "text": "3: đóng gói"
+  },
+  {
+   "from": "r",
+   "to": "d",
+   "text": "4: trả về",
+   "kind": "return"
+  },
+  {
+   "from": "d",
+   "to": "g",
+   "text": "5: trả về",
+   "kind": "return"
+  },
+  {
+   "from": "g",
+   "to": "u",
+   "text": "6: hiển thị",
+   "kind": "return"
+  }
+ ]
+}

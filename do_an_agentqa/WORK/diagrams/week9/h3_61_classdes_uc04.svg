@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="286" height="451" viewBox="-20.0 -20.0 286.0 450.5" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-20.0" width="286.0" height="450.5" fill="#FFFFFF"/>
+<polyline points="123.00,93.50 123.00,158.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="123.00,225.00 123.00,290.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="21.25" y="0.00" width="203.50" height="93.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="123.00" y="9.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">GDCauHinh</text>
+<polyline points="21.25,18.00 224.75,18.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="24.25" y="26.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-inNguong : PolicyConfig</text>
+<text x="24.25" y="40.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-outLoi : String</text>
+<text x="24.25" y="53.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-subLuu : Button</text>
+<polyline points="21.25,62.50 224.75,62.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="24.25" y="71.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+luu(config: PolicyConfig) : PolicyProfile</text>
+<text x="24.25" y="84.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+hienThi(profile: PolicyProfile) : None</text>
+<rect x="0.00" y="158.50" width="246.00" height="66.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="123.00" y="167.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">PolicyDAO</text>
+<polyline points="0.00,176.50 246.00,176.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="185.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-connection : Connection</text>
+<polyline points="0.00,194.00 246.00,194.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="202.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+luuCauHinh(config: PolicyConfig) : PolicyProfile</text>
+<text x="3.00" y="216.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+luu(profile: PolicyProfile) : UUID</text>
+<rect x="25.38" y="290.00" width="195.25" height="120.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="123.00" y="299.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">PolicyProfile</text>
+<polyline points="25.38,308.00 220.62,308.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="28.38" y="316.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="28.38" y="330.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-confidenceMin : Float</text>
+<text x="28.38" y="343.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-pMaxMin : Float</text>
+<text x="28.38" y="357.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-marginMin : Float</text>
+<polyline points="25.38,366.00 220.62,366.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="28.38" y="374.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+capNhat(config: PolicyConfig) : None</text>
+<text x="28.38" y="388.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+kiemTra() : ValidationResult</text>
+<text x="28.38" y="401.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+getNguong(id: UUID) : PolicyConfig</text>
+</svg>

@@ -1,0 +1,113 @@
+{
+ "type": "package",
+ "packages": [
+  {
+   "id": "view",
+   "name": "view",
+   "at": [
+    480,
+    100
+   ],
+   "size": [
+    960,
+    190
+   ],
+   "children": [
+    {
+     "id": "p1",
+     "name": "thanhvien",
+     "at": [
+      130,
+      110
+     ],
+     "size": [
+      116,
+      52
+     ]
+    },
+    {
+     "id": "p2",
+     "name": "nhanvien",
+     "at": [
+      320,
+      110
+     ],
+     "size": [
+      120,
+      52
+     ]
+    },
+    {
+     "id": "p3",
+     "name": "quanly",
+     "at": [
+      500,
+      110
+     ],
+     "size": [
+      140,
+      56
+     ]
+    },
+    {
+     "id": "p4",
+     "name": "nhanvienthuvien",
+     "at": [
+      700,
+      110
+     ],
+     "size": [
+      140,
+      52
+     ]
+    },
+    {
+     "id": "p5",
+     "name": "bandoc",
+     "at": [
+      880,
+      110
+     ],
+     "size": [
+      118,
+      52
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dao",
+   "name": "dao",
+   "at": [
+    450,
+    360
+   ],
+   "size": [
+    168,
+    106
+   ]
+  },
+  {
+   "id": "model",
+   "name": "model",
+   "at": [
+    450,
+    540
+   ],
+   "size": [
+    204,
+    96
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": "view",
+   "to": "dao"
+  },
+  {
+   "from": "dao",
+   "to": "model"
+  }
+ ]
+}

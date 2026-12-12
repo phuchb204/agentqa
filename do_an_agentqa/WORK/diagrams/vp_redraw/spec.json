@@ -1,0 +1,5303 @@
+{
+  "project": "AgentQA - Báo cáo tuần 9 (bản vẽ lại bằng Visual Paradigm)",
+  "diagrams": [
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 285,
+          "y": 30
+        },
+        {
+          "id": "a1",
+          "kind": "action",
+          "name": "Thu thập yêu cầu",
+          "x": 205,
+          "y": 90
+        },
+        {
+          "id": "a2",
+          "kind": "action",
+          "name": "Thiết kế",
+          "x": 205,
+          "y": 190
+        },
+        {
+          "id": "a3",
+          "kind": "action",
+          "name": "Lập trình",
+          "x": 205,
+          "y": 290
+        },
+        {
+          "id": "a4",
+          "kind": "action",
+          "name": "Kiểm thử E2E",
+          "x": 205,
+          "y": 390
+        },
+        {
+          "id": "a5",
+          "kind": "action",
+          "name": "Triển khai",
+          "x": 205,
+          "y": 490
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 283,
+          "y": 600
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "a2"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        },
+        {
+          "from": "a4",
+          "to": "a5"
+        },
+        {
+          "from": "a5",
+          "to": "e"
+        }
+      ],
+      "name": "Hình 1.1 - Vị trí kiểm thử E2E trong quy trình phát triển phần mềm"
+    },
+    {
+      "type": "package",
+      "packages": [
+        {
+          "id": "c",
+          "name": "Contracts",
+          "x": 360,
+          "y": 40,
+          "w": 260,
+          "h": 110
+        },
+        {
+          "id": "m",
+          "name": "Models",
+          "x": 80,
+          "y": 220,
+          "w": 220,
+          "h": 120
+        },
+        {
+          "id": "a",
+          "name": "Agent",
+          "x": 340,
+          "y": 220,
+          "w": 220,
+          "h": 120
+        },
+        {
+          "id": "v",
+          "name": "Verify",
+          "x": 600,
+          "y": 220,
+          "w": 220,
+          "h": 120
+        },
+        {
+          "id": "p",
+          "name": "Platform",
+          "x": 340,
+          "y": 400,
+          "w": 300,
+          "h": 140
+        }
+      ],
+      "relations": [
+        {
+          "type": "dependency",
+          "from": "m",
+          "to": "c"
+        },
+        {
+          "type": "dependency",
+          "from": "a",
+          "to": "c"
+        },
+        {
+          "type": "dependency",
+          "from": "v",
+          "to": "c"
+        },
+        {
+          "type": "dependency",
+          "from": "p",
+          "to": "c"
+        },
+        {
+          "type": "dependency",
+          "from": "p",
+          "to": "m"
+        },
+        {
+          "type": "dependency",
+          "from": "p",
+          "to": "a"
+        },
+        {
+          "type": "dependency",
+          "from": "p",
+          "to": "v"
+        }
+      ],
+      "name": "Hình 1.2 - Kiến trúc giải pháp AgentQA"
+    },
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 285,
+          "y": 30
+        },
+        {
+          "id": "a1",
+          "kind": "action",
+          "name": "Suy luận (thought)",
+          "x": 205,
+          "y": 100
+        },
+        {
+          "id": "a2",
+          "kind": "action",
+          "name": "Hành động (action)",
+          "x": 205,
+          "y": 220
+        },
+        {
+          "id": "a3",
+          "kind": "action",
+          "name": "Quan sát (observation)",
+          "x": 205,
+          "y": 340
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 283,
+          "y": 470
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "a2"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a3",
+          "to": "a1",
+          "name": "chưa đạt mục tiêu"
+        },
+        {
+          "from": "a3",
+          "to": "e",
+          "name": "đạt mục tiêu"
+        }
+      ],
+      "name": "Hình 2.2 - Vòng lặp ReAct - suy luận xen kẽ hành động"
+    },
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 325,
+          "y": 30
+        },
+        {
+          "id": "o",
+          "kind": "action",
+          "name": "Quan sát",
+          "x": 245,
+          "y": 100
+        },
+        {
+          "id": "p",
+          "kind": "action",
+          "name": "Quyết định",
+          "x": 245,
+          "y": 200
+        },
+        {
+          "id": "a",
+          "kind": "action",
+          "name": "Thực thi hành động",
+          "x": 245,
+          "y": 300
+        },
+        {
+          "id": "d",
+          "kind": "decision",
+          "name": "Tiếp tục?",
+          "x": 305,
+          "y": 400
+        },
+        {
+          "id": "v",
+          "kind": "action",
+          "name": "Kiểm chứng và áp gate độc lập",
+          "x": 245,
+          "y": 500
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 323,
+          "y": 610
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "o"
+        },
+        {
+          "from": "o",
+          "to": "p"
+        },
+        {
+          "from": "p",
+          "to": "a"
+        },
+        {
+          "from": "a",
+          "to": "d"
+        },
+        {
+          "from": "d",
+          "to": "o",
+          "name": "chưa xong, còn ngân sách"
+        },
+        {
+          "from": "d",
+          "to": "v",
+          "name": "kết thúc hoặc hết ngân sách"
+        },
+        {
+          "from": "v",
+          "to": "e"
+        }
+      ],
+      "name": "Hình 2.3 - Vòng lặp quan sát - quyết định - hành động - kiểm chứng"
+    },
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 325,
+          "y": 30
+        },
+        {
+          "id": "a1",
+          "kind": "action",
+          "name": "Fan-out Choice/Noul/Score",
+          "x": 305,
+          "y": 100
+        },
+        {
+          "id": "a2",
+          "kind": "action",
+          "name": "Tổng hợp theo guard",
+          "x": 305,
+          "y": 200
+        },
+        {
+          "id": "a3",
+          "kind": "action",
+          "name": "Nhận hành động từ Jev",
+          "x": 100,
+          "y": 320
+        },
+        {
+          "id": "a4",
+          "kind": "action",
+          "name": "Leo thang sang LLM",
+          "x": 510,
+          "y": 320
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 393,
+          "y": 460
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "a2"
+        },
+        {
+          "from": "a2",
+          "to": "a3",
+          "name": "đạt ngưỡng"
+        },
+        {
+          "from": "a2",
+          "to": "a4",
+          "name": "thiếu tự tin"
+        },
+        {
+          "from": "a3",
+          "to": "e"
+        },
+        {
+          "from": "a4",
+          "to": "e"
+        }
+      ],
+      "name": "Hình 2.4 - Luồng fan-out và cascade Jev - LLM"
+    },
+    {
+      "type": "usecase",
+      "system": {
+        "name": "Nền tảng AgentQA",
+        "x": 185,
+        "y": 20,
+        "w": 190,
+        "h": 665
+      },
+      "actors": [
+        {
+          "id": "t",
+          "name": "Người kiểm thử",
+          "x": 25,
+          "y": 106,
+          "w": 80,
+          "h": 100
+        },
+        {
+          "id": "k",
+          "name": "Kỹ sư nền tảng",
+          "x": 25,
+          "y": 449,
+          "w": 80,
+          "h": 100
+        },
+        {
+          "id": "b",
+          "name": "Ứng dụng benchmark",
+          "x": 440,
+          "y": 384,
+          "w": 80,
+          "h": 100
+        },
+        {
+          "id": "m",
+          "name": "Provider mô hình",
+          "x": 440,
+          "y": 122,
+          "w": 80,
+          "h": 100
+        }
+      ],
+      "usecases": [
+        {
+          "id": "u1",
+          "name": "Mô tả ca",
+          "x": 218,
+          "y": 44,
+          "w": 125,
+          "h": 62
+        },
+        {
+          "id": "u2",
+          "name": "Chạy ca",
+          "x": 218,
+          "y": 132,
+          "w": 125,
+          "h": 62
+        },
+        {
+          "id": "u3",
+          "name": "Xem bản ghi",
+          "x": 218,
+          "y": 220,
+          "w": 125,
+          "h": 62
+        },
+        {
+          "id": "u4",
+          "name": "Cấu hình chính sách",
+          "x": 218,
+          "y": 307,
+          "w": 125,
+          "h": 62
+        },
+        {
+          "id": "u5",
+          "name": "Sinh biến thể",
+          "x": 218,
+          "y": 394,
+          "w": 125,
+          "h": 62
+        },
+        {
+          "id": "u6",
+          "name": "Chạy ma trận",
+          "x": 218,
+          "y": 482,
+          "w": 125,
+          "h": 62
+        },
+        {
+          "id": "u7",
+          "name": "Phân tích bundle",
+          "x": 218,
+          "y": 570,
+          "w": 125,
+          "h": 62
+        }
+      ],
+      "relations": [
+        {
+          "type": "generalization",
+          "from": "k",
+          "to": "t"
+        },
+        {
+          "type": "association",
+          "from": "t",
+          "to": "u1"
+        },
+        {
+          "type": "association",
+          "from": "t",
+          "to": "u2"
+        },
+        {
+          "type": "association",
+          "from": "t",
+          "to": "u3"
+        },
+        {
+          "type": "association",
+          "from": "b",
+          "to": "u2"
+        },
+        {
+          "type": "association",
+          "from": "m",
+          "to": "u2"
+        },
+        {
+          "type": "association",
+          "from": "k",
+          "to": "u4"
+        },
+        {
+          "type": "association",
+          "from": "k",
+          "to": "u5"
+        },
+        {
+          "type": "association",
+          "from": "b",
+          "to": "u5"
+        },
+        {
+          "type": "association",
+          "from": "k",
+          "to": "u6"
+        },
+        {
+          "type": "association",
+          "from": "k",
+          "to": "u7"
+        }
+      ],
+      "layout": {
+        "engine": "manual"
+      },
+      "name": "Hình 3.1 - Sơ đồ ca sử dụng của nền tảng AgentQA"
+    },
+    {
+      "type": "package",
+      "packages": [
+        {
+          "id": "ui",
+          "name": "Giao diện web",
+          "x": 300,
+          "y": 40,
+          "w": 220,
+          "h": 110
+        },
+        {
+          "id": "api",
+          "name": "API",
+          "x": 300,
+          "y": 190,
+          "w": 220,
+          "h": 110
+        },
+        {
+          "id": "wk",
+          "name": "Worker",
+          "x": 300,
+          "y": 340,
+          "w": 220,
+          "h": 110
+        },
+        {
+          "id": "db",
+          "name": "Lưu trữ",
+          "x": 620,
+          "y": 340,
+          "w": 220,
+          "h": 110
+        }
+      ],
+      "relations": [
+        {
+          "type": "dependency",
+          "from": "ui",
+          "to": "api"
+        },
+        {
+          "type": "dependency",
+          "from": "api",
+          "to": "wk"
+        },
+        {
+          "type": "dependency",
+          "from": "wk",
+          "to": "db"
+        },
+        {
+          "type": "dependency",
+          "from": "api",
+          "to": "db"
+        }
+      ],
+      "name": "Hình 3.2 - Kiến trúc tổng thể nền tảng AgentQA"
+    },
+    {
+      "type": "deployment",
+      "nodes": [
+        {
+          "id": "dev",
+          "name": "Máy phát triển",
+          "kind": "device",
+          "x": 40,
+          "y": 80,
+          "w": 280,
+          "h": 140,
+          "children": [
+            {
+              "id": "code",
+              "name": "Mã nguồn AgentQA",
+              "kind": "component",
+              "x": 60,
+              "y": 130,
+              "w": 240,
+              "h": 46
+            }
+          ]
+        },
+        {
+          "id": "srv",
+          "name": "Máy chủ ứng dụng",
+          "kind": "device",
+          "x": 380,
+          "y": 60,
+          "w": 340,
+          "h": 190,
+          "children": [
+            {
+              "id": "api",
+              "name": "API",
+              "kind": "component",
+              "x": 400,
+              "y": 110,
+              "w": 300,
+              "h": 46
+            },
+            {
+              "id": "wk",
+              "name": "Worker",
+              "kind": "component",
+              "x": 400,
+              "y": 170,
+              "w": 300,
+              "h": 46
+            }
+          ]
+        },
+        {
+          "id": "db",
+          "name": "Máy chủ CSDL",
+          "kind": "device",
+          "x": 780,
+          "y": 80,
+          "w": 280,
+          "h": 140,
+          "children": [
+            {
+              "id": "pg",
+              "name": "PostgreSQL",
+              "kind": "component",
+              "x": 800,
+              "y": 130,
+              "w": 240,
+              "h": 46
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "dev",
+          "to": "srv"
+        },
+        {
+          "from": "srv",
+          "to": "db"
+        }
+      ],
+      "name": "Hình 3.2a - Sơ đồ triển khai nền tảng AgentQA"
+    },
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "TestCase",
+          "name": "TestCase",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "moTa",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "Revision",
+          "name": "Revision",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "lifecycle",
+              "type": "RevisionLifecycle",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "Run",
+          "name": "Run",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "revisionId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "status",
+              "type": "ExecutionStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "RunTrace",
+          "name": "RunTrace",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "runId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "buoc",
+              "type": "StepResult[]",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "Evidence",
+          "name": "Evidence",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "artifactRef",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "HealingRecord",
+          "name": "HealingRecord",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "runId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "ketQua",
+              "type": "HealingStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "PolicyProfile",
+          "name": "PolicyProfile",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "confidenceMin",
+              "type": "Float",
+              "visibility": "-"
+            },
+            {
+              "name": "pMaxMin",
+              "type": "Float",
+              "visibility": "-"
+            },
+            {
+              "name": "marginMin",
+              "type": "Float",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "Manifest",
+          "name": "Manifest",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "seed",
+              "type": "Integer",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "Bundle",
+          "name": "Bundle",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "digest",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "TestCase",
+          "to": "Revision",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "Revision",
+          "to": "Run",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "Run",
+          "to": "RunTrace",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..1"
+        },
+        {
+          "type": "association",
+          "from": "RunTrace",
+          "to": "Evidence",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "Run",
+          "to": "HealingRecord",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "PolicyProfile",
+          "to": "Run",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "Manifest",
+          "to": "Run",
+          "fromMultiplicity": "0..1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "Manifest",
+          "to": "Bundle",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.3 - Biểu đồ lớp tổng thể nền tảng AgentQA"
+    },
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "TestCase",
+          "name": "TestCase",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "moTa",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "Revision",
+          "name": "Revision",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "lifecycle",
+              "type": "RevisionLifecycle",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "Run",
+          "name": "Run",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "revisionId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "status",
+              "type": "ExecutionStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "RunTrace",
+          "name": "RunTrace",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "runId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "buoc",
+              "type": "StepResult[]",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "Evidence",
+          "name": "Evidence",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "artifactRef",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "HealingRecord",
+          "name": "HealingRecord",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "runId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "ketQua",
+              "type": "HealingStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "PolicyProfile",
+          "name": "PolicyProfile",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "confidenceMin",
+              "type": "Float",
+              "visibility": "-"
+            },
+            {
+              "name": "pMaxMin",
+              "type": "Float",
+              "visibility": "-"
+            },
+            {
+              "name": "marginMin",
+              "type": "Float",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "Manifest",
+          "name": "Manifest",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "seed",
+              "type": "Integer",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        },
+        {
+          "id": "Bundle",
+          "name": "Bundle",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "digest",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": []
+        }
+      ],
+      "relations": [
+        {
+          "type": "composition",
+          "from": "TestCase",
+          "to": "Revision",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "Revision",
+          "to": "Run",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "composition",
+          "from": "Run",
+          "to": "RunTrace",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..1"
+        },
+        {
+          "type": "association",
+          "from": "RunTrace",
+          "to": "Evidence",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "Run",
+          "to": "HealingRecord",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "PolicyProfile",
+          "to": "Run",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "Manifest",
+          "to": "Run",
+          "fromMultiplicity": "0..1",
+          "toMultiplicity": "0..*"
+        },
+        {
+          "type": "association",
+          "from": "Manifest",
+          "to": "Bundle",
+          "fromMultiplicity": "1",
+          "toMultiplicity": "0..*"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.3a - Biểu đồ lớp thực thể pha thiết kế"
+    },
+    {
+      "type": "erd",
+      "tables": [
+        {
+          "id": "tc",
+          "name": "tblTestCase",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "pk": true
+            },
+            {
+              "name": "moTa",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "id": "rev",
+          "name": "tblRevision",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "pk": true
+            },
+            {
+              "name": "lifecycle",
+              "type": "varchar(16)"
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "name": "tblRun",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "pk": true
+            },
+            {
+              "name": "status",
+              "type": "varchar(24)"
+            }
+          ]
+        },
+        {
+          "id": "trace",
+          "name": "tblRunTrace",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "pk": true
+            },
+            {
+              "name": "buoc",
+              "type": "jsonb"
+            }
+          ]
+        },
+        {
+          "id": "heal",
+          "name": "tblHealing",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "pk": true
+            },
+            {
+              "name": "ketQua",
+              "type": "varchar(24)"
+            }
+          ]
+        }
+      ],
+      "foreignKeys": [
+        {
+          "from": "rev",
+          "to": "tc",
+          "fromMultiplicity": "0..*",
+          "toMultiplicity": "1",
+          "identifying": false,
+          "fromColumn": "testCaseId"
+        },
+        {
+          "from": "run",
+          "to": "rev",
+          "fromMultiplicity": "0..*",
+          "toMultiplicity": "1",
+          "identifying": false,
+          "fromColumn": "revisionId"
+        },
+        {
+          "from": "trace",
+          "to": "run",
+          "fromMultiplicity": "0..1",
+          "toMultiplicity": "1",
+          "identifying": false,
+          "fromColumn": "runId"
+        },
+        {
+          "from": "heal",
+          "to": "run",
+          "fromMultiplicity": "0..*",
+          "toMultiplicity": "1",
+          "identifying": false,
+          "fromColumn": "runId"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1300,
+        "nodeGap": 70,
+        "layerGap": 90
+      },
+      "name": "Hình 3.3b - Sơ đồ CSDL nền tảng AgentQA"
+    },
+    {
+      "type": "state",
+      "states": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 335,
+          "y": 5,
+          "w": 30,
+          "h": 30
+        },
+        {
+          "id": "q",
+          "kind": "state",
+          "name": "queued",
+          "x": 285,
+          "y": 80,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "r",
+          "kind": "state",
+          "name": "running",
+          "x": 285,
+          "y": 240,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "w",
+          "kind": "state",
+          "name": "waiting",
+          "x": 585,
+          "y": 240,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "c",
+          "kind": "state",
+          "name": "cancel_requested",
+          "x": 585,
+          "y": 80,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "z",
+          "kind": "state",
+          "name": "cancelled",
+          "x": 855,
+          "y": 80,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "ok",
+          "kind": "state",
+          "name": "succeeded",
+          "x": 35,
+          "y": 130,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "f",
+          "kind": "state",
+          "name": "failed",
+          "x": 35,
+          "y": 240,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "sk",
+          "kind": "state",
+          "name": "skipped",
+          "x": 35,
+          "y": 20,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "err",
+          "kind": "state",
+          "name": "error",
+          "x": 35,
+          "y": 350,
+          "w": 130,
+          "h": 40
+        },
+        {
+          "id": "inc",
+          "kind": "state",
+          "name": "inconclusive",
+          "x": 35,
+          "y": 460,
+          "w": 130,
+          "h": 40
+        }
+      ],
+      "transitions": [
+        {
+          "from": "s",
+          "to": "q",
+          "name": "submit"
+        },
+        {
+          "from": "q",
+          "to": "r",
+          "name": "claim và execute"
+        },
+        {
+          "from": "q",
+          "to": "sk",
+          "name": "bỏ qua"
+        },
+        {
+          "from": "r",
+          "to": "w",
+          "name": "pause"
+        },
+        {
+          "from": "w",
+          "to": "r",
+          "name": "resume"
+        },
+        {
+          "from": "r",
+          "to": "c",
+          "name": "cancel"
+        },
+        {
+          "from": "q",
+          "to": "c",
+          "name": "cancel"
+        },
+        {
+          "from": "w",
+          "to": "c",
+          "name": "cancel"
+        },
+        {
+          "from": "c",
+          "to": "z",
+          "name": "ack cancel"
+        },
+        {
+          "from": "r",
+          "to": "ok",
+          "name": "hoàn thành thực thi"
+        },
+        {
+          "from": "r",
+          "to": "f",
+          "name": "thất bại"
+        },
+        {
+          "from": "r",
+          "to": "err",
+          "name": "lỗi hạ tầng"
+        },
+        {
+          "from": "r",
+          "to": "inc",
+          "name": "chưa kết luận được"
+        }
+      ],
+      "name": "Hình 3.4 - Sơ đồ trạng thái vòng đời một lần chạy"
+    },
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDChinh",
+          "name": "GDChinh",
+          "attributes": [
+            {
+              "name": "subMoTa",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "moSoanCa",
+              "visibility": "+",
+              "returnType": "None",
+              "params": []
+            }
+          ]
+        },
+        {
+          "id": "GDSoanCa",
+          "name": "GDSoanCa",
+          "attributes": [
+            {
+              "name": "inMoTa",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "outLoi",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "subLuu",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "luu",
+              "visibility": "+",
+              "returnType": "Revision",
+              "params": [
+                {
+                  "name": "content",
+                  "type": "CaseContent"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Validator",
+          "name": "Validator",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "ValidationResult",
+              "params": [
+                {
+                  "name": "content",
+                  "type": "CaseContent"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "TestCase",
+          "name": "TestCase",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "moTa",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "getRevision",
+              "visibility": "+",
+              "returnType": "Revision",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Revision",
+          "name": "Revision",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "lifecycle",
+              "type": "RevisionLifecycle",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "luu",
+              "visibility": "+",
+              "returnType": "Revision",
+              "params": [
+                {
+                  "name": "content",
+                  "type": "CaseContent"
+                }
+              ]
+            },
+            {
+              "name": "promote",
+              "visibility": "+",
+              "returnType": "Revision",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDChinh",
+          "to": "GDSoanCa"
+        },
+        {
+          "type": "association",
+          "from": "GDSoanCa",
+          "to": "Validator"
+        },
+        {
+          "type": "association",
+          "from": "GDSoanCa",
+          "to": "Revision"
+        },
+        {
+          "type": "association",
+          "from": "TestCase",
+          "to": "Revision"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.5 - Biểu đồ lớp chức năng tác giả ca (UC-01)"
+    },
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 125,
+          "y": 18,
+          "w": 30,
+          "h": 30
+        },
+        {
+          "id": "a0",
+          "kind": "action",
+          "name": "GDSoanCa.luu(content)",
+          "x": 18,
+          "y": 77,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a1",
+          "kind": "action",
+          "name": "Validator.kiemTra(content)",
+          "x": 18,
+          "y": 152,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a2",
+          "kind": "action",
+          "name": "Revision.luu(content)",
+          "x": 18,
+          "y": 278,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a3",
+          "kind": "action",
+          "name": "Revision.promote(id)",
+          "x": 18,
+          "y": 352,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "d",
+          "kind": "decision",
+          "x": 116,
+          "y": 206,
+          "w": 48,
+          "h": 48
+        },
+        {
+          "id": "x",
+          "kind": "action",
+          "name": "Thông báo lỗi; giữ dữ liệu cũ",
+          "x": 325,
+          "y": 209,
+          "w": 190,
+          "h": 42
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 123,
+          "y": 431,
+          "w": 34,
+          "h": 34
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "a0"
+        },
+        {
+          "from": "a0",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "d"
+        },
+        {
+          "from": "d",
+          "to": "a2",
+          "name": "hợp lệ"
+        },
+        {
+          "from": "d",
+          "to": "x",
+          "name": "không hợp lệ"
+        },
+        {
+          "from": "x",
+          "to": "e"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a3",
+          "to": "e"
+        }
+      ],
+      "name": "Hình 3.6 - Sơ đồ hoạt động UC-01"
+    },
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDChayCa",
+          "name": "GDChayCa",
+          "attributes": [
+            {
+              "name": "inThamSo",
+              "type": "SubmitRequest",
+              "visibility": "-"
+            },
+            {
+              "name": "outKetQua",
+              "type": "RunResult",
+              "visibility": "-"
+            },
+            {
+              "name": "subChay",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "submit",
+              "visibility": "+",
+              "returnType": "SubmitOutcome",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "SubmitRequest"
+                }
+              ]
+            },
+            {
+              "name": "hienThi",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "outcome",
+                  "type": "SubmitOutcome"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "RunService",
+          "name": "RunService",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "submit",
+              "visibility": "+",
+              "returnType": "SubmitOutcome",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "SubmitRequest"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "RunWorker",
+          "name": "RunWorker",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "run_once",
+              "visibility": "+",
+              "returnType": "WorkerSummary | None",
+              "params": []
+            }
+          ]
+        },
+        {
+          "id": "AgentRunner",
+          "name": "AgentRunner",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "run",
+              "visibility": "+",
+              "returnType": "AgentRunOutcome",
+              "params": []
+            }
+          ]
+        },
+        {
+          "id": "Run",
+          "name": "Run",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "revisionId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "status",
+              "type": "ExecutionStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "ganDuLieu",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "SubmitRequest"
+                }
+              ]
+            },
+            {
+              "name": "getTrace",
+              "visibility": "+",
+              "returnType": "RunTrace",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Verdict",
+          "name": "Verdict",
+          "stereotype": "enumeration",
+          "attributes": [
+            {
+              "name": "PASSED",
+              "visibility": "+"
+            },
+            {
+              "name": "FAILED",
+              "visibility": "+"
+            },
+            {
+              "name": "INCONCLUSIVE",
+              "visibility": "+"
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDChayCa",
+          "to": "RunService"
+        },
+        {
+          "type": "association",
+          "from": "RunService",
+          "to": "Run"
+        },
+        {
+          "type": "association",
+          "from": "RunWorker",
+          "to": "Run"
+        },
+        {
+          "type": "association",
+          "from": "RunWorker",
+          "to": "AgentRunner"
+        },
+        {
+          "type": "association",
+          "from": "Run",
+          "to": "Verdict"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.7 - Biểu đồ lớp chức năng chạy ca (UC-02)"
+    },
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "RunWorker",
+          "name": "RunWorker",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "run_once",
+              "visibility": "+",
+              "returnType": "WorkerSummary | None",
+              "params": []
+            }
+          ],
+          "x": 200,
+          "y": 30,
+          "w": 306,
+          "h": 58
+        },
+        {
+          "id": "Verifier",
+          "name": "Verifier",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "danhGia",
+              "visibility": "+",
+              "returnType": "AssertionResult[]",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "CheckpointRequest"
+                }
+              ]
+            }
+          ],
+          "x": 20,
+          "y": 240,
+          "w": 360,
+          "h": 58
+        },
+        {
+          "id": "Gate",
+          "name": "Gate",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "apCong",
+              "visibility": "+",
+              "returnType": "GateResult",
+              "params": [
+                {
+                  "name": "input",
+                  "type": "GateInput"
+                }
+              ]
+            }
+          ],
+          "x": 400,
+          "y": 240,
+          "w": 337,
+          "h": 58
+        },
+        {
+          "id": "TraceStore",
+          "name": "TraceStore",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "luu",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "trace",
+                  "type": "RunTrace"
+                }
+              ]
+            }
+          ],
+          "x": 200,
+          "y": 450,
+          "w": 260,
+          "h": 58
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "RunWorker",
+          "to": "Verifier"
+        },
+        {
+          "type": "association",
+          "from": "RunWorker",
+          "to": "Gate"
+        },
+        {
+          "type": "association",
+          "from": "RunWorker",
+          "to": "TraceStore"
+        }
+      ],
+      "layout": {
+        "engine": "manual"
+      },
+      "name": "Hình 3.7a - Các lớp kiểm chứng, áp gate và lưu trace (UC-02)"
+    },
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 125,
+          "y": 18,
+          "w": 30,
+          "h": 30
+        },
+        {
+          "id": "a0",
+          "kind": "action",
+          "name": "GDChayCa.submit(request)",
+          "x": 18,
+          "y": 77,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a1",
+          "kind": "action",
+          "name": "RunService.submit(request)",
+          "x": 18,
+          "y": 152,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a2",
+          "kind": "action",
+          "name": "RunWorker.run_once()",
+          "x": 18,
+          "y": 278,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a3",
+          "kind": "action",
+          "name": "AgentRunner.run()",
+          "x": 18,
+          "y": 352,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "d",
+          "kind": "decision",
+          "x": 116,
+          "y": 206,
+          "w": 48,
+          "h": 48
+        },
+        {
+          "id": "x",
+          "kind": "action",
+          "name": "Thông báo lỗi; giữ dữ liệu cũ",
+          "x": 325,
+          "y": 209,
+          "w": 190,
+          "h": 42
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 123,
+          "y": 656,
+          "w": 34,
+          "h": 34
+        },
+        {
+          "id": "a4",
+          "kind": "action",
+          "name": "Verifier.danhGia(checkpoint)",
+          "x": 18,
+          "y": 427,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a5",
+          "kind": "action",
+          "name": "Gate.apCong(input)",
+          "x": 18,
+          "y": 502,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a6",
+          "kind": "action",
+          "name": "TraceStore.luu(trace)",
+          "x": 18,
+          "y": 577,
+          "w": 245,
+          "h": 42
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "a0"
+        },
+        {
+          "from": "a0",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "d"
+        },
+        {
+          "from": "d",
+          "to": "a2",
+          "name": "hợp lệ"
+        },
+        {
+          "from": "d",
+          "to": "x",
+          "name": "không hợp lệ"
+        },
+        {
+          "from": "x",
+          "to": "e"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        },
+        {
+          "from": "a4",
+          "to": "a5"
+        },
+        {
+          "from": "a5",
+          "to": "a6"
+        },
+        {
+          "from": "a6",
+          "to": "e"
+        }
+      ],
+      "name": "Hình 3.8 - Sơ đồ hoạt động UC-02"
+    },
+    {
+      "type": "usecase",
+      "system": {
+        "none": true
+      },
+      "systemName": "",
+      "actors": [
+        {
+          "id": "t",
+          "name": "Người kiểm thử",
+          "x": 40,
+          "y": 170,
+          "w": 80,
+          "h": 100
+        }
+      ],
+      "usecases": [
+        {
+          "id": "u",
+          "name": "Chạy ca",
+          "x": 230,
+          "y": 160,
+          "w": 150,
+          "h": 62
+        },
+        {
+          "id": "a",
+          "name": "Chọn tham số",
+          "x": 450,
+          "y": 60,
+          "w": 130,
+          "h": 62
+        },
+        {
+          "id": "b",
+          "name": "Submit run",
+          "x": 450,
+          "y": 170,
+          "w": 130,
+          "h": 62
+        },
+        {
+          "id": "c",
+          "name": "Đọc kết luận",
+          "x": 450,
+          "y": 280,
+          "w": 130,
+          "h": 62
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "t",
+          "to": "u"
+        },
+        {
+          "type": "include",
+          "from": "u",
+          "to": "a"
+        },
+        {
+          "type": "include",
+          "from": "u",
+          "to": "b"
+        },
+        {
+          "type": "include",
+          "from": "u",
+          "to": "c"
+        }
+      ],
+      "layout": {
+        "engine": "manual"
+      },
+      "name": "Hình 3.8a - Sơ đồ ca sử dụng chi tiết UC-02"
+    },
+    {
+      "type": "state",
+      "states": [
+        {
+          "id": "init",
+          "kind": "start"
+        },
+        {
+          "id": "s0",
+          "kind": "state",
+          "name": "Mở giao diện"
+        },
+        {
+          "id": "s1",
+          "kind": "state",
+          "name": "Đã submit"
+        },
+        {
+          "id": "s2",
+          "kind": "state",
+          "name": "Đang chạy"
+        },
+        {
+          "id": "s3",
+          "kind": "state",
+          "name": "Có verdict"
+        },
+        {
+          "id": "end",
+          "kind": "end"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "init",
+          "to": "s0"
+        },
+        {
+          "from": "s0",
+          "to": "s1",
+          "name": "submit"
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "name": "claim"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "name": "áp gate"
+        },
+        {
+          "from": "s3",
+          "to": "end"
+        }
+      ],
+      "name": "Hình 3.8b - Sơ đồ trạng thái UC-02"
+    },
+    {
+      "type": "communication",
+      "actors": [
+        {
+          "id": "u",
+          "name": "Người kiểm thử",
+          "x": 205,
+          "y": 25,
+          "w": 80,
+          "h": 100
+        }
+      ],
+      "objects": [
+        {
+          "id": "g",
+          "name": "GDChayCa",
+          "stereotype": "boundary",
+          "x": 210,
+          "y": 255,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "id": "d",
+          "name": "RunService",
+          "stereotype": "control",
+          "x": 615,
+          "y": 255,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "id": "r",
+          "name": "Run",
+          "stereotype": "entity",
+          "x": 615,
+          "y": 525,
+          "w": 70,
+          "h": 70
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": "u",
+          "to": "g"
+        },
+        {
+          "id": "l2",
+          "from": "g",
+          "to": "d"
+        },
+        {
+          "id": "l3",
+          "from": "d",
+          "to": "r"
+        }
+      ],
+      "messages": [
+        {
+          "from": "u",
+          "to": "g",
+          "name": "submit(request)",
+          "kind": "sync"
+        },
+        {
+          "from": "g",
+          "to": "d",
+          "name": "submit(request)",
+          "kind": "sync"
+        },
+        {
+          "from": "d",
+          "to": "r",
+          "name": "ganDuLieu(request)",
+          "kind": "sync"
+        },
+        {
+          "from": "r",
+          "to": "d",
+          "name": "None",
+          "kind": "return"
+        },
+        {
+          "from": "d",
+          "to": "g",
+          "name": "outcome: SubmitOutcome",
+          "kind": "return"
+        }
+      ],
+      "name": "Hình 3.8c - Sơ đồ giao tiếp phân tích UC-02"
+    },
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDChayCa",
+          "name": "GDChayCa",
+          "attributes": [
+            {
+              "name": "inThamSo",
+              "type": "SubmitRequest",
+              "visibility": "-"
+            },
+            {
+              "name": "outKetQua",
+              "type": "RunResult",
+              "visibility": "-"
+            },
+            {
+              "name": "subChay",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "submit",
+              "visibility": "+",
+              "returnType": "SubmitOutcome",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "SubmitRequest"
+                }
+              ]
+            },
+            {
+              "name": "hienThi",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "outcome",
+                  "type": "SubmitOutcome"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 30,
+          "w": 360,
+          "h": 130
+        },
+        {
+          "id": "RunDAO",
+          "name": "RunDAO",
+          "attributes": [
+            {
+              "name": "connection",
+              "type": "Connection",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "submitRun",
+              "visibility": "+",
+              "returnType": "SubmitOutcome",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "SubmitRequest"
+                }
+              ]
+            },
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "ValidationResult",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "SubmitRequest"
+                }
+              ]
+            },
+            {
+              "name": "luu",
+              "visibility": "+",
+              "returnType": "UUID",
+              "params": [
+                {
+                  "name": "run",
+                  "type": "Run"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 230,
+          "w": 360,
+          "h": 112
+        },
+        {
+          "id": "Run",
+          "name": "Run",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "revisionId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "status",
+              "type": "ExecutionStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "ganDuLieu",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "SubmitRequest"
+                }
+              ]
+            },
+            {
+              "name": "getTrace",
+              "visibility": "+",
+              "returnType": "RunTrace",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 412,
+          "w": 360,
+          "h": 130
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDChayCa",
+          "to": "RunDAO"
+        },
+        {
+          "type": "association",
+          "from": "RunDAO",
+          "to": "Run"
+        }
+      ],
+      "layout": {
+        "engine": "manual"
+      },
+      "name": "Hình 3.8d - Biểu đồ lớp thiết kế UC-02 (có DAO)"
+    },
+    {
+      "type": "sequence",
+      "participants": [
+        {
+          "id": "u",
+          "name": "Người kiểm thử",
+          "kind": "actor"
+        },
+        {
+          "id": "g",
+          "name": "GDChayCa",
+          "kind": "boundary"
+        },
+        {
+          "id": "d",
+          "name": "RunDAO",
+          "kind": "control"
+        },
+        {
+          "id": "r",
+          "name": "Run",
+          "kind": "entity"
+        }
+      ],
+      "messages": [
+        {
+          "from": "u",
+          "to": "g",
+          "kind": "sync",
+          "name": "submit(request)"
+        },
+        {
+          "from": "g",
+          "to": "d",
+          "kind": "sync",
+          "name": "submitRun(request)"
+        },
+        {
+          "from": "d",
+          "to": "d",
+          "kind": "self",
+          "name": "kiemTra(request)"
+        },
+        {
+          "from": "d",
+          "to": "r",
+          "kind": "sync",
+          "name": "ganDuLieu(request)"
+        },
+        {
+          "from": "r",
+          "to": "d",
+          "kind": "return",
+          "name": "None"
+        },
+        {
+          "from": "d",
+          "to": "d",
+          "kind": "self",
+          "name": "luu(run)"
+        },
+        {
+          "from": "d",
+          "to": "g",
+          "kind": "return",
+          "name": "outcome: SubmitOutcome"
+        },
+        {
+          "from": "g",
+          "to": "g",
+          "kind": "self",
+          "name": "hienThi(outcome)"
+        },
+        {
+          "from": "g",
+          "to": "u",
+          "kind": "return",
+          "name": "Mã run và trạng thái chờ"
+        }
+      ],
+      "layout": {
+        "messageStep": 44,
+        "messageStart": 120,
+        "margin": 60
+      },
+      "name": "Hình 3.8e - Sơ đồ tuần tự thiết kế UC-02"
+    },
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDBanGhi",
+          "name": "GDBanGhi",
+          "attributes": [
+            {
+              "name": "inRunId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "outBuoc",
+              "type": "RunTrace",
+              "visibility": "-"
+            },
+            {
+              "name": "subLoc",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "xem",
+              "visibility": "+",
+              "returnType": "RunTrace",
+              "params": [
+                {
+                  "name": "runId",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "RunTrace",
+          "name": "RunTrace",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "runId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "buoc",
+              "type": "StepResult[]",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "nap",
+              "visibility": "+",
+              "returnType": "RunTrace",
+              "params": [
+                {
+                  "name": "runId",
+                  "type": "UUID"
+                }
+              ]
+            },
+            {
+              "name": "getReceipt",
+              "visibility": "+",
+              "returnType": "CallReceipt[]",
+              "params": [
+                {
+                  "name": "runId",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Evidence",
+          "name": "Evidence",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "artifactRef",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "doc",
+              "visibility": "+",
+              "returnType": "Evidence",
+              "params": [
+                {
+                  "name": "ref",
+                  "type": "String"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ArtifactStore",
+          "name": "ArtifactStore",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "docVatChung",
+              "visibility": "+",
+              "returnType": "Bytes | None",
+              "params": [
+                {
+                  "name": "ref",
+                  "type": "String"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDBanGhi",
+          "to": "RunTrace"
+        },
+        {
+          "type": "association",
+          "from": "RunTrace",
+          "to": "Evidence"
+        },
+        {
+          "type": "association",
+          "from": "GDBanGhi",
+          "to": "ArtifactStore"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.9 - Biểu đồ lớp chức năng xem bản ghi và vật chứng (UC-03)"
+    },
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 125,
+          "y": 18,
+          "w": 30,
+          "h": 30
+        },
+        {
+          "id": "a0",
+          "kind": "action",
+          "name": "GDBanGhi.xem(runId)",
+          "x": 18,
+          "y": 77,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a1",
+          "kind": "action",
+          "name": "RunTrace.nap(runId)",
+          "x": 18,
+          "y": 152,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a2",
+          "kind": "action",
+          "name": "Evidence.doc(ref)",
+          "x": 18,
+          "y": 278,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a3",
+          "kind": "action",
+          "name": "ArtifactStore.docVatChung(ref)",
+          "x": 18,
+          "y": 352,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "d",
+          "kind": "decision",
+          "x": 116,
+          "y": 206,
+          "w": 48,
+          "h": 48
+        },
+        {
+          "id": "x",
+          "kind": "action",
+          "name": "Thông báo lỗi; giữ dữ liệu cũ",
+          "x": 325,
+          "y": 209,
+          "w": 190,
+          "h": 42
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 123,
+          "y": 431,
+          "w": 34,
+          "h": 34
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "a0"
+        },
+        {
+          "from": "a0",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "d"
+        },
+        {
+          "from": "d",
+          "to": "a2",
+          "name": "hợp lệ"
+        },
+        {
+          "from": "d",
+          "to": "x",
+          "name": "không hợp lệ"
+        },
+        {
+          "from": "x",
+          "to": "e"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a3",
+          "to": "e"
+        }
+      ],
+      "name": "Hình 3.10 - Sơ đồ hoạt động UC-03"
+    },
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDCauHinh",
+          "name": "GDCauHinh",
+          "attributes": [
+            {
+              "name": "inNguong",
+              "type": "PolicyConfig",
+              "visibility": "-"
+            },
+            {
+              "name": "outLoi",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "subLuu",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "luu",
+              "visibility": "+",
+              "returnType": "PolicyProfile",
+              "params": [
+                {
+                  "name": "config",
+                  "type": "PolicyConfig"
+                }
+              ]
+            },
+            {
+              "name": "hienThi",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "profile",
+                  "type": "PolicyProfile"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "PolicyProfile",
+          "name": "PolicyProfile",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "confidenceMin",
+              "type": "Float",
+              "visibility": "-"
+            },
+            {
+              "name": "pMaxMin",
+              "type": "Float",
+              "visibility": "-"
+            },
+            {
+              "name": "marginMin",
+              "type": "Float",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "capNhat",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "config",
+                  "type": "PolicyConfig"
+                }
+              ]
+            },
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "ValidationResult",
+              "params": []
+            },
+            {
+              "name": "getNguong",
+              "visibility": "+",
+              "returnType": "PolicyConfig",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "RouteModel",
+          "name": "RouteModel",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "provider",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "model",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "Boolean",
+              "params": [
+                {
+                  "name": "routeId",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDCauHinh",
+          "to": "PolicyProfile"
+        },
+        {
+          "type": "association",
+          "from": "GDCauHinh",
+          "to": "RouteModel"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.11 - Biểu đồ lớp chức năng cấu hình chính sách và quan sát (UC-04)"
+    },
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 125,
+          "y": 18,
+          "w": 30,
+          "h": 30
+        },
+        {
+          "id": "a0",
+          "kind": "action",
+          "name": "GDCauHinh.luu(config)",
+          "x": 18,
+          "y": 77,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a1",
+          "kind": "action",
+          "name": "RouteModel.kiemTra(routeId)",
+          "x": 18,
+          "y": 152,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a2",
+          "kind": "action",
+          "name": "PolicyProfile.capNhat(config)",
+          "x": 18,
+          "y": 278,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a3",
+          "kind": "action",
+          "name": "PolicyProfile.kiemTra()",
+          "x": 18,
+          "y": 352,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "d",
+          "kind": "decision",
+          "x": 116,
+          "y": 206,
+          "w": 48,
+          "h": 48
+        },
+        {
+          "id": "x",
+          "kind": "action",
+          "name": "Thông báo lỗi; giữ dữ liệu cũ",
+          "x": 325,
+          "y": 209,
+          "w": 190,
+          "h": 42
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 123,
+          "y": 548,
+          "w": 34,
+          "h": 34
+        },
+        {
+          "id": "a4",
+          "kind": "action",
+          "name": "PolicyDAO.luu(profile)",
+          "x": 18,
+          "y": 464,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "valid",
+          "kind": "decision",
+          "x": 126,
+          "y": 415,
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "a0"
+        },
+        {
+          "from": "a0",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "d"
+        },
+        {
+          "from": "d",
+          "to": "a2",
+          "name": "hợp lệ"
+        },
+        {
+          "from": "d",
+          "to": "x",
+          "name": "không hợp lệ"
+        },
+        {
+          "from": "x",
+          "to": "e"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a3",
+          "to": "valid"
+        },
+        {
+          "from": "valid",
+          "to": "a4",
+          "name": "cấu hình hợp lệ"
+        },
+        {
+          "from": "valid",
+          "to": "x",
+          "name": "cấu hình lỗi"
+        },
+        {
+          "from": "a4",
+          "to": "e"
+        }
+      ],
+      "name": "Hình 3.12 - Sơ đồ hoạt động UC-04"
+    },
+    {
+      "type": "usecase",
+      "system": {
+        "none": true
+      },
+      "systemName": "",
+      "actors": [
+        {
+          "id": "k",
+          "name": "Kỹ sư nền tảng",
+          "x": 40,
+          "y": 170,
+          "w": 80,
+          "h": 100
+        }
+      ],
+      "usecases": [
+        {
+          "id": "u",
+          "name": "Cấu hình",
+          "x": 230,
+          "y": 160,
+          "w": 150,
+          "h": 62
+        },
+        {
+          "id": "a",
+          "name": "Chọn profile",
+          "x": 450,
+          "y": 60,
+          "w": 130,
+          "h": 62
+        },
+        {
+          "id": "b",
+          "name": "Chọn route",
+          "x": 450,
+          "y": 170,
+          "w": 130,
+          "h": 62
+        },
+        {
+          "id": "c",
+          "name": "Lưu cấu hình",
+          "x": 450,
+          "y": 280,
+          "w": 130,
+          "h": 62
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "k",
+          "to": "u"
+        },
+        {
+          "type": "include",
+          "from": "u",
+          "to": "a"
+        },
+        {
+          "type": "include",
+          "from": "u",
+          "to": "b"
+        },
+        {
+          "type": "include",
+          "from": "u",
+          "to": "c"
+        }
+      ],
+      "layout": {
+        "engine": "manual"
+      },
+      "name": "Hình 3.12a - Sơ đồ ca sử dụng chi tiết UC-04"
+    },
+    {
+      "type": "state",
+      "states": [
+        {
+          "id": "init",
+          "kind": "start"
+        },
+        {
+          "id": "s0",
+          "kind": "state",
+          "name": "Mở giao diện"
+        },
+        {
+          "id": "s1",
+          "kind": "state",
+          "name": "Đã chọn profile"
+        },
+        {
+          "id": "s2",
+          "kind": "state",
+          "name": "Đã chọn route"
+        },
+        {
+          "id": "s3",
+          "kind": "state",
+          "name": "Đã lưu"
+        },
+        {
+          "id": "end",
+          "kind": "end"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "init",
+          "to": "s0"
+        },
+        {
+          "from": "s0",
+          "to": "s1",
+          "name": "chọn"
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "name": "chọn"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "name": "lưu"
+        },
+        {
+          "from": "s3",
+          "to": "end"
+        }
+      ],
+      "name": "Hình 3.12b - Sơ đồ trạng thái UC-04"
+    },
+    {
+      "type": "communication",
+      "actors": [
+        {
+          "id": "u",
+          "name": "Kỹ sư",
+          "x": 205,
+          "y": 25,
+          "w": 80,
+          "h": 100
+        }
+      ],
+      "objects": [
+        {
+          "id": "g",
+          "name": "GDCauHinh",
+          "stereotype": "boundary",
+          "x": 210,
+          "y": 255,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "id": "d",
+          "name": "PolicyProfile",
+          "stereotype": "entity",
+          "x": 615,
+          "y": 195,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "id": "r",
+          "name": "RouteModel",
+          "stereotype": "entity",
+          "x": 615,
+          "y": 535,
+          "w": 70,
+          "h": 70
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": "u",
+          "to": "g"
+        },
+        {
+          "id": "l2",
+          "from": "g",
+          "to": "r"
+        },
+        {
+          "id": "l3",
+          "from": "g",
+          "to": "d",
+          "points": [
+            [
+              280,
+              290
+            ],
+            [
+              280,
+              130
+            ],
+            [
+              490,
+              130
+            ]
+          ]
+        },
+        {
+          "id": "l4",
+          "from": "d",
+          "to": "d"
+        }
+      ],
+      "messages": [
+        {
+          "from": "u",
+          "to": "g",
+          "name": "luu(config)",
+          "kind": "sync"
+        },
+        {
+          "from": "g",
+          "to": "r",
+          "name": "kiemTra(routeId)",
+          "kind": "sync"
+        },
+        {
+          "from": "g",
+          "to": "d",
+          "name": "capNhat(config)",
+          "kind": "sync"
+        },
+        {
+          "from": "d",
+          "to": "d",
+          "name": "kiemTra()",
+          "kind": "sync"
+        },
+        {
+          "from": "d",
+          "to": "g",
+          "name": "validation: ValidationResult",
+          "kind": "return"
+        }
+      ],
+      "name": "Hình 3.12c - Sơ đồ giao tiếp phân tích UC-04"
+    },
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDCauHinh",
+          "name": "GDCauHinh",
+          "attributes": [
+            {
+              "name": "inNguong",
+              "type": "PolicyConfig",
+              "visibility": "-"
+            },
+            {
+              "name": "outLoi",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "subLuu",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "luu",
+              "visibility": "+",
+              "returnType": "PolicyProfile",
+              "params": [
+                {
+                  "name": "config",
+                  "type": "PolicyConfig"
+                }
+              ]
+            },
+            {
+              "name": "hienThi",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "profile",
+                  "type": "PolicyProfile"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 30,
+          "w": 360,
+          "h": 130
+        },
+        {
+          "id": "PolicyDAO",
+          "name": "PolicyDAO",
+          "attributes": [
+            {
+              "name": "connection",
+              "type": "Connection",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "luuCauHinh",
+              "visibility": "+",
+              "returnType": "PolicyProfile",
+              "params": [
+                {
+                  "name": "config",
+                  "type": "PolicyConfig"
+                }
+              ]
+            },
+            {
+              "name": "luu",
+              "visibility": "+",
+              "returnType": "UUID",
+              "params": [
+                {
+                  "name": "profile",
+                  "type": "PolicyProfile"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 230,
+          "w": 360,
+          "h": 94
+        },
+        {
+          "id": "PolicyProfile",
+          "name": "PolicyProfile",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "confidenceMin",
+              "type": "Float",
+              "visibility": "-"
+            },
+            {
+              "name": "pMaxMin",
+              "type": "Float",
+              "visibility": "-"
+            },
+            {
+              "name": "marginMin",
+              "type": "Float",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "capNhat",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "config",
+                  "type": "PolicyConfig"
+                }
+              ]
+            },
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "ValidationResult",
+              "params": []
+            },
+            {
+              "name": "getNguong",
+              "visibility": "+",
+              "returnType": "PolicyConfig",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 394,
+          "w": 329,
+          "h": 166
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDCauHinh",
+          "to": "PolicyDAO"
+        },
+        {
+          "type": "association",
+          "from": "PolicyDAO",
+          "to": "PolicyProfile"
+        }
+      ],
+      "layout": {
+        "engine": "manual"
+      },
+      "name": "Hình 3.12d - Biểu đồ lớp thiết kế UC-04 (có DAO)"
+    },
+    {
+      "type": "sequence",
+      "participants": [
+        {
+          "id": "u",
+          "name": "Kỹ sư",
+          "kind": "actor"
+        },
+        {
+          "id": "g",
+          "name": "GDCauHinh",
+          "kind": "boundary"
+        },
+        {
+          "id": "d",
+          "name": "PolicyDAO",
+          "kind": "control"
+        },
+        {
+          "id": "r",
+          "name": "PolicyProfile",
+          "kind": "entity"
+        }
+      ],
+      "messages": [
+        {
+          "from": "u",
+          "to": "g",
+          "kind": "sync",
+          "name": "luu(config)"
+        },
+        {
+          "from": "g",
+          "to": "d",
+          "kind": "sync",
+          "name": "luuCauHinh(config)"
+        },
+        {
+          "from": "d",
+          "to": "r",
+          "kind": "sync",
+          "name": "capNhat(config)"
+        },
+        {
+          "from": "r",
+          "to": "d",
+          "kind": "return",
+          "name": "None"
+        },
+        {
+          "from": "d",
+          "to": "r",
+          "kind": "sync",
+          "name": "kiemTra()"
+        },
+        {
+          "from": "r",
+          "to": "d",
+          "kind": "return",
+          "name": "validation: ValidationResult"
+        },
+        {
+          "from": "d",
+          "to": "d",
+          "kind": "self",
+          "name": "luu(profile)"
+        },
+        {
+          "from": "d",
+          "to": "g",
+          "kind": "return",
+          "name": "profile: PolicyProfile"
+        },
+        {
+          "from": "g",
+          "to": "g",
+          "kind": "self",
+          "name": "hienThi(profile)"
+        },
+        {
+          "from": "g",
+          "to": "u",
+          "kind": "return",
+          "name": "Cấu hình đã lưu"
+        }
+      ],
+      "layout": {
+        "messageStep": 44,
+        "messageStart": 120,
+        "margin": 60
+      },
+      "name": "Hình 3.12e - Sơ đồ tuần tự thiết kế UC-04"
+    },
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDBienThe",
+          "name": "GDBienThe",
+          "attributes": [
+            {
+              "name": "inApp",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "inToanTu",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "outDeXuat",
+              "type": "HealingRecord",
+              "visibility": "-"
+            },
+            {
+              "name": "subSinh",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "sinh",
+              "visibility": "+",
+              "returnType": "Mutation",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "MutationRequest"
+                }
+              ]
+            },
+            {
+              "name": "ghi",
+              "visibility": "+",
+              "returnType": "UUID",
+              "params": [
+                {
+                  "name": "result",
+                  "type": "HealingResult"
+                }
+              ]
+            },
+            {
+              "name": "hienThi",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "UUID"
+                }
+              ]
+            },
+            {
+              "name": "danhGia",
+              "visibility": "+",
+              "returnType": "HealingResult",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "HealingRequest"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Mutation",
+          "name": "Mutation",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "groundTruth",
+              "type": "OracleSpec",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "sinh",
+              "visibility": "+",
+              "returnType": "Mutation",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "MutationRequest"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Healer",
+          "name": "Healer",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "phucHoi",
+              "visibility": "+",
+              "returnType": "HealingResult",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "HealingRequest"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HealingRecord",
+          "name": "HealingRecord",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "runId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "ketQua",
+              "type": "HealingStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "ganDuLieu",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "result",
+                  "type": "HealingResult"
+                }
+              ]
+            },
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "ValidationResult",
+              "params": []
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDBienThe",
+          "to": "Mutation"
+        },
+        {
+          "type": "association",
+          "from": "GDBienThe",
+          "to": "Healer"
+        },
+        {
+          "type": "association",
+          "from": "GDBienThe",
+          "to": "HealingRecord"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.13 - Biểu đồ lớp chức năng sinh biến thể và đánh giá phục hồi (UC-05)"
+    },
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "Healer",
+          "name": "Healer",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "phucHoi",
+              "visibility": "+",
+              "returnType": "HealingResult",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "HealingRequest"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "IdentityPort",
+          "name": "IdentityPort",
+          "interface": true,
+          "attributes": [],
+          "operations": [
+            {
+              "name": "resolve",
+              "visibility": "+",
+              "returnType": "CandidateProof[]",
+              "params": [
+                {
+                  "name": "descriptor",
+                  "type": "TargetDescriptor"
+                },
+                {
+                  "name": "context_key",
+                  "type": "String"
+                }
+              ]
+            },
+            {
+              "name": "rank",
+              "visibility": "+",
+              "returnType": "CandidateProof[]",
+              "params": [
+                {
+                  "name": "candidates",
+                  "type": "CandidateProof[]"
+                },
+                {
+                  "name": "descriptor",
+                  "type": "TargetDescriptor"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Oracle",
+          "name": "Oracle",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "OracleResult",
+              "params": [
+                {
+                  "name": "trace",
+                  "type": "RunTrace"
+                },
+                {
+                  "name": "truth",
+                  "type": "OracleSpec"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HealingRecord",
+          "name": "HealingRecord",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "runId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "ketQua",
+              "type": "HealingStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "ganDuLieu",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "result",
+                  "type": "HealingResult"
+                }
+              ]
+            },
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "ValidationResult",
+              "params": []
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "Healer",
+          "to": "IdentityPort"
+        },
+        {
+          "type": "association",
+          "from": "Healer",
+          "to": "HealingRecord"
+        },
+        {
+          "type": "association",
+          "from": "HealingRecord",
+          "to": "Oracle"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.13a - Các lớp đánh giá phục hồi và oracle (UC-05)"
+    },
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 125,
+          "y": 18,
+          "w": 30,
+          "h": 30
+        },
+        {
+          "id": "a0",
+          "kind": "action",
+          "name": "GDBienThe.sinh(request)",
+          "x": 18,
+          "y": 77,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a1",
+          "kind": "action",
+          "name": "Mutation.sinh(request)",
+          "x": 18,
+          "y": 152,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a2",
+          "kind": "action",
+          "name": "Healer.phucHoi(request)",
+          "x": 18,
+          "y": 278,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a3",
+          "kind": "action",
+          "name": "Oracle.kiemTra(trace, truth)",
+          "x": 18,
+          "y": 352,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "d",
+          "kind": "decision",
+          "x": 116,
+          "y": 206,
+          "w": 48,
+          "h": 48
+        },
+        {
+          "id": "x",
+          "kind": "action",
+          "name": "Thông báo lỗi; giữ dữ liệu cũ",
+          "x": 325,
+          "y": 209,
+          "w": 190,
+          "h": 42
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 123,
+          "y": 516,
+          "w": 34,
+          "h": 34
+        },
+        {
+          "id": "a4",
+          "kind": "action",
+          "name": "HealingDAO.ghiHeal(result)",
+          "x": 18,
+          "y": 432,
+          "w": 245,
+          "h": 42
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "a0"
+        },
+        {
+          "from": "a0",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "d"
+        },
+        {
+          "from": "d",
+          "to": "a2",
+          "name": "hợp lệ"
+        },
+        {
+          "from": "d",
+          "to": "x",
+          "name": "không hợp lệ"
+        },
+        {
+          "from": "x",
+          "to": "e"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        },
+        {
+          "from": "a4",
+          "to": "e"
+        }
+      ],
+      "name": "Hình 3.14 - Sơ đồ hoạt động UC-05"
+    },
+    {
+      "type": "usecase",
+      "system": {
+        "none": true
+      },
+      "systemName": "",
+      "actors": [
+        {
+          "id": "k",
+          "name": "Kỹ sư nền tảng",
+          "x": 40,
+          "y": 140,
+          "w": 80,
+          "h": 100
+        },
+        {
+          "id": "b",
+          "name": "Ứng dụng benchmark",
+          "x": 40,
+          "y": 300,
+          "w": 80,
+          "h": 100
+        }
+      ],
+      "usecases": [
+        {
+          "id": "u",
+          "name": "Đánh giá phục hồi",
+          "x": 230,
+          "y": 200,
+          "w": 150,
+          "h": 62
+        },
+        {
+          "id": "a",
+          "name": "Sinh biến thể",
+          "x": 450,
+          "y": 90,
+          "w": 130,
+          "h": 62
+        },
+        {
+          "id": "b2",
+          "name": "Chạy phục hồi",
+          "x": 450,
+          "y": 200,
+          "w": 130,
+          "h": 62
+        },
+        {
+          "id": "c",
+          "name": "Chấm oracle",
+          "x": 450,
+          "y": 310,
+          "w": 130,
+          "h": 62
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "k",
+          "to": "u"
+        },
+        {
+          "type": "association",
+          "from": "b",
+          "to": "u"
+        },
+        {
+          "type": "include",
+          "from": "u",
+          "to": "a"
+        },
+        {
+          "type": "include",
+          "from": "u",
+          "to": "b2"
+        },
+        {
+          "type": "include",
+          "from": "u",
+          "to": "c"
+        }
+      ],
+      "layout": {
+        "engine": "manual"
+      },
+      "name": "Hình 3.14a - Sơ đồ ca sử dụng chi tiết UC-05"
+    },
+    {
+      "type": "state",
+      "states": [
+        {
+          "id": "init",
+          "kind": "start"
+        },
+        {
+          "id": "s0",
+          "kind": "state",
+          "name": "Mở giao diện"
+        },
+        {
+          "id": "s1",
+          "kind": "state",
+          "name": "Đã sinh biến thể"
+        },
+        {
+          "id": "s2",
+          "kind": "state",
+          "name": "Đang chạy"
+        },
+        {
+          "id": "s3",
+          "kind": "state",
+          "name": "Đã chấm"
+        },
+        {
+          "id": "end",
+          "kind": "end"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "init",
+          "to": "s0"
+        },
+        {
+          "from": "s0",
+          "to": "s1",
+          "name": "sinh"
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "name": "chạy"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "name": "chấm oracle"
+        },
+        {
+          "from": "s3",
+          "to": "end"
+        }
+      ],
+      "name": "Hình 3.14b - Sơ đồ trạng thái UC-05"
+    },
+    {
+      "type": "communication",
+      "actors": [
+        {
+          "id": "u",
+          "name": "Kỹ sư",
+          "x": 205,
+          "y": 25,
+          "w": 80,
+          "h": 100
+        }
+      ],
+      "objects": [
+        {
+          "id": "g",
+          "name": "GDBienThe",
+          "stereotype": "boundary",
+          "x": 210,
+          "y": 255,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "id": "d",
+          "name": "Mutation",
+          "stereotype": "entity",
+          "x": 615,
+          "y": 255,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "id": "r",
+          "name": "HealingRecord",
+          "stereotype": "entity",
+          "x": 615,
+          "y": 525,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "id": "h",
+          "name": "Healer",
+          "stereotype": "control",
+          "x": 210,
+          "y": 525,
+          "w": 70,
+          "h": 70
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "from": "u",
+          "to": "g"
+        },
+        {
+          "id": "l2",
+          "from": "g",
+          "to": "d"
+        },
+        {
+          "id": "l3",
+          "from": "g",
+          "to": "r"
+        },
+        {
+          "id": "l4",
+          "from": "r",
+          "to": "r"
+        },
+        {
+          "id": "l5",
+          "from": "g",
+          "to": "h"
+        }
+      ],
+      "messages": [
+        {
+          "from": "u",
+          "to": "g",
+          "name": "sinh(request)",
+          "kind": "sync"
+        },
+        {
+          "from": "g",
+          "to": "d",
+          "name": "sinh(request)",
+          "kind": "sync"
+        },
+        {
+          "from": "d",
+          "to": "g",
+          "name": "mutation: Mutation",
+          "kind": "return"
+        },
+        {
+          "from": "g",
+          "to": "h",
+          "name": "phucHoi(request)",
+          "kind": "sync"
+        },
+        {
+          "from": "h",
+          "to": "g",
+          "name": "result: HealingResult",
+          "kind": "return"
+        },
+        {
+          "from": "g",
+          "to": "r",
+          "name": "ganDuLieu(result)",
+          "kind": "sync"
+        },
+        {
+          "from": "r",
+          "to": "r",
+          "name": "kiemTra()",
+          "kind": "sync"
+        },
+        {
+          "from": "r",
+          "to": "g",
+          "name": "validation: ValidationResult",
+          "kind": "return"
+        }
+      ],
+      "name": "Hình 3.14c - Sơ đồ giao tiếp phân tích UC-05"
+    },
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDBienThe",
+          "name": "GDBienThe",
+          "attributes": [
+            {
+              "name": "inApp",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "inToanTu",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "outDeXuat",
+              "type": "HealingRecord",
+              "visibility": "-"
+            },
+            {
+              "name": "subSinh",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "sinh",
+              "visibility": "+",
+              "returnType": "Mutation",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "MutationRequest"
+                }
+              ]
+            },
+            {
+              "name": "ghi",
+              "visibility": "+",
+              "returnType": "UUID",
+              "params": [
+                {
+                  "name": "result",
+                  "type": "HealingResult"
+                }
+              ]
+            },
+            {
+              "name": "hienThi",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "UUID"
+                }
+              ]
+            },
+            {
+              "name": "danhGia",
+              "visibility": "+",
+              "returnType": "HealingResult",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "HealingRequest"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 30,
+          "w": 360,
+          "h": 184
+        },
+        {
+          "id": "HealingDAO",
+          "name": "HealingDAO",
+          "attributes": [
+            {
+              "name": "connection",
+              "type": "Connection",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "ghiHeal",
+              "visibility": "+",
+              "returnType": "UUID",
+              "params": [
+                {
+                  "name": "result",
+                  "type": "HealingResult"
+                }
+              ]
+            },
+            {
+              "name": "luu",
+              "visibility": "+",
+              "returnType": "UUID",
+              "params": [
+                {
+                  "name": "record",
+                  "type": "HealingRecord"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 284,
+          "w": 337,
+          "h": 94
+        },
+        {
+          "id": "HealingRecord",
+          "name": "HealingRecord",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "runId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "ketQua",
+              "type": "HealingStatus",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "ganDuLieu",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "result",
+                  "type": "HealingResult"
+                }
+              ]
+            },
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "ValidationResult",
+              "params": []
+            }
+          ],
+          "x": 60,
+          "y": 448,
+          "w": 352,
+          "h": 130
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDBienThe",
+          "to": "HealingDAO"
+        },
+        {
+          "type": "association",
+          "from": "HealingDAO",
+          "to": "HealingRecord"
+        }
+      ],
+      "layout": {
+        "engine": "manual"
+      },
+      "name": "Hình 3.14d - Biểu đồ lớp thiết kế UC-05 (có DAO)"
+    },
+    {
+      "type": "sequence",
+      "participants": [
+        {
+          "id": "u",
+          "name": "Kỹ sư",
+          "kind": "actor"
+        },
+        {
+          "id": "g",
+          "name": "GDBienThe",
+          "kind": "boundary"
+        },
+        {
+          "id": "d",
+          "name": "HealingDAO",
+          "kind": "control"
+        },
+        {
+          "id": "r",
+          "name": "HealingRecord",
+          "kind": "entity"
+        }
+      ],
+      "messages": [
+        {
+          "from": "u",
+          "to": "g",
+          "kind": "sync",
+          "name": "ghi(result)"
+        },
+        {
+          "from": "g",
+          "to": "d",
+          "kind": "sync",
+          "name": "ghiHeal(result)"
+        },
+        {
+          "from": "d",
+          "to": "r",
+          "kind": "sync",
+          "name": "ganDuLieu(result)"
+        },
+        {
+          "from": "r",
+          "to": "d",
+          "kind": "return",
+          "name": "None"
+        },
+        {
+          "from": "d",
+          "to": "r",
+          "kind": "sync",
+          "name": "kiemTra()"
+        },
+        {
+          "from": "r",
+          "to": "d",
+          "kind": "return",
+          "name": "validation: ValidationResult"
+        },
+        {
+          "from": "d",
+          "to": "d",
+          "kind": "self",
+          "name": "luu(record)"
+        },
+        {
+          "from": "d",
+          "to": "g",
+          "kind": "return",
+          "name": "id: UUID"
+        },
+        {
+          "from": "g",
+          "to": "g",
+          "kind": "self",
+          "name": "hienThi(id)"
+        },
+        {
+          "from": "g",
+          "to": "u",
+          "kind": "return",
+          "name": "Mã bản ghi phục hồi"
+        }
+      ],
+      "layout": {
+        "messageStep": 44,
+        "messageStart": 120,
+        "margin": 60
+      },
+      "name": "Hình 3.14e - Sơ đồ tuần tự thiết kế UC-05"
+    },
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDMaTran",
+          "name": "GDMaTran",
+          "attributes": [
+            {
+              "name": "inManifest",
+              "type": "Manifest",
+              "visibility": "-"
+            },
+            {
+              "name": "outBundle",
+              "type": "Bundle",
+              "visibility": "-"
+            },
+            {
+              "name": "subChay",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "chay",
+              "visibility": "+",
+              "returnType": "Bundle",
+              "params": [
+                {
+                  "name": "manifest",
+                  "type": "Manifest"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Manifest",
+          "name": "Manifest",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "seed",
+              "type": "Integer",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "ValidationResult",
+              "params": []
+            }
+          ]
+        },
+        {
+          "id": "MatrixRun",
+          "name": "MatrixRun",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "slots",
+              "type": "Slot[]",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "chay",
+              "visibility": "+",
+              "returnType": "Bundle",
+              "params": [
+                {
+                  "name": "manifest",
+                  "type": "Manifest"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Scheduler",
+          "name": "Scheduler",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "lapLich",
+              "visibility": "+",
+              "returnType": "Slot[]",
+              "params": [
+                {
+                  "name": "manifest",
+                  "type": "Manifest"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDMaTran",
+          "to": "Manifest"
+        },
+        {
+          "type": "association",
+          "from": "Manifest",
+          "to": "Scheduler"
+        },
+        {
+          "type": "association",
+          "from": "Scheduler",
+          "to": "MatrixRun"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.15 - Biểu đồ lớp chức năng chạy ma trận thí nghiệm (UC-06)"
+    },
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 125,
+          "y": 18,
+          "w": 30,
+          "h": 30
+        },
+        {
+          "id": "a0",
+          "kind": "action",
+          "name": "GDMaTran.chay(manifest)",
+          "x": 18,
+          "y": 77,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a1",
+          "kind": "action",
+          "name": "Manifest.kiemTra()",
+          "x": 18,
+          "y": 152,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a2",
+          "kind": "action",
+          "name": "Scheduler.lapLich(manifest)",
+          "x": 18,
+          "y": 278,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a3",
+          "kind": "action",
+          "name": "MatrixRun.chay(manifest)",
+          "x": 18,
+          "y": 352,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "d",
+          "kind": "decision",
+          "x": 116,
+          "y": 206,
+          "w": 48,
+          "h": 48
+        },
+        {
+          "id": "x",
+          "kind": "action",
+          "name": "Thông báo lỗi; giữ dữ liệu cũ",
+          "x": 325,
+          "y": 209,
+          "w": 190,
+          "h": 42
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 123,
+          "y": 431,
+          "w": 34,
+          "h": 34
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "a0"
+        },
+        {
+          "from": "a0",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "d"
+        },
+        {
+          "from": "d",
+          "to": "a2",
+          "name": "hợp lệ"
+        },
+        {
+          "from": "d",
+          "to": "x",
+          "name": "không hợp lệ"
+        },
+        {
+          "from": "x",
+          "to": "e"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a3",
+          "to": "e"
+        }
+      ],
+      "name": "Hình 3.16 - Sơ đồ hoạt động UC-06"
+    },
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDPhanTich",
+          "name": "GDPhanTich",
+          "attributes": [
+            {
+              "name": "inBundle",
+              "type": "Bundle",
+              "visibility": "-"
+            },
+            {
+              "name": "outSoSanh",
+              "type": "Comparison",
+              "visibility": "-"
+            },
+            {
+              "name": "subRecompute",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "tinhLai",
+              "visibility": "+",
+              "returnType": "Metrics",
+              "params": [
+                {
+                  "name": "bundle",
+                  "type": "Bundle"
+                }
+              ]
+            },
+            {
+              "name": "soSanh",
+              "visibility": "+",
+              "returnType": "Comparison",
+              "params": [
+                {
+                  "name": "old",
+                  "type": "Metrics"
+                },
+                {
+                  "name": "new",
+                  "type": "Metrics"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Bundle",
+          "name": "Bundle",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "digest",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "kiemTraDigest",
+              "visibility": "+",
+              "returnType": "Boolean",
+              "params": []
+            }
+          ]
+        },
+        {
+          "id": "Scoring",
+          "name": "Scoring",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "tinhDiem",
+              "visibility": "+",
+              "returnType": "Metrics",
+              "params": [
+                {
+                  "name": "bundle",
+                  "type": "Bundle"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Oracle",
+          "name": "Oracle",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "OracleResult",
+              "params": [
+                {
+                  "name": "trace",
+                  "type": "RunTrace"
+                },
+                {
+                  "name": "truth",
+                  "type": "OracleSpec"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDPhanTich",
+          "to": "Bundle"
+        },
+        {
+          "type": "association",
+          "from": "GDPhanTich",
+          "to": "Scoring"
+        },
+        {
+          "type": "association",
+          "from": "Scoring",
+          "to": "Oracle"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.17 - Biểu đồ lớp chức năng phân tích và recompute bundle (UC-07)"
+    },
+    {
+      "type": "activity",
+      "nodes": [
+        {
+          "id": "s",
+          "kind": "start",
+          "x": 125,
+          "y": 18,
+          "w": 30,
+          "h": 30
+        },
+        {
+          "id": "a0",
+          "kind": "action",
+          "name": "GDPhanTich.tinhLai(bundle)",
+          "x": 18,
+          "y": 77,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a1",
+          "kind": "action",
+          "name": "Bundle.kiemTraDigest()",
+          "x": 18,
+          "y": 152,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "a2",
+          "kind": "action",
+          "name": "Scoring.tinhDiem(bundle)",
+          "x": 18,
+          "y": 278,
+          "w": 245,
+          "h": 42
+        },
+        {
+          "id": "d",
+          "kind": "decision",
+          "x": 116,
+          "y": 206,
+          "w": 48,
+          "h": 48
+        },
+        {
+          "id": "x",
+          "kind": "action",
+          "name": "Thông báo lỗi; giữ dữ liệu cũ",
+          "x": 325,
+          "y": 209,
+          "w": 190,
+          "h": 42
+        },
+        {
+          "id": "e",
+          "kind": "end",
+          "x": 123,
+          "y": 442,
+          "w": 34,
+          "h": 34
+        },
+        {
+          "id": "a3",
+          "kind": "action",
+          "name": "GDPhanTich.soSanh(old, new)",
+          "x": 18,
+          "y": 358,
+          "w": 245,
+          "h": 42
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "a0"
+        },
+        {
+          "from": "a0",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "d"
+        },
+        {
+          "from": "d",
+          "to": "a2",
+          "name": "hợp lệ"
+        },
+        {
+          "from": "d",
+          "to": "x",
+          "name": "không hợp lệ"
+        },
+        {
+          "from": "x",
+          "to": "e"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a3",
+          "to": "e"
+        }
+      ],
+      "name": "Hình 3.18 - Sơ đồ hoạt động UC-07"
+    }
+  ]
+}

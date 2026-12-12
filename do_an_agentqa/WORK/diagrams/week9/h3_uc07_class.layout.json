@@ -1,0 +1,83 @@
+{
+  "type": "class",
+  "layout": "manual",
+  "direction": "TB",
+  "gap_layer": 65,
+  "gap_node": 55,
+  "classes": [
+    {
+      "id": "GDPhanTich",
+      "name": "GDPhanTich",
+      "attrs": [
+        "-inBundle : Bundle",
+        "-outSoSanh : Comparison",
+        "-subRecompute : Button"
+      ],
+      "ops": [
+        "+tinhLai(bundle: Bundle) : Metrics",
+        "+soSanh(old: Metrics, new: Metrics) : Comparison"
+      ],
+      "at": [
+        181.119140625,
+        46.75
+      ]
+    },
+    {
+      "id": "Bundle",
+      "name": "Bundle",
+      "attrs": [
+        "-id : UUID",
+        "-digest : String"
+      ],
+      "ops": [
+        "+kiemTraDigest() : Boolean"
+      ],
+      "at": [
+        71.74609375,
+        191.75
+      ]
+    },
+    {
+      "id": "Scoring",
+      "name": "Scoring",
+      "attrs": [],
+      "ops": [
+        "+tinhDiem(bundle: Bundle) : Metrics"
+      ],
+      "at": [
+        290.4921875,
+        191.75
+      ]
+    },
+    {
+      "id": "Oracle",
+      "name": "Oracle",
+      "attrs": [],
+      "ops": [
+        "+kiemTra(trace: RunTrace, truth: OracleSpec) : OracleResult"
+      ],
+      "at": [
+        290.4921875,
+        310.0
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "assoc",
+      "from": "GDPhanTich",
+      "to": "Bundle"
+    },
+    {
+      "type": "assoc",
+      "from": "GDPhanTich",
+      "to": "Scoring"
+    },
+    {
+      "type": "assoc",
+      "from": "Scoring",
+      "to": "Oracle"
+    }
+  ],
+  "options": {}
+}

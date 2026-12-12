@@ -1,0 +1,71 @@
+{
+ "type": "communication",
+ "options": {},
+ "nodes": [
+  {
+   "id": "u",
+   "name": "Người kiểm thử",
+   "kind": "actor",
+   "at": [
+    400,
+    60
+   ]
+  },
+  {
+   "id": "g",
+   "name": "GDChayCa",
+   "kind": "boundary",
+   "at": [
+    170,
+    260
+   ]
+  },
+  {
+   "id": "s",
+   "name": "RunService",
+   "kind": "control",
+   "at": [
+    460,
+    260
+   ]
+  },
+  {
+   "id": "r",
+   "name": "Run",
+   "kind": "entity",
+   "at": [
+    760,
+    260
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "u",
+   "b": "g",
+   "messages": [
+    {
+     "text": "1: nhập tham số, submit"
+    }
+   ]
+  },
+  {
+   "a": "g",
+   "b": "s",
+   "messages": [
+    {
+     "text": "2: submitRun()"
+    }
+   ]
+  },
+  {
+   "a": "s",
+   "b": "r",
+   "messages": [
+    {
+     "text": "3: bền hoá và trả về"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,287 @@
+{
+ "type": "usecase",
+ "options": {
+  "ascii": true,
+  "suffix": " 678"
+ },
+ "system": {
+  "name": "He thong thu vien Library",
+  "box": [
+   229,
+   101,
+   439,
+   761
+  ]
+ },
+ "actors": [
+  {
+   "id": "tv",
+   "name": "Thanh vien",
+   "at": [
+    448,
+    39
+   ]
+  },
+  {
+   "id": "nv",
+   "name": "Nhan vien",
+   "at": [
+    42,
+    108
+   ]
+  },
+  {
+   "id": "ql",
+   "name": "Quan ly",
+   "at": [
+    127,
+    294
+   ]
+  },
+  {
+   "id": "nvtv",
+   "name": "Nhan vien thu vien",
+   "at": [
+    110,
+    517
+   ]
+  },
+  {
+   "id": "bd",
+   "name": "Ban doc",
+   "at": [
+    775,
+    357
+   ]
+  }
+ ],
+ "usecases": [
+  {
+   "id": "dn",
+   "name": "Dang nhap",
+   "at": [
+    316,
+    183
+   ]
+  },
+  {
+   "id": "dx",
+   "name": "Dang xuat",
+   "at": [
+    456,
+    183
+   ]
+  },
+  {
+   "id": "dmk",
+   "name": "Doi mat khau",
+   "at": [
+    597,
+    183
+   ]
+  },
+  {
+   "id": "tktl",
+   "name": "Xem thong ke tai lieu",
+   "at": [
+    332,
+    247
+   ]
+  },
+  {
+   "id": "tkbd",
+   "name": "Xem thong ke ban doc",
+   "at": [
+    332,
+    310
+   ]
+  },
+  {
+   "id": "tkncc",
+   "name": "Xem thong ke nha cung cap",
+   "at": [
+    330,
+    374
+   ]
+  },
+  {
+   "id": "dkt",
+   "name": "Dang ky lam the",
+   "at": [
+    540,
+    368
+   ]
+  },
+  {
+   "id": "tpm",
+   "name": "Tao phieu muon",
+   "at": [
+    328,
+    438
+   ]
+  },
+  {
+   "id": "tpt",
+   "name": "Tao phieu tra",
+   "at": [
+    328,
+    498
+   ]
+  },
+  {
+   "id": "tktl2",
+   "name": "Tim kiem tai lieu",
+   "at": [
+    328,
+    562
+   ]
+  },
+  {
+   "id": "thd",
+   "name": "Tao hoa don",
+   "at": [
+    332,
+    630
+   ]
+  },
+  {
+   "id": "cntl",
+   "name": "Cap nhat tai lieu",
+   "at": [
+    330,
+    687
+   ]
+  },
+  {
+   "id": "cnbd",
+   "name": "Cap nhat ban doc",
+   "at": [
+    335,
+    745
+   ]
+  },
+  {
+   "id": "cnncc",
+   "name": "Cap nhat nha cung cap",
+   "at": [
+    330,
+    805
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "type": "assoc",
+   "from": "tv",
+   "to": "dn"
+  },
+  {
+   "type": "assoc",
+   "from": "tv",
+   "to": "dx"
+  },
+  {
+   "type": "assoc",
+   "from": "tv",
+   "to": "dmk"
+  },
+  {
+   "type": "generalize",
+   "from": "nv",
+   "to": "tv",
+   "from_side": "top",
+   "to_side": "left"
+  },
+  {
+   "type": "generalize",
+   "from": "bd",
+   "to": "tv",
+   "from_side": "top",
+   "to_side": "right"
+  },
+  {
+   "type": "generalize",
+   "from": "ql",
+   "to": "nv",
+   "from_side": "left",
+   "to_side": "bottom"
+  },
+  {
+   "type": "generalize",
+   "from": "nvtv",
+   "to": "nv",
+   "from_side": "left",
+   "to_side": "bottom"
+  },
+  {
+   "type": "assoc",
+   "from": "ql",
+   "to": "tktl"
+  },
+  {
+   "type": "assoc",
+   "from": "ql",
+   "to": "tkbd"
+  },
+  {
+   "type": "assoc",
+   "from": "ql",
+   "to": "tkncc"
+  },
+  {
+   "type": "assoc",
+   "from": "bd",
+   "to": "dkt"
+  },
+  {
+   "type": "assoc",
+   "from": "bd",
+   "to": "tpm"
+  },
+  {
+   "type": "assoc",
+   "from": "bd",
+   "to": "tpt"
+  },
+  {
+   "type": "assoc",
+   "from": "bd",
+   "to": "tktl2"
+  },
+  {
+   "type": "assoc",
+   "from": "nvtv",
+   "to": "tpm"
+  },
+  {
+   "type": "assoc",
+   "from": "nvtv",
+   "to": "tpt"
+  },
+  {
+   "type": "assoc",
+   "from": "nvtv",
+   "to": "tktl2"
+  },
+  {
+   "type": "assoc",
+   "from": "nvtv",
+   "to": "thd"
+  },
+  {
+   "type": "assoc",
+   "from": "nvtv",
+   "to": "cntl"
+  },
+  {
+   "type": "assoc",
+   "from": "nvtv",
+   "to": "cnbd"
+  },
+  {
+   "type": "assoc",
+   "from": "nvtv",
+   "to": "cnncc"
+  }
+ ]
+}

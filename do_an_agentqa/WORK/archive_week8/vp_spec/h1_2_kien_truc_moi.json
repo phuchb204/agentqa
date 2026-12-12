@@ -1,0 +1,41 @@
+{
+ "type": "package",
+ "options": {},
+ "layout": "auto",
+ "packages": [
+  {
+   "id": "c",
+   "name": "Hợp đồng dữ liệu"
+  },
+  {
+   "id": "a",
+   "name": "Lớp agent"
+  },
+  {
+   "id": "v",
+   "name": "Lớp kiểm chứng"
+  },
+  {
+   "id": "p",
+   "name": "Lớp nền tảng"
+  }
+ ],
+ "relations": [
+  {
+   "from": "a",
+   "to": "c"
+  },
+  {
+   "from": "v",
+   "to": "c"
+  },
+  {
+   "from": "p",
+   "to": "c"
+  },
+  {
+   "from": "a",
+   "to": "v"
+  }
+ ]
+}

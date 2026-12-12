@@ -1,0 +1,55 @@
+{
+  "type": "state",
+  "options": {},
+  "states": [
+    {
+      "id": "init",
+      "kind": "initial"
+    },
+    {
+      "id": "s0",
+      "name": "Mở giao diện"
+    },
+    {
+      "id": "s1",
+      "name": "Đã submit"
+    },
+    {
+      "id": "s2",
+      "name": "Đang chạy"
+    },
+    {
+      "id": "s3",
+      "name": "Có verdict"
+    },
+    {
+      "id": "end",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "init",
+      "to": "s0"
+    },
+    {
+      "from": "s0",
+      "to": "s1",
+      "event": "submit"
+    },
+    {
+      "from": "s1",
+      "to": "s2",
+      "event": "claim"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "event": "áp gate"
+    },
+    {
+      "from": "s3",
+      "to": "end"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="898" height="917" viewBox="-72.0 -34.6 897.4 916.6" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-72.0" y="-34.6" width="897.4" height="916.6" fill="#FFFFFF"/>
+<rect x="229.00" y="101.00" width="439.00" height="761.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="448.50" y="112.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">He thong thu vien Library</text>
+<polyline points="448.00,30.00 335.37,161.87" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="448.00,30.00 454.72,160.01" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="448.00,30.00 573.42,160.21" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="45.75,79.50 45.75,30.00 421.00,30.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="434.00,30.00 421.00,36.50 421.00,23.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="771.25,328.50 771.25,30.00 475.00,30.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="462.00,30.00 475.00,23.50 475.00,36.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="113.00,285.00 85.00,285.00 85.00,153.00 47.50,153.00 47.50,138.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="47.50,125.00 54.00,138.00 41.00,138.00" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="96.00,508.00 36.50,508.00 36.50,138.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="36.50,125.00 43.00,138.00 30.00,138.00" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="127.00,285.00 287.02,257.31" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="127.00,285.00 283.52,306.22" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="127.00,285.00 288.21,357.53" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="775.00,348.00 588.81,365.72" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="775.00,348.00 374.37,429.60" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="775.00,348.00 370.12,484.71" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="775.00,348.00 365.07,545.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.00,508.00 287.54,452.66" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.00,508.00 279.65,502.21" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.00,508.00 282.33,552.57" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.00,508.00 296.64,612.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.00,508.00 302.26,665.57" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="113.96,531.20 113.96,745.00 286.00,745.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.00,509.38 82.00,509.38 82.00,805.00 281.00,805.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="316.00" cy="183.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="316.00" y="183.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Dang nhap 678</text>
+<ellipse cx="456.00" cy="183.00" rx="49.00" ry="23.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="456.00" y="183.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Dang xuat 678</text>
+<ellipse cx="597.00" cy="183.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="597.00" y="176.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Doi mat khau</text>
+<text x="597.00" y="190.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">678</text>
+<ellipse cx="332.00" cy="247.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="332.00" y="240.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Xem thong ke</text>
+<text x="332.00" y="254.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">tai lieu 678</text>
+<ellipse cx="332.00" cy="310.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="332.00" y="303.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Xem thong ke</text>
+<text x="332.00" y="317.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">ban doc 678</text>
+<ellipse cx="330.00" cy="374.00" rx="54.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="330.00" y="367.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Xem thong ke nha</text>
+<text x="330.00" y="381.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">cung cap 678</text>
+<ellipse cx="540.00" cy="368.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="540.00" y="361.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Dang ky lam the</text>
+<text x="540.00" y="375.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">678</text>
+<ellipse cx="328.00" cy="438.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="328.00" y="431.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Tao phieu muon</text>
+<text x="328.00" y="445.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">678</text>
+<ellipse cx="328.00" cy="498.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="328.00" y="491.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Tao phieu tra</text>
+<text x="328.00" y="505.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">678</text>
+<ellipse cx="328.00" cy="562.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="328.00" y="555.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Tim kiem tai lieu</text>
+<text x="328.00" y="569.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">678</text>
+<ellipse cx="332.00" cy="630.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="332.00" y="623.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Tao hoa don</text>
+<text x="332.00" y="637.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">678</text>
+<ellipse cx="330.00" cy="687.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="330.00" y="680.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Cap nhat tai lieu</text>
+<text x="330.00" y="694.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">678</text>
+<ellipse cx="335.00" cy="745.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="335.00" y="738.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Cap nhat ban</text>
+<text x="335.00" y="752.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">doc 678</text>
+<ellipse cx="330.00" cy="805.00" rx="49.00" ry="26.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="330.00" y="798.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Cap nhat nha</text>
+<text x="330.00" y="812.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">cung cap 678</text>
+<ellipse cx="448.00" cy="17.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="448.00,24.50 448.00,46.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="434.00,30.00 462.00,30.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="448.00,46.00 437.00,66.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="448.00,46.00 459.00,66.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="448.00" y="-8.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Thanh vien 678</text>
+<ellipse cx="42.00" cy="86.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="42.00,93.50 42.00,115.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="28.00,99.00 56.00,99.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="42.00,115.00 31.00,135.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="42.00,115.00 53.00,135.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="-17.00" y="122.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Nhan vien 678</text>
+<ellipse cx="127.00" cy="272.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="127.00,279.50 127.00,301.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="113.00,285.00 141.00,285.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="127.00,301.00 116.00,321.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="127.00,301.00 138.00,321.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="127.00" y="334.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Quan ly 678</text>
+<ellipse cx="110.00" cy="495.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="110.00,502.50 110.00,524.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="96.00,508.00 124.00,508.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.00,524.00 99.00,544.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.00,524.00 121.00,544.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="110.00" y="470.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Nhan vien thu vien 678</text>
+<ellipse cx="775.00" cy="335.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="775.00,342.50 775.00,364.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="761.00,348.00 789.00,348.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="775.00,364.00 764.00,384.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="775.00,364.00 786.00,384.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="775.00" y="397.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Ban doc 678</text>
+</svg>

@@ -1,0 +1,57 @@
+{
+  "type": "deployment",
+  "options": {},
+  "nodes": [
+    {
+      "id": "dev",
+      "name": "Máy phát triển",
+      "kind": "device",
+      "children": [
+        {
+          "id": "code",
+          "kind": "component",
+          "name": "Mã nguồn AgentQA"
+        }
+      ]
+    },
+    {
+      "id": "srv",
+      "name": "Máy chủ ứng dụng",
+      "kind": "device",
+      "children": [
+        {
+          "id": "api",
+          "kind": "component",
+          "name": "API"
+        },
+        {
+          "id": "wk",
+          "kind": "component",
+          "name": "Worker"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "name": "Máy chủ CSDL",
+      "kind": "device",
+      "children": [
+        {
+          "id": "pg",
+          "kind": "component",
+          "name": "PostgreSQL"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "dev",
+      "to": "srv"
+    },
+    {
+      "from": "srv",
+      "to": "db"
+    }
+  ]
+}

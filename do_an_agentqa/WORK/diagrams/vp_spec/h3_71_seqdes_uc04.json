@@ -1,0 +1,55 @@
+{
+ "type": "sequence",
+ "options": {},
+ "participants": [
+  {
+   "id": "u",
+   "name": "Kỹ sư",
+   "kind": "actor"
+  },
+  {
+   "id": "g",
+   "name": "GDCauHinh",
+   "kind": "boundary"
+  },
+  {
+   "id": "d",
+   "name": "PolicyDAO",
+   "kind": "control"
+  },
+  {
+   "id": "p",
+   "name": "PolicyProfile",
+   "kind": "entity"
+  }
+ ],
+ "messages": [
+  {
+   "from": "u",
+   "to": "g",
+   "text": "1: chọn và lưu"
+  },
+  {
+   "from": "g",
+   "to": "d",
+   "text": "2: getNguong()"
+  },
+  {
+   "from": "d",
+   "to": "p",
+   "text": "3: đóng gói"
+  },
+  {
+   "from": "p",
+   "to": "d",
+   "text": "4: trả về",
+   "kind": "return"
+  },
+  {
+   "from": "d",
+   "to": "g",
+   "text": "5: trả về",
+   "kind": "return"
+  }
+ ]
+}

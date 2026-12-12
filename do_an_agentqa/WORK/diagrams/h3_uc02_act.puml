@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ActivityBorderColor #2C3E50
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam swimlaneBorderColor #2C3E50
+skinparam ConditionEndStyle hline
+
+|Người dùng|
+start
+:chọn ca đã promote và bấm chạy;
+|AgentQA|
+:xếp job vào hàng đợi, worker claim theo lease;
+:mở trang đầu, nạp ngân sách;
+repeat
+:agent quan sát trang theo chế độ đã cấu hình;
+:agent quyết định hành động kế tiếp;
+if (còn ngân sách?) then (có)
+:thực thi hành động trên Chromium;
+:ghi step, receipt và chi phí;
+else (hết ngân sách hoặc lỗi)
+:dừng an toàn, đánh dấu degraded;
+endif
+repeat while (chưa hết ca?) is (chưa)
+-> kết thúc vòng lặp;
+:kiểm chứng checkpoint bằng assertion độc lập;
+:áp cổng strict, chốt passed / failed / error;
+:bền hóa trace và vật chứng;
+|Người dùng|
+:đọc kết luận kèm bằng chứng;
+stop
+@enduml

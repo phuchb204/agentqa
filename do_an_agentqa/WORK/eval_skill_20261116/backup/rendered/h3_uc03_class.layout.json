@@ -1,0 +1,87 @@
+{
+  "type": "class",
+  "layout": "manual",
+  "direction": "TB",
+  "gap_layer": 65,
+  "gap_node": 55,
+  "classes": [
+    {
+      "id": "GDBanGhi",
+      "name": "GDBanGhi",
+      "attrs": [
+        "-inRunId : UUID",
+        "-outBuoc : RunTrace",
+        "-subLoc : Button"
+      ],
+      "ops": [
+        "+xem(runId: UUID) : RunTrace"
+      ],
+      "at": [
+        233.0595703125,
+        40.0
+      ]
+    },
+    {
+      "id": "RunTrace",
+      "name": "RunTrace",
+      "attrs": [
+        "-id : UUID",
+        "-runId : UUID",
+        "-buoc : StepResult[]"
+      ],
+      "ops": [
+        "+nap(runId: UUID) : RunTrace",
+        "+getReceipt(runId: UUID) : CallReceipt[]"
+      ],
+      "at": [
+        102.375,
+        191.75
+      ]
+    },
+    {
+      "id": "Evidence",
+      "name": "Evidence",
+      "attrs": [
+        "-id : UUID",
+        "-artifactRef : String"
+      ],
+      "ops": [
+        "+doc(ref: String) : Evidence"
+      ],
+      "at": [
+        102.375,
+        336.75
+      ]
+    },
+    {
+      "id": "ArtifactStore",
+      "name": "ArtifactStore",
+      "attrs": [],
+      "ops": [
+        "+docVatChung(ref: String) : Bytes | None"
+      ],
+      "at": [
+        363.744140625,
+        191.75
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "assoc",
+      "from": "GDBanGhi",
+      "to": "RunTrace"
+    },
+    {
+      "type": "assoc",
+      "from": "RunTrace",
+      "to": "Evidence"
+    },
+    {
+      "type": "assoc",
+      "from": "GDBanGhi",
+      "to": "ArtifactStore"
+    }
+  ],
+  "options": {}
+}

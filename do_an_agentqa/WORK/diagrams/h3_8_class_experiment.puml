@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ClassBorderColor #2C3E50
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassAttributeIconSize 0
+skinparam nodesep 12
+skinparam ranksep 30
+hide circle
+
+class ExperimentRunner {
+  + execute(manifest) : Bundle
+  + recompute(bundle) : Report
+}
+class MutationGenerator {
+  + generate(app, spec) : Variant
+  + ground_truth(variant) : GroundTruth
+}
+class "BenchmarkApp\n(taskboard/shopflow/canvasdesk)" as BenchApp <<external system>> {
+  + reset() : Fixture
+  + deploy(variant)
+}
+class Healer {
+  + attempt(mismatch) : HealResult
+  + refuse(reason) : Refusal
+}
+class Oracle {
+  + judge(trace, truth) : OracleVerdict
+}
+
+ExperimentRunner "1" --> "1" MutationGenerator : uses
+ExperimentRunner "1" --> "1" Oracle : grades
+ExperimentRunner "1" --> "1" Healer : heals
+MutationGenerator ..> BenchApp : deploy
+ExperimentRunner ..> BenchApp : reset
+@enduml

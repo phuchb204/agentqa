@@ -1,0 +1,193 @@
+{
+  "type": "usecase",
+  "options": {},
+  "system": {
+    "name": "Nền tảng AgentQA",
+    "box": [
+      185,
+      20,
+      190,
+      665
+    ]
+  },
+  "actors": [
+    {
+      "id": "t",
+      "name": "Người kiểm thử",
+      "at": [
+        65,
+        156.0
+      ]
+    },
+    {
+      "id": "k",
+      "name": "Kỹ sư nền tảng",
+      "at": [
+        65,
+        498.99999999999994
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Ứng dụng benchmark",
+      "at": [
+        480,
+        434.5
+      ]
+    },
+    {
+      "id": "m",
+      "name": "Provider mô hình",
+      "at": [
+        480,
+        172.0
+      ]
+    }
+  ],
+  "usecases": [
+    {
+      "id": "u1",
+      "name": "Mô tả ca",
+      "at": [
+        280,
+        75.5
+      ],
+      "size": [
+        125,
+        62
+      ]
+    },
+    {
+      "id": "u2",
+      "name": "Chạy ca",
+      "at": [
+        280,
+        163.0
+      ],
+      "size": [
+        125,
+        62
+      ]
+    },
+    {
+      "id": "u3",
+      "name": "Xem bản ghi",
+      "at": [
+        280,
+        250.5
+      ],
+      "size": [
+        125,
+        62
+      ]
+    },
+    {
+      "id": "u4",
+      "name": "Cấu hình chính sách",
+      "at": [
+        280,
+        338.0
+      ],
+      "size": [
+        125,
+        62
+      ]
+    },
+    {
+      "id": "u5",
+      "name": "Sinh biến thể",
+      "at": [
+        280,
+        425.5
+      ],
+      "size": [
+        125,
+        62
+      ]
+    },
+    {
+      "id": "u6",
+      "name": "Chạy ma trận",
+      "at": [
+        280,
+        513.0
+      ],
+      "size": [
+        125,
+        62
+      ]
+    },
+    {
+      "id": "u7",
+      "name": "Phân tích bundle",
+      "at": [
+        280,
+        600.5
+      ],
+      "size": [
+        125,
+        62
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "generalize",
+      "from": "k",
+      "to": "t",
+      "from_side": "left",
+      "to_side": "left",
+      "via": [
+        [
+          10,
+          489.99999999999994
+        ],
+        [
+          10,
+          147.0
+        ]
+      ]
+    },
+    {
+      "from": "t",
+      "to": "u1"
+    },
+    {
+      "from": "t",
+      "to": "u2"
+    },
+    {
+      "from": "t",
+      "to": "u3"
+    },
+    {
+      "from": "b",
+      "to": "u2"
+    },
+    {
+      "from": "m",
+      "to": "u2"
+    },
+    {
+      "from": "k",
+      "to": "u4"
+    },
+    {
+      "from": "k",
+      "to": "u5"
+    },
+    {
+      "from": "b",
+      "to": "u5"
+    },
+    {
+      "from": "k",
+      "to": "u6"
+    },
+    {
+      "from": "k",
+      "to": "u7"
+    }
+  ],
+  "layout": "manual"
+}

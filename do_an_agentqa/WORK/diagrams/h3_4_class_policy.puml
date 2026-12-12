@@ -1,0 +1,67 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ClassBorderColor #2C3E50
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassAttributeIconSize 0
+skinparam nodesep 12
+skinparam ranksep 30
+hide circle
+
+interface Policy {
+  + decide(goal, snapshot, history) : PolicyResult
+  + aclose()
+}
+class JevCascadePolicy {
+  - confidence_min = 0.6
+  - p_max_min = 0.5
+  - margin_min = 0.2
+  - progress_stop = 0.9
+  + decide(goal, snapshot, history) : PolicyResult
+  + aclose()
+}
+class LLMPolicy {
+  + decide(goal, snapshot, history) : PolicyResult
+  + aclose()
+}
+class PromptBuilder {
+  + build_user_prompt(goal, snapshot, history) : str
+}
+interface DecisionModelPort {
+  + decide(questions) : DecisionResult
+}
+interface GenerativeModelPort {
+  + generate(request) : GeneratedText
+}
+class ZenJevAdapter {
+  + decide(questions) : DecisionResult
+}
+class CommandCodeJevAdapter {
+  + decide(questions) : DecisionResult
+}
+class GoChatAdapter {
+  + generate(request) : GeneratedText
+}
+class CommandCodeChatAdapter {
+  + generate(request) : GeneratedText
+}
+class "ModelAPI\n(OpenCode/Command Code)" as ModelAPI <<external system>>
+
+Policy <|.. JevCascadePolicy
+Policy <|.. LLMPolicy
+JevCascadePolicy --> DecisionModelPort : uses
+JevCascadePolicy --> GenerativeModelPort : escalates
+JevCascadePolicy ..> PromptBuilder : use
+LLMPolicy --> GenerativeModelPort : uses
+LLMPolicy ..> PromptBuilder : use
+DecisionModelPort <|.. ZenJevAdapter
+DecisionModelPort <|.. CommandCodeJevAdapter
+GenerativeModelPort <|.. GoChatAdapter
+GenerativeModelPort <|.. CommandCodeChatAdapter
+ZenJevAdapter ..> ModelAPI : HTTPS
+CommandCodeJevAdapter ..> ModelAPI : HTTPS
+GoChatAdapter ..> ModelAPI : HTTPS
+CommandCodeChatAdapter ..> ModelAPI : HTTPS
+@enduml

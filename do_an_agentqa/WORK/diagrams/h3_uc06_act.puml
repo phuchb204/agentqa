@@ -1,0 +1,37 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ActivityBorderColor #2C3E50
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam swimlaneBorderColor #2C3E50
+skinparam ConditionEndStyle hline
+
+|Người dùng|
+start
+:viết manifest (arm, mẫu, ngân sách);
+|AgentQA|
+:validate manifest;
+if (hợp lệ?) then (có)
+:phân bổ slot ngẫu nhiên;
+repeat
+:chạy một slot;
+if (lỗi hạ tầng?) then (có)
+:đánh dấu blocked;
+else (không)
+:ghi kết quả và chi phí;
+endif
+repeat while (còn slot?) is (có)
+-> hết slot;
+:bundle hóa và lưu trữ;
+|Người dùng|
+:nhận mã bundle;
+else (không)
+|Người dùng|
+:nhận lỗi cấu hình;
+endif
+stop
+@enduml

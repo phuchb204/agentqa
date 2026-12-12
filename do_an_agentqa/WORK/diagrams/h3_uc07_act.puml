@@ -1,0 +1,35 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ActivityBorderColor #2C3E50
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam swimlaneBorderColor #2C3E50
+skinparam ConditionEndStyle hline
+
+|Người dùng|
+start
+:chọn bundle và mức phân tích;
+|AgentQA|
+:nạp bundle theo digest;
+if (digest khớp?) then (có)
+:tính lại chỉ số từ dữ liệu thô;
+:ghép cặp, bootstrap, hiệu chỉnh Holm;
+:so với số đã công bố;
+if (khớp?) then (có)
+:đánh dấu recompute đạt;
+else (lệch)
+:cảnh báo lệch, giữ số gốc;
+endif
+:dựng báo cáo;
+|Người dùng|
+:đọc báo cáo;
+else (không)
+|AgentQA|
+:báo bundle hỏng digest;
+endif
+stop
+@enduml

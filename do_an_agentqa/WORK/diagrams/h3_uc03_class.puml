@@ -1,0 +1,62 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ClassBorderColor #2C3E50
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassAttributeIconSize 0
+skinparam nodesep 14
+skinparam ranksep 32
+hide circle
+hide empty members
+
+package "Truy vấn và hiển thị" {
+  class RunReadModel {
+    + get(run_id) : RunView
+    + steps(run_id) : StepView[]
+  }
+  class ArtifactService {
+    + get(artifact_id) : ArtifactView
+    + verify_integrity(id) : IntegrityStatus
+  }
+  class EventService {
+    + list(run_id) : RunEvent[]
+  }
+  class TraceStore {
+    + load(run_id) : RunTrace
+  }
+}
+
+package "Hợp đồng" {
+  class RunTrace {
+    + steps : StepResult[]
+    + receipts : CallReceipt[]
+  }
+  class Evidence {
+    + screenshot : ArtifactMetadata
+    + dom_digest : str
+  }
+  class ArtifactMetadata {
+    + kind : ArtifactKind
+    + digest : str
+  }
+}
+
+class "Web UI\n(React)" as WebUI <<external system>>
+
+WebUI --> RunReadModel : mở lượt chạy
+WebUI --> ArtifactService : xem vật chứng
+RunReadModel --> TraceStore : đọc bản ghi
+RunReadModel --> EventService : đọc sự kiện
+RunReadModel --> RunTrace : dựng khung nhìn
+TraceStore --> RunTrace
+ArtifactService --> Evidence
+ArtifactService --> ArtifactMetadata
+Evidence --> ArtifactMetadata
+
+RunReadModel -[hidden]down- TraceStore
+TraceStore -[hidden]down- EventService
+EventService -[hidden]down- ArtifactService
+@enduml

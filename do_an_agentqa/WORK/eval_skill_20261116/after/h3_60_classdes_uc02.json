@@ -1,0 +1,60 @@
+{
+  "type": "class",
+  "layout": "auto",
+  "direction": "TB",
+  "gap_layer": 65,
+  "gap_node": 55,
+  "classes": [
+    {
+      "id": "GDChayCa",
+      "name": "GDChayCa",
+      "attrs": [
+        "-inThamSo : SubmitRequest",
+        "-outKetQua : RunResult",
+        "-subChay : Button"
+      ],
+      "ops": [
+        "+submit(request: SubmitRequest) : SubmitOutcome",
+        "+hienThi(outcome: SubmitOutcome) : None"
+      ]
+    },
+    {
+      "id": "RunDAO",
+      "name": "RunDAO",
+      "attrs": [
+        "-connection : Connection"
+      ],
+      "ops": [
+        "+submitRun(request: SubmitRequest) : SubmitOutcome",
+        "+kiemTra(request: SubmitRequest) : ValidationResult",
+        "+luu(run: Run) : UUID"
+      ]
+    },
+    {
+      "id": "Run",
+      "name": "Run",
+      "attrs": [
+        "-id : UUID",
+        "-revisionId : UUID",
+        "-status : ExecutionStatus"
+      ],
+      "ops": [
+        "+ganDuLieu(request: SubmitRequest) : None",
+        "+getTrace(id: UUID) : RunTrace"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "assoc",
+      "from": "GDChayCa",
+      "to": "RunDAO"
+    },
+    {
+      "type": "assoc",
+      "from": "RunDAO",
+      "to": "Run"
+    }
+  ],
+  "options": {}
+}

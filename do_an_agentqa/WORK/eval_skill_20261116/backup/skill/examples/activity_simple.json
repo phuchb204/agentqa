@@ -1,0 +1,82 @@
+{
+ "type": "activity",
+ "options": {
+  "ascii": true
+ },
+ "nodes": [
+  {
+   "id": "s",
+   "kind": "initial",
+   "name": "Bat dau",
+   "at": [
+    170,
+    30
+   ]
+  },
+  {
+   "id": "a1",
+   "name": "Hien thi GD trang chu",
+   "at": [
+    170,
+    130
+   ],
+   "size": [
+    190,
+    50
+   ]
+  },
+  {
+   "id": "a2",
+   "name": "Hien thi GD tim tai lieu",
+   "at": [
+    170,
+    260
+   ],
+   "size": [
+    190,
+    50
+   ]
+  },
+  {
+   "id": "a3",
+   "name": "Hien thi GD xem chi tiet tai lieu",
+   "at": [
+    170,
+    390
+   ],
+   "size": [
+    190,
+    50
+   ]
+  },
+  {
+   "id": "e",
+   "kind": "final",
+   "name": "Ket thuc",
+   "at": [
+    170,
+    500
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "s",
+   "to": "a1"
+  },
+  {
+   "from": "a1",
+   "to": "a2",
+   "guard": "chon tim tai lieu va nhap ten tai lieu, nhan nut tim kiem"
+  },
+  {
+   "from": "a2",
+   "to": "a3",
+   "guard": "chon vao mot tai lieu"
+  },
+  {
+   "from": "a3",
+   "to": "e"
+  }
+ ]
+}

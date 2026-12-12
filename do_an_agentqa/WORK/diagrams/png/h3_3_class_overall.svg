@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="489" height="793" viewBox="-20.0 -20.0 489.0 792.5" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-20.0" width="489.0" height="792.5" fill="#FFFFFF"/>
+<polyline points="88.33,40.00 88.33,130.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="95.49,170.00 95.49,264.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="116.41,304.75 116.41,337.91 219.81,337.91 219.81,399.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="213.65,486.00 213.65,497.50 69.00,497.50 69.00,556.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="213.65,466.00 219.15,476.00 213.65,486.00 208.15,476.00" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="232.12,486.00 232.12,514.38 229.00,514.38 229.00,562.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="232.12,466.00 237.62,476.00 232.12,486.00 226.62,476.00" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="248.33,170.00 248.33,190.00 348.66,190.00 348.66,379.50 232.12,379.50 232.12,399.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="248.33,40.00 248.33,130.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="272.03,309.50 272.03,368.00 244.44,368.00 244.44,399.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="92.66,304.75 92.66,355.50 56.75,355.50 56.75,406.25" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="250.60,466.00 250.60,530.02 396.50,530.02 396.50,564.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="229.00,615.75 229.00,712.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="24.00" y="556.00" width="90.00" height="66.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="69.00" y="565.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">TestCase</text>
+<polyline points="24.00,574.00 114.00,574.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="27.00" y="582.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-maCa : String</text>
+<text x="27.00" y="596.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-moTa : String</text>
+<polyline points="24.00,605.00 114.00,605.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="27.00" y="613.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+getRevision()</text>
+<rect x="183.50" y="399.50" width="97.25" height="66.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="232.12" y="408.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Run</text>
+<polyline points="183.50,417.50 280.75,417.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="186.50" y="426.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-maRun : String</text>
+<text x="186.50" y="439.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-trangThai : String</text>
+<polyline points="183.50,448.50 280.75,448.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="186.50" y="457.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+getTrace()</text>
+<rect x="184.00" y="562.75" width="90.00" height="53.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="229.00" y="571.75" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">RunTrace</text>
+<polyline points="184.00,580.75 274.00,580.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="187.00" y="589.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-buoc : String</text>
+<polyline points="184.00,598.25 274.00,598.25" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="187.00" y="607.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+getReceipt()</text>
+<rect x="57.66" y="264.75" width="93.75" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="104.53" y="273.75" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">AgentRunner</text>
+<polyline points="57.66,282.75 151.41,282.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="57.66,286.75 151.41,286.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="60.66" y="295.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+runStep()</text>
+<rect x="43.33" y="0.00" width="90.00" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="88.33" y="9.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">RunService</text>
+<polyline points="43.33,18.00 133.33,18.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="43.33,22.00 133.33,22.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="46.33" y="30.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+submitRun()</text>
+<rect x="43.33" y="130.00" width="90.00" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="88.33" y="139.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">RunWorker</text>
+<polyline points="43.33,148.00 133.33,148.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="43.33,152.00 133.33,152.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="46.33" y="160.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+claimJob()</text>
+<rect x="203.33" y="130.00" width="90.00" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="248.33" y="139.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Verifier</text>
+<polyline points="203.33,148.00 293.33,148.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="203.33,152.00 293.33,152.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="206.33" y="160.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+danhGia()</text>
+<rect x="203.33" y="0.00" width="90.00" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="248.33" y="9.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Gate</text>
+<polyline points="203.33,18.00 293.33,18.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="203.33,22.00 293.33,22.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="206.33" y="30.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+apCong()</text>
+<rect x="221.41" y="260.00" width="101.25" height="49.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="272.03" y="269.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">HealingRecord</text>
+<polyline points="221.41,278.00 322.66,278.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="224.41" y="286.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-ketQua : String</text>
+<rect x="0.00" y="406.25" width="113.50" height="53.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="56.75" y="415.25" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">PolicyProfile</text>
+<polyline points="0.00,424.25 113.50,424.25" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="433.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-confidenceMin : float</text>
+<polyline points="0.00,441.75 113.50,441.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="450.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+getNguong()</text>
+<rect x="344.00" y="564.50" width="105.00" height="49.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="396.50" y="573.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">BenchmarkApp</text>
+<polyline points="344.00,582.50 449.00,582.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="347.00" y="591.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-ten : String</text>
+<rect x="183.75" y="712.50" width="90.50" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="229.00" y="721.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">ArtifactStore</text>
+<polyline points="183.75,730.50 274.25,730.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="183.75,734.50 274.25,734.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="186.75" y="743.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+luuVatChung()</text>
+</svg>

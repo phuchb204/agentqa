@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="321" height="437" viewBox="-20.0 -20.0 320.2 437.0" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-20.0" width="320.2" height="437.0" fill="#FFFFFF"/>
+<polyline points="140.12,93.50 140.12,158.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="140.12,238.50 140.12,303.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="10.00" y="0.00" width="260.25" height="93.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="140.12" y="9.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">GDChayCa</text>
+<polyline points="10.00,18.00 270.25,18.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="13.00" y="26.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-inThamSo : SubmitRequest</text>
+<text x="13.00" y="40.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-outKetQua : RunResult</text>
+<text x="13.00" y="53.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-subChay : Button</text>
+<polyline points="10.00,62.50 270.25,62.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="13.00" y="71.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+submit(request: SubmitRequest) : SubmitOutcome</text>
+<text x="13.00" y="84.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+hienThi(outcome: SubmitOutcome) : None</text>
+<rect x="0.00" y="158.50" width="280.25" height="80.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="140.12" y="167.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">RunDAO</text>
+<polyline points="0.00,176.50 280.25,176.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="185.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-connection : Connection</text>
+<polyline points="0.00,194.00 280.25,194.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="202.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+submitRun(request: SubmitRequest) : SubmitOutcome</text>
+<text x="3.00" y="216.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+kiemTra(request: SubmitRequest) : ValidationResult</text>
+<text x="3.00" y="229.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+luu(run: Run) : UUID</text>
+<rect x="26.00" y="303.50" width="228.25" height="93.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="140.12" y="312.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Run</text>
+<polyline points="26.00,321.50 254.25,321.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="29.00" y="330.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="29.00" y="343.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-revisionId : UUID</text>
+<text x="29.00" y="357.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-status : ExecutionStatus</text>
+<polyline points="26.00,366.00 254.25,366.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="29.00" y="374.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+ganDuLieu(request: SubmitRequest) : None</text>
+<text x="29.00" y="388.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+getTrace(id: UUID) : RunTrace</text>
+</svg>

@@ -1,0 +1,168 @@
+{
+  "project": "AgentQA - Hình 3.1 - Sơ đồ ca sử dụng của nền tảng AgentQA",
+  "diagrams": [
+    {
+      "type": "usecase",
+      "system": {
+        "name": "Nền tảng AgentQA",
+        "x": 185,
+        "y": 20,
+        "w": 190,
+        "h": 665
+      },
+      "actors": [
+        {
+          "id": "t",
+          "name": "Người kiểm thử",
+          "x": 25,
+          "y": 106,
+          "w": 80,
+          "h": 100
+        },
+        {
+          "id": "k",
+          "name": "Kỹ sư nền tảng",
+          "x": 25,
+          "y": 449,
+          "w": 80,
+          "h": 100
+        },
+        {
+          "id": "b",
+          "name": "Ứng dụng benchmark",
+          "x": 440,
+          "y": 384,
+          "w": 80,
+          "h": 100
+        },
+        {
+          "id": "m",
+          "name": "Provider mô hình",
+          "x": 440,
+          "y": 122,
+          "w": 80,
+          "h": 100
+        }
+      ],
+      "usecases": [
+        {
+          "id": "u1",
+          "name": "Mô tả ca",
+          "x": 218,
+          "y": 44,
+          "w": 125,
+          "h": 62
+        },
+        {
+          "id": "u2",
+          "name": "Chạy ca",
+          "x": 218,
+          "y": 132,
+          "w": 125,
+          "h": 62
+        },
+        {
+          "id": "u3",
+          "name": "Xem bản ghi",
+          "x": 218,
+          "y": 220,
+          "w": 125,
+          "h": 62
+        },
+        {
+          "id": "u4",
+          "name": "Cấu hình chính sách",
+          "x": 218,
+          "y": 307,
+          "w": 125,
+          "h": 62
+        },
+        {
+          "id": "u5",
+          "name": "Sinh biến thể",
+          "x": 218,
+          "y": 394,
+          "w": 125,
+          "h": 62
+        },
+        {
+          "id": "u6",
+          "name": "Chạy ma trận",
+          "x": 218,
+          "y": 482,
+          "w": 125,
+          "h": 62
+        },
+        {
+          "id": "u7",
+          "name": "Phân tích bundle",
+          "x": 218,
+          "y": 570,
+          "w": 125,
+          "h": 62
+        }
+      ],
+      "relations": [
+        {
+          "type": "generalization",
+          "from": "k",
+          "to": "t"
+        },
+        {
+          "type": "association",
+          "from": "t",
+          "to": "u1"
+        },
+        {
+          "type": "association",
+          "from": "t",
+          "to": "u2"
+        },
+        {
+          "type": "association",
+          "from": "t",
+          "to": "u3"
+        },
+        {
+          "type": "association",
+          "from": "b",
+          "to": "u2"
+        },
+        {
+          "type": "association",
+          "from": "m",
+          "to": "u2"
+        },
+        {
+          "type": "association",
+          "from": "k",
+          "to": "u4"
+        },
+        {
+          "type": "association",
+          "from": "k",
+          "to": "u5"
+        },
+        {
+          "type": "association",
+          "from": "b",
+          "to": "u5"
+        },
+        {
+          "type": "association",
+          "from": "k",
+          "to": "u6"
+        },
+        {
+          "type": "association",
+          "from": "k",
+          "to": "u7"
+        }
+      ],
+      "layout": {
+        "engine": "manual"
+      },
+      "name": "Hình 3.1 - Sơ đồ ca sử dụng của nền tảng AgentQA"
+    }
+  ]
+}

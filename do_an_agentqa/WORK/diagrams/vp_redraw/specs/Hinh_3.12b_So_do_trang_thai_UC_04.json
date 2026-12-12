@@ -1,0 +1,64 @@
+{
+  "project": "AgentQA - Hình 3.12b - Sơ đồ trạng thái UC-04",
+  "diagrams": [
+    {
+      "type": "state",
+      "states": [
+        {
+          "id": "init",
+          "kind": "start"
+        },
+        {
+          "id": "s0",
+          "kind": "state",
+          "name": "Mở giao diện"
+        },
+        {
+          "id": "s1",
+          "kind": "state",
+          "name": "Đã chọn profile"
+        },
+        {
+          "id": "s2",
+          "kind": "state",
+          "name": "Đã chọn route"
+        },
+        {
+          "id": "s3",
+          "kind": "state",
+          "name": "Đã lưu"
+        },
+        {
+          "id": "end",
+          "kind": "end"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "init",
+          "to": "s0"
+        },
+        {
+          "from": "s0",
+          "to": "s1",
+          "name": "chọn"
+        },
+        {
+          "from": "s1",
+          "to": "s2",
+          "name": "chọn"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "name": "lưu"
+        },
+        {
+          "from": "s3",
+          "to": "end"
+        }
+      ],
+      "name": "Hình 3.12b - Sơ đồ trạng thái UC-04"
+    }
+  ]
+}

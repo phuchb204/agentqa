@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam SequenceLifeLineBorderColor #2C3E50
+skinparam SequenceGroupBorderColor #2C3E50
+hide footbox
+
+participant "AgentRunner" as loop <<class>>
+participant "Verifier" as chk <<class>>
+participant "BrowserReadPort" as readport <<interface>>
+participant "Gate" as gate <<class>>
+
+loop -> chk : evaluate(checkpoint)
+activate chk
+chk -> readport : readEvidence()
+activate readport
+readport --> chk : Evidence
+deactivate readport
+chk --> loop : Verdict
+deactivate chk
+
+loop -> gate : apply(verdict, healing)
+activate gate
+alt verdict passed và không degraded/không healed
+  gate --> loop : GateDecision(passed)
+else inconclusive, degraded hoặc healed chưa xác nhận
+  gate --> loop : GateDecision(refused)
+end
+deactivate gate
+@enduml

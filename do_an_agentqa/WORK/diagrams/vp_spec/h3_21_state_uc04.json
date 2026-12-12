@@ -1,0 +1,55 @@
+{
+ "type": "state",
+ "options": {},
+ "states": [
+  {
+   "id": "init",
+   "kind": "initial"
+  },
+  {
+   "id": "s0",
+   "name": "Mở giao diện"
+  },
+  {
+   "id": "s1",
+   "name": "Đã chọn profile"
+  },
+  {
+   "id": "s2",
+   "name": "Đã chọn route"
+  },
+  {
+   "id": "s3",
+   "name": "Đã lưu"
+  },
+  {
+   "id": "end",
+   "kind": "final"
+  }
+ ],
+ "transitions": [
+  {
+   "from": "init",
+   "to": "s0"
+  },
+  {
+   "from": "s0",
+   "to": "s1",
+   "event": "chọn"
+  },
+  {
+   "from": "s1",
+   "to": "s2",
+   "event": "chọn"
+  },
+  {
+   "from": "s2",
+   "to": "s3",
+   "event": "lưu"
+  },
+  {
+   "from": "s3",
+   "to": "end"
+  }
+ ]
+}

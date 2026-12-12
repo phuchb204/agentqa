@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ActivityBorderColor #2C3E50
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam swimlaneBorderColor #2C3E50
+skinparam ConditionEndStyle hline
+
+|Người dùng|
+start
+:nhập yêu cầu và mô tả ca bằng ngôn ngữ tự nhiên;
+repeat
+|AgentQA|
+:sinh nháp bằng mô hình và kiểm tra schema;
+|Người dùng|
+:sửa nháp, khai báo điều kiện kiểm chứng;
+repeat while (còn lỗi?) is (có)
+-> nháp hợp lệ;
+|AgentQA|
+:lưu revision nháp và promote thành bản bất biến;
+if (gắn vào bộ ca?) then (có)
+:bind ca vào suite;
+else (không)
+endif
+|Người dùng|
+:nhận mã revision và chạy thử;
+stop
+@enduml

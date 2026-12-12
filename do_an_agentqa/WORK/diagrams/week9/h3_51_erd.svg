@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="659" viewBox="-20.0 -20.0 439.8 659.0" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-20.0" width="439.8" height="659.0" fill="#FFFFFF"/>
+<polyline points="189.81,67.00 189.81,167.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="194.81,75.00 184.81,75.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="189.81,157.00 183.81,167.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="189.81,157.00 189.81,167.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="189.81,157.00 195.81,167.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="189.81" cy="152.50" rx="3.60" ry="3.60" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="189.81,251.00 189.81,351.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="194.81,259.00 184.81,259.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="189.81,341.00 183.81,351.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="189.81,341.00 189.81,351.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="189.81,341.00 195.81,351.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="189.81" cy="336.50" rx="3.60" ry="3.60" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="158.00,435.00 158.00,507.00 62.38,507.00 62.38,535.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="163.00,443.00 153.00,443.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="57.38,527.00 67.38,527.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="62.38" cy="521.00" rx="3.60" ry="3.60" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="221.63,435.00 221.63,507.00 317.25,507.00 317.25,535.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="226.63,443.00 216.63,443.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="317.25,525.00 311.25,535.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="317.25,525.00 317.25,535.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="317.25,525.00 323.25,535.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="317.25" cy="520.50" rx="3.60" ry="3.60" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<rect x="127.20" y="0.00" width="125.23" height="67.00" rx="9" fill="#F5B67A" stroke="#000000" stroke-width="1"/>
+<text x="189.81" y="9.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">tblTestCase</text>
+<polyline points="127.20,17.00 252.43,17.00" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<ellipse cx="138.20" cy="24.50" rx="3.30" ry="3.30" fill="#F2C500" stroke="#8A6D00" stroke-width="1"/>
+<polyline points="138.20,27.50 138.20,35.50" fill="none" stroke="#8A6D00" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="138.20,35.50 141.20,35.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="138.20,31.50 140.70,31.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="153.20" y="27.50" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">id</text>
+<text x="199.18" y="27.50" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">uuid</text>
+<text x="238.43" y="27.50" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#C00000">U</text>
+<polyline points="128.20,36.00 251.43,36.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="134.20" y="38.50" width="10.00" height="12.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="134.20" y="38.50" width="10.00" height="3.50" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="137.20,44.50 141.20,44.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="137.20,47.50 141.20,47.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<text x="153.20" y="44.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">moTa</text>
+<text x="199.18" y="44.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">text</text>
+<rect x="98.81" y="167.00" width="182.00" height="84.00" rx="9" fill="#F5B67A" stroke="#000000" stroke-width="1"/>
+<text x="189.81" y="176.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">tblRevision</text>
+<polyline points="98.81,184.00 280.81,184.00" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<ellipse cx="109.81" cy="191.50" rx="3.30" ry="3.30" fill="#F2C500" stroke="#8A6D00" stroke-width="1"/>
+<polyline points="109.81,194.50 109.81,202.50" fill="none" stroke="#8A6D00" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="109.81,202.50 112.81,202.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="109.81,198.50 112.31,198.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="124.81" y="194.50" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">id</text>
+<text x="194.81" y="194.50" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">uuid</text>
+<text x="266.81" y="194.50" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#C00000">U</text>
+<polyline points="99.81,203.00 279.81,203.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="108.81" y="208.50" width="8.00" height="10.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="108.81" y="208.50" width="8.00" height="3.00" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="113.81,207.50 107.81,207.50 105.81,210.50" fill="none" stroke="#2E8B2E" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="103.81,209.00 108.81,209.00 105.81,213.50" fill="#2E8B2E" stroke="#2E8B2E" stroke-width="1" stroke-linejoin="round"/>
+<text x="124.81" y="211.50" font-size="11" font-style="italic" text-anchor="start" dominant-baseline="central" fill="#000000">testCaseId</text>
+<text x="194.81" y="211.50" font-size="11" font-style="italic" text-anchor="start" dominant-baseline="central" fill="#000000">uuid</text>
+<polyline points="99.81,220.00 279.81,220.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="105.81" y="222.50" width="10.00" height="12.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="105.81" y="222.50" width="10.00" height="3.50" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="108.81,228.50 112.81,228.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="108.81,231.50 112.81,231.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<text x="124.81" y="228.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">lifecycle</text>
+<text x="194.81" y="228.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">varchar(16)</text>
+<rect x="101.44" y="351.00" width="176.75" height="84.00" rx="9" fill="#F5B67A" stroke="#000000" stroke-width="1"/>
+<text x="189.81" y="360.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">tblRun</text>
+<polyline points="101.44,368.00 278.19,368.00" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<ellipse cx="112.44" cy="375.50" rx="3.30" ry="3.30" fill="#F2C500" stroke="#8A6D00" stroke-width="1"/>
+<polyline points="112.44,378.50 112.44,386.50" fill="none" stroke="#8A6D00" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="112.44,386.50 115.44,386.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="112.44,382.50 114.94,382.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="127.44" y="378.50" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">id</text>
+<text x="192.19" y="378.50" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">uuid</text>
+<text x="264.19" y="378.50" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#C00000">U</text>
+<polyline points="102.44,387.00 277.19,387.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="111.44" y="392.50" width="8.00" height="10.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="111.44" y="392.50" width="8.00" height="3.00" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="116.44,391.50 110.44,391.50 108.44,394.50" fill="none" stroke="#2E8B2E" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="106.44,393.00 111.44,393.00 108.44,397.50" fill="#2E8B2E" stroke="#2E8B2E" stroke-width="1" stroke-linejoin="round"/>
+<text x="127.44" y="395.50" font-size="11" font-style="italic" text-anchor="start" dominant-baseline="central" fill="#000000">revisionId</text>
+<text x="192.19" y="395.50" font-size="11" font-style="italic" text-anchor="start" dominant-baseline="central" fill="#000000">uuid</text>
+<polyline points="102.44,404.00 277.19,404.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="108.44" y="406.50" width="10.00" height="12.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="108.44" y="406.50" width="10.00" height="3.50" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="111.44,412.50 115.44,412.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="111.44,415.50 115.44,415.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<text x="127.44" y="412.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">status</text>
+<text x="192.19" y="412.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">varchar(24)</text>
+<rect x="0.00" y="535.00" width="124.75" height="84.00" rx="9" fill="#F5B67A" stroke="#000000" stroke-width="1"/>
+<text x="62.38" y="544.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">tblRunTrace</text>
+<polyline points="0.00,552.00 124.75,552.00" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<ellipse cx="11.00" cy="559.50" rx="3.30" ry="3.30" fill="#F2C500" stroke="#8A6D00" stroke-width="1"/>
+<polyline points="11.00,562.50 11.00,570.50" fill="none" stroke="#8A6D00" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="11.00,570.50 14.00,570.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="11.00,566.50 13.50,566.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="26.00" y="562.50" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">id</text>
+<text x="68.75" y="562.50" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">uuid</text>
+<text x="110.75" y="562.50" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#C00000">U</text>
+<polyline points="1.00,571.00 123.75,571.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="10.00" y="576.50" width="8.00" height="10.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="10.00" y="576.50" width="8.00" height="3.00" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="15.00,575.50 9.00,575.50 7.00,578.50" fill="none" stroke="#2E8B2E" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="5.00,577.00 10.00,577.00 7.00,581.50" fill="#2E8B2E" stroke="#2E8B2E" stroke-width="1" stroke-linejoin="round"/>
+<text x="26.00" y="579.50" font-size="11" font-style="italic" text-anchor="start" dominant-baseline="central" fill="#000000">runId</text>
+<text x="68.75" y="579.50" font-size="11" font-style="italic" text-anchor="start" dominant-baseline="central" fill="#000000">uuid</text>
+<text x="110.75" y="579.50" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#C00000">U</text>
+<polyline points="1.00,588.00 123.75,588.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="7.00" y="590.50" width="10.00" height="12.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="7.00" y="590.50" width="10.00" height="3.50" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="10.00,596.50 14.00,596.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="10.00,599.50 14.00,599.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<text x="26.00" y="596.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">buoc</text>
+<text x="68.75" y="596.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">jsonb</text>
+<rect x="234.75" y="535.00" width="165.00" height="84.00" rx="9" fill="#F5B67A" stroke="#000000" stroke-width="1"/>
+<text x="317.25" y="544.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">tblHealing</text>
+<polyline points="234.75,552.00 399.75,552.00" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<ellipse cx="245.75" cy="559.50" rx="3.30" ry="3.30" fill="#F2C500" stroke="#8A6D00" stroke-width="1"/>
+<polyline points="245.75,562.50 245.75,570.50" fill="none" stroke="#8A6D00" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="245.75,570.50 248.75,570.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="245.75,566.50 248.25,566.50" fill="none" stroke="#8A6D00" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="260.75" y="562.50" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">id</text>
+<text x="313.75" y="562.50" font-size="11" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#000000">uuid</text>
+<text x="385.75" y="562.50" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#C00000">U</text>
+<polyline points="235.75,571.00 398.75,571.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="244.75" y="576.50" width="8.00" height="10.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="244.75" y="576.50" width="8.00" height="3.00" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="249.75,575.50 243.75,575.50 241.75,578.50" fill="none" stroke="#2E8B2E" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="239.75,577.00 244.75,577.00 241.75,581.50" fill="#2E8B2E" stroke="#2E8B2E" stroke-width="1" stroke-linejoin="round"/>
+<text x="260.75" y="579.50" font-size="11" font-style="italic" text-anchor="start" dominant-baseline="central" fill="#000000">runId</text>
+<text x="313.75" y="579.50" font-size="11" font-style="italic" text-anchor="start" dominant-baseline="central" fill="#000000">uuid</text>
+<polyline points="235.75,588.00 398.75,588.00" fill="none" stroke="#FFFFAE" stroke-width="1" stroke-linejoin="round"/>
+<rect x="241.75" y="590.50" width="10.00" height="12.00" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1"/>
+<rect x="241.75" y="590.50" width="10.00" height="3.50" fill="#3B8BD4" stroke="#2B6CB0" stroke-width="1"/>
+<polyline points="244.75,596.50 248.75,596.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="244.75,599.50 248.75,599.50" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-linejoin="round"/>
+<text x="260.75" y="596.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">ketQua</text>
+<text x="313.75" y="596.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">varchar(24)</text>
+</svg>

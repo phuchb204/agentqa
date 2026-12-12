@@ -1,0 +1,58 @@
+{
+ "type": "activity",
+ "options": {},
+ "layout": "auto",
+ "nodes": [
+  {
+   "id": "s",
+   "kind": "initial",
+   "name": "Bắt đầu"
+  },
+  {
+   "id": "a0",
+   "name": "Mở giao diện ma trận"
+  },
+  {
+   "id": "a1",
+   "name": "Nạp manifest"
+  },
+  {
+   "id": "a2",
+   "name": "Chạy các arm"
+  },
+  {
+   "id": "a3",
+   "name": "Thu bundle"
+  },
+  {
+   "id": "e",
+   "kind": "final",
+   "name": "Kết thúc"
+  }
+ ],
+ "edges": [
+  {
+   "from": "s",
+   "to": "a0"
+  },
+  {
+   "from": "a0",
+   "to": "a1",
+   "guard": "nạp xong"
+  },
+  {
+   "from": "a1",
+   "to": "a2",
+   "guard": "chạy xong"
+  },
+  {
+   "from": "a2",
+   "to": "a3",
+   "guard": "thu xong"
+  },
+  {
+   "from": "a3",
+   "to": "e"
+  }
+ ]
+}

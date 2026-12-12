@@ -1,0 +1,109 @@
+{
+ "type": "state",
+ "options": {
+  "ascii": true
+ },
+ "states": [
+  {
+   "id": "s0",
+   "kind": "initial"
+  },
+  {
+   "id": "idle",
+   "name": "Chua dang nhap"
+  },
+  {
+   "id": "auth",
+   "name": "Dang xac thuc",
+   "entry": "kiemTraTaiKhoan()",
+   "exit": "xoaMatKhauTam()"
+  },
+  {
+   "id": "ch",
+   "kind": "choice"
+  },
+  {
+   "id": "in",
+   "name": "Da dang nhap",
+   "children": [
+    {
+     "id": "home",
+     "name": "Trang chu"
+    },
+    {
+     "id": "edit",
+     "name": "Chinh sua ho so",
+     "do": "luuNhap()"
+    },
+    {
+     "id": "hist",
+     "kind": "history"
+    }
+   ]
+  },
+  {
+   "id": "locked",
+   "name": "Bi khoa"
+  },
+  {
+   "id": "end",
+   "kind": "final"
+  }
+ ],
+ "transitions": [
+  {
+   "from": "s0",
+   "to": "idle"
+  },
+  {
+   "from": "idle",
+   "to": "auth",
+   "event": "nhapThongTin",
+   "action": "guiYeuCau()"
+  },
+  {
+   "from": "auth",
+   "to": "ch"
+  },
+  {
+   "from": "ch",
+   "to": "in",
+   "guard": "hopLe"
+  },
+  {
+   "from": "ch",
+   "to": "idle",
+   "guard": "sai < 3"
+  },
+  {
+   "from": "ch",
+   "to": "locked",
+   "guard": "sai >= 3"
+  },
+  {
+   "from": "home",
+   "to": "edit",
+   "event": "chonSua"
+  },
+  {
+   "from": "edit",
+   "to": "home",
+   "event": "luu"
+  },
+  {
+   "from": "in",
+   "to": "idle",
+   "event": "dangXuat"
+  },
+  {
+   "from": "idle",
+   "to": "idle",
+   "event": "huy"
+  },
+  {
+   "from": "locked",
+   "to": "end",
+   "event": "hetHan"
+  }
+ ]
+}

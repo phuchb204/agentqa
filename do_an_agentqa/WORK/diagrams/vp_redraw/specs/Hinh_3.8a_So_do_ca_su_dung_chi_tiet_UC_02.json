@@ -1,0 +1,82 @@
+{
+  "project": "AgentQA - Hình 3.8a - Sơ đồ ca sử dụng chi tiết UC-02",
+  "diagrams": [
+    {
+      "type": "usecase",
+      "system": {
+        "none": true
+      },
+      "systemName": "",
+      "actors": [
+        {
+          "id": "t",
+          "name": "Người kiểm thử",
+          "x": 40,
+          "y": 170,
+          "w": 80,
+          "h": 100
+        }
+      ],
+      "usecases": [
+        {
+          "id": "u",
+          "name": "Chạy ca",
+          "x": 230,
+          "y": 160,
+          "w": 150,
+          "h": 62
+        },
+        {
+          "id": "a",
+          "name": "Chọn tham số",
+          "x": 450,
+          "y": 60,
+          "w": 130,
+          "h": 62
+        },
+        {
+          "id": "b",
+          "name": "Submit run",
+          "x": 450,
+          "y": 170,
+          "w": 130,
+          "h": 62
+        },
+        {
+          "id": "c",
+          "name": "Đọc kết luận",
+          "x": 450,
+          "y": 280,
+          "w": 130,
+          "h": 62
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "t",
+          "to": "u"
+        },
+        {
+          "type": "include",
+          "from": "u",
+          "to": "a"
+        },
+        {
+          "type": "include",
+          "from": "u",
+          "to": "b"
+        },
+        {
+          "type": "include",
+          "from": "u",
+          "to": "c"
+        }
+      ],
+      "layout": {
+        "engine": "manual"
+      },
+      "name": "Hình 3.8a - Sơ đồ ca sử dụng chi tiết UC-02"
+    }
+  ]
+}

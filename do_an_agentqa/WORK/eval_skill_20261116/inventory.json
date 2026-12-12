@@ -1,0 +1,394 @@
+[
+  {
+    "index": 1,
+    "caption": "ĐỒ ÁN TỐT NGHIỆP",
+    "media": "word/media/image1.png",
+    "uml": null,
+    "old_sha256": "9b47ff04bb79e3c56a13f8ecc7aff6d34a1d12a5918fcdb6111c9a663637f4bf"
+  },
+  {
+    "index": 2,
+    "caption": "Hình 1.1. Vị trí kiểm thử E2E trong quy trình phát triển phần mềm",
+    "media": "word/media/image2.png",
+    "uml": "h1_1_quy_trinh_kiem_thu",
+    "old_sha256": "9711e66f25ac7365bc3f51c049ad889467d576ddd9e7c7f509fc4c49ade6360f"
+  },
+  {
+    "index": 3,
+    "caption": "Hình 1.2. Kiến trúc giải pháp AgentQA",
+    "media": "word/media/image3.png",
+    "uml": "h1_2_kien_truc_moi",
+    "old_sha256": "e669f44442502209534e7f9bcbce82ba3813a66fcba6ee4ec80e49c88aa6e504"
+  },
+  {
+    "index": 4,
+    "caption": "Hình 2.1. Kiến trúc Transformer lược giản",
+    "media": "word/media/image4.png",
+    "uml": null,
+    "old_sha256": "f95f92fb53023e10da01e06276d0dba19c7ff9924addbdbd514444aa3c436276"
+  },
+  {
+    "index": 5,
+    "caption": "Hình 2.2. Vòng lặp ReAct: suy luận xen kẽ hành động",
+    "media": "word/media/image5.png",
+    "uml": "h2_2_react",
+    "old_sha256": "c43a9d5b8cc25e1ec8a964f1d89762c1c953aa4d90dcc2ac3f520c61f4a10840"
+  },
+  {
+    "index": 6,
+    "caption": "Hình 2.3. Vòng lặp quan sát – quyết định – hành động – kiểm chứng của AgentQA",
+    "media": "word/media/image6.png",
+    "uml": "h2_3_vong_lap_agentqa",
+    "old_sha256": "8e1cce5fd9bda661cddfa705e85dbb0ef05bb544f96b240e0fbf376615534110"
+  },
+  {
+    "index": 7,
+    "caption": "Hình 2.4. Luồng fan-out và cascade Jev – LLM",
+    "media": "word/media/image7.png",
+    "uml": "h2_4_cascade_moi",
+    "old_sha256": "f1b54c911be4711b5d3e1c395c0c8af5208cced1457db000d9897729ae99b827"
+  },
+  {
+    "index": 8,
+    "caption": "Hình 2.5. Kiến trúc Playwright",
+    "media": "word/media/image8.png",
+    "uml": null,
+    "old_sha256": "bbb189318af5948b0f23ed32aaa1624a5e3d49e7a8b22d09dc2bfb3f1540ccfb"
+  },
+  {
+    "index": 9,
+    "caption": "Hình 3.1. Sơ đồ ca sử dụng của nền tảng AgentQA",
+    "media": "word/media/image9.png",
+    "uml": "h3_1_usecase",
+    "old_sha256": "4aad9712e6f77dd1aa0e93da85643cdac847f2c6103ac19ad4894a630cf25c71"
+  },
+  {
+    "index": 10,
+    "caption": "Hình 3.2. Kiến trúc tổng thể nền tảng AgentQA",
+    "media": "word/media/image10.png",
+    "uml": "h3_2_architecture",
+    "old_sha256": "604a499e79fe25ea286ae2c6e50e6aa2ba7603277431ae38ee33a2378697bd40"
+  },
+  {
+    "index": 11,
+    "caption": "Hình 3.2a. Sơ đồ triển khai nền tảng AgentQA",
+    "media": "word/media/image11.png",
+    "uml": "h3_80_deploy",
+    "old_sha256": "75686edfe45ed29fa55898000645c5006131982d56b5b40239da29957bec55b7"
+  },
+  {
+    "index": 12,
+    "caption": "Hình 3.3. Biểu đồ lớp tổng thể nền tảng AgentQA",
+    "media": "word/media/image12.png",
+    "uml": "h3_3_class_overall",
+    "old_sha256": "3683e8de364a31e6cc555262d157d85a5402e4c0e9f57e8aa10638c771d2f9ad"
+  },
+  {
+    "index": 13,
+    "caption": "Hình 3.3a. Biểu đồ lớp thực thể pha thiết kế",
+    "media": "word/media/image13.png",
+    "uml": "h3_50_class_design",
+    "old_sha256": "70cc063e3e7f32799c75ad42c84a601460a7ef27ddcf8246acf648e5a449b01a"
+  },
+  {
+    "index": 14,
+    "caption": "Hình 3.3b. Sơ đồ CSDL nền tảng AgentQA",
+    "media": "word/media/image14.png",
+    "uml": "h3_51_erd",
+    "old_sha256": "c17cb26842bc0dab0f623083589f80e32b673e8a97ef708b0dbf4f98ab555f11"
+  },
+  {
+    "index": 15,
+    "caption": "Hình 3.4. Sơ đồ trạng thái vòng đời một lần chạy (mô tả vòng đời thực thể Run)",
+    "media": "word/media/image15.png",
+    "uml": "h3_10_state_run",
+    "old_sha256": "b874077b9830227746294c95c2528b8a78dd62a7240fa3e75aa47d48842bb3f8"
+  },
+  {
+    "index": 16,
+    "caption": "Hình 3.5. Biểu đồ lớp chức năng tác giả ca (UC-01)",
+    "media": "word/media/image16.png",
+    "uml": "h3_uc01_class",
+    "old_sha256": "0422825ffe2dbb5e76e095eac94da99fc41c06b7024b23bc2a375a5b4051e273"
+  },
+  {
+    "index": 17,
+    "caption": "Hình 3.6. Sơ đồ hoạt động UC-01 (luồng xử lý chức năng)",
+    "media": "word/media/image17.png",
+    "uml": "h3_uc01_act",
+    "old_sha256": "f0da109099c2e51ef98ea6fb4d6fdcb20ad70bcd2c11530ca44067e6f1c0c1f9"
+  },
+  {
+    "index": 18,
+    "caption": "Hình 3.7. Biểu đồ lớp chức năng chạy ca (UC-02)",
+    "media": "word/media/image18.png",
+    "uml": "h3_uc02_class",
+    "old_sha256": "97df918995c35454082123b6b4af2661b4088d13314ad821ebc0a5ceaaae5f12"
+  },
+  {
+    "index": 19,
+    "caption": "Hình 3.7a. Các lớp kiểm chứng, áp gate và lưu trace của UC-02",
+    "media": "word/media/image19.png",
+    "uml": "h3_uc02_verify_class",
+    "old_sha256": "cad1bd200b94faeca168195265d51fcef872d99fd0ed90134b25e1721d1a5328"
+  },
+  {
+    "index": 20,
+    "caption": "Hình 3.8. Sơ đồ hoạt động UC-02 (luồng xử lý chức năng)",
+    "media": "word/media/image20.png",
+    "uml": "h3_uc02_act",
+    "old_sha256": "6c05ee98e9ab7468087c8fd03bec912fae418fc5a6960ca9074ccb4792654bdb"
+  },
+  {
+    "index": 21,
+    "caption": "Hình 3.8a. Sơ đồ ca sử dụng chi tiết UC-02",
+    "media": "word/media/image21.png",
+    "uml": "h3_1b_uc02_detail",
+    "old_sha256": "1363584291d25de864a2217138f12c9bcada50882d060bc55f1fd271779e72ad"
+  },
+  {
+    "index": 22,
+    "caption": "Hình 3.8b. Sơ đồ trạng thái UC-02",
+    "media": "word/media/image22.png",
+    "uml": "h3_20_state_uc02",
+    "old_sha256": "0465d62208c337cc37c2d83d34399effb20ed3f9a579db7106365ab9a40b05ba"
+  },
+  {
+    "index": 23,
+    "caption": "Hình 3.8c. Sơ đồ giao tiếp phân tích UC-02",
+    "media": "word/media/image23.png",
+    "uml": "h3_30_comm_uc02",
+    "old_sha256": "7b34d469306edb137d56a2120cee79fcd627e56fe484f5c0fd4c54ff6b3952d5"
+  },
+  {
+    "index": 24,
+    "caption": "Hình 3.8d. Biểu đồ lớp thiết kế UC-02 (có DAO)",
+    "media": "word/media/image24.png",
+    "uml": "h3_60_classdes_uc02",
+    "old_sha256": "cae1546f610dc0aa0c817dbea4c149de1b96e34cbe96d1484618b477306a61e2"
+  },
+  {
+    "index": 25,
+    "caption": "Hình 3.8e. Sơ đồ tuần tự thiết kế UC-02",
+    "media": "word/media/image25.png",
+    "uml": "h3_70_seqdes_uc02",
+    "old_sha256": "0ea26f084567caf97c8bbb1b010caff7621c95056fa395a023819f3aaa68f844"
+  },
+  {
+    "index": 26,
+    "caption": "Hình 3.9. Biểu đồ lớp chức năng xem bản ghi và vật chứng (UC-03)",
+    "media": "word/media/image26.png",
+    "uml": "h3_uc03_class",
+    "old_sha256": "9f9ef57b92cf55f3315cec7063ab56f3660fcb55cbce59e322b48c7bc34c96e6"
+  },
+  {
+    "index": 27,
+    "caption": "Hình 3.10. Sơ đồ hoạt động UC-03 (luồng xử lý chức năng)",
+    "media": "word/media/image27.png",
+    "uml": "h3_uc03_act",
+    "old_sha256": "d0b4754e751d347d25c4b86066bb3bf22668bd5d22d82459487c653bdcae83f8"
+  },
+  {
+    "index": 28,
+    "caption": "Hình 3.11. Biểu đồ lớp chức năng cấu hình chính sách và quan sát (UC-04)",
+    "media": "word/media/image28.png",
+    "uml": "h3_uc04_class",
+    "old_sha256": "17537a0961aa7fe9cc51a7d73c1200d9d25cb62c0e13a3ebcc10334972a535e6"
+  },
+  {
+    "index": 29,
+    "caption": "Hình 3.12. Sơ đồ hoạt động UC-04 (luồng xử lý chức năng)",
+    "media": "word/media/image29.png",
+    "uml": "h3_uc04_act",
+    "old_sha256": "dc0f6781e87abaca4a8308655ecd01c6c1a06901e44073e31a913cb11e430daa"
+  },
+  {
+    "index": 30,
+    "caption": "Hình 3.12a. Sơ đồ ca sử dụng chi tiết UC-04",
+    "media": "word/media/image30.png",
+    "uml": "h3_1c_uc04_detail",
+    "old_sha256": "885f0abbdd8439e753103f78bdfe730feb8877a565c3d109cfb8dc7871680232"
+  },
+  {
+    "index": 31,
+    "caption": "Hình 3.12b. Sơ đồ trạng thái UC-04",
+    "media": "word/media/image31.png",
+    "uml": "h3_21_state_uc04",
+    "old_sha256": "2e3e4170386acc099ab7572a573cec6f9784b4374ed1dd419a380889227eb748"
+  },
+  {
+    "index": 32,
+    "caption": "Hình 3.12c. Sơ đồ giao tiếp phân tích UC-04",
+    "media": "word/media/image32.png",
+    "uml": "h3_31_comm_uc04",
+    "old_sha256": "56b624a874154538b6a9f107f8d61a48421d35bb3cc5db6abe8b0232a2409ad4"
+  },
+  {
+    "index": 33,
+    "caption": "Hình 3.12d. Biểu đồ lớp thiết kế UC-04 (có DAO)",
+    "media": "word/media/image33.png",
+    "uml": "h3_61_classdes_uc04",
+    "old_sha256": "c19f89b01e5fb259ab1673ebc4b1abf6f767a90d6a1cbcfda4841922ae59fcd6"
+  },
+  {
+    "index": 34,
+    "caption": "Hình 3.12e. Sơ đồ tuần tự thiết kế UC-04",
+    "media": "word/media/image34.png",
+    "uml": "h3_71_seqdes_uc04",
+    "old_sha256": "ae0a3569167b44012d355b972a26f5ddf8cbd8ee57c4f07725dd6e7def75503d"
+  },
+  {
+    "index": 35,
+    "caption": "Hình 3.13. Biểu đồ lớp chức năng sinh biến thể và đánh giá phục hồi (UC-05)",
+    "media": "word/media/image35.png",
+    "uml": "h3_uc05_class",
+    "old_sha256": "e5b5ae152dbd08a171f82d845a8cd37d3b12080f991610a661b97f1e863dc288"
+  },
+  {
+    "index": 36,
+    "caption": "Hình 3.13a. Các lớp đánh giá phục hồi và oracle của UC-05",
+    "media": "word/media/image36.png",
+    "uml": "h3_uc05_eval_class",
+    "old_sha256": "8e0b08aefe8d76ea0ac76af7f22eb3c3711a1b9fd8f732e64e6c6047598a3b4a"
+  },
+  {
+    "index": 37,
+    "caption": "Hình 3.14. Sơ đồ hoạt động UC-05 (luồng xử lý chức năng)",
+    "media": "word/media/image37.png",
+    "uml": "h3_uc05_act",
+    "old_sha256": "6349895d0d1ed59104a41be31d2087fff7788b0183cb8514a5f03ddbb33c74bf"
+  },
+  {
+    "index": 38,
+    "caption": "Hình 3.14a. Sơ đồ ca sử dụng chi tiết UC-05",
+    "media": "word/media/image38.png",
+    "uml": "h3_1d_uc05_detail",
+    "old_sha256": "26d3bc05e6a8f861e826c4f7bbb68359232ec4f446186d050dd1bd831b13f625"
+  },
+  {
+    "index": 39,
+    "caption": "Hình 3.14b. Sơ đồ trạng thái UC-05",
+    "media": "word/media/image39.png",
+    "uml": "h3_22_state_uc05",
+    "old_sha256": "1a0b2b56d43ad9024a1465086f68363941f6a471d3c54a0a696a4ee80789afcb"
+  },
+  {
+    "index": 40,
+    "caption": "Hình 3.14c. Sơ đồ giao tiếp phân tích UC-05",
+    "media": "word/media/image40.png",
+    "uml": "h3_32_comm_uc05",
+    "old_sha256": "c2d073345062dee64fe9cf3d3ecc9648885ef153cf442ef9a4c7244b7f629838"
+  },
+  {
+    "index": 41,
+    "caption": "Hình 3.14d. Biểu đồ lớp thiết kế UC-05 (có DAO)",
+    "media": "word/media/image41.png",
+    "uml": "h3_62_classdes_uc05",
+    "old_sha256": "17b73ee713ac39a2d6f5c32ab96c90f93809e68d3401109bf45519e489c89b55"
+  },
+  {
+    "index": 42,
+    "caption": "Hình 3.14e. Sơ đồ tuần tự thiết kế UC-05",
+    "media": "word/media/image42.png",
+    "uml": "h3_72_seqdes_uc05",
+    "old_sha256": "3e4a0edb85a9e34d1e8c6748943339d8ed00c03695fac73c662a394835d9a01d"
+  },
+  {
+    "index": 43,
+    "caption": "Hình 3.15. Biểu đồ lớp chức năng chạy ma trận thí nghiệm (UC-06)",
+    "media": "word/media/image43.png",
+    "uml": "h3_uc06_class",
+    "old_sha256": "6e71ee888bc3004ee7b854d677b8d45fd6634e61f8e19c16c92a0f8dd308503c"
+  },
+  {
+    "index": 44,
+    "caption": "Hình 3.16. Sơ đồ hoạt động UC-06 (luồng xử lý chức năng)",
+    "media": "word/media/image44.png",
+    "uml": "h3_uc06_act",
+    "old_sha256": "67303109556f19c91fafc465a842389ff1c2a6aa50a60887581367163840c7e2"
+  },
+  {
+    "index": 45,
+    "caption": "Hình 3.17. Biểu đồ lớp chức năng phân tích và recompute bundle (UC-07)",
+    "media": "word/media/image45.png",
+    "uml": "h3_uc07_class",
+    "old_sha256": "ffd5e1804cd77366db4f8d2228c4b3a86c1ed2ea728f9b35332c84cda4a50ba3"
+  },
+  {
+    "index": 46,
+    "caption": "Hình 3.18. Sơ đồ hoạt động UC-07 (luồng xử lý chức năng)",
+    "media": "word/media/image46.png",
+    "uml": "h3_uc07_act",
+    "old_sha256": "67aaa69883ccdfbf14b5d33aa81cdc8367b2cdeb01b3617b5226ca8308e595b1"
+  },
+  {
+    "index": 47,
+    "caption": "Hình 3.19. Trình soạn ca với tám bước, validation schema và revision đã promote (UC-01)",
+    "media": "word/media/image47.png",
+    "uml": null,
+    "old_sha256": "43a974d55e3fff20db08d822aeaa8efa9c485fb1300712a821acf7e2c3dbe9b7"
+  },
+  {
+    "index": 48,
+    "caption": "Hình 3.20. Kết luận lượt chạy với verdict, gate và bảng assertion độc lập (UC-02)",
+    "media": "word/media/image48.png",
+    "uml": null,
+    "old_sha256": "0e30c05e5137cdc3381c8a913ade06587b6c2f980b3543d862f7e55e22d5495e"
+  },
+  {
+    "index": 49,
+    "caption": "Hình 3.21. Theo dõi trực tiếp chuỗi sự kiện theo run_seq của một lượt chạy (UC-02, UC-03)",
+    "media": "word/media/image49.png",
+    "uml": null,
+    "old_sha256": "1838e407e0205187d48b61c117d8898575842b08e36fc25241fa4ccb16bd0ff5"
+  },
+  {
+    "index": 50,
+    "caption": "Hình 3.22. Cấu hình bốn route mô hình theo hai cặp dự phòng (UC-04)",
+    "media": "word/media/image50.png",
+    "uml": null,
+    "old_sha256": "d9f369a66406e2d9074d3e1a351d2b6a1f71abbedc8363de68c7cc034f18cbc0"
+  },
+  {
+    "index": 51,
+    "caption": "Hình 3.23. Bản ghi phục hồi định vị kèm guard check và postcondition (UC-05)",
+    "media": "word/media/image51.png",
+    "uml": null,
+    "old_sha256": "07961f8327be61a7d1fece3901cfe92cc0204109bab57733890436995202a88c"
+  },
+  {
+    "index": 52,
+    "caption": "Hình 3.24. Kết quả một lần chạy ma trận thí nghiệm theo arm và khoảng oracle (UC-06)",
+    "media": "word/media/image52.png",
+    "uml": null,
+    "old_sha256": "9bd315caf4c46d0d7357bd8215b9e78eba8456d212d797493c57265921f98d12"
+  },
+  {
+    "index": 53,
+    "caption": "Hình 3.25. So sánh hai lượt chạy, khác biệt cấu hình hiển thị trước metrics (UC-07)",
+    "media": "word/media/image53.png",
+    "uml": null,
+    "old_sha256": "5589fbb0346c31d38e2309f4adb0bf27e17eebe836522485cd1c5fb540aba049"
+  },
+  {
+    "index": 54,
+    "caption": "Hình 3.26. Kết quả RQ1: tỉ lệ đạt sản phẩm và thành công theo oracle",
+    "media": "word/media/image54.png",
+    "uml": null,
+    "old_sha256": "7b3a42688a0e23d9ac69ce39462e618f96fdc55d7fd2729c4dd69693909c6810"
+  },
+  {
+    "index": 55,
+    "caption": "Hình 3.27. Kết quả RQ2: phục hồi đúng, từ chối và phục hồi sai theo arm",
+    "media": "word/media/image55.png",
+    "uml": null,
+    "old_sha256": "a0c2ef028e61288faffeeee6978591cd543cffe23287df9a62270e776d0841b6"
+  },
+  {
+    "index": 56,
+    "caption": "Hình 3.28. Kết quả RQ3: oracle so với product pass theo arm và false pass của baseline",
+    "media": "word/media/image56.png",
+    "uml": null,
+    "old_sha256": "70571deeaddd85d0adba68f3bcd11a0fc90db13ba0c77d1ccc347e4df18428df"
+  }
+]

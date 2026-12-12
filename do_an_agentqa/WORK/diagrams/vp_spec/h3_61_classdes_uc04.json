@@ -1,0 +1,31 @@
+{
+ "type": "class",
+ "options": {
+  "ascii": true
+ },
+ "layout": "auto",
+ "classes": [
+  {
+   "id": "g",
+   "name": "GDCauHinh",
+   "attrs": [
+    "-inNguong",
+    "-subLuu"
+   ]
+  },
+  {
+   "id": "d",
+   "name": "PolicyDAO",
+   "ops": [
+    "+getNguong()"
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "type": "assoc",
+   "from": "g",
+   "to": "d"
+  }
+ ]
+}

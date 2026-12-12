@@ -1,0 +1,152 @@
+{
+  "type": "erd",
+  "layout": "manual",
+  "direction": "TB",
+  "gap_layer": 100,
+  "gap_node": 110,
+  "tables": [
+    {
+      "id": "tc",
+      "name": "tblTestCase",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "moTa",
+          "type": "text"
+        }
+      ],
+      "at": [
+        189.8125,
+        33.5
+      ]
+    },
+    {
+      "id": "rev",
+      "name": "tblRevision",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "testCaseId",
+          "type": "uuid",
+          "fk": true
+        },
+        {
+          "name": "lifecycle",
+          "type": "varchar(16)"
+        }
+      ],
+      "at": [
+        189.8125,
+        209.0
+      ]
+    },
+    {
+      "id": "run",
+      "name": "tblRun",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "revisionId",
+          "type": "uuid",
+          "fk": true
+        },
+        {
+          "name": "status",
+          "type": "varchar(24)"
+        }
+      ],
+      "at": [
+        189.8125,
+        393.0
+      ]
+    },
+    {
+      "id": "trace",
+      "name": "tblRunTrace",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "runId",
+          "type": "uuid",
+          "fk": true,
+          "unique": true
+        },
+        {
+          "name": "buoc",
+          "type": "jsonb"
+        }
+      ],
+      "at": [
+        62.375,
+        577.0
+      ]
+    },
+    {
+      "id": "heal",
+      "name": "tblHealing",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "runId",
+          "type": "uuid",
+          "fk": true
+        },
+        {
+          "name": "ketQua",
+          "type": "varchar(24)"
+        }
+      ],
+      "at": [
+        317.25,
+        577.0
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "tc",
+      "to": "rev",
+      "from_card": "one",
+      "to_card": "zero_many"
+    },
+    {
+      "from": "rev",
+      "to": "run",
+      "from_card": "one",
+      "to_card": "zero_many"
+    },
+    {
+      "from": "run",
+      "to": "trace",
+      "from_card": "one",
+      "to_card": "zero_one"
+    },
+    {
+      "from": "run",
+      "to": "heal",
+      "from_card": "one",
+      "to_card": "zero_many"
+    }
+  ],
+  "options": {}
+}

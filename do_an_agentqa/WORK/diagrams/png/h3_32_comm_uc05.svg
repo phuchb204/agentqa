@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="702" height="310" viewBox="114.5 10.5 701.6 309.1" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="114.5" y="10.5" width="701.6" height="309.1" fill="#FFFFFF"/>
+<polyline points="383.00,82.70 184.09,243.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="260.01" y="133.64" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">1: sinh biến thể</text>
+<polygon points="288.29,178.29 294.24,166.56 301.02,174.97" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="194.00,260.00 440.00,260.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="317.00" y="244.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">2: sinh kèm ground truth</text>
+<polygon points="323.00,275.00 311.00,280.40 311.00,269.60" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="480.00,260.00 740.00,260.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="610.00" y="244.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">3: ghi heal/refuse</text>
+<polygon points="616.00,275.00 604.00,280.40 604.00,269.60" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="400.00" cy="38.00" rx="7.50" ry="7.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="400.00,45.50 400.00,67.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="386.00,51.00 414.00,51.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="400.00,67.00 389.00,87.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="400.00,67.00 411.00,87.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="400.00" y="100.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Kỹ sư</text>
+<polyline points="141.00,245.00 141.00,275.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="141.00,260.00 155.00,260.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="170.00" cy="260.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="163.00" y="293.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">GDBienThe</text>
+<ellipse cx="460.00" cy="260.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="457.00,240.00 463.00,245.00 457.00,250.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="460.00" y="293.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">Mutation</text>
+<ellipse cx="760.00" cy="260.00" rx="15.00" ry="15.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<polyline points="742.00,275.00 778.00,275.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="760.00" y="293.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">HealingRecord</text>
+</svg>

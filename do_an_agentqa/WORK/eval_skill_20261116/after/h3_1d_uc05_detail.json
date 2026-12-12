@@ -1,0 +1,58 @@
+{
+  "type": "usecase",
+  "options": {},
+  "actors": [
+    {
+      "id": "k",
+      "name": "Kỹ sư nền tảng"
+    },
+    {
+      "id": "b",
+      "name": "Ứng dụng benchmark"
+    }
+  ],
+  "usecases": [
+    {
+      "id": "u",
+      "name": "Đánh giá phục hồi"
+    },
+    {
+      "id": "a",
+      "name": "Sinh biến thể"
+    },
+    {
+      "id": "b2",
+      "name": "Chạy phục hồi"
+    },
+    {
+      "id": "c",
+      "name": "Chấm oracle"
+    }
+  ],
+  "relations": [
+    {
+      "from": "k",
+      "to": "u"
+    },
+    {
+      "from": "b",
+      "to": "u"
+    },
+    {
+      "type": "include",
+      "from": "u",
+      "to": "a"
+    },
+    {
+      "type": "include",
+      "from": "u",
+      "to": "b2"
+    },
+    {
+      "type": "include",
+      "from": "u",
+      "to": "c"
+    }
+  ],
+  "layout": "auto"
+}

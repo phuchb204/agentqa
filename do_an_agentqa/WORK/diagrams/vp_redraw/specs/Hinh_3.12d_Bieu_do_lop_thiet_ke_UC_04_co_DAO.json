@@ -1,0 +1,175 @@
+{
+  "project": "AgentQA - Hình 3.12d - Biểu đồ lớp thiết kế UC-04 (có DAO)",
+  "diagrams": [
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDCauHinh",
+          "name": "GDCauHinh",
+          "attributes": [
+            {
+              "name": "inNguong",
+              "type": "PolicyConfig",
+              "visibility": "-"
+            },
+            {
+              "name": "outLoi",
+              "type": "String",
+              "visibility": "-"
+            },
+            {
+              "name": "subLuu",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "luu",
+              "visibility": "+",
+              "returnType": "PolicyProfile",
+              "params": [
+                {
+                  "name": "config",
+                  "type": "PolicyConfig"
+                }
+              ]
+            },
+            {
+              "name": "hienThi",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "profile",
+                  "type": "PolicyProfile"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 30,
+          "w": 360,
+          "h": 130
+        },
+        {
+          "id": "PolicyDAO",
+          "name": "PolicyDAO",
+          "attributes": [
+            {
+              "name": "connection",
+              "type": "Connection",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "luuCauHinh",
+              "visibility": "+",
+              "returnType": "PolicyProfile",
+              "params": [
+                {
+                  "name": "config",
+                  "type": "PolicyConfig"
+                }
+              ]
+            },
+            {
+              "name": "luu",
+              "visibility": "+",
+              "returnType": "UUID",
+              "params": [
+                {
+                  "name": "profile",
+                  "type": "PolicyProfile"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 230,
+          "w": 360,
+          "h": 94
+        },
+        {
+          "id": "PolicyProfile",
+          "name": "PolicyProfile",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "confidenceMin",
+              "type": "Float",
+              "visibility": "-"
+            },
+            {
+              "name": "pMaxMin",
+              "type": "Float",
+              "visibility": "-"
+            },
+            {
+              "name": "marginMin",
+              "type": "Float",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "capNhat",
+              "visibility": "+",
+              "returnType": "None",
+              "params": [
+                {
+                  "name": "config",
+                  "type": "PolicyConfig"
+                }
+              ]
+            },
+            {
+              "name": "kiemTra",
+              "visibility": "+",
+              "returnType": "ValidationResult",
+              "params": []
+            },
+            {
+              "name": "getNguong",
+              "visibility": "+",
+              "returnType": "PolicyConfig",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ],
+          "x": 60,
+          "y": 394,
+          "w": 329,
+          "h": 166
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDCauHinh",
+          "to": "PolicyDAO"
+        },
+        {
+          "type": "association",
+          "from": "PolicyDAO",
+          "to": "PolicyProfile"
+        }
+      ],
+      "layout": {
+        "engine": "manual"
+      },
+      "name": "Hình 3.12d - Biểu đồ lớp thiết kế UC-04 (có DAO)"
+    }
+  ]
+}

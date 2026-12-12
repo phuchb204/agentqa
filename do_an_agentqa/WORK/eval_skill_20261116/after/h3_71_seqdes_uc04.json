@@ -1,0 +1,90 @@
+{
+  "type": "sequence",
+  "numbered": true,
+  "gap": 145,
+  "participants": [
+    {
+      "id": "u",
+      "name": "Kỹ sư",
+      "kind": "actor"
+    },
+    {
+      "id": "g",
+      "name": "GDCauHinh",
+      "kind": "boundary"
+    },
+    {
+      "id": "d",
+      "name": "PolicyDAO",
+      "kind": "control"
+    },
+    {
+      "id": "r",
+      "name": "PolicyProfile",
+      "kind": "entity"
+    }
+  ],
+  "messages": [
+    {
+      "from": "u",
+      "to": "g",
+      "text": "luu(config)",
+      "kind": "call"
+    },
+    {
+      "from": "g",
+      "to": "d",
+      "text": "luuCauHinh(config)",
+      "kind": "call"
+    },
+    {
+      "from": "d",
+      "to": "r",
+      "text": "capNhat(config)",
+      "kind": "call"
+    },
+    {
+      "from": "r",
+      "to": "d",
+      "text": "None",
+      "kind": "return"
+    },
+    {
+      "from": "d",
+      "to": "r",
+      "text": "kiemTra()",
+      "kind": "call"
+    },
+    {
+      "from": "r",
+      "to": "d",
+      "text": "validation: ValidationResult",
+      "kind": "return"
+    },
+    {
+      "from": "d",
+      "to": "d",
+      "text": "luu(profile)",
+      "kind": "self"
+    },
+    {
+      "from": "d",
+      "to": "g",
+      "text": "profile: PolicyProfile",
+      "kind": "return"
+    },
+    {
+      "from": "g",
+      "to": "g",
+      "text": "hienThi(profile)",
+      "kind": "self"
+    },
+    {
+      "from": "g",
+      "to": "u",
+      "text": "Cấu hình đã lưu",
+      "kind": "return"
+    }
+  ],
+  "options": {}
+}

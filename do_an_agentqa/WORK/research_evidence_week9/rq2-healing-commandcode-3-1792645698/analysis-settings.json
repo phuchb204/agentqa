@@ -1,0 +1,29 @@
+{
+  "seeds": [
+    20261010
+  ],
+  "settings": {
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261010,
+    "comparisons": [
+      [
+        "healing_go_llm",
+        "strict_replay"
+      ],
+      [
+        "heuristic_ranker",
+        "healing_go_llm"
+      ],
+      [
+        "jev_cascade",
+        "healing_go_llm"
+      ]
+    ],
+    "multiple_comparison": "holm",
+    "primary_endpoints": [
+      "detection_ratio",
+      "false_heals",
+      "refusal_ratio"
+    ]
+  }
+}

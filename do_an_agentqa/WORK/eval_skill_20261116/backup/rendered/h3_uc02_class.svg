@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="552" viewBox="-20.0 -20.0 559.7 551.5" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-20.0" width="559.7" height="551.5" fill="#FFFFFF"/>
+<polyline points="161.73,93.50 161.73,158.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="193.34,198.50 193.34,235.50 209.41,235.50 209.41,263.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="377.81,66.75 377.81,94.75 333.74,94.75 333.74,235.50 291.58,235.50 291.58,263.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="448.19,66.75 448.19,130.50 449.08,130.50 449.08,158.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="250.49,357.00 250.49,422.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="0.00" y="0.00" width="260.25" height="93.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="130.12" y="9.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">GDChayCa</text>
+<polyline points="0.00,18.00 260.25,18.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="26.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-inThamSo : SubmitRequest</text>
+<text x="3.00" y="40.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-outKetQua : RunResult</text>
+<text x="3.00" y="53.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-subChay : Button</text>
+<polyline points="0.00,62.50 260.25,62.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="71.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+submit(request: SubmitRequest) : SubmitOutcome</text>
+<text x="3.00" y="84.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+hienThi(outcome: SubmitOutcome) : None</text>
+<rect x="63.21" y="158.50" width="260.25" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="193.34" y="167.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">RunService</text>
+<polyline points="63.21,176.50 323.46,176.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="63.21,180.50 323.46,180.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="66.21" y="189.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+submit(request: SubmitRequest) : SubmitOutcome</text>
+<rect x="315.25" y="26.75" width="195.50" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="413.00" y="35.75" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">RunWorker</text>
+<polyline points="315.25,44.75 510.75,44.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="315.25,48.75 510.75,48.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="318.25" y="57.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+run_once() : WorkerSummary | None</text>
+<rect x="378.46" y="158.50" width="141.24" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="449.08" y="167.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">AgentRunner</text>
+<polyline points="378.46,176.50 519.70,176.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="378.46,180.50 519.70,180.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="381.46" y="189.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+run() : AgentRunOutcome</text>
+<rect x="136.37" y="263.50" width="228.25" height="93.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="250.49" y="272.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Run</text>
+<polyline points="136.37,281.50 364.62,281.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="139.37" y="290.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="139.37" y="303.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-revisionId : UUID</text>
+<text x="139.37" y="317.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-status : ExecutionStatus</text>
+<polyline points="136.37,326.00 364.62,326.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="139.37" y="334.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+ganDuLieu(request: SubmitRequest) : None</text>
+<text x="139.37" y="348.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+getTrace(id: UUID) : RunTrace</text>
+<rect x="195.24" y="422.00" width="110.50" height="89.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="250.49" y="431.00" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#000000">&lt;&lt;enumeration&gt;&gt;</text>
+<text x="250.49" y="443.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Verdict</text>
+<polyline points="195.24,453.00 305.74,453.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="198.24" y="461.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">PASSED</text>
+<text x="198.24" y="475.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">FAILED</text>
+<text x="198.24" y="488.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">INCONCLUSIVE</text>
+</svg>

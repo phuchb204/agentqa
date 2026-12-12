@@ -1,0 +1,379 @@
+{
+  "pages": 93,
+  "main_start_physical": 9,
+  "body_and_references_pages": 85,
+  "caption_fields_checked": 74,
+  "issues": [],
+  "checks": [
+    {
+      "caption": "Bảng 0.1. Phân công thực hiện của nhóm (chia theo chức năng: mỗi thành viên làm trọn một chức năng từ giao diện, API, xử lý đến dữ liệu và kiểm thử)",
+      "cached_page": 1,
+      "actual_page": 1
+    },
+    {
+      "caption": "Hình 1.1. Vị trí kiểm thử E2E trong quy trình phát triển phần mềm",
+      "cached_page": 5,
+      "actual_page": 5
+    },
+    {
+      "caption": "Bảng 1.1. Tổng hợp các web agent và bộ dữ liệu đánh giá tiêu biểu",
+      "cached_page": 7,
+      "actual_page": 7
+    },
+    {
+      "caption": "Bảng 1.2. Tổng hợp các hướng phục hồi định vị phần tử",
+      "cached_page": 9,
+      "actual_page": 9
+    },
+    {
+      "caption": "Hình 1.2. Kiến trúc giải pháp AgentQA",
+      "cached_page": 12,
+      "actual_page": 12
+    },
+    {
+      "caption": "Hình 2.1. Kiến trúc Transformer lược giản",
+      "cached_page": 15,
+      "actual_page": 15
+    },
+    {
+      "caption": "Hình 2.2. Vòng lặp ReAct: suy luận xen kẽ hành động",
+      "cached_page": 17,
+      "actual_page": 17
+    },
+    {
+      "caption": "Hình 2.3. Vòng lặp quan sát – quyết định – hành động – kiểm chứng của AgentQA",
+      "cached_page": 19,
+      "actual_page": 19
+    },
+    {
+      "caption": "Bảng 2.1. So sánh ba chế độ quan sát trang web",
+      "cached_page": 21,
+      "actual_page": 21
+    },
+    {
+      "caption": "Bảng 2.2. Ba primitive câu hỏi của Jev",
+      "cached_page": 22,
+      "actual_page": 22
+    },
+    {
+      "caption": "Hình 2.4. Luồng fan-out và cascade Jev – LLM",
+      "cached_page": 23,
+      "actual_page": 23
+    },
+    {
+      "caption": "Hình 2.5. Kiến trúc Playwright",
+      "cached_page": 24,
+      "actual_page": 24
+    },
+    {
+      "caption": "Bảng 2.3. So sánh Selenium, Cypress và Playwright",
+      "cached_page": 25,
+      "actual_page": 25
+    },
+    {
+      "caption": "Bảng 2.4. Công nghệ sử dụng trong AgentQA và vai trò",
+      "cached_page": 27,
+      "actual_page": 27
+    },
+    {
+      "caption": "Bảng 3.1. Yêu cầu chức năng của nền tảng AgentQA (gom nhóm từ 51 FR)",
+      "cached_page": 28,
+      "actual_page": 28
+    },
+    {
+      "caption": "Bảng 3.2. Yêu cầu phi chức năng của nền tảng AgentQA",
+      "cached_page": 29,
+      "actual_page": 29
+    },
+    {
+      "caption": "Hình 3.1. Sơ đồ ca sử dụng của nền tảng AgentQA",
+      "cached_page": 30,
+      "actual_page": 30
+    },
+    {
+      "caption": "Bảng 3.3. Tác nhân và ca sử dụng chính",
+      "cached_page": 30,
+      "actual_page": 30
+    },
+    {
+      "caption": "Hình 3.2. Kiến trúc tổng thể nền tảng AgentQA",
+      "cached_page": 32,
+      "actual_page": 32
+    },
+    {
+      "caption": "Hình 3.2a. Sơ đồ triển khai nền tảng AgentQA",
+      "cached_page": 33,
+      "actual_page": 33
+    },
+    {
+      "caption": "Hình 3.3. Biểu đồ lớp tổng thể nền tảng AgentQA",
+      "cached_page": 34,
+      "actual_page": 34
+    },
+    {
+      "caption": "Hình 3.3a. Biểu đồ lớp thực thể pha thiết kế",
+      "cached_page": 35,
+      "actual_page": 35
+    },
+    {
+      "caption": "Hình 3.3b. Sơ đồ CSDL nền tảng AgentQA",
+      "cached_page": 36,
+      "actual_page": 36
+    },
+    {
+      "caption": "Bảng 3.4. Hợp đồng dữ liệu và port dùng chung",
+      "cached_page": 36,
+      "actual_page": 36
+    },
+    {
+      "caption": "Hình 3.4. Sơ đồ trạng thái vòng đời một lần chạy (mô tả vòng đời thực thể Run)",
+      "cached_page": 38,
+      "actual_page": 38
+    },
+    {
+      "caption": "Bảng 3.5. Các biến môi trường cấu hình chính",
+      "cached_page": 39,
+      "actual_page": 39
+    },
+    {
+      "caption": "Bảng 3.5a. Hợp đồng đầu vào và đầu ra trong mô hình thiết kế",
+      "cached_page": 39,
+      "actual_page": 39
+    },
+    {
+      "caption": "Hình 3.5. Biểu đồ lớp chức năng tác giả ca (UC-01)",
+      "cached_page": 40,
+      "actual_page": 40
+    },
+    {
+      "caption": "Hình 3.6. Sơ đồ hoạt động UC-01 (luồng xử lý chức năng)",
+      "cached_page": 41,
+      "actual_page": 41
+    },
+    {
+      "caption": "Hình 3.7. Biểu đồ lớp chức năng chạy ca (UC-02)",
+      "cached_page": 42,
+      "actual_page": 42
+    },
+    {
+      "caption": "Hình 3.7a. Các lớp kiểm chứng, áp gate và lưu trace của UC-02",
+      "cached_page": 43,
+      "actual_page": 43
+    },
+    {
+      "caption": "Hình 3.8. Sơ đồ hoạt động UC-02 (luồng xử lý chức năng)",
+      "cached_page": 44,
+      "actual_page": 44
+    },
+    {
+      "caption": "Hình 3.8a. Sơ đồ ca sử dụng chi tiết UC-02",
+      "cached_page": 45,
+      "actual_page": 45
+    },
+    {
+      "caption": "Hình 3.8b. Sơ đồ trạng thái UC-02",
+      "cached_page": 46,
+      "actual_page": 46
+    },
+    {
+      "caption": "Hình 3.8c. Sơ đồ giao tiếp phân tích UC-02",
+      "cached_page": 47,
+      "actual_page": 47
+    },
+    {
+      "caption": "Hình 3.8d. Biểu đồ lớp thiết kế UC-02 (có DAO)",
+      "cached_page": 48,
+      "actual_page": 48
+    },
+    {
+      "caption": "Hình 3.8e. Sơ đồ tuần tự thiết kế UC-02",
+      "cached_page": 49,
+      "actual_page": 49
+    },
+    {
+      "caption": "Hình 3.9. Biểu đồ lớp chức năng xem bản ghi và vật chứng (UC-03)",
+      "cached_page": 50,
+      "actual_page": 50
+    },
+    {
+      "caption": "Hình 3.10. Sơ đồ hoạt động UC-03 (luồng xử lý chức năng)",
+      "cached_page": 51,
+      "actual_page": 51
+    },
+    {
+      "caption": "Hình 3.11. Biểu đồ lớp chức năng cấu hình chính sách và quan sát (UC-04)",
+      "cached_page": 52,
+      "actual_page": 52
+    },
+    {
+      "caption": "Hình 3.12. Sơ đồ hoạt động UC-04 (luồng xử lý chức năng)",
+      "cached_page": 53,
+      "actual_page": 53
+    },
+    {
+      "caption": "Hình 3.12a. Sơ đồ ca sử dụng chi tiết UC-04",
+      "cached_page": 54,
+      "actual_page": 54
+    },
+    {
+      "caption": "Hình 3.12b. Sơ đồ trạng thái UC-04",
+      "cached_page": 55,
+      "actual_page": 55
+    },
+    {
+      "caption": "Hình 3.12c. Sơ đồ giao tiếp phân tích UC-04",
+      "cached_page": 56,
+      "actual_page": 56
+    },
+    {
+      "caption": "Hình 3.12d. Biểu đồ lớp thiết kế UC-04 (có DAO)",
+      "cached_page": 57,
+      "actual_page": 57
+    },
+    {
+      "caption": "Hình 3.12e. Sơ đồ tuần tự thiết kế UC-04",
+      "cached_page": 58,
+      "actual_page": 58
+    },
+    {
+      "caption": "Hình 3.13. Biểu đồ lớp chức năng sinh biến thể và đánh giá phục hồi (UC-05)",
+      "cached_page": 60,
+      "actual_page": 60
+    },
+    {
+      "caption": "Hình 3.13a. Các lớp đánh giá phục hồi và oracle của UC-05",
+      "cached_page": 61,
+      "actual_page": 61
+    },
+    {
+      "caption": "Hình 3.14. Sơ đồ hoạt động UC-05 (luồng xử lý chức năng)",
+      "cached_page": 62,
+      "actual_page": 62
+    },
+    {
+      "caption": "Hình 3.14a. Sơ đồ ca sử dụng chi tiết UC-05",
+      "cached_page": 63,
+      "actual_page": 63
+    },
+    {
+      "caption": "Hình 3.14b. Sơ đồ trạng thái UC-05",
+      "cached_page": 64,
+      "actual_page": 64
+    },
+    {
+      "caption": "Hình 3.14c. Sơ đồ giao tiếp phân tích UC-05",
+      "cached_page": 65,
+      "actual_page": 65
+    },
+    {
+      "caption": "Hình 3.14d. Biểu đồ lớp thiết kế UC-05 (có DAO)",
+      "cached_page": 66,
+      "actual_page": 66
+    },
+    {
+      "caption": "Hình 3.14e. Sơ đồ tuần tự thiết kế UC-05",
+      "cached_page": 67,
+      "actual_page": 67
+    },
+    {
+      "caption": "Hình 3.15. Biểu đồ lớp chức năng chạy ma trận thí nghiệm (UC-06)",
+      "cached_page": 68,
+      "actual_page": 68
+    },
+    {
+      "caption": "Hình 3.16. Sơ đồ hoạt động UC-06 (luồng xử lý chức năng)",
+      "cached_page": 69,
+      "actual_page": 69
+    },
+    {
+      "caption": "Hình 3.17. Biểu đồ lớp chức năng phân tích và recompute bundle (UC-07)",
+      "cached_page": 70,
+      "actual_page": 70
+    },
+    {
+      "caption": "Hình 3.18. Sơ đồ hoạt động UC-07 (luồng xử lý chức năng)",
+      "cached_page": 71,
+      "actual_page": 71
+    },
+    {
+      "caption": "Bảng 3.6. Tham số chạy và mã thoát",
+      "cached_page": 71,
+      "actual_page": 71
+    },
+    {
+      "caption": "Bảng 3.7. Ba ứng dụng benchmark",
+      "cached_page": 72,
+      "actual_page": 72
+    },
+    {
+      "caption": "Bảng 3.8. Ma trận thực nghiệm và chỉ số đo theo ba câu hỏi nghiên cứu",
+      "cached_page": 72,
+      "actual_page": 72
+    },
+    {
+      "caption": "Hình 3.19. Trình soạn ca với tám bước, validation schema và revision đã promote (UC-01)",
+      "cached_page": 73,
+      "actual_page": 73
+    },
+    {
+      "caption": "Hình 3.20. Kết luận lượt chạy với verdict, gate và bảng assertion độc lập (UC-02)",
+      "cached_page": 74,
+      "actual_page": 74
+    },
+    {
+      "caption": "Hình 3.21. Theo dõi trực tiếp chuỗi sự kiện theo run_seq của một lượt chạy (UC-02, UC-03)",
+      "cached_page": 74,
+      "actual_page": 74
+    },
+    {
+      "caption": "Hình 3.22. Cấu hình bốn route mô hình theo hai cặp dự phòng (UC-04)",
+      "cached_page": 75,
+      "actual_page": 75
+    },
+    {
+      "caption": "Hình 3.23. Bản ghi phục hồi định vị kèm guard check và postcondition (UC-05)",
+      "cached_page": 76,
+      "actual_page": 76
+    },
+    {
+      "caption": "Hình 3.24. Kết quả một lần chạy ma trận thí nghiệm theo arm và khoảng oracle (UC-06)",
+      "cached_page": 76,
+      "actual_page": 76
+    },
+    {
+      "caption": "Hình 3.25. So sánh hai lượt chạy, khác biệt cấu hình hiển thị trước metrics (UC-07)",
+      "cached_page": 77,
+      "actual_page": 77
+    },
+    {
+      "caption": "Bảng 3.9. Kết quả RQ1 (hybrid so với vision-first)",
+      "cached_page": 77,
+      "actual_page": 77
+    },
+    {
+      "caption": "Hình 3.26. Kết quả RQ1: tỉ lệ đạt sản phẩm và thành công theo oracle",
+      "cached_page": 78,
+      "actual_page": 78
+    },
+    {
+      "caption": "Bảng 3.10. Kết quả RQ2 (phục hồi trên giao diện đột biến)",
+      "cached_page": 78,
+      "actual_page": 78
+    },
+    {
+      "caption": "Hình 3.27. Kết quả RQ2: phục hồi đúng, từ chối và phục hồi sai theo arm",
+      "cached_page": 79,
+      "actual_page": 79
+    },
+    {
+      "caption": "Bảng 3.11. Kết quả RQ3",
+      "cached_page": 79,
+      "actual_page": 79
+    },
+    {
+      "caption": "Hình 3.28. Kết quả RQ3: oracle so với product pass theo arm và false pass của baseline",
+      "cached_page": 80,
+      "actual_page": 80
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "project": "AgentQA - Hình 3.9 - Biểu đồ lớp chức năng xem bản ghi và vật chứng (UC-03)",
+  "diagrams": [
+    {
+      "type": "class",
+      "mode": "design",
+      "classes": [
+        {
+          "id": "GDBanGhi",
+          "name": "GDBanGhi",
+          "attributes": [
+            {
+              "name": "inRunId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "outBuoc",
+              "type": "RunTrace",
+              "visibility": "-"
+            },
+            {
+              "name": "subLoc",
+              "type": "Button",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "xem",
+              "visibility": "+",
+              "returnType": "RunTrace",
+              "params": [
+                {
+                  "name": "runId",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "RunTrace",
+          "name": "RunTrace",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "runId",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "buoc",
+              "type": "StepResult[]",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "nap",
+              "visibility": "+",
+              "returnType": "RunTrace",
+              "params": [
+                {
+                  "name": "runId",
+                  "type": "UUID"
+                }
+              ]
+            },
+            {
+              "name": "getReceipt",
+              "visibility": "+",
+              "returnType": "CallReceipt[]",
+              "params": [
+                {
+                  "name": "runId",
+                  "type": "UUID"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Evidence",
+          "name": "Evidence",
+          "attributes": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "visibility": "-"
+            },
+            {
+              "name": "artifactRef",
+              "type": "String",
+              "visibility": "-"
+            }
+          ],
+          "operations": [
+            {
+              "name": "doc",
+              "visibility": "+",
+              "returnType": "Evidence",
+              "params": [
+                {
+                  "name": "ref",
+                  "type": "String"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ArtifactStore",
+          "name": "ArtifactStore",
+          "attributes": [],
+          "operations": [
+            {
+              "name": "docVatChung",
+              "visibility": "+",
+              "returnType": "Bytes | None",
+              "params": [
+                {
+                  "name": "ref",
+                  "type": "String"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "type": "association",
+          "from": "GDBanGhi",
+          "to": "RunTrace"
+        },
+        {
+          "type": "association",
+          "from": "RunTrace",
+          "to": "Evidence"
+        },
+        {
+          "type": "association",
+          "from": "GDBanGhi",
+          "to": "ArtifactStore"
+        }
+      ],
+      "layout": {
+        "engine": "auto",
+        "maxWidth": 1450,
+        "nodeGap": 55,
+        "layerGap": 80
+      },
+      "name": "Hình 3.9 - Biểu đồ lớp chức năng xem bản ghi và vật chứng (UC-03)"
+    }
+  ]
+}

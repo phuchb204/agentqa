@@ -1,0 +1,19 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ActivityBorderColor #2C3E50
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBackgroundColor #FDF2E9
+
+start
+:Liệt kê ứng viên tác động\ntừ ảnh chụp quan sát (hybrid/vision-first);
+:Một yêu cầu Jev duy nhất (fan-out)\nop, click_target, fill_target,\ngoal_done, stuck;
+if (Guard đạt?\nconf ≥ 0,6; p_max ≥ 0,5;\nmargin ≥ 0,2; progress ≤ 0,9?) then (đạt)
+  :Nhận phương án Jev chọn\n(confidence, p_max, margin ghi receipt);
+else (thiếu tự tin / lỗi)
+  :Leo thang sang LLM\n(nguyên tắc fail-closed);
+endif
+stop
+@enduml

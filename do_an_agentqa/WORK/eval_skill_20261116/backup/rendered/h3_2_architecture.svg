@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="218" height="544" viewBox="-20.0 -34.0 218.0 544.0" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-34.0" width="218.0" height="544.0" fill="#FFFFFF"/>
+<rect x="0.00" y="-14.00" width="36.00" height="14.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="0.00" y="0.00" width="150.00" height="70.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="75.00" y="10.00" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">Giao diện web</text>
+<rect x="0.00" y="126.00" width="36.00" height="14.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="0.00" y="140.00" width="150.00" height="70.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="75.00" y="150.00" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">API</text>
+<rect x="0.00" y="266.00" width="36.00" height="14.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="0.00" y="280.00" width="150.00" height="70.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="75.00" y="290.00" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">Worker</text>
+<rect x="0.00" y="406.00" width="36.00" height="14.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<rect x="0.00" y="420.00" width="150.00" height="70.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="75.00" y="430.00" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#000000">Lưu trữ</text>
+<polyline points="75.00,70.00 75.00,140.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="48.00,210.00 48.00,252.00 75.00,252.00 75.00,280.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="75.00,350.00 75.00,392.00 48.00,392.00 48.00,420.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="102.00,210.00 102.00,238.00 178.00,238.00 178.00,392.00 102.00,392.00 102.00,420.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+</svg>

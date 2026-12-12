@@ -1,0 +1,48 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 3,
+    "connectors": 2,
+    "texts": 19,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 0,
+    "straight_connectors": 2,
+    "turnbacks": 0
+  },
+  "line_jumps": 0,
+  "semantic_equal": true,
+  "source_sha256": "55ce3e4cfea3c3d20d752e961048d10253eb95c263027993a8a8b13b4c89b140",
+  "edges": [
+    [
+      "GDBienThe",
+      "HealingDAO",
+      [
+        [
+          130.875,
+          134.0
+        ],
+        [
+          130.875,
+          199.0
+        ]
+      ]
+    ],
+    [
+      "HealingDAO",
+      "HealingRecord",
+      [
+        [
+          130.875,
+          265.5
+        ],
+        [
+          130.875,
+          330.5
+        ]
+      ]
+    ]
+  ]
+}

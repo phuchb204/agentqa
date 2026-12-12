@@ -1,0 +1,114 @@
+{
+ "type": "usecase",
+ "options": {},
+ "system": {
+  "name": "Nền tảng AgentQA"
+ },
+ "actors": [
+  {
+   "id": "t",
+   "name": "Người kiểm thử"
+  },
+  {
+   "id": "k",
+   "name": "Kỹ sư nền tảng"
+  },
+  {
+   "id": "b",
+   "name": "Ứng dụng benchmark"
+  },
+  {
+   "id": "m",
+   "name": "Provider mô hình"
+  },
+  {
+   "id": "s",
+   "name": "Lưu trữ"
+  }
+ ],
+ "usecases": [
+  {
+   "id": "u1",
+   "name": "Mô tả ca"
+  },
+  {
+   "id": "u2",
+   "name": "Chạy ca"
+  },
+  {
+   "id": "u3",
+   "name": "Xem bản ghi"
+  },
+  {
+   "id": "u4",
+   "name": "Cấu hình chính sách"
+  },
+  {
+   "id": "u5",
+   "name": "Sinh biến thể"
+  },
+  {
+   "id": "u6",
+   "name": "Chạy ma trận"
+  },
+  {
+   "id": "u7",
+   "name": "Phân tích bundle"
+  }
+ ],
+ "relations": [
+  {
+   "type": "generalize",
+   "from": "k",
+   "to": "t"
+  },
+  {
+   "from": "t",
+   "to": "u1"
+  },
+  {
+   "from": "t",
+   "to": "u2"
+  },
+  {
+   "from": "t",
+   "to": "u3"
+  },
+  {
+   "from": "b",
+   "to": "u2"
+  },
+  {
+   "from": "m",
+   "to": "u2"
+  },
+  {
+   "from": "k",
+   "to": "u4"
+  },
+  {
+   "from": "k",
+   "to": "u5"
+  },
+  {
+   "from": "b",
+   "to": "u5"
+  },
+  {
+   "from": "k",
+   "to": "u6"
+  },
+  {
+   "from": "s",
+   "to": "u6"
+  },
+  {
+   "from": "k",
+   "to": "u7"
+  },
+  {
+   "from": "s",
+   "to": "u3"
+  }
+ ]
+}

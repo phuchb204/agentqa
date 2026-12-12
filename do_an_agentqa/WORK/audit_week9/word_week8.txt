@@ -1,0 +1,706 @@
+0: HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG
+1: KHOA CÔNG NGHỆ THÔNG TIN 1
+2: 
+3: ĐỒ ÁN TỐT NGHIỆP
+4: ĐỀ TÀI
+5: XÂY DỰNG NỀN TẢNG KIỂM THỬ WEB TỰ ĐỘNG
+6: BẰNG AI AGENT (AGENTQA)
+7: Giảng viên hướng dẫn: PGS. TS. Nguyễn Mạnh Hùng
+8: Sinh viên thực hiện:
+9: 1. Hoàng Bảo Phúc  -  MSSV: B22DCCN626
+10: 2. Hoàng Bình Minh  -  MSSV: B22DCCN530
+11: 3. Đậu Ngọc Nghĩa  -  MSSV: B22DCCN602
+12: Khoá: 2022 – 2027
+13: Lớp: HTTT01
+14: 
+15: MỤC LỤC
+16: DANH MỤC TỪ VIẾT TẮT	iv
+17: DANH MỤC HÌNH VẼ	v
+18: DANH MỤC BẢNG BIỂU	vi
+19: MỞ ĐẦU	1
+20: CHƯƠNG 1. BÀI TOÁN KIỂM THỬ WEB TỰ ĐỘNG BẰNG AI AGENT VÀ ĐỀ XUẤT GIẢI PHÁP	3
+21: 1.1. Đặt vấn đề	3
+22: 1.2. Bài toán của đồ án	5
+23: 1.2.1. Phát biểu bài toán	5
+24: 1.2.2. Yêu cầu đối với lời giải	5
+25: 1.3. Nghiên cứu liên quan trên thế giới	6
+26: 1.3.1. Web agent và các bộ dữ liệu đánh giá	6
+27: 1.3.2. Computer-use agent thương mại và mã nguồn mở	8
+28: 1.3.3. Sinh assertion và phục hồi định vị phần tử	9
+29: 1.3.4. Độ ổn định của kiểm thử và chi phí bảo trì	10
+30: 1.4. Nghiên cứu và thực tiễn tại Việt Nam	10
+31: 1.4.1. Nghiên cứu học thuật	10
+32: 1.4.2. Công cụ và dịch vụ công nghiệp	11
+33: 1.5. Đề xuất hướng giải quyết của đồ án	11
+34: 1.5.1. Kiến trúc giải pháp tổng thể	11
+35: 1.5.2. Ba câu hỏi nghiên cứu và phạm vi thực hiện	12
+36: 1.5.3. Điểm khác biệt so với các nghiên cứu liên quan	13
+37: 1.6. Kết chương	13
+38: CHƯƠNG 2. CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ XÂY DỰNG AGENTQA	15
+39: 2.1. Mô hình ngôn ngữ lớn	15
+40: 2.1.1. Kiến trúc Transformer và quá trình huấn luyện	15
+41: 2.1.2. Khả năng suy luận và học trong ngữ cảnh	16
+42: 2.1.3. Token, chi phí và các hạn chế	16
+43: 2.2. AI agent và computer-use agent	17
+44: 2.2.1. Tác tử AI và mô hình ReAct	17
+45: 2.2.2. Computer-use agent	17
+46: 2.2.3. Vòng lặp quan sát – quyết định – hành động – kiểm chứng của AgentQA	18
+47: 2.3. Kỹ thuật quan sát trang web cho AI agent	19
+48: 2.3.1. Quan sát theo DOM và cây trợ năng	19
+49: 2.3.2. Quan sát bằng ảnh và kỹ thuật Set-of-Mark	19
+50: 2.3.3. Quan sát hybrid và ngân sách ngữ cảnh	20
+51: 2.4. Mô hình quyết định Jev và kiến trúc cascade	20
+52: 2.4.1. Ba primitive Choice, Noul và Score	20
+53: 2.4.2. Cơ chế fan-out và ngưỡng tự tin	21
+54: 2.4.3. Cascade Jev – LLM và nguyên tắc fail-closed	22
+55: 2.5. Playwright và tự động hóa trình duyệt	22
+56: 2.5.1. Kiến trúc và cơ chế hoạt động	22
+57: 2.5.2. Locator, auto-waiting và trace	22
+58: 2.5.3. So sánh với Selenium và Cypress	23
+59: 2.6. Kiểm chứng và tự phục hồi trong kiểm thử web	24
+60: 2.6.1. Sinh assertion từ ngôn ngữ tự nhiên	24
+61: 2.6.2. Các thuật toán phục hồi locator	24
+62: 2.6.3. Đánh giá bằng đột biến giao diện	24
+63: 2.7. Tổng hợp công nghệ sử dụng trong AgentQA	25
+64: 2.8. Kết chương	26
+65: CHƯƠNG 3. PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG	27
+66: 3.1. Phân tích yêu cầu	27
+67: 3.1.1. Yêu cầu chức năng	27
+68: 3.1.2. Yêu cầu phi chức năng	28
+69: 3.1.3. Tác nhân và ca sử dụng	29
+70: 3.2. Thiết kế tổng thể	31
+71: 3.2.1. Kiến trúc triển khai	31
+72: 3.2.2. Biểu đồ lớp tổng thể	32
+73: 3.2.3. Hợp đồng dữ liệu và port dùng chung	34
+74: 3.2.4. Vòng đời một lần chạy và cấu hình	35
+75: 3.3. Phân tích và thiết kế theo từng ca sử dụng	36
+76: 3.3.1. UC-01. Tác giả ca và quản trị revision	36
+77: 3.3.2. UC-02. Chạy ca và đọc kết luận	37
+78: 3.3.3. UC-03. Xem bản ghi, bằng chứng và vật chứng	41
+79: 3.3.4. UC-04. Cấu hình chính sách và chế độ quan sát	42
+80: 3.3.5. UC-05. Sinh biến thể và đánh giá phục hồi	46
+81: 3.3.6. UC-06. Chạy ma trận thí nghiệm theo manifest	50
+82: 3.3.7. UC-07. Phân tích kết quả và recompute bundle	51
+83: 3.4. Triển khai	52
+84: 3.5. Thực nghiệm và kết quả	53
+85: 3.5.1. Phương pháp, môi trường và protocol	53
+86: 3.5.2. Kết quả chạy thực tế trên giao diện	54
+87: 3.5.3. Kết quả RQ1	58
+88: 3.5.4. Kết quả RQ2	59
+89: 3.5.5. Kết quả RQ3	60
+90: 3.5.6. Thảo luận và hạn chế	61
+91: 3.6. Kết chương	61
+92: KẾT LUẬN	62
+93: TÀI LIỆU THAM KHẢO	64
+94: 
+95: 
+96: DANH MỤC TỪ VIẾT TẮT
+97: 
+98: DANH MỤC HÌNH VẼ
+99: Hình 1.1. Vị trí kiểm thử E2E trong quy trình phát triển phần mềm	
+100: Hình 1.2. Kiến trúc giải pháp AgentQA	
+101: Hình 2.1. Kiến trúc Transformer lược giản	
+102: Hình 2.2. Vòng lặp ReAct: suy luận xen kẽ hành động	
+103: Hình 2.3. Vòng lặp quan sát – quyết định – hành động – kiểm chứng của AgentQA	
+104: Hình 2.4. Luồng fan-out và cascade Jev – LLM	
+105: Hình 2.5. Kiến trúc Playwright	
+106: Hình 3.1. Sơ đồ ca sử dụng của nền tảng AgentQA	
+107: Hình 3.2. Kiến trúc tổng thể nền tảng AgentQA	
+108: Hình 3.3. Biểu đồ lớp tổng thể nền tảng AgentQA	
+109: Hình 3.4. Sơ đồ trạng thái vòng đời một lần chạy (mô tả vòng đời thực thể Run)	
+110: Hình 3.5. Biểu đồ lớp chức năng tác giả ca (UC-01)	
+111: Hình 3.6. Sơ đồ hoạt động UC-01 (người dùng và AgentQA)	
+112: Hình 3.7. Biểu đồ lớp chức năng chạy ca (UC-02)	
+113: Hình 3.8. Sơ đồ hoạt động UC-02 (người dùng và AgentQA)	
+114: Hình 3.9. Biểu đồ lớp chức năng xem bản ghi và vật chứng (UC-03)	
+115: Hình 3.10. Sơ đồ hoạt động UC-03 (người dùng và AgentQA)	
+116: Hình 3.11. Biểu đồ lớp chức năng cấu hình chính sách và quan sát (UC-04)	
+117: Hình 3.12. Sơ đồ hoạt động UC-04 (người dùng và AgentQA)	
+118: Hình 3.13. Biểu đồ lớp chức năng sinh biến thể và đánh giá phục hồi (UC-05)	
+119: Hình 3.14. Sơ đồ hoạt động UC-05 (người dùng và AgentQA)	
+120: Hình 3.15. Biểu đồ lớp chức năng chạy ma trận thí nghiệm (UC-06)	
+121: Hình 3.16. Sơ đồ hoạt động UC-06 (người dùng và AgentQA)	
+122: Hình 3.17. Biểu đồ lớp chức năng phân tích và recompute bundle (UC-07)	
+123: Hình 3.18. Sơ đồ hoạt động UC-07 (người dùng và AgentQA)	
+124: Hình 3.19. Trình soạn ca với tám bước, validation schema và revision đã promote (UC-01)	
+125: Hình 3.20. Kết luận lượt chạy với verdict, gate và bảng assertion độc lập (UC-02)	
+126: Hình 3.21. Theo dõi trực tiếp chuỗi sự kiện theo run_seq của một lượt chạy (UC-02, UC-03)	
+127: Hình 3.22. Cấu hình bốn route mô hình theo hai cặp dự phòng (UC-04)	
+128: Hình 3.23. Bản ghi phục hồi định vị kèm guard check và postcondition (UC-05)	
+129: Hình 3.24. Kết quả một lần chạy ma trận thí nghiệm theo arm và khoảng oracle (UC-06)	
+130: Hình 3.25. So sánh hai lượt chạy, khác biệt cấu hình hiển thị trước metrics (UC-07)	
+131: Hình 3.26. Kết quả RQ1: tỉ lệ hoàn thành hybrid so với vision-first kèm khoảng bất định	
+132: Hình 3.27. Kết quả RQ2: phục hồi đúng, từ chối và phục hồi sai theo arm	
+133: Hình 3.28. Kết quả RQ3: oracle so với product pass theo arm và false pass của baseline	
+134: 
+135: DANH MỤC BẢNG BIỂU
+136: Bảng 0.1. Phân công thực hiện của nhóm	
+137: Bảng 1.1. Tổng hợp các web agent và bộ dữ liệu đánh giá tiêu biểu	
+138: Bảng 1.2. Tổng hợp các hướng phục hồi định vị phần tử	
+139: Bảng 2.1. So sánh ba chế độ quan sát trang web	
+140: Bảng 2.2. Ba primitive câu hỏi của Jev	
+141: Bảng 2.3. So sánh Selenium, Cypress và Playwright	
+142: Bảng 2.4. Công nghệ sử dụng trong AgentQA và vai trò	
+143: Bảng 3.1. Yêu cầu chức năng của nền tảng AgentQA	
+144: Bảng 3.2. Yêu cầu phi chức năng của nền tảng AgentQA	
+145: Bảng 3.3. Tác nhân và ca sử dụng chính	
+146: Bảng 3.4. Hợp đồng dữ liệu và port dùng chung	
+147: Bảng 3.5. Các biến môi trường cấu hình chính	
+148: Bảng 3.6. Tham số chạy và mã thoát	
+149: Bảng 3.7. Ba ứng dụng benchmark	
+150: Bảng 3.8. Ma trận thực nghiệm và chỉ số đo	
+151: Bảng 3.9. Kết quả RQ1	
+152: Bảng 3.10. Kết quả RQ2	
+153: Bảng 3.11. Kết quả RQ3 và hiệu chuẩn	
+154: 
+155: MỞ ĐẦU
+156: Kiểm thử đầu-cuối cho ứng dụng web là lớp kiểm thử gần với trải nghiệm người dùng nhất nhưng cũng tốn kém nhất để duy trì. Kịch bản truyền thống gắn chặt vào bộ định vị phần tử nên dễ gãy khi giao diện thay đổi, đồng thời hiện tượng lúc đạt lúc không gây nhiễu cho tích hợp liên tục. Sự phát triển của mô hình ngôn ngữ lớn và computer-use agent mở ra hướng mô tả kịch bản bằng ngôn ngữ tự nhiên và để agent tự quan sát, quyết định và kiểm chứng trên trình duyệt thật. Tuy vậy, các đánh giá trên website thật cho thấy khoảng cách giữa kết quả phòng thí nghiệm và khả năng sử dụng thực tế vẫn lớn, trong khi chi phí token và độ tin cậy của kết luận là các biến số chưa được đo đầy đủ.
+157: Đồ án xây dựng AgentQA, một nền tảng kiểm thử web bằng AI agent có khả năng đo lường được. Mục tiêu của đồ án gồm: (i) thực thi kịch bản mô tả bằng ngôn ngữ tự nhiên trên trình duyệt thật và kết luận đạt hoặc không đạt dựa trên bằng chứng; (ii) chống chịu với thay đổi giao diện ở mức độ nhất định thông qua phục hồi định vị có kiểm soát và đo được; (iii) ghi nhận đầy đủ chi phí, độ ổn định và khả năng tái lập để so sánh định lượng giữa các phương án quan sát, chính sách và baseline.
+158: Đối tượng của đồ án là ba ứng dụng benchmark do nhóm vận hành (taskboard, shopflow, canvasdesk) cùng hệ đột biến giao diện có đáp án chuẩn và oracle chấm độc lập. Phạm vi gồm thiết kế và triển khai nền tảng as-built (API, worker, browser supervisor, scheduler, evaluator, web UI, CLI/CI trên PostgreSQL và artifact store) và ba thực nghiệm RQ1–RQ3. Đồ án không đặt mục tiêu vận hành SaaS công khai, phân quyền đa tổ chức phức tạp hay huấn luyện mô hình cục bộ.
+159: Phương pháp của đồ án gồm khảo sát tài liệu, thiết kế theo hợp đồng và port, triển khai theo module và đánh giá bằng thực nghiệm có đối chứng. Mọi kết luận định lượng đều dựa trên bundle đo có digest và recompute đối chiếu được; kết quả âm tính và provisional đều được giữ lại và trình bày cùng hạn chế.
+160: Bảng 0.1 chia việc theo chức năng thay vì theo tầng: mỗi thành viên nhận trọn một chức năng và tự triển khai đủ các tầng của chức năng đó, gồm màn hình web, endpoint API, xử lý nghiệp vụ, lược đồ dữ liệu, kiểm thử tự động và phần thực nghiệm tương ứng. Hợp đồng dữ liệu, port dùng chung (Bảng 3.4) và hạ tầng nền như PostgreSQL, artifact store do cả nhóm cùng chốt, review chéo và chỉ đổi khi cả ba thống nhất.
+161: Bảng 0.1. Phân công thực hiện của nhóm (chia theo chức năng: mỗi thành viên làm trọn một chức năng từ giao diện, API, xử lý đến dữ liệu và kiểm thử)
+162: CHƯƠNG 1. BÀI TOÁN KIỂM THỬ WEB TỰ ĐỘNG BẰNG AI AGENT VÀ ĐỀ XUẤT GIẢI PHÁP
+163: Chương này đặt bài toán mà đồ án AgentQA hướng tới giải quyết: kiểm thử đầu-cuối (E2E) cho ứng dụng web bằng AI agent. Chương trình bày bối cảnh và lý do chọn đề tài, phát biểu bài toán cùng các yêu cầu đối với lời giải, khảo sát các nghiên cứu liên quan trên thế giới và tại Việt Nam, từ đó xác định khoảng trống nghiên cứu. Trên cơ sở đó, chương đề xuất hướng giải quyết của đồ án cùng ba câu hỏi nghiên cứu và phạm vi thực hiện.
+164: 1.1. Đặt vấn đề
+165: Ứng dụng web là một trong những dạng phần mềm được sử dụng rộng rãi nhất hiện nay. Mỗi khi giao diện hoặc logic nghiệp vụ thay đổi, đội ngũ phát triển phải kiểm thử lại các luồng chức năng quan trọng để bảo đảm không phát sinh lỗi hồi quy. Kiểm thử đầu-cuối (End-to-End testing – E2E) mô phỏng hành vi của người dùng thật trên trình duyệt: mở trang, nhập liệu, nhấn nút và quan sát kết quả. Đây là lớp kiểm thử gần với trải nghiệm người dùng nhất và thường được thực hiện thủ công hoặc thông qua các công cụ tự động hóa.
+166: Kiểm thử web là một lĩnh vực nghiên cứu sôi động: khảo sát hệ thống gần đây trên 258 công trình công bố từ năm 2014 đến năm 2025 cho thấy phần lớn nghiên cứu tập trung vào tự động hóa kiểm thử hộp đen, trong đó Selenium là công cụ được đề cập nhiều nhất [7]. Các công cụ tự động hóa E2E phổ biến hiện nay gồm ba thế hệ chính. Selenium WebDriver ra đời năm 2004, hoạt động theo giao thức W3C WebDriver qua HTTP và hỗ trợ nhiều ngôn ngữ lập trình [30]. Cypress ra đời sau đó, chạy trực tiếp bên trong trình duyệt nên có tốc độ và khả năng gỡ lỗi tốt, nhưng chủ yếu hỗ trợ JavaScript/TypeScript và bị giới hạn trong một tab trình duyệt [23]. Playwright do Microsoft phát hành năm 2020, được xây dựng bởi nhóm tác giả ban đầu của Puppeteer, điều khiển trình duyệt qua Chrome DevTools Protocol bằng kết nối WebSocket và hỗ trợ nhiều trình duyệt lẫn nhiều ngôn ngữ [27], [32].
+167: Tuy nhiên, cách tiếp cận truyền thống dựa trên kịch bản (script-based) bộc lộ hai điểm yếu cố hữu. Thứ nhất, kịch bản kiểm thử gắn chặt vào cấu trúc giao diện thông qua các bộ định vị phần tử (locator) như id, XPath hay CSS selector; chỉ cần nhà phát triển đổi id, đổi bố cục hoặc đổi framework giao diện, hàng loạt kịch bản sẽ thất bại dù chức năng vẫn hoạt động đúng. Thứ hai, hiện tượng kiểm thử "lúc đạt lúc không" (flaky test) diễn ra phổ biến: thống kê tại Google cho thấy khoảng 16% số kiểm thử từng có biểu hiện flaky và khoảng 1,5% tổng số lượt chạy trả về kết quả flaky [26]; khảo sát tổng hợp của Parry và cộng sự ghi nhận các con số tương tự ở Google và Microsoft, đồng thời chỉ ra flaky test là rào cản lớn đối với tích hợp liên tục [12]. Hệ quả là chi phí bảo trì bộ kiểm thử tăng cao và độ tin cậy của kết quả kiểm thử bị suy giảm.
+168: Sự phát triển của các mô hình ngôn ngữ lớn (Large Language Model – LLM) mở ra một hướng tiếp cận mới. Thay vì viết kịch bản với từng locator cụ thể, người kiểm thử chỉ cần mô tả mục tiêu bằng ngôn ngữ tự nhiên; một AI agent sẽ quan sát trang, tự quyết định chuỗi hành động và kiểm chứng kết quả. Hướng tiếp cận này được tiếp sức bởi các công trình về agent như ReAct [16] và các sản phẩm computer-use agent như Claude của Anthropic [21] hay mô hình Computer-Using Agent của OpenAI [28]. Tuy vậy, nghiên cứu đánh giá gần đây trên môi trường web thật cho thấy năng lực của các web agent còn cách xa mức sử dụng thực tế: tỉ lệ hoàn thành nhiệm vụ giảm mạnh khi chuyển từ bộ đánh giá tĩnh sang website trực tuyến luôn thay đổi [14]. Bên cạnh đó, mỗi bước ra quyết định của agent tiêu tốn token và thời gian, nên chi phí vận hành là một biến số quan trọng chưa được nghiên cứu đầy đủ trong bối cảnh kiểm thử.
+169: Từ bối cảnh trên, đồ án lựa chọn xây dựng một nền tảng kiểm thử web bằng AI agent có khả năng đo lường được. Nền tảng hướng tới ba mục tiêu: (i) hiểu và thực thi kịch bản kiểm thử mô tả bằng ngôn ngữ tự nhiên; (ii) chống chịu với thay đổi giao diện thông qua cơ chế tự phục hồi có kiểm soát; và (iii) ghi nhận đầy đủ chi phí, độ ổn định để so sánh định lượng giữa các phương án.
+170: 
+171: Hình 1.1. Vị trí kiểm thử E2E trong quy trình phát triển phần mềm
+172: 1.2. Bài toán của đồ án
+173: 1.2.1. Phát biểu bài toán
+174: Bài toán của đồ án được phát biểu như sau. Đầu vào gồm: (i) địa chỉ trang bắt đầu; (ii) mục tiêu kiểm thử mô tả bằng ngôn ngữ tự nhiên (ví dụ: "Đăng nhập bằng tài khoản demo/demo, sau đó thêm việc 'Mua sữa' vào danh sách"); (iii) danh sách các điều kiện kiểm chứng (assertion) cần đạt; và (iv) ngân sách thực thi gồm số bước tối đa và giới hạn tài nguyên. Đầu ra gồm: (i) kết luận ĐẠT hoặc KHÔNG ĐẠT cho kịch bản; và (ii) bản ghi chi tiết một lần chạy (RunTrace) chứa chuỗi hành động, kết quả từng bước, kết quả assertion, số token, thời gian và phiên bản mô hình, phiên bản prompt.
+175: Về mặt vận hành, hệ thống phải tự chủ động hoàn thành bài toán: từ trạng thái trang hiện tại, agent quan sát giao diện, chọn hành động kế tiếp (điều hướng, nhấn, nhập văn bản hoặc kết thúc), thực thi hành động trên trình duyệt thật và lặp lại cho đến khi đạt mục tiêu, cạn ngân sách hoặc gặp lỗi. Kết quả cuối cùng được xác định bởi tầng kiểm chứng chạy các assertion độc lập với agent, nhằm tránh việc agent "tự kết luận đạt" mà không có bằng chứng trên giao diện.
+176: 1.2.2. Yêu cầu đối với lời giải
+177: Xuất phát từ bài toán trên, đồ án xác định các yêu cầu sau đối với lời giải:
+178: Tính đúng đắn. Hệ thống phải phát hiện được lỗi giao diện khi kịch bản kiểm thử lẽ ra phải thất bại, đồng thời hạn chế tối đa trường hợp kết luận đạt sai (false pass) không có bằng chứng.
+179: Tính ổn định. Kết quả kiểm thử không được phụ thuộc vào các locator cứng. Khi giao diện thay đổi ở mức độ nhất định (đổi id, đổi nhãn, đổi bố cục nhỏ), hệ thống cần tự tìm lại phần tử đúng và tiếp tục kịch bản, đồng thời hạn chế việc "tự phục hồi sai" (false heal) – tức tương tác nhầm sang phần tử khác và vẫn báo đạt.
+180: Chi phí hợp lý. Mỗi bước ra quyết định tiêu tốn token của mô hình; hệ thống phải hoạt động trong ngân sách cứng về số bước, số token và thời gian, đồng thời cung cấp số liệu chi phí theo từng lần chạy.
+181: Khả năng tái lập. Thí nghiệm phải chạy lại được: phiên bản mô hình và prompt được ghi vết, dữ liệu chạy được lưu trữ, đối tượng kiểm thử được cố định trong môi trường kiểm soát.
+182: Khả năng đo lường. Mọi kết luận của đồ án phải dựa trên số liệu định lượng thu được từ thực nghiệm có đối chứng, không dựa trên cảm nhận chủ quan.
+183: Tính khả thi với hạ tầng hiện có. Nhóm thực hiện không có máy đủ mạnh để chạy mô hình AI cục bộ cho thí nghiệm chính, do đó lời giải phải hoạt động được với mô hình gọi qua API, trên cả môi trường Windows và Linux.
+184: 1.3. Nghiên cứu liên quan trên thế giới
+185: 1.3.1. Web agent và các bộ dữ liệu đánh giá
+186: Hướng nghiên cứu "web agent" – tác tử điều khiển trình duyệt theo chỉ dẫn ngôn ngữ tự nhiên – đã hình thành một hệ sinh thái bài toán đánh giá phong phú. Mind2Web [3] là một trong những bộ dữ liệu đầu tiên cho agent tổng quát trên web: bộ dữ liệu gồm các nhiệm vụ trên hàng trăm website thật thuộc nhiều lĩnh vực, kèm giao thức đánh giá theo từng bước; công trình cũng khảo sát khả năng của LLM khi đóng vai trò agent và chỉ ra khoảng cách đáng kể giữa mô hình và yêu cầu thực tế.
+187: WebArena [18] nâng mức độ chân thực bằng môi trường tự vận hành gồm bốn ứng dụng web hoàn chỉnh (thương mại điện tử, diễn đàn, phát triển phần mềm cộng tác, quản trị nội dung) cùng các công cụ bổ trợ. Trên 812 tác vụ đánh giá, agent tốt nhất dựa trên GPT-4 chỉ đạt tỉ lệ thành công đầu-cuối 14,41%, trong khi con số tham chiếu của con người là 78,24% [18]. Kết quả này cho thấy môi trường website thật đặt ra thách thức lớn về lập kế hoạch dài hạn và tương tác chính xác.
+188: WebVoyager [5] chuyển đánh giá sang các website trực tuyến thật. Agent do nhóm tác giả xây dựng sử dụng mô hình đa phương thức (GPT-4V), kết hợp ảnh chụp màn hình với chú thích phần tử theo kỹ thuật Set-of-Mark; nhóm tác giả công bố tỉ lệ thành công khoảng 59,1% và đề xuất giao thức đánh giá tự động dựa trên mô hình đa phương thức. SeeAct [17] phân tích sâu vai trò của bước "căn chỉnh" (grounding) – ánh xạ chỉ dẫn ngôn ngữ sang phần tử giao diện chính xác – và kết luận rằng năng lực thị giác của mô hình chỉ phát huy hiệu quả khi đi kèm chiến lược căn chỉnh phù hợp.
+189: Agent-E [1] tiếp cận theo hướng tối ưu quan sát và kiến trúc: thay vì đưa toàn bộ DOM vào ngữ cảnh, hệ thống "chưng cất" DOM (DOM distillation) để chỉ giữ phần tử liên quan đến nhiệm vụ, đồng thời tách vai trò lập kế hoạch và điều hướng thành hai thành phần phối hợp. Nhóm tác giả công bố tỉ lệ hoàn thành khoảng 73,2% trên bộ đánh giá WebVoyager, cho thấy chất lượng quan sát và kiến trúc agent có ảnh hưởng lớn đến hiệu năng.
+190: Tuy nhiên, kết quả trên các bộ đánh giá tĩnh có thể lạc quan hơn thực tế. Online-Mind2Web [14] đánh giá agent trực tiếp trên website trực tuyến, không dùng bản chụp lưu sẵn, với các nhiệm vụ được cập nhật định kỳ. Nhóm tác giả ghi nhận tỉ lệ thành công của các agent hiện hành giảm mạnh so với công bố trước đó; theo bảng xếp hạng công khai của bộ đánh giá, phần lớn agent chỉ đạt khoảng 30–42% tùy mô hình và khung điều khiển [14]. Kết luận quan trọng của công trình là khoảng cách giữa kết quả nghiên cứu và khả năng sử dụng thực tế vẫn còn lớn, đặc biệt khi giao diện thay đổi liên tục.
+191: Bảng 1.1. Tổng hợp các web agent và bộ dữ liệu đánh giá tiêu biểu
+192: Nhìn chung, các công trình trên tập trung trả lời câu hỏi "agent có năng lực đến đâu" trên các bộ nhiệm vụ tổng quát. Bài toán kiểm thử phần mềm đặt ra các ràng buộc khác: kịch bản phải có assertion rõ ràng, kết quả phải kết luận đạt/không đạt một cách có trách nhiệm, chi phí từng lần chạy phải đo được và hệ thống phải chống chịu với thay đổi giao diện – những khía cạnh chưa được các bộ đánh giá trên bao phủ đầy đủ.
+193: 1.3.2. Computer-use agent thương mại và mã nguồn mở
+194: Bên cạnh hướng nghiên cứu, các computer-use agent đã xuất hiện như sản phẩm thương mại. Tháng 10 năm 2024, Anthropic công bố khả năng "computer use" trong Claude 3.5 Sonnet: mô hình nhận ảnh chụp màn hình và trả về hành động chuột, bàn phím để điều khiển máy tính [21]. Tháng 1 năm 2025, OpenAI giới thiệu mô hình Computer-Using Agent (CUA) kết hợp năng lực thị giác của GPT-4o với suy luận được tăng cường học tăng cường (reinforcement learning), vận hành trình duyệt ảo trong sản phẩm Operator [28]. Ở cộng đồng mã nguồn mở, thư viện browser-use cho phép lập trình viên nhanh chóng dựng agent điều khiển trình duyệt bằng LLM [22].
+195: Các sản phẩm này chứng minh tính khả thi của hướng tiếp cận, song còn ba hạn chế khi áp dụng cho kiểm thử: (i) vận hành như dịch vụ đóng, khó can thiệp vào từng bước quyết định để phục vụ nghiên cứu; (ii) chi phí token cao khi quan sát bằng ảnh ở mọi bước; và (iii) không cung cấp khái niệm kịch bản kiểm thử, assertion hay bản ghi đo lường theo chuẩn kiểm thử phần mềm. Đây là khoảng trống mà một nền tảng mã nguồn mở, đo lường được như AgentQA hướng tới.
+196: 1.3.3. Sinh assertion và phục hồi định vị phần tử
+197: Một nhánh nghiên cứu liên quan trực tiếp đến độ bền của kiểm thử web là sinh và phục hồi locator. Robula+ [8] đề xuất thuật toán sinh XPath bền vững, hạn chế phụ thuộc vào vị trí tuyệt đối của phần tử trong cây DOM. Similo [9] tiếp cận theo hướng tương đồng: khi locator gốc không còn tìm thấy phần tử, thuật toán so sánh nhiều thuộc tính (văn bản, thuộc tính HTML, cấu trúc lân cận, vị trí) giữa phần tử đích và các ứng viên để chọn ra ứng viên có khả năng đúng cao nhất; thực nghiệm trên 48 website cho thấy Similo vượt qua phương pháp cơ sở đa locator. Similo-LLM [10] mở rộng hướng này bằng cách dùng LLM để nâng chất lượng ánh xạ phần tử.
+198: Đáng chú ý, nghiên cứu của Nguyễn, Tô và Diệp [11] tại Trường Đại học Khoa học Tự nhiên – Đại học Quốc gia Thành phố Hồ Chí Minh đề xuất sinh và chọn locator bền vững dựa trên cấu trúc ngữ nghĩa của trang, cho kết quả tốt hơn Selenium IDE và Robula+ trong khả năng định vị đúng phần tử và tránh locator sai. Các kết quả này khẳng định phục hồi locator là bài toán có nền tảng học thuật vững chắc, nhưng phần lớn công trình giả định đầu vào là một locator cũ bị hỏng, chưa gắn với agent ra quyết định theo mục tiêu và chưa đánh giá hệ thống theo tiêu chí "phục hồi sai" (false heal).
+199: Bảng 1.2. Tổng hợp các hướng phục hồi định vị phần tử
+200: 1.3.4. Độ ổn định của kiểm thử và chi phí bảo trì
+201: Vấn đề ổn định của bộ kiểm thử đã được nghiên cứu từ lâu. Khảo sát của Parry và cộng sự [12] tổng hợp hàng trăm công trình về flaky test, chỉ ra nguyên nhân (bất đồng bộ, phụ thuộc môi trường, thứ tự thực thi, dữ liệu…) và hệ quả (tốn thời gian điều tra, suy giảm niềm tin vào bộ kiểm thử, chặn quy trình tích hợp liên tục). Số liệu công bố từ Google cho thấy mức độ phổ biến của hiện tượng này [26].
+202: Song song đó, cộng đồng nghiên cứu đã xây dựng các phương pháp đánh giá chất lượng bộ kiểm thử E2E thay vì chỉ đếm số lượng. MaewU [15] đề xuất khung phân tích đột biến cho kiểm thử web: thay vì sửa mã nguồn, khung này tạo các đột biến trên DOM động trong trình duyệt theo 16 toán tử, mô phỏng chín nhóm lỗi giao diện được rút ra từ phân tích 250 báo cáo lỗi thực tế, từ đó đo mức độ "đủ" của bộ kiểm thử trong việc phát hiện thay đổi. Nghiên cứu đột biến nói chung cũng có nền tảng lý thuyết hoàn chỉnh từ khảo sát của Jia và Harman [6]. Hướng tiếp cận này rất gần với ý tưởng của đồ án: dùng đột biến giao diện có kiểm soát làm "đáp án chuẩn" để đo năng lực phòng vệ của hệ thống kiểm thử. Tuy nhiên, MaewU hướng tới đánh giá bộ kiểm thử viết tay, chưa xét đến hệ thống do AI agent vận hành và chưa gắn với bài toán tối ưu chi phí token.
+203: Tổng hợp từ §1.3.1 đến §1.3.4, có thể thấy một khoảng trống nghiên cứu rõ ràng: chưa có một nền tảng kiểm thử web bằng AI agent kết hợp đồng thời (i) quan sát tiết kiệm chi phí, (ii) cơ chế phục hồi được đo lường bằng đột biến có đáp án chuẩn, và (iii) hạ tầng đo lường tái lập được về token, thời gian và độ ổn định. Đây chính là định vị của đồ án AgentQA.
+204: 1.4. Nghiên cứu và thực tiễn tại Việt Nam
+205: 1.4.1. Nghiên cứu học thuật
+206: Ở góc độ học thuật, nghiên cứu Việt Nam về kiểm thử web tự động đã có đóng góp được công bố quốc tế. Tiêu biểu là công trình của nhóm tác giả Trường Đại học Khoa học Tự nhiên – Đại học Quốc gia Thành phố Hồ Chí Minh về sinh và chọn locator bền vững cho kiểm thử web tự động [11] đã phân tích ở §1.3.3. Tuy nhiên, phần lớn hoạt động học thuật trong nước trong lĩnh vực này vẫn tập trung vào việc ứng dụng và đánh giá các công cụ sẵn có: nhiều đồ án tốt nghiệp chọn đề tài kiểm thử ứng dụng web bằng Selenium và xây dựng kịch bản cho một vài ứng dụng cụ thể [19]. Cộng đồng kiểm thử trong nước cũng đã quan tâm đến các công cụ thế hệ mới; chẳng hạn, Playwright được giới thiệu rộng rãi trên các trang chia sẻ kiến thức kỹ thuật tiếng Việt [32]. Về định hướng chính sách, Chiến lược quốc gia về nghiên cứu, phát triển và ứng dụng trí tuệ nhân tạo đến năm 2030 đặt AI là công nghệ nền tảng, tạo môi trường thuận lợi cho các đề tài ứng dụng AI vào quy trình phát triển phần mềm [20]. Nhìn chung, hướng nghiên cứu dùng AI agent để kiểm thử web vẫn còn ít công trình trong nước; đồ án hướng tới đóng góp một hệ thống mã nguồn mở kèm thực nghiệm định lượng cho hướng này.
+207: 1.4.2. Công cụ và dịch vụ công nghiệp
+208: Ở góc độ công nghiệp, Việt Nam có một số sản phẩm và dịch vụ kiểm thử phần mềm có yếu tố AI. Katalon – sản phẩm của KMS Technology (Thành phố Hồ Chí Minh) – cung cấp tính năng tự phục hồi locator cho bộ kiểm thử, cho phép kịch bản tiếp tục chạy khi giao diện thay đổi nhỏ [25]. FPT Software có hệ sinh thái kiểm thử tự động akaAT, từng được hãng nghiên cứu Forrester đánh giá là nhà cung cấp đáng chú ý trong báo cáo về dịch vụ kiểm thử và tự động hóa liên tục năm 2023 [24]. TMA Solutions cũng công bố các phân tích về ảnh hưởng của AI đến tương lai kiểm thử tự động [31]. Các giải pháp này chứng minh nhu cầu thị trường đối với kiểm thử tự động thông minh, song đều là sản phẩm đóng hoặc dịch vụ thương mại: người dùng khó can thiệp vào thuật toán bên trong, khó tái lập thí nghiệm và không có số liệu chi phí chi tiết theo từng bước. Đây là lý do đồ án chọn hướng xây dựng nền tảng mã nguồn mở, nơi mọi bước quyết định và số liệu đều được ghi vết.
+209: 1.5. Đề xuất hướng giải quyết của đồ án
+210: 1.5.1. Kiến trúc giải pháp tổng thể
+211: Đồ án xây dựng AgentQA – nền tảng kiểm thử web bằng AI agent theo kiến trúc modular monolith năm lớp như Hình 1.2:
+212: Lớp hợp đồng (Contracts). Mô hình Pydantic v2 dùng chung (ca kiểm thử, ảnh chụp quan sát, hành động, kết quả bước, assertion, bản ghi lần chạy, sự kiện, vật chứng) cùng các port giao tiếp (đọc trang, hành động, danh tính, kiểm chứng, mô hình sinh, mô hình quyết định, sự kiện, vật chứng, ngân sách). Contracts là nguồn sự thật cho validation, không chứa quy tắc nghiệp vụ của client.
+213: Lớp mô hình (Models). Hai adapter gọi mô hình qua API: LLM qua OpenCode Go Chat Completions (mặc định deepseek-v4.1-flash) và Jev qua OpenCode Zen System One (mặc định jev-1.13-free); cặp dự phòng qua Command Code. Mỗi lượt gọi ghi receipt gồm backend, phiên bản prompt/câu hỏi, token, chi phí và nguyên nhân escalation.
+214: Lớp agent. Vòng lặp quan sát – quyết định – hành động trên trình duyệt thật: quan sát semantic/hybrid/vision-first theo profile versioned, chính sách LLM thuần hoặc cascade Jev–LLM, thực thi qua port trình duyệt, replay và phục hồi định vị có kiểm soát.
+215: Lớp kiểm chứng (Verify). Thực thi assertion độc lập với agent, phân biệt kết quả nghiệp vụ với trạng thái thực thi và chất lượng bằng chứng; verdict qua cổng gate; không cho agent tự tuyên bố đạt.
+216: Lớp nền tảng (Platform). API nhận run, worker thực thi, browser supervisor giám sát phiên trình duyệt, scheduler xếp lịch, evaluator chấm; PostgreSQL là nguồn sự thật cho revision, quyền, run, queue và ledger; vật chứng lớn lưu ở artifact store riêng; giao diện web quản trị workspace, ca kiểm thử, lượt chạy và thí nghiệm; CLI/CI dùng chung engine với web.
+217: 
+218: Hình 1.2. Kiến trúc giải pháp AgentQA
+219: Đối tượng kiểm thử là ba ứng dụng benchmark do nhóm vận hành (taskboard, shopflow, canvasdesk) kèm hệ đột biến giao diện có ground truth và oracle chấm độc lập. Cách chọn này giữ thí nghiệm tái lập được và không phụ thuộc website bên ngoài.
+220: 1.5.2. Ba câu hỏi nghiên cứu và phạm vi thực hiện
+221: Ba câu hỏi nghiên cứu giữ nguyên theo docs/research-questions.md:
+222: RQ1 – Quan sát hybrid so với vision-first. Với cùng bộ kịch bản, hybrid tiết kiệm token, chi phí và thời gian đến mức nào so với vision-first trong khi duy trì tỉ lệ hoàn thành và chất lượng kiểm chứng.
+223: RQ2 – Hiệu quả tự phục hồi trên giao diện đột biến. Khi giao diện thay đổi có kiểm soát, hệ thống phát hiện và phục hồi định vị đúng đến mức nào, đồng thời hạn chế phục hồi sai và kết luận đạt sai.
+224: RQ3 – Độ ổn định và chi phí so với baseline. So với kịch bản tĩnh, agent và replay có/không phục hồi đạt độ ổn định, thời gian, chi phí và khả năng tái lập ra sao.
+225: Phạm vi thực hiện gồm: ba benchmark app trên; ma trận thí nghiệm RQ1–RQ3 chạy theo manifest versioned; chấm bằng oracle độc lập, tách khỏi assertion của sản phẩm. Ngoài phạm vi gồm: vận hành SaaS công khai, phân quyền đa tổ chức phức tạp, huấn luyện mô hình cục bộ và suy diễn chi phí từ gói miễn phí thành chi phí bằng không.
+226: 1.5.3. Điểm khác biệt so với các nghiên cứu liên quan
+227: So với các nghiên cứu đã khảo sát, hướng giải quyết của đồ án có sáu điểm khác biệt:
+228: 1. Quan sát theo profile versioned. Thay ngân sách cứng 8 KB của bản đầu bằng ba chế độ semantic/hybrid/vision-first có quy tắc dùng ảnh rõ ràng, kiểm soát tài nguyên theo nhu cầu vận hành và ghi nhận mọi cắt giảm.
+229: 2. Cascade Jev–LLM có guard và hiệu chuẩn. Bên cạnh chính sách LLM thuần làm đối chứng, cascade dùng guard (confidence, p_max, margin, progress_stop) và biên hiệu chuẩn, leo thang minh bạch thay vì ngưỡng cố định.
+230: 3. Kiểm chứng tách khỏi quyết định. Verdict và gate độc lập với policy hành động; oracle đánh giá tách khỏi assertion sản phẩm nên đo được cả thiếu sót của assertion.
+231: 4. Phục hồi đo lường được. Mọi phát hiện, ứng viên, lựa chọn/từ chối, kiểm tra và kết quả đều ghi vết; đo phát hiện đúng/sai, phục hồi đúng/sai, từ chối và false pass trên biến thể có ground truth.
+232: 5. Nền tảng tái lập. Mọi lần chạy ghi cấu hình, phiên bản ứng dụng/bộ ca/biến thể/code/model/prompt, dữ liệu từng bước và từng lượt gọi mô hình; thí nghiệm chạy theo manifest, bundle có digest, recompute đối chiếu được.
+233: 6. Điều phối bền vững. API, worker, supervisor, scheduler và evaluator tách tiến trình; hàng đợi, lease/fence, sự kiện và artifact store bảo đảm crash an toàn và mở rộng worker độc lập.
+234: 1.6. Kết chương
+235: Chương này đã đặt bài toán kiểm thử web tự động bằng AI agent và chỉ ra các yêu cầu về tính đúng đắn, ổn định, chi phí, khả năng tái lập và khả năng đo lường đối với lời giải. Qua khảo sát các nghiên cứu liên quan trên thế giới và tại Việt Nam, chương đã xác định khoảng trống nghiên cứu: thiếu một nền tảng kiểm thử agent kết hợp quan sát tiết kiệm chi phí, phục hồi locator đo lường được và hạ tầng thực nghiệm tái lập. Trên cơ sở đó, chương đề xuất kiến trúc giải pháp AgentQA cùng ba câu hỏi nghiên cứu RQ1–RQ3. Các khái niệm và công nghệ của kiến trúc đề xuất sẽ được trình bày chi tiết trong Chương 2, làm cơ sở cho phần phân tích, thiết kế và triển khai ở Chương 3.
+236: CHƯƠNG 2. CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ XÂY DỰNG AGENTQA
+237: Chương này trình bày cơ sở lý thuyết và các công nghệ mà đồ án sử dụng để xây dựng nền tảng AgentQA. Nội dung chương đi từ nền tảng mô hình ngôn ngữ lớn (§2.1), khái niệm tác tử AI và computer-use agent (§2.2), các kỹ thuật quan sát trang web cho agent (§2.3), mô hình quyết định Jev cùng kiến trúc cascade (§2.4), công nghệ tự động hóa trình duyệt Playwright (§2.5), đến các phương pháp kiểm chứng và tự phục hồi trong kiểm thử web (§2.6). Phần cuối chương tổng hợp các công nghệ đã chọn và vai trò của từng công nghệ trong hệ thống (§2.7).
+238: 2.1. Mô hình ngôn ngữ lớn
+239: 2.1.1. Kiến trúc Transformer và quá trình huấn luyện
+240: Mô hình ngôn ngữ lớn (LLM) hiện đại được xây dựng trên kiến trúc Transformer do Vaswani và cộng sự công bố năm 2017 [13]. Khác với các mạng hồi tiếp xử lý văn bản tuần tự từng từ một, Transformer dùng cơ chế tự chú ý (self-attention) cho phép mô hình cân nhắc đồng thời mọi vị trí trong câu, nhờ đó huấn luyện song song được trên khối lượng dữ liệu rất lớn. Một khối Transformer cơ bản gồm lớp tự chú ý đa đầu (multi-head attention), mạng truyền thẳng (feed-forward network), chuẩn hóa và kết nối tắt; mô hình sinh văn bản bằng cách dự đoán token kế tiếp dựa trên các token đã có. Hình 2.1 minh họa kiến trúc lược giản của một khối Transformer.
+241: 
+242: Hình 2.1. Kiến trúc Transformer lược giản
+243: Quá trình tạo ra một LLM thường gồm hai giai đoạn. Giai đoạn tiền huấn luyện (pretraining) cho mô hình học cấu trúc ngôn ngữ và tri thức thế giới từ kho văn bản khổng lồ bằng mục tiêu tự giám sát (dự đoán token bị che hoặc token kế tiếp). Giai đoạn tinh chỉnh (fine-tuning) điều chỉnh mô hình cho các nhiệm vụ cụ thể, thường kèm học tăng cường từ phản hồi con người để mô hình trả lời hữu ích và an toàn hơn. Brown và cộng sự [2] đã chứng minh bước ngoặt về quy mô: khi mô hình đủ lớn, nó có thể thực hiện nhiều nhiệm vụ mới chỉ từ vài ví dụ trong lời nhắc (prompt) mà không cần cập nhật trọng số. Đây là tiền đề để dùng LLM làm "bộ não" cho các hệ thống agent.
+244: 2.1.2. Khả năng suy luận và học trong ngữ cảnh
+245: Khả năng học trong ngữ cảnh (in-context learning) cho phép mô hình tiếp nhận nhiệm vụ, ví dụ và ngữ cảnh ngay trong prompt [2]. Khi được yêu cầu "suy nghĩ từng bước", mô hình sinh ra chuỗi lập luận trung gian trước khi trả lời, giúp cải thiện độ chính xác ở các bài toán nhiều bước. Yao và cộng sự [16] đã phát triển ý tưởng này thành mô hình ReAct, trong đó mô hình xen kẽ giữa suy luận (thought) và hành động (action), đồng thời quan sát kết quả hành động để điều chỉnh kế hoạch – trình bày chi tiết ở §2.2.1.
+246: Trong AgentQA, LLM đảm nhiệm vai trò chính sách ra quyết định: nhận mục tiêu kiểm thử, ảnh chụp trạng thái trang và lịch sử các bước đã thực hiện, mô hình trả về hành động kế tiếp dưới dạng một đối tượng JSON có cấu trúc gồm loại hành động, đối tượng tác động, giá trị cần nhập và lý do. Việc ràng buộc đầu ra theo lược đồ JSON giúp chương trình phía sau phân tích cú pháp một cách xác định, đồng thời cho phép ghi vết lý do ra quyết định của từng bước. Prompt của hệ thống được đánh phiên bản để bảo đảm khả năng tái lập thí nghiệm.
+247: 2.1.3. Token, chi phí và các hạn chế
+248: LLM xử lý văn bản theo đơn vị token – các mảnh từ hoặc ký tự được tách theo thuật toán thống kê. Mỗi lần gọi API, nhà cung cấp tính phí theo số token đầu vào (prompt) và đầu ra (kết quả sinh), đồng thời giới hạn tổng số token trong một ngữ cảnh (context window). Với hệ thống agent, chi phí này nhân lên theo số bước: mỗi bước phải gửi lại trạng thái trang và lịch sử, nên việc kiểm soát kích thước ngữ cảnh có ý nghĩa quyết định đến chi phí vận hành. Hạn chế này định hình thiết kế quan sát của đồ án: trang được nén về dạng văn bản ngữ nghĩa theo profile versioned (semantic/hybrid/vision-first) thay vì gửi toàn bộ DOM hay ảnh chụp màn hình ở mọi bước (§2.3).
+249: Bên cạnh chi phí, LLM còn ba hạn chế quan trọng khác đối với bài toán này. Thứ nhất, mô hình có thể sinh thông tin không đúng thực tế (ảo giác); trong ngữ cảnh agent, ảo giác biểu hiện thành việc chọn selector không tồn tại hoặc khẳng định mục tiêu đã hoàn thành khi chưa có bằng chứng. Thứ hai, đầu ra của mô hình mang tính ngẫu nhiên ở một mức độ nhất định, khiến kết quả chạy có thể khác nhau giữa các lần; hệ thống cần ghi vết phiên bản mô hình, tham số sinh và lưu kết quả chạy để có thể tái lập và phân tích. Thứ ba, nội dung trang web là dữ liệu không đáng tin: kẻ tấn công có thể chèn chỉ dẫn độc hại vào trang để lừa agent thực hiện hành vi ngoài ý muốn (prompt injection) [4]. Với hệ thống kiểm thử, hướng xử lý phù hợp là coi nội dung trang là dữ liệu thuần túy, tách biệt khỏi chỉ dẫn hệ thống và giới hạn tập hành động cho phép.
+250: 2.2. AI agent và computer-use agent
+251: 2.2.1. Tác tử AI và mô hình ReAct
+252: Tác tử AI (AI agent) là hệ thống có khả năng tự chủ nhận trạng thái môi trường, ra quyết định và thực thi hành động nhằm đạt mục tiêu, theo vòng lặp quan sát – quyết định – hành động. Với sự xuất hiện của LLM, mô hình ngôn ngữ trở thành bộ phận ra quyết định của tác tử, còn các công cụ (tool) đóng vai trò giác quan và tay chân của hệ thống.
+253: ReAct [16] là khuôn mẫu nền tảng cho các tác tử dùng LLM. Mô hình sinh xen kẽ hai loại đầu ra: suy luận (thought) giúp hệ thống phân tích tình huống và điều chỉnh kế hoạch; hành động (action) tác động lên môi trường; sau mỗi hành động, hệ thống quan sát (observation) kết quả và đưa vào ngữ cảnh cho bước tiếp theo. Thực nghiệm của nhóm tác giả trên các bài toán hỏi đáp và môi trường quyết định cho thấy việc xen kẽ suy luận với hành động giúp giảm ảo giác và cải thiện hiệu quả so với chỉ sinh hành động hoặc chỉ suy luận [16]. Hình 2.2 minh họa vòng lặp ReAct.
+254: 
+255: Hình 2.2. Vòng lặp ReAct: suy luận xen kẽ hành động
+256: 2.2.2. Computer-use agent
+257: Computer-use agent là lớp tác tử thao tác trên giao diện máy tính như con người: đọc màn hình, di chuột, nhấp chuột và gõ bàn phím. Tháng 10 năm 2024, Anthropic công bố tính năng computer use cho Claude 3.5 Sonnet: mô hình nhận ảnh chụp màn hình và trả về các thao tác con trỏ, bàn phím ở dạng API công khai bản thử nghiệm [21]. Tháng 1 năm 2025, OpenAI ra mắt mô hình Computer-Using Agent (CUA) kết hợp năng lực thị giác của GPT-4o với suy luận tăng cường học tăng cường, vận hành một trình duyệt ảo trong sản phẩm Operator [28]. Song song với các sản phẩm thương mại, cộng đồng mã nguồn mở phát triển các thư viện như browser-use cho phép lập trình viên dựng agent điều khiển trình duyệt bằng LLM với giao diện lập trình đơn giản [22].
+258: Đặc điểm chung của các computer-use agent hiện nay là quan sát chủ yếu bằng ảnh chụp màn hình, ra quyết định từng bước bằng mô hình lớn và thực thi thao tác cấp thấp. Chính vì vậy chúng tiêu tốn nhiều token hình ảnh ở mỗi bước, khó can thiệp vào quyết định và kết quả không tất định. Đồ án kế thừa ý tưởng tác tử điều khiển trình duyệt nhưng điều chỉnh ba điểm cho mục đích kiểm thử: quan sát dạng văn bản ngữ nghĩa để tiết kiệm chi phí, cho phép chọn chế độ quan sát ảnh để đối chứng, và tách tầng kiểm chứng kết quả ra khỏi quyết định của agent.
+259: 2.2.3. Vòng lặp quan sát – quyết định – hành động – kiểm chứng của AgentQA
+260: 
+261: Hình 2.3. Vòng lặp quan sát – quyết định – hành động – kiểm chứng của AgentQA
+262: Trên nền tảng ReAct và đặc thù kiểm thử, vòng lặp agent của AgentQA gồm bốn pha (Hình 2.3). Pha quan sát thu thập trạng thái trang (địa chỉ, tiêu đề, danh sách phần tử tương tác, văn bản hiển thị) và đóng gói thành ảnh chụp quan sát chuẩn hóa. Pha quyết định đưa ảnh chụp này cùng mục tiêu và lịch sử bước đã làm vào chính sách (policy) để sinh hành động kế tiếp; chính sách có thể là LLM thuần hoặc kiến trúc cascade trình bày ở §2.4. Pha thực thi biến hành động thành thao tác thật trên trình duyệt qua Playwright (§2.5) và ghi nhận kết quả từng bước (thành công, lỗi, thời gian, token). Pha kiểm chứng chạy các assertion sau khi agent kết thúc, độc lập với quyết định của agent, để chốt kết luận đạt/không đạt.
+263: Kiến trúc được chia thành các mô-đun tách biệt theo trách nhiệm: mô-đun hợp đồng dữ liệu định nghĩa các mô hình dùng chung; mô-đun mô hình chuẩn hóa việc gọi LLM và Jev; mô-đun agent chứa quan sát, chính sách và thực thi; mô-đun kiểm chứng chứa checker và phục hồi; mô-đun nền tảng tổ chức chạy và thu thập số liệu. Ranh giới giữa các mô-đun được cưỡng chế bằng công cụ kiểm tra phụ thuộc (import-linter) ngay trong quy trình tích hợp liên tục, nhờ đó ba nhóm công việc có thể phát triển song song trên cùng một kho mã. Mỗi bước chạy ghi lại hành động, lý do, token tiêu thụ và kích thước quan sát; toàn bộ các bước hợp thành bản ghi lần chạy phục vụ phân tích ở Chương 3.
+264: 2.3. Kỹ thuật quan sát trang web cho AI agent
+265: 2.3.1. Quan sát theo DOM và cây trợ năng
+266: Với agent điều khiển trình duyệt, chất lượng quan sát quyết định chất lượng hành động. Cách quan sát truyền thống là trích xuất DOM – cây toàn bộ phần tử HTML của trang. DOM chứa đầy đủ thông tin nhưng thường rất lớn và nhiễu: một trang hiện đại có thể có hàng nghìn nút với lớp CSS, thuộc tính theo dõi và nội dung ẩn. Đưa toàn bộ DOM vào ngữ cảnh vừa tốn token vừa làm giảm độ chính xác của mô hình. Cây trợ năng (accessibility tree – a11y) do trình duyệt dựng cho các công nghệ hỗ trợ là dạng quan sát ngữ nghĩa gọn hơn: mỗi phần tử tương tác được biểu diễn bằng vai trò (role), nhãn (name) và trạng thái, phù hợp với mục tiêu "chọn đúng nút để nhấn" của agent.
+267: Nghiên cứu của Agent-E [1] cho thấy hiệu quả của việc "chưng cất" DOM: thay vì đưa toàn bộ cây, hệ thống chọn lọc các phần tử liên quan đến nhiệm vụ theo từng bước, nhờ đó giảm nhiễu và tăng tỉ lệ hoàn thành. Bộ đánh giá Online-Mind2Web [14] cũng chuẩn hóa quan sát đầu vào của agent thành DOM kèm ảnh chụp màn hình, trong đó DOM chứa các thuộc tính ngữ nghĩa như nhãn aria và văn bản nút. Trong AgentQA, pha quan sát trích các phần tử tương tác thuộc nhóm liên kết, nút, ô nhập, hộp chọn và vùng văn bản; mỗi phần tử được biểu diễn bằng một dòng văn bản gồm loại thẻ, mã định danh (nếu có) và nhãn hiển thị rút gọn, kèm phần văn bản nhìn thấy của trang. Cách biểu diễn này đủ để mô hình chọn hành động, đồng thời cho phép tầng chính sách ánh xạ trực tiếp lựa chọn sang bộ định vị Playwright.
+268: 2.3.2. Quan sát bằng ảnh và kỹ thuật Set-of-Mark
+269: Hướng đối lập là quan sát bằng ảnh chụp màn hình, giao cho mô hình đa phương thức vừa "nhìn" vừa quyết định. Cách này gần với trải nghiệm người dùng và xử lý tốt các thành phần đồ họa, nhưng gặp bài toán căn chỉnh (grounding): mô hình phải chỉ ra tọa độ của phần tử cần tác động, và sai số ở bước này lan truyền sang toàn bộ chuỗi hành động. SeeAct [17] phân tích hiện tượng này và cho thấy chiến lược căn chỉnh quyết định thành công của agent thị giác. Để giảm khó khăn, WebVoyager [5] dùng kỹ thuật Set-of-Mark: các phần tử tương tác trên ảnh được đánh dấu bằng nhãn số, mô hình chỉ cần chọn nhãn thay vì đoán tọa độ. Nhược điểm cố hữu của quan sát ảnh là chi phí token cao (ảnh chiếm nhiều token hơn văn bản), độ trễ lớn và phụ thuộc chất lượng mô hình thị giác.
+270: 2.3.3. Quan sát hybrid và ngân sách ngữ cảnh
+271: Thực tế nghiên cứu cho thấy không có chế độ quan sát nào thắng tuyệt đối: Agent-E [1] đạt kết quả cao khi chỉ dùng văn bản, trong khi WebVoyager [5] lại cần thêm thông tin thị giác ở các trang phức tạp. Hướng dung hòa là quan sát hybrid: dùng văn bản ngữ nghĩa làm mặc định vì rẻ và nhanh, chỉ gọi ảnh khi văn bản không đủ để quyết định. Ở bản as-built, AgentQA thể chế hóa hướng này bằng ba chế độ theo profile versioned: semantic (văn bản ngữ nghĩa), hybrid (văn bản mặc định, ảnh khi cần theo quy tắc) và vision-first (thị giác làm nguồn chính). Tài nguyên kiểm soát theo nhu cầu vận hành gồm token văn bản/ảnh (khi provider cung cấp), byte và ảnh; mọi cắt giảm đều ghi manifest, không làm mất bằng chứng mà không ghi nhận. Bảng 2.1 so sánh ba chế độ quan sát.
+272: Bảng 2.1. So sánh ba chế độ quan sát trang web
+273: 2.4. Mô hình quyết định Jev và kiến trúc cascade
+274: 2.4.1. Ba primitive Choice, Noul và Score
+275: Jev là mô hình quyết định System One của TypeSafe, bổ trợ cho LLM trong các quyết định đóng có cấu trúc [29], [33]. Ba primitive gồm Choice (chọn 1 trong N phương án), Noul (xác suất đúng/sai của một mệnh đề) và Score (vị trí trên thang có thứ tự). Ở bản as-built, Jev được gọi qua OpenCode Zen System One (mặc định jev-1.13-free) và qua Command Code (mặc định typesafe/jev); mỗi lượt gọi ghi backend, phiên bản câu hỏi, token/chi phí và lý do. Bảng 2.2 tóm tắt ba primitive.
+276: Bảng 2.2. Ba primitive câu hỏi của Jev
+277: 2.4.2. Cơ chế fan-out và ngưỡng tự tin
+278: Để giảm rủi ro quyết định đơn lẻ, AgentQA dùng fan-out: cùng một trạng thái được hỏi dưới nhiều góc (chọn hành động, xác nhận hoàn thành, phát hiện kẹt), sau đó tổng hợp theo guard của profile versioned thay vì ngưỡng cố định của bản đầu. Profile cascade hiện tại gồm confidence_min 0,6, p_max_min 0,5, margin_min 0,2, progress_stop 0,9, max_steps 24 và stuck_after 3. Khi Jev thiếu thông tin, thiếu tự tin hoặc lỗi, quyết định leo thang sang LLM; mọi lượt gọi và nguyên nhân escalation đều ghi receipt. Hình 2.4 minh họa luồng fan-out và cascade này.
+279: 
+280: Hình 2.4. Luồng fan-out và cascade Jev – LLM
+281: 2.4.3. Cascade Jev – LLM và nguyên tắc fail-closed
+282: Tầng quyết định trừu tượng sau một giao diện chính sách duy nhất: mỗi lần quyết định nhận mục tiêu, ảnh chụp quan sát và lịch sử, trả về hành động kèm kế toán (token vào/ra, chi phí, số lượt gọi, tên mô hình, cờ leo thang, độ tự tin). Hai nguyên tắc chi phối toàn bộ luồng. Thứ nhất là fail-closed: mọi bất định (lỗi mạng, sai định dạng, xác suất ngoài khoảng, thiếu cấu trúc bắt buộc) đều chuyển sang LLM dự phòng thay vì hành động phỏng đoán; thiếu cấu trúc xác nhận hoàn thành thì không kết thúc sớm. Thứ hai là ghi vết đầy đủ: loại hành động, phần tử, độ tự tin, xác suất hoàn thành và phiên bản mô hình nằm trong lý do của hành động; token và chi phí của cả Jev lẫn LLM cộng dồn theo từng bước làm cơ sở kế toán.
+283: 2.5. Playwright và tự động hóa trình duyệt
+284: 2.5.1. Kiến trúc và cơ chế hoạt động
+285: Playwright là thư viện tự động hóa trình duyệt mã nguồn mở do Microsoft phát hành năm 2020, kế thừa kinh nghiệm của nhóm tác giả từng xây dựng Puppeteer [27], [32]. Playwright điều khiển các bản trình duyệt Chromium, Firefox và WebKit (nhân của Safari) qua các giao thức riêng: với Chromium là Chrome DevTools Protocol (CDP), với Firefox và WebKit là giao thức tương ứng do nhóm tự phát triển. Khác với mô hình yêu cầu – trả lời qua HTTP của Selenium WebDriver [30], Playwright duy trì kết nối WebSocket thường trực tới trình duyệt, nhờ đó giảm độ trễ và cho phép theo dõi sự kiện trang theo thời gian thực [27]. Thư viện hỗ trợ nhiều ngôn ngữ lập trình (JavaScript/TypeScript, Python, Java, C#) và cung cấp cơ chế ngữ cảnh trình duyệt (browser context) biệt lập, thuận tiện cho việc chạy song song nhiều kịch bản. Hình 2.5 minh họa kiến trúc.
+286: 
+287: Hình 2.5. Kiến trúc Playwright
+288: 2.5.2. Locator, auto-waiting và trace
+289: Playwright cung cấp hệ thống bộ định vị (locator) theo hướng ưu tiên ngữ nghĩa: ngoài CSS selector và XPath, thư viện hỗ trợ tìm theo vai trò, nhãn, văn bản hiển thị và thuộc tính kiểm thử, giúp kịch bản gắn với ý nghĩa phần tử thay vì cấu trúc DOM. Cơ chế tự chờ (auto-waiting) kiểm tra điều kiện sẵn sàng của phần tử trước khi hành động và tự thử lại trong khoảng thời gian cho phép, giảm các lỗi bất đồng bộ – một nguồn flaky test phổ biến [12]. Playwright còn có trình xem vết (trace viewer) ghi lại ảnh chụp, hoạt động mạng và nhật ký từng bước để gỡ lỗi, cùng bộ chạy kiểm thử và báo cáo tích hợp [27].
+290: AgentQA sử dụng Playwright bản Python ở chế độ bất đồng bộ vì ba lý do. Thứ nhất, API bất đồng bộ phù hợp với vòng lặp agent vốn phải chờ mạng và chờ trang xen kẽ. Thứ hai, cơ chế auto-waiting và locator ngữ nghĩa nâng độ ổn định của các hành động do agent phát ra, vốn có thể không hoàn hảo. Thứ ba, kết nối CDP và trace viewer hữu ích cho việc thu thập số liệu và gỡ lỗi thí nghiệm. Trong hệ thống, bộ thực thi ánh xạ bốn loại hành động của agent (điều hướng, nhấn, nhập, kết thúc) sang API Playwright, mỗi hành động có thời gian chờ giới hạn để bước lỗi không treo toàn bộ kịch bản; mọi lỗi thực thi được bắt và ghi vào kết quả bước thay vì làm sập chương trình.
+291: 2.5.3. So sánh với Selenium và Cypress
+292: Bảng 2.3 so sánh ba công cụ tự động hóa phổ biến theo các tiêu chí ảnh hưởng đến lựa chọn công nghệ của đồ án.
+293: Bảng 2.3. So sánh Selenium, Cypress và Playwright
+294: Playwright được chọn cho đồ án nhờ ba ưu điểm khớp với yêu cầu: hỗ trợ Python bất đồng bộ, hệ thống locator – auto-waiting ngữ nghĩa và khả năng ghi vết phục vụ thu thập số liệu. Selenium vẫn là công cụ được nghiên cứu nhiều nhất trong học thuật [7] nên được giữ làm bối cảnh so sánh; Cypress không phù hợp với yêu cầu điều khiển đa trình duyệt và tích hợp Python của hệ thống.
+295: 2.6. Kiểm chứng và tự phục hồi trong kiểm thử web
+296: 2.6.1. Sinh assertion từ ngôn ngữ tự nhiên
+297: Assertion (điều kiện khẳng định) là thành phần cốt lõi quyết định một ca kiểm thử đạt hay không: nếu thiếu assertion đúng, một hệ thống tự động hóa chạy trơn tru vẫn có thể kết luận sai. Trong kiểm thử web, assertion thường kiểm tra sự hiện diện của văn bản, trạng thái phần tử, giá trị ô nhập hoặc địa chỉ trang. Hướng nghiên cứu sinh ca kiểm thử và điều kiện kiểm chứng từ mô tả ngôn ngữ tự nhiên đang phát triển mạnh trong cộng đồng kiểm thử web [7]. Ở phiên bản hiện tại, AgentQA định nghĩa đặc tả assertion gồm mã định danh, loại kiểm chứng (văn bản hiển thị, địa chỉ chứa chuỗi) và giá trị kỳ vọng; tầng kiểm chứng thực thi đặc tả này bằng mã chạy trên trình duyệt và trả về trạng thái đạt, không đạt hoặc lỗi kèm thông tin chi tiết. Hướng mở rộng của đồ án là dùng LLM sinh mã assertion từ mô tả tiếng Việt và kiểm chứng chéo mã sinh ra trước khi đưa vào bộ kịch bản.
+298: 2.6.2. Các thuật toán phục hồi locator
+299: Như đã phân tích ở Chương 1, phục hồi locator là hướng nghiên cứu có nền tảng vững chắc. Ba nhóm thuật toán tiêu biểu gồm: sinh locator bền vững ngay từ đầu (Robula+ [8]); tìm lại phần tử theo độ tương đồng đa thuộc tính khi locator cũ hỏng (Similo [9]); và dùng LLM hỗ trợ ánh xạ phần tử theo ngữ nghĩa (Similo-LLM [10]). Nghiên cứu trong nước của Nguyễn và cộng sự [11] cũng đóng góp thuật toán sinh và chọn locator theo cấu trúc ngữ nghĩa. Ở góc độ sản phẩm, Katalon tích hợp sẵn cơ chế tự phục hồi: khi mã định danh phần tử thay đổi, công cụ phân tích DOM hiện tại và tìm phần tử tương ứng theo văn bản, vị trí và cấu trúc lân cận rồi tiếp tục chạy kịch bản [25]. Điểm chung của các phương pháp là chúng chỉ báo cáo "kịch bản chạy tiếp được" mà ít khi lượng hóa trường hợp phục hồi sai – tương tác nhầm phần tử nhưng kịch bản vẫn báo đạt. Đồ án thiết kế cơ chế phục hồi theo hướng ngữ nghĩa trước, dùng ảnh như phương án dự phòng, và đo ba chỉ số tách biệt: phát hiện đúng thay đổi, phục hồi đúng, phục hồi sai.
+300: 2.6.3. Đánh giá bằng đột biến giao diện
+301: Để đo năng lực của cơ chế phục hồi, cần một nguồn "đáp án chuẩn" có kiểm soát. Phân tích đột biến (mutation analysis) là kỹ thuật kinh điển cho mục đích này: hệ thống tạo các sai lệch nhỏ có chủ đích lên đối tượng kiểm thử, sau đó đo xem bộ kiểm thử có phát hiện được các sai lệch đó hay không [6]. Với kiểm thử web, MaewU [15] chuyển ý tưởng lên tầng giao diện: thay vì sửa mã nguồn, khung này đột biến DOM động ngay trong trình duyệt theo 16 toán tử, mô phỏng chín nhóm lỗi giao diện rút ra từ 250 báo cáo lỗi thực tế, từ đó chấm điểm độ đầy đủ của bộ kiểm thử. Đồ án tiếp thu hướng này ở mức đơn giản hóa phù hợp thời lượng: xây dựng công cụ sinh biến thể giao diện từ một ứng dụng web mẫu bằng các thay đổi văn bản có khai báo (đổi mã định danh, đổi nhãn nút, đổi cấu trúc cục bộ), mỗi biến thể đi kèm đáp án chuẩn mô tả hành vi đúng cần giữ nguyên. Nhờ đó, thí nghiệm RQ2 có thể tách bạch ba kết cục: hệ thống phát hiện đúng thay đổi, phục hồi đúng và tiếp tục hoàn thành kịch bản, hoặc phục hồi sai dẫn đến kết luận đạt giả.
+302: 2.7. Tổng hợp công nghệ sử dụng trong AgentQA
+303: Bảng 2.4 tổng hợp stack as-built. Backend dùng Python 3.13 và FastAPI; PostgreSQL 18 là nguồn sự thật cho revision, quyền, run, queue và ledger (SQLAlchemy, psycopg, Alembic; RLS, queue, lease/fence); vật chứng lớn lưu ở artifact store riêng. Frontend dùng React 19, TanStack, Radix, Monaco và ECharts qua pnpm. Trình duyệt điều khiển bằng Playwright bất đồng bộ với Chromium. Hợp đồng dữ liệu dùng Pydantic v2. Mô hình gọi qua hai route OpenCode (Go chat cho LLM, Zen System One cho Jev) và cặp dự phòng Command Code. Chất lượng mã kiểm soát bằng pytest (158 file kiểm thử, fake/stub offline), ruff và import-linter; CI chạy trên GitHub Actions.
+304: Bảng 2.4. Công nghệ sử dụng trong AgentQA và vai trò
+305: 2.8. Kết chương
+306: Chương này đã trình bày các nền tảng lý thuyết và công nghệ của AgentQA: mô hình ngôn ngữ lớn và các hạn chế cần quản trị; tác tử AI theo mô hình ReAct cùng thế hệ computer-use agent; các kỹ thuật quan sát trang web với sự dung hòa giữa văn bản và hình ảnh; mô hình quyết định Jev với ba primitive và kiến trúc cascade; Playwright với hệ thống locator, auto-waiting và ghi vết; cùng các phương pháp sinh assertion, phục hồi locator và đánh giá bằng đột biến giao diện. Những nội dung này là cơ sở trực tiếp để Chương 3 trình bày quá trình phân tích yêu cầu, thiết kế kiến trúc, triển khai hệ thống và thiết kế thực nghiệm trả lời ba câu hỏi nghiên cứu RQ1–RQ3.
+307: CHƯƠNG 3. PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG
+308: Chương này trình bày phân tích yêu cầu, thiết kế và triển khai nền tảng AgentQA ở mốc as-built. Sau phần thiết kế tổng thể, bảy ca sử dụng được trình bày theo cùng một khuôn: thiết kế tĩnh bằng biểu đồ lớp, thiết kế động bằng sơ đồ hoạt động có hai phía người dùng và AgentQA, rồi thực nghiệm tương ứng nếu ca đó có câu hỏi nghiên cứu. Toàn bộ số liệu thực nghiệm và ảnh chụp hệ thống đang chạy tập trung ở §3.5 để tránh lặp lại giữa các ca. Mọi lớp xuất hiện trong các biểu đồ lớp theo ca đều là lớp đã khai báo trong biểu đồ lớp tổng thể Hình 3.3.
+309: 3.1. Phân tích yêu cầu
+310: 3.1.1. Yêu cầu chức năng
+311: Yêu cầu chức năng của nền tảng rút ra từ đặc tả sản phẩm (51 FR, docs/specs/product-spec.md §5–§14). Bảng 3.1 gom 51 yêu cầu thành 10 nhóm theo hành trình người dùng; cột cuối truy vết về mục đặc tả để kiểm tra đầy đủ.
+312: Bảng 3.1. Yêu cầu chức năng của nền tảng AgentQA (gom nhóm từ 51 FR)
+313: 3.1.2. Yêu cầu phi chức năng
+314: Bảng 3.2 tóm tắt 12 yêu cầu phi chức năng. Hai điểm nhấn là tái lập (mọi kết luận truy được về cấu hình, phiên bản và dữ liệu gốc) và trung thực chi phí (chi phí chưa biết giữ trạng thái thiếu dữ liệu, không suy ra bằng không từ gói miễn phí).
+315: Bảng 3.2. Yêu cầu phi chức năng của nền tảng AgentQA
+316: 3.1.3. Tác nhân và ca sử dụng
+317: Nền tảng phục vụ hai nhóm tác nhân người: người kiểm thử (mô tả kịch bản, chạy ca, đọc kết luận) và kỹ sư nền tảng/nhà nghiên cứu (cấu hình chính sách, sinh biến thể, chạy ma trận thí nghiệm, phân tích bản ghi). Về phía hệ thống có ba tác nhân ngoài: ứng dụng benchmark, provider mô hình (qua API) và cơ sở dữ liệu/vật chứng. Hình 3.1 mô tả sơ đồ ca sử dụng; Bảng 3.3 liệt kê bảy ca sử dụng chính kèm người phụ trách.
+318: 
+319: Hình 3.1. Sơ đồ ca sử dụng của nền tảng AgentQA
+320: Bảng 3.3. Tác nhân và ca sử dụng chính
+321: 3.2. Thiết kế tổng thể
+322: 3.2.1. Kiến trúc triển khai
+323: Hệ thống tổ chức theo modular monolith: các tiến trình API, worker, browser supervisor, scheduler và evaluator tách riêng để cách ly crash, dùng chung Contracts và database nhưng trình duyệt và mô hình không chạy trong request HTTP. PostgreSQL là nguồn sự thật cho revision, quyền, run, queue và ledger; vật chứng lớn lưu ở artifact store riêng. Frontend React dùng API và event stream; CLI là client của cùng API. Hình 3.2 mô tả kiến trúc tổng thể và quan hệ phụ thuộc giữa các lớp.
+324: 
+325: Hình 3.2. Kiến trúc tổng thể nền tảng AgentQA
+326: Triển khai (Hình 3.2a): máy dev chứa mã nguồn; máy chủ chứa API + Worker; máy CSDL chứa PostgreSQL.
+327: 
+328: Hình 3.2a. Sơ đồ triển khai nền tảng AgentQA
+329: Luồng một lần chạy đi qua năm lớp theo đúng thứ tự trách nhiệm. RunService nhận đặc tả run và bền hóa; RunWorker claim job khỏi hàng đợi có lease; AgentRunner thực hiện vòng lặp quan sát – quyết định – hành động; Verifier chạy assertion độc lập rồi Gate áp cổng quyết định; TraceStore bền hóa bản ghi và vật chứng. Quy tắc phụ thuộc: Agent không nhập Verify; cả hai chỉ phụ thuộc Contracts và port; Platform cung cấp implementation và mock qua composition.
+330: 3.2.2. Biểu đồ lớp tổng thể
+331: Hình 3.3 là biểu đồ lớp tổng thể, gom toàn bộ lớp của nền tảng thành năm gói theo trách nhiệm: hợp đồng dữ liệu, thực thi, kiểm chứng – đánh giá, nền tảng và tầng chính sách – mô hình. Ở mức tổng thể, biểu đồ chỉ nêu tên lớp và quan hệ phụ thuộc giữa các gói; chi tiết thuộc tính và phương thức của từng nhóm lớp được trình bày ở biểu đồ lớp của ca sử dụng tương ứng trong §3.3. Cách chia này giữ cho hình tổng thể đọc được ở khổ A4, đồng thời bảo đảm mọi lớp dùng trong các hình sau đều đã được khai báo.
+332: 
+333: Hình 3.3. Biểu đồ lớp tổng thể nền tảng AgentQA
+334: Lớp thực thể pha thiết kế (Hình 3.3a) bổ sung id và kiểu dữ liệu, chuyển association thành composition. CSDL (Hình 3.3b): tblTestCase 1–n tblRun 1–n tblRunTrace/tblHealing, khóa ngoại tblTestCaseid/tblRunid; đã loại thuộc tính dẫn xuất.
+335: 
+336: Hình 3.3a. Biểu đồ lớp thực thể pha thiết kế
+337: 
+338: Hình 3.3b. Sơ đồ CSDL nền tảng AgentQA
+339: 3.2.3. Hợp đồng dữ liệu và port dùng chung
+340: Hợp đồng dữ liệu là tiếp giáp giữa các lớp: mọi dữ liệu trao đổi đều là mô hình Pydantic v2 versioned, validation tập trung, wire JSON và JSON Schema sinh từ cùng nguồn. Bảng 3.4 tóm tắt các hợp đồng và port chính; port tách interface khỏi implementation để thay thế thành phần và mock khi kiểm thử offline.
+341: Bảng 3.4. Hợp đồng dữ liệu và port dùng chung
+342: 3.2.4. Vòng đời một lần chạy và cấu hình
+343: RunService quản trị vòng đời run qua submit_run(spec), get_state(run_id) và cancel(run_id); RunWorker claim_next() job có lease rồi run_until_idle(max_jobs); sự kiện RunStateChanged và RunFinalized phát qua EventSink có fence và idempotency. Trạng thái run đi qua queued, leased, running, verifying, rồi một trong ba trạng thái cuối passed, failed, error; Hình 3.4 mô tả vòng đời này. Trace và vật chứng bền hóa qua TraceStore save(trace) và ArtifactPort; Bảng 3.5 liệt kê các biến môi trường cấu hình chính.
+344: 
+345: Hình 3.4. Sơ đồ trạng thái vòng đời một lần chạy (mô tả vòng đời thực thể Run)
+346: Bảng 3.5. Các biến môi trường cấu hình chính
+347: 3.3. Phân tích và thiết kế theo từng ca sử dụng
+348: Mỗi ca dưới đây viết theo đúng các bước đã học: kịch bản (tiền/hậu điều kiện, bước chuẩn, ngoại lệ) → lớp phân tích (lớp biên in/out/sub + phương thức gán cho thực thể) → hoạt động (mỗi hành động là một phương thức trong biểu đồ lớp). Tên lớp/phương thức lấy nguyên từ kho mã as-built. Biểu đồ lớp là tập con của Hình 3.3.
+349: 3.3.1. UC-01. Tác giả ca và quản trị revision
+350: Kịch bản chuẩn (tiền: đã đăng nhập; hậu: revision bất biến được promote): 1) Mở giao diện soạn ca; 2) Nhập mô tả tự nhiên; 3) Sinh nháp theo DSL, kiểm tra schema; 4) Lưu draft; 5) Promote. Ngoại lệ: schema lỗi → báo lỗi, không promote; trùng revision → giữ bản cũ.
+351: Lớp (Hình 3.5): biên GDChinh (subMoTa), GDSoanCa (inMoTa, outLoi, subLuu); thực thể TestCase, Revision; xử lý Validator.kiemTra() gán cho TestCase.
+352: Hoạt động (Hình 3.6): Mở giao diện → Nhập → Kiểm tra → Lưu → Kết thúc. Điều kiện rẽ nhánh: hợp lệ / lỗi.
+353: 
+354: Hình 3.5. Biểu đồ lớp chức năng tác giả ca (UC-01)
+355: 
+356: Hình 3.6. Sơ đồ hoạt động UC-01 (người dùng và AgentQA)
+357: Minh chứng: 158 file kiểm thử offline (fake/stub), CLI chạy lại được; giao diện Hình 3.19.
+358: 3.3.2. UC-02. Chạy ca và đọc kết luận
+359: Kịch bản chuẩn (tiền: ca đã promote; hậu: có verdict + gate): 1) Mở giao diện chạy ca, nhập tham số; 2) RunService.submitRun() bền hóa; 3) RunWorker.claimJob() lấy job; 4) AgentRunner chạy vòng quan sát–quyết định–hành động; 5) Verifier đánh giá, Gate áp cổng, TraceStore lưu. Ngoại lệ: hết ngân sách → dừng an toàn, đánh dấu degraded; lỗi hạ tầng → mã 2.
+360: Lớp (Hình 3.7): biên GDChayCa (inThamSo, outKetQua, subChay); RunService.submitRun(); RunWorker.claimJob(); thực thể Run, Verdict.
+361: Hoạt động (Hình 3.8): Mở giao diện → Submit → Thực thi → Áp gate → Kết thúc. Điều kiện: submit / chạy xong / có verdict.
+362: 
+363: Hình 3.7. Biểu đồ lớp chức năng chạy ca (UC-02)
+364: 
+365: Hình 3.8. Sơ đồ hoạt động UC-02 (người dùng và AgentQA)
+366: Chi tiết UC-02 (Hình 3.8a): Chạy ca include Chọn tham số và Submit run; Đọc kết luận extend. Trạng thái (Hình 3.8b): MoGD → DaSubmit → DangChay → CoVerdict. Giao tiếp phân tích (Hình 3.8c): NguoiKiemThu → GDChayCa → RunService.submitRun() → Run. Lớp thiết kế (Hình 3.8d): GDChayCa → RunDAO → Run. Tuần tự thiết kế (Hình 3.8e): submit → submitRun() → đóng gói → trả về → hiển thị.
+367: 
+368: Hình 3.8a. Sơ đồ ca sử dụng chi tiết UC-02
+369: 
+370: Hình 3.8b. Sơ đồ trạng thái UC-02
+371: 
+372: Hình 3.8c. Sơ đồ giao tiếp phân tích UC-02
+373: 
+374: Hình 3.8d. Biểu đồ lớp thiết kế UC-02 (có DAO)
+375: 
+376: Hình 3.8e. Sơ đồ tuần tự thiết kế UC-02
+377: Đo bởi RQ1/RQ3 (chi tiết §3.5); ảnh kết luận Hình 3.20, 3.21.
+378: 3.3.3. UC-03. Xem bản ghi, bằng chứng và vật chứng
+379: Kịch bản chuẩn (chỉ đọc): 1) Mở giao diện bản ghi; 2) Chọn run; 3) Nạp RunTrace + receipt; 4) Xem Evidence/Artifact. Ngoại lệ: thiếu vật chứng → đánh dấu thiếu, giữ kết luận cũ.
+380: Lớp (Hình 3.9): biên GDBanGhi (outBuoc, subLoc); thực thể RunTrace, Evidence; ArtifactStore.luuVatChung().
+381: Hoạt động (Hình 3.10): Mở giao diện → Chọn run → Hiển thị → Xem vật chứng → Kết thúc.
+382: 
+383: Hình 3.9. Biểu đồ lớp chức năng xem bản ghi và vật chứng (UC-03)
+384: 
+385: Hình 3.10. Sơ đồ hoạt động UC-03 (người dùng và AgentQA)
+386: Minh chứng: oracle RQ2 đọc lại bằng chứng độc lập (§3.5.4); ảnh Hình 3.21.
+387: 3.3.4. UC-04. Cấu hình chính sách và chế độ quan sát
+388: Kịch bản chuẩn: 1) Mở giao diện cấu hình; 2) Chọn profile (confidence 0,6; p_max 0,5; margin 0,2); 3) Chọn route (OpenCode/Command Code); 4) Lưu. Ngoại lệ: profile không tương thích → báo lỗi.
+389: Lớp (Hình 3.11): biên GDCauHinh (inNguong, subLuu); thực thể PolicyProfile, RouteModel; AgentRunner.runStep() dùng profile.
+390: Hoạt động (Hình 3.12): Mở giao diện → Chọn profile → Chọn route → Lưu → Kết thúc.
+391: 
+392: Hình 3.11. Biểu đồ lớp chức năng cấu hình chính sách và quan sát (UC-04)
+393: 
+394: Hình 3.12. Sơ đồ hoạt động UC-04 (người dùng và AgentQA)
+395: Chi tiết UC-04 (Hình 3.12a): cấu hình include chọn profile, route, lưu. Trạng thái (Hình 3.12b), giao tiếp (Hình 3.12c): KySu → GDCauHinh → PolicyProfile.getNguong(). Lớp thiết kế (Hình 3.12d) qua PolicyDAO; tuần tự thiết kế (Hình 3.12e).
+396: 
+397: Hình 3.12a. Sơ đồ ca sử dụng chi tiết UC-04
+398: 
+399: Hình 3.12b. Sơ đồ trạng thái UC-04
+400: 
+401: Hình 3.12c. Sơ đồ giao tiếp phân tích UC-04
+402: 
+403: Hình 3.12d. Biểu đồ lớp thiết kế UC-04 (có DAO)
+404: 
+405: Hình 3.12e. Sơ đồ tuần tự thiết kế UC-04
+406: Đo bởi RQ1 (hybrid 0,28 so với vision-first 0,24; chi tiết §3.5.3); ảnh Hình 3.22.
+407: 3.3.5. UC-05. Sinh biến thể và đánh giá phục hồi
+408: Kịch bản chuẩn: 1) Chọn app + toán tử; 2) Sinh biến thể kèm ground truth; 3) Chạy ca (bật/tắt phục hồi); 4) Đề xuất ứng viên, chỉ phục hồi nếu an toàn; 5) Oracle chấm độc lập. Ngoại lệ: không có ứng viên an toàn → từ chối, inconclusive.
+409: Lớp (Hình 3.13): biên GDBienThe (subSinh, outDeXuat); thực thể Mutation, HealingRecord; IdentityPort.giaiQuyet().
+410: Hoạt động (Hình 3.14): Mở giao diện → Sinh → Chạy phục hồi → Ghi healing → Kết thúc.
+411: 
+412: Hình 3.13. Biểu đồ lớp chức năng sinh biến thể và đánh giá phục hồi (UC-05)
+413: 
+414: Hình 3.14. Sơ đồ hoạt động UC-05 (người dùng và AgentQA)
+415: Chi tiết UC-05 (Hình 3.14a): đánh giá phục hồi include sinh biến thể, chạy phục hồi; chấm oracle extend. Trạng thái (Hình 3.14b), giao tiếp (Hình 3.14c), lớp thiết kế qua HealingDAO (Hình 3.14d), tuần tự thiết kế (Hình 3.14e).
+416: 
+417: Hình 3.14a. Sơ đồ ca sử dụng chi tiết UC-05
+418: 
+419: Hình 3.14b. Sơ đồ trạng thái UC-05
+420: 
+421: Hình 3.14c. Sơ đồ giao tiếp phân tích UC-05
+422: 
+423: Hình 3.14d. Biểu đồ lớp thiết kế UC-05 (có DAO)
+424: 
+425: Hình 3.14e. Sơ đồ tuần tự thiết kế UC-05
+426: Đo bởi RQ2 (mỗi arm 5 correct heal, 5 refusal, 0 false heal; chi tiết §3.5.4); ảnh Hình 3.23.
+427: 3.3.6. UC-06. Chạy ma trận thí nghiệm theo manifest
+428: Kịch bản chuẩn: 1) Nạp manifest versioned; 2) Validate; 3) Phân slot ngẫu nhiên; 4) Chạy từng slot; 5) Bundle + digest. Ngoại lệ: slot lỗi hạ tầng → blocked, tách khỏi mẫu.
+429: Lớp (Hình 3.15): biên GDMaTran (inManifest, subChay); thực thể Manifest, MatrixRun; Scheduler.lapLich().
+430: Hoạt động (Hình 3.16): Mở giao diện → Nạp → Chạy các arm → Thu bundle → Kết thúc.
+431: 
+432: Hình 3.15. Biểu đồ lớp chức năng chạy ma trận thí nghiệm (UC-06)
+433: 
+434: Hình 3.16. Sơ đồ hoạt động UC-06 (người dùng và AgentQA)
+435: Vận hành RQ3 (50 slot, 181 calls; chi tiết §3.5.5); ảnh Hình 3.24.
+436: 3.3.7. UC-07. Phân tích kết quả và recompute bundle
+437: Kịch bản chuẩn: 1) Chọn bundle; 2) Kiểm tra digest; 3) Tính lại chỉ số, ghép cặp + Holm; 4) So với số công bố. Ngoại lệ: lệch số → cảnh báo, giữ số gốc.
+438: Lớp (Hình 3.17): biên GDPhanTich (outSoSanh, subRecompute); thực thể Bundle; Scoring.tinhDiem(); Oracle.kiemTra().
+439: Hoạt động (Hình 3.18): Mở giao diện → Chọn bundle → So sánh → Recompute → Kết thúc.
+440: 
+441: Hình 3.17. Biểu đồ lớp chức năng phân tích và recompute bundle (UC-07)
+442: 
+443: Hình 3.18. Sơ đồ hoạt động UC-07 (người dùng và AgentQA)
+444: Điều kiện để số §3.5 dùng được (recompute khớp 0 sai khác); ảnh Hình 3.25.
+445: 3.4. Triển khai
+446: Môi trường phát triển dùng Python 3.13 với uv, Node/pnpm cho web, Playwright quản trị Chromium, chạy được trên Windows và Linux, không yêu cầu GPU. Backend FastAPI tổ chức theo module agent/contracts/models/platform/verify; frontend React 19 với TanStack, Radix, Monaco và ECharts; CLI là client của cùng API nên mọi thao tác tay đều chạy lại được bằng script. Bảng 3.6 liệt kê tham số chạy và mã thoát của CLI.
+447: Bảng 3.6. Tham số chạy và mã thoát
+448: 
+449: Hình 3.18. Sơ đồ hoạt động UC-07 (người dùng và AgentQA)
+450: Chất lượng mã kiểm soát bằng pytest chạy offline với fake/stub (158 file kiểm thử), ruff, import-linter cưỡng chế ranh giới module và GitHub Actions trên mỗi thay đổi. Thí nghiệm live tách riêng, có cấu hình, đo chi phí và lưu bằng chứng; test tự động không gọi API thật.
+451: 3.5. Thực nghiệm và kết quả
+452: 3.5.1. Phương pháp, môi trường và protocol
+453: Thí nghiệm chạy theo manifest versioned, bundle có digest, recompute đối chiếu được; cấu hình và chỉ số chốt trước khi chạy; lặp và so sánh cặp trên cùng ca; trình bày phân bố và bất định, không chỉ số trung bình. Đối tượng kiểm thử gồm ba benchmark app taskboard, shopflow và canvasdesk do nhóm vận hành, thay cho demo login/todo của bản đầu; mỗi app có fixture reset được, dữ liệu nghiệp vụ cố định trong bundle và oracle chấm độc lập. Bảng 3.7 tóm tắt ba app, Bảng 3.8 tóm tắt ma trận thực nghiệm và chỉ số đo theo ba câu hỏi nghiên cứu.
+454: Bảng 3.7. Ba ứng dụng benchmark
+455: Bảng 3.8. Ma trận thực nghiệm và chỉ số đo theo ba câu hỏi nghiên cứu
+456: Môi trường chạy gồm benchmark apps, route OpenCode và Command Code, gate strict cho run live và oracle chấm độc lập tách khỏi assertion sản phẩm. Chi phí chưa biết giữ trạng thái thiếu dữ liệu; token hoặc API miễn phí không suy ra tổng chi phí bằng không.
+457: 3.5.2. Kết quả chạy thực tế trên giao diện
+458: Bên cạnh các bundle số liệu, nhóm chụp lại giao diện của hệ thống đang chạy để đối chiếu từng chức năng đã trình bày ở §3.3. Các ảnh dưới đây lấy từ một phiên chạy thật do harness khởi động: PostgreSQL, API, worker và Chromium đều chạy thật, chỉ có lượt gọi mô hình được thay bằng mô hình giả để không phát sinh chi phí. Ảnh giữ nguyên giao diện và trạng thái thực tế, không chỉnh sửa.
+459: Trình soạn ca ở Hình 3.19 cho thấy ca capture_case ở trạng thái Ready (chỉ đọc) với tám bước và checkpoint; panel Validation báo nội dung hợp lệ theo schema case/1, panel Revision ghi bản v1 kèm digest. Đây là trạng thái sau khi revision được promote, đúng luồng tĩnh và động của UC-01.
+460: 
+461: Hình 3.19. Trình soạn ca với tám bước, validation schema và revision đã promote (UC-01)
+462: Trang kết luận ở Hình 3.20 cho thấy lượt chạy c31d9484 kết thúc với verdict Đạt và Gate passed; bảng Assertions tách assertion item_exists_once khỏi agent, giá trị observed count=1 khớp expected. Phần Usage ghi rõ không có dữ liệu chi phí thay vì mặc định bằng 0.
+463: 
+464: Hình 3.20. Kết luận lượt chạy với verdict, gate và bảng assertion độc lập (UC-02)
+465: Trang theo dõi ở Hình 3.21 hiển thị 12 sự kiện theo run_seq, từ run.state_changed, action.settled, checkpoint.evaluated, fixture.probed đến run.finalized; cột phải giữ trạng thái kết nối của luồng ảnh trình duyệt. Người dùng đọc lại được toàn bộ diễn biến của lượt chạy mà không cần mở log.
+466: 
+467: Hình 3.21. Theo dõi trực tiếp chuỗi sự kiện theo run_seq của một lượt chạy (UC-02, UC-03)
+468: Trang cấu hình ở Hình 3.22 khai báo bốn route theo hai cặp dự phòng: opencode_zen với opencode_go, và commandcode_systemone với commandcode_chat. Cột Readiness báo "Chưa cấu hình" đúng với trạng thái credential của môi trường chụp, cho thấy giao diện không che giấu cấu hình còn thiếu.
+469: 
+470: Hình 3.22. Cấu hình bốn route mô hình theo hai cặp dự phòng (UC-04)
+471: Trang kết luận của lượt chạy phục hồi ở Hình 3.23 hiển thị đúng một bản ghi phục hồi: target gốc và target thực tế, danh sách guard check gồm uniqueness, state, role, entity scope và action state, postcondition đạt, kèm nhãn Đã phục hồi. Bản ghi này là dữ liệu đầu vào để oracle chấm độc lập ở RQ2.
+472: 
+473: Hình 3.23. Bản ghi phục hồi định vị kèm guard check và postcondition (UC-05)
+474: Trang thí nghiệm ở Hình 3.24 hiển thị bảng theo arm gồm pass rate của sản phẩm, khoảng oracle, số slot blocked, false pass và false heal; digest cùng seed của bundle nằm ngay trên tiêu đề để đối chiếu khi recompute.
+475: 
+476: Hình 3.24. Kết quả một lần chạy ma trận thí nghiệm theo arm và khoảng oracle (UC-06)
+477: Trang so sánh ở Hình 3.25 đặt bảng khác biệt cấu hình trước phần metrics và ghi giá trị của cả hai lượt cho từng trường, nhờ đó người đọc biết hai lượt có thực sự cùng cấu hình hay không trước khi so số. Phần metrics giữ trạng thái "Không có dữ liệu usage/chi phí" thay vì điền 0.
+478: 
+479: Hình 3.25. So sánh hai lượt chạy, khác biệt cấu hình hiển thị trước metrics (UC-07)
+480: 3.5.3. Kết quả RQ1
+481: Bundle rq1-commandcode gồm 50 slot (25/arm), 468 calls, 0 blocked/errors. Nhánh agent_llm_hybrid đạt 0,28; nhánh agent_llm_vision_first đạt 0,24. So sánh ghép cặp (5 pairs, bootstrap 10000, Holm) cho chênh lệch ước lượng 0,2 với CI 95% [0,0; 0,6] và p = 0,65: không bác bỏ được giả thuyết ngang nhau; non-inferiority ở margin 0,05 giữ được nhưng CI rộng, đúng như nhận định cần khoảng 750–1500 slot/arm mới đạt equivalence ở margin này. Bảng 3.9 tóm tắt kết quả.
+482: Bảng 3.9. Kết quả RQ1 (hybrid so với vision-first)
+483: 
+484: Hình 3.26. Kết quả RQ1: tỉ lệ hoàn thành hybrid so với vision-first kèm khoảng bất định
+485: 3.5.4. Kết quả RQ2
+486: Bundle rq2-commandcode gồm 60 slot, 15 calls, 0 blocked/errors. Mỗi arm ghi nhận 5 correct heal, 5 refusal và 0 false heal. Trên case twins (taskboard_delete_twins_healed), cả ba arm đều refuse 20/20 với verdict inconclusive qua gate refused; arm cascade tốn đúng 1 call/slot trên twins rồi vẫn refuse: leo thang có thật, không pass hình thức. Bảng 3.10 tóm tắt kết quả.
+487: Bảng 3.10. Kết quả RQ2 (phục hồi trên giao diện đột biến)
+488: 
+489: Hình 3.27. Kết quả RQ2: phục hồi đúng, từ chối và phục hồi sai theo arm
+490: 3.5.5. Kết quả RQ3
+491: Bundle rq3-stability-commandcode-2 gồm 50 slot, 181 calls, 0 blocked/errors. Oracle chấm: cascade 10/10, healing_replay 10/10, llm 4/10, static 5/10, strict 5/10; chi phí cascade 85 calls, llm 96 calls, còn lại 0. cascade_agent product pass 0,0 dù oracle 10/10: 5 slot verdict passed nhưng gate refused và 5 slot inconclusive, đúng luật gate (product_passed = verdict == passed AND gate in (passed, None)); đây là finding về độ khắt khe của gate, không phải lỗi chấm. static_baseline product pass 1,0 nhưng false pass 5/5: minh chứng không tin verdict của baseline thiếu assertion. Bảng 3.11 tóm tắt kết quả cùng hiệu chuẩn v8.
+492: Bảng 3.11. Kết quả RQ3 và hiệu chuẩn
+493: 
+494: Hình 3.28. Kết quả RQ3: oracle so với product pass theo arm và false pass của baseline
+495: 3.5.6. Thảo luận và hạn chế
+496: Ba finding trên cho thấy nền tảng đo được đúng thứ cần đo: RQ1 chưa phân biệt được hai chế độ quan sát với cỡ mẫu hiện tại; RQ2 chứng minh leo thang và từ chối hoạt động, không có false heal; RQ3 phơi bày khoảng hở verdict-vs-oracle dưới gate strict và cảnh báo false pass của baseline thiếu assertion. Hạn chế gồm cỡ mẫu còn nhỏ ở RQ1, bound hiệu chuẩn v1 bị chặn bởi số family live-mapped (tối đa 2 units, bound tốt nhất 0,776 ở ceiling 0,01) và production auto-healing vẫn provisional chờ quyết định deployment riêng. Mọi số liệu đã qua recompute khớp bundle; phân tích không suy diễn ngoài bundle.
+497: 3.6. Kết chương
+498: Chương này đã trình bày phân tích yêu cầu theo 51 FR, thiết kế tổng thể theo kiến trúc modular monolith với hợp đồng và port dùng chung, và thiết kế chi tiết cho bảy ca sử dụng theo cùng một khuôn: biểu đồ lớp cho thiết kế tĩnh, sơ đồ hoạt động hai phía cho thiết kế động, thực nghiệm tương ứng cho từng ca. Phần thực nghiệm bổ sung ảnh chụp từ phiên chạy thật để đối chiếu từng chức năng với giao diện, bên cạnh các bundle số liệu RQ1–RQ3. Toàn bộ hình trong chương đều dùng lớp đã khai báo ở biểu đồ lớp tổng thể Hình 3.3; kết quả ở §3.5 là đầu vào trực tiếp cho phần Kết luận.
+499: KẾT LUẬN
+500: Đồ án đã xây dựng và vận hành nền tảng AgentQA ở mốc as-built, không dừng ở mức thiết kế. Sản phẩm gồm backend FastAPI tổ chức theo modular monolith với các tiến trình API, worker, browser supervisor, scheduler và evaluator tách riêng để cách ly crash; PostgreSQL là nguồn sự thật cho revision, quyền, lượt chạy, hàng đợi và ledger chi phí; vật chứng lớn lưu ở artifact store riêng. Phía mô hình có hai route OpenCode (Go chat cho LLM và Zen System One cho Jev) cùng cặp dự phòng Command Code, ba chế độ quan sát theo profile versioned, cascade Jev–LLM có guard và hiệu chuẩn. Phía kiểm chứng có assertion thực thi bằng mã, verdict và gate profile strict tách khỏi chính sách hành động, cùng cơ chế phục hồi định vị có kiểm tra trước khi tiếp tục. Phía thực nghiệm có ba ứng dụng benchmark là taskboard, shopflow và canvasdesk, kèm hệ đột biến giao diện có ground truth và oracle chấm độc lập. Toàn bộ chức năng trên được trình bày trong Chương 3 theo từng ca sử dụng, mỗi ca gồm thiết kế tĩnh, thiết kế động và thực nghiệm tương ứng.
+501: Về kết quả đo, RQ1 chạy 50 slot với 468 lượt gọi mô hình cho thấy chế độ quan sát hybrid đạt 0,28 và vision-first đạt 0,24; chênh lệch ghép cặp 0,2 với khoảng tin cậy 95% [0,0; 0,6] và p = 0,65, nghĩa là với cỡ mẫu hiện tại chưa bác bỏ được giả thuyết hai chế độ tương đương. RQ2 chạy 60 slot ghi nhận mỗi nhánh 5 phục hồi đúng, 5 từ chối và không có phục hồi sai; trên cặp ca twins cả ba nhánh đều từ chối 20/20, riêng nhánh cascade vẫn tiêu đúng một lượt gọi mỗi slot trước khi từ chối, xác nhận cơ chế leo thang hoạt động thật chứ không đạt hình thức. RQ3 chạy 50 slot với 181 lượt gọi cho kết quả oracle của cascade và healing replay đều 10/10, trong khi product pass của cascade bằng 0 do gate strict từ chối 5 slot đã đạt và 5 slot bất định; baseline tĩnh có product pass 1,0 nhưng false pass 5/5. Hiệu chuẩn v8 đạt 540/540 mẫu chấm được với bound 0,0055 dưới ngưỡng 0,01, đủ điều kiện cho verified healing profile, trong khi tự phục hồi ở môi trường production vẫn giữ trạng thái provisional.
+502: Ba đóng góp chính của đồ án có thể tóm tắt như sau. Thứ nhất, đồ án đề xuất một kiến trúc kiểm thử web bằng agent trong đó quyết định hành động, kiểm chứng và đánh giá độc lập được tách thành ba đường dây riêng, nhờ đó đo được cả lỗi của agent lẫn thiếu sót của bộ assertion. Thứ hai, đồ án xây dựng quy trình thực nghiệm tái lập được: manifest có phiên bản, bundle kèm digest, recompute từ dữ liệu thô và trình bày kết quả kèm khoảng bất định thay vì chỉ số trung bình. Thứ ba, đồ án lượng hóa được giới hạn của từng thành phần: chi phí của chế độ quan sát đắt hơn chưa chắc mang lại lợi ích đo được ở cỡ mẫu nhỏ, phục hồi định vị có thể an toàn nhưng bị cổng strict từ chối, và verdict của baseline thiếu assertion không đủ tin cậy để dùng làm kết luận kiểm thử.
+503: Bên cạnh kết quả đạt được, đồ án còn một số hạn chế. Cỡ mẫu RQ1 mới ở mức 25 slot mỗi nhánh, chưa đủ để kết luận tương đương ở margin 0,05; ước lượng sơ bộ cần khoảng 750–1500 slot mỗi nhánh. Hiệu chuẩn phiên bản đầu bị chặn bởi số family live-mapped nên bound tốt nhất chỉ đạt 0,776 ở mức ceiling 0,01, và phiên bản v8 tuy đạt ngưỡng nhưng chưa được xác nhận trên lưu lượng vận hành thật. Cơ chế tự phục hồi ở production vẫn provisional, cần một quyết định triển khai riêng có theo dõi sau khi bật. Ngoài ra, đồ án chưa xét phân quyền đa tổ chức và chưa đo chi phí trên quy mô nhiều worker đồng thời.
+504: Từ các hạn chế trên, hướng phát triển tiếp theo gồm bốn việc. Một là mở rộng tập family live-mapped cho shopflow và canvasdesk để hiệu chuẩn đạt bound nhỏ hơn ở cùng mức tin cậy. Hai là tăng số slot RQ1 tới ngưỡng equivalence đã ước lượng, đồng thời ghi thêm biến thiên giữa các lần chạy để tách nhiễu mô hình khỏi nhiễu giao diện. Ba là hoàn thiện quy trình quyết định bật tự phục hồi production, kèm cơ chế giám sát tỉ lệ phục hồi sai theo thời gian và khả năng thu hồi profile khi vượt ngưỡng. Bốn là bổ sung phân quyền đa tổ chức và đo chi phí vận hành khi mở rộng số worker song song.
+505: Nhìn tổng thể, đồ án đã trả lời được ba câu hỏi nghiên cứu đặt ra ban đầu bằng dữ liệu thật, có thể tái lập và kiểm tra độc lập. Kết quả không chỉ là một công cụ kiểm thử chạy được mà còn là một quy trình đo lường trung thực: chỗ nào chưa kết luận được thì báo chưa kết luận, chỗ nào thiếu dữ liệu chi phí thì giữ trạng thái thiếu thay vì suy ra bằng không. Đây là nền tảng để nhóm tiếp tục mở rộng phạm vi ứng dụng và cải thiện độ tin cậy của kiểm thử tự động trong các giai đoạn tiếp theo.
+506: TÀI LIỆU THAM KHẢO
+507: Tài liệu tiếng Anh
+508: 1. Abuelsaad, T., Akkil, D., Kokku, R., et al. (2024). Agent-E: From autonomous web navigation to foundational design principles in agentic systems. arXiv preprint arXiv:2407.13032. (Emergence AI)
+509: 2. Brown, T. B., Mann, B., Ryder, N., et al. (2020). Language models are few-shot learners. Advances in Neural Information Processing Systems 33 (NeurIPS 2020), pages 1877–1901.
+510: 3. Deng, X., Gu, Y., Zheng, B., Chen, S., Stevens, S., Wang, B., Sun, H., and Su, Y. (2023). Mind2Web: Towards a generalist agent for the web. Advances in Neural Information Processing Systems 36 (NeurIPS 2023), pages 28091–28114.
+511: 4. Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., and Fritz, M. (2023). Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection. Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec '23).
+512: 5. He, H., Yao, W., Ma, K., Yu, W., Dai, Y., Zhang, H., Lan, Z., and Yu, D. (2024). WebVoyager: Building an end-to-end web agent with large multimodal models. Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL 2024). arXiv:2401.13919.
+513: 6. Jia, Y., and Harman, M. (2011). An analysis and survey of the development of mutation testing. IEEE Transactions on Software Engineering, 37(5), pages 649–678.
+514: 7. Kertusha, I., Assres, G., Duman, O., and Arcuri, A. (2026). A survey on web testing: On the rise of AI and applications in industry. Science of Computer Programming, volume 253, article 103473.
+515: 8. Leotta, M., Clerissi, D., Ricca, F., and Tonella, P. (2016). Robula+: An algorithm for generating robust XPath locators for web testing. Journal of Software: Evolution and Process, 28(3), pages 177–204.
+516: 9. Nass, M., Alégroth, E., Feldt, R., Leotta, M., and Ricca, F. (2023). Similarity-based web element localization for robust test automation. ACM Transactions on Software Engineering and Methodology, 32(3), article 75, 30 pages.
+517: 10. Nass, M., Alégroth, E., and Feldt, R. (2024). Improving web element localization by using a large language model. Software Testing, Verification and Reliability, article e1893. DOI: 10.1002/stvr.1893.
+518: 11. Nguyen, V., To, T., and Diep, G.-H. (2021). Generating and selecting resilient and maintainable locators for web automated testing. Software Testing, Verification and Reliability, 31(3), article e1760.
+519: 12. Parry, O., Kapfhammer, G. M., Hilton, M., and McMinn, P. (2021). A survey of flaky tests. ACM Transactions on Software Engineering and Methodology, 31(1), article 17.
+520: 13. Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., and Polosukhin, I. (2017). Attention is all you need. Advances in Neural Information Processing Systems 30 (NIPS 2017), pages 5998–6008.
+521: 14. Xue, T., Qi, W., Shi, T., Song, C. H., Gou, B., Song, D., Sun, H., and Su, Y. (2025). An illusion of progress? Assessing the current state of web agents. arXiv preprint arXiv:2504.01382.
+522: 15. Yandrapally, R., and Mesbah, A. (2021). Mutation analysis for assessing end-to-end web tests. 2021 IEEE International Conference on Software Maintenance and Evolution (ICSME), pages 183–194. DOI: 10.1109/ICSME52107.2021.00023.
+523: 16. Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., and Cao, Y. (2023). ReAct: Synergizing reasoning and acting in language models. The Eleventh International Conference on Learning Representations (ICLR 2023). arXiv:2210.03629.
+524: 17. Zheng, B., Gou, B., Kil, J., Sun, H., and Su, Y. (2024). GPT-4V(ision) is a generalist web agent, if grounded. arXiv preprint arXiv:2401.01614.
+525: 18. Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., and Neubig, G. (2024). WebArena: A realistic web environment for building autonomous agents. The Twelfth International Conference on Learning Representations (ICLR 2024). arXiv:2307.13854.
+526: Tài liệu tiếng Việt
+527: 19. Vũ Công Minh. Kiểm thử ứng dụng trên nền Web bằng công cụ Selenium. Đồ án tốt nghiệp, Trường Đại học Quản lý và Công nghệ Hải Phòng. Lưu trữ tại: https://lib.hpu.edu.vn/jspui/bitstream/123456789/30602/1/Vu-Cong-Minh-CT1801.pdf
+528: 20. Thủ tướng Chính phủ (2021). Quyết định số 127/QĐ-TTg ngày 26/01/2021 ban hành Chiến lược quốc gia về nghiên cứu, phát triển và ứng dụng trí tuệ nhân tạo đến năm 2030. Hà Nội.
+529: Các trang web
+530: 21. Anthropic (2024). Introducing computer use, a new Claude 3.5 Sonnet, and Claude 3.5 Haiku. https://www.anthropic.com/news/3-5-models-and-computer-use
+531: 22. browser-use (2024). Browser Use — GitHub repository. https://github.com/browser-use/browser-use
+532: 23. Cypress (n.d.). Why Cypress? https://docs.cypress.io/guides/overview/why-cypress
+533: 24. FPT Software (2024). FPT Software included in The Continuous Automation and Testing Services Landscape Report by Leading Independent Research Firm. Business Wire, 24/01/2024. https://www.businesswire.com/news/home/20240124795877/en/
+534: 25. Katalon (n.d.). Self-healing test automation: A practical guide. https://katalon.com/resources-center/blog/self-healing-test-automation
+535: 26. Micco, J. (2016). Flaky tests at Google and how we mitigate them. Google Testing Blog. https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html
+536: 27. Microsoft (n.d.). Playwright documentation. https://playwright.dev/docs/intro
+537: 28. OpenAI (2025). Computer-Using Agent. https://openai.com/index/computer-using-agent
+538: 29. OpenRouter (2026). Jev documentation — TypeSafe decision model via OpenCode Zen. https://opencode.ai/zen
+539: 30. Selenium (n.d.). The Selenium browser automation project. https://www.selenium.dev/documentation/
+540: 31. TMA Solutions (n.d.). How AI is reshaping the future of automation testing. https://www.tmasolutions.com/insights/how-ai-is-reshaping-the-future-of-automation-testing
+541: 32. Testing.vn (n.d.). Playwright là gì? Trợ thủ đắc lực cho kiểm thử tự động. https://www.testing.vn/playwright-la-gi
+542: 33. TypeSafe (2026). Jev documentation. https://docs.typesafe.ai
+
+Từ viết tắt | Thuật ngữ đầy đủ và giải nghĩa
+AC | Acceptance Criterion (Tiêu chuẩn nghiệm thu)
+AI | Artificial Intelligence (Trí tuệ nhân tạo)
+API | Application Programming Interface (Giao diện lập trình ứng dụng)
+CDP | Chrome DevTools Protocol (Giao thức điều khiển trình duyệt Chromium)
+CI | Continuous Integration (Tích hợp liên tục)
+CLI | Command-Line Interface (Giao diện dòng lệnh)
+DOM | Document Object Model (Mô hình đối tượng tài liệu)
+E2E | End-to-End (Kiểm thử đầu-cuối)
+FR | Functional Requirement (Yêu cầu chức năng)
+JSON | JavaScript Object Notation (Định dạng trao đổi dữ liệu)
+LLM | Large Language Model (Mô hình ngôn ngữ lớn)
+NFR | Non-Functional Requirement (Yêu cầu phi chức năng)
+PTTK | Phân tích và thiết kế (hệ thống phần mềm)
+RLS | Row-Level Security (Bảo mật cấp dòng trong CSDL)
+RQ | Research Question (Câu hỏi nghiên cứu: RQ1, RQ2, RQ3)
+UI | User Interface (Giao diện người dùng)
+YAML | YAML Ain't Markup Language (Định dạng tệp cấu hình ca kiểm thử)
+
+Thành viên | MSSV | Chức năng phụ trách (fullstack) | Các tầng tự triển khai | Minh chứng
+Hoàng Bảo Phúc | B22DCCN626 | Chức năng 1 (UC-02, UC-04) — Chạy ca kiểm thử: engine thực thi, quan sát và chính sách, vòng đời run, trace và chi phí (FR §6, §7, §11, §12) | Web: trang chạy ca, theo dõi theo bước · API: submit_run, get_state, cancel, event stream · Xử lý: scheduler lease, RunWorker, AgentRunner, Observation, Executor, policy LLM và cascade · Dữ liệu: bảng run, step, queue, CallReceipt, artifact | Mã agent và trang chạy ca; Hình 3.7, 3.8, 3.11, 3.12; RQ1 (Bảng 3.9)
+Đậu Ngọc Nghĩa | B22DCCN602 | Chức năng 2 (UC-03, UC-05) — Kiểm chứng, kết luận và phục hồi: assertion, verdict/gate, replay, healing, đánh giá phục hồi trên biến thể (FR §8, §9) | Web: màn hình kết luận, bằng chứng, báo cáo phục hồi · API: checkpoint, evidence, verdict, healing · Xử lý: Verifier, Gate strict, Healer, IdentityPort, oracle, hệ đột biến · Dữ liệu: bảng assertion, verdict, evidence, healing, CalibrationReceipt | Mã verify và màn hình kết luận; Hình 3.9, 3.10, 3.13, 3.14; RQ2 (Bảng 3.10) và hiệu chuẩn v8
+Hoàng Bình Minh | B22DCCN530 | Chức năng 3 (UC-01, UC-06, UC-07) — Tác giả ca, quản trị dự án và thí nghiệm/báo cáo: soạn ca, revision, manifest, recompute (FR §5, §10, §13, §14) | Web: workspace, editor ca, bộ ca, so sánh lượt chạy, báo cáo · API: CRUD case, revision, suite, manifest, bundle; CLI, callback CI · Xử lý: recompute bundle, ba benchmark app · Dữ liệu: bảng workspace, revision, suite, manifest, bundle, artifact store | Mã platform, web, CLI và ba benchmark app; Hình 3.1, 3.2, 3.5, 3.6, 3.15–3.18; RQ3 (Bảng 3.11)
+
+Công trình | Năm | Môi trường đánh giá | Đóng góp chính | Hạn chế liên quan đến đồ án
+Mind2Web [3] | 2023 | Hàng trăm website thật, đánh giá theo bước | Bộ dữ liệu và giao thức nền tảng cho agent tổng quát | Tập trung vào năng lực dự đoán hành động, không đo chi phí vận hành
+WebArena [18] | 2024 | Bốn ứng dụng web tự vận hành, 812 tác vụ | Môi trường tái lập được, thang đo đầu-cuối khắt khe; GPT-4 đạt 14,41% so với người 78,24% | Không hướng tới kiểm thử có assertion; chưa đo chi phí token
+WebVoyager [5] | 2024 | Website trực tuyến thật | Agent đa phương thức, giao thức đánh giá tự động; khoảng 59,1% theo công bố của nhóm tác giả | Kết quả mang tính tự báo cáo; chưa có cơ chế phục hồi khi UI đổi
+SeeAct [17] | 2024 | Website thật với ảnh chụp màn hình | Phân tích vai trò của căn chỉnh phần tử trong agent thị giác | Nghiên cứu hành vi agent, không giải quyết quy trình kiểm thử
+Agent-E [1] | 2024 | WebVoyager | Chưng cất DOM, tách lập kế hoạch và điều hướng; khoảng 73,2% theo công bố của nhóm tác giả | Chưa đo chi phí, chưa đánh giá khả năng phục hồi khi giao diện bị thay đổi
+Online-Mind2Web [14] | 2025 | Website trực tuyến, cập nhật thường xuyên | Chỉ ra khoảng cách giữa bộ đánh giá tĩnh và thực tế; phần lớn agent chỉ đạt khoảng 30–42% | Là bộ đánh giá năng lực chung, không phải nền tảng kiểm thử
+
+Hướng tiếp cận | Công trình | Ý tưởng chính | Kết quả đáng chú ý
+Sinh XPath bền vững | Robula+ [8] | Sinh locator ít phụ thuộc vị trí tuyệt đối trong DOM | Được dùng rộng rãi làm mốc so sánh cho các nghiên cứu sau
+Tương đồng đa thuộc tính | Similo [9] | So khớp nhiều thuộc tính giữa phần tử đích và ứng viên | Vượt phương pháp cơ sở trên thực nghiệm 48 website
+Định vị có hỗ trợ LLM | Similo-LLM [10] | Dùng LLM cải thiện ánh xạ phần tử khi UI thay đổi | Cho thấy tiềm năng kết hợp LLM với thuật toán tương đồng
+Locator theo ngữ nghĩa | Nguyễn và cộng sự [11] | Sinh và chọn locator dựa trên cấu trúc ngữ nghĩa trang | Tốt hơn Selenium IDE và Robula+ về định vị đúng, tránh locator sai
+
+Tiêu chí | Semantic (văn bản) | Hybrid | Vision-first (ảnh)
+Thông tin đầu vào | Cấu trúc và ngữ nghĩa phần tử (a11y/DOM) | Văn bản mặc định, ảnh khi cần theo quy tắc | Ảnh làm nguồn chính, văn bản bổ trợ
+Chi phí token mỗi bước | Thấp, kiểm soát theo profile | Thấp ở đa số bước, tăng khi leo thang ảnh | Cao (ảnh chiếm nhiều token)
+Độ trễ | Thấp | Trung bình | Cao hơn
+Điểm mạnh | Ổn định, dễ ánh xạ sang locator, dễ ghi vết | Cân bằng chi phí và độ bao phủ | Xử lý tốt thành phần đồ họa, gần trải nghiệm người
+Điểm yếu | Bỏ sót thành phần thuần hình ảnh | Cần quy tắc dùng ảnh hợp lý | Bài toán căn chỉnh, kém tất định
+Sử dụng trong AgentQA | Nền mặc định | Kiến trúc mục tiêu, nhánh chính RQ1 | Nhánh đối chứng RQ1
+
+Primitive | Đầu vào | Đầu ra | Vai trò trong AgentQA
+Choice | Tập ứng viên (hành động, phần tử) | Phương án được chọn kèm phân bố | Chọn hành động/phần tử kế tiếp
+Noul | Mệnh đề cần đánh giá | Xác suất đúng/sai | Xác nhận hoàn thành, phát hiện kẹt
+Score | Đối tượng trên thang | Vị trí thứ tự | Xếp hạng ứng viên phục hồi
+
+Tiêu chí | Selenium | Cypress | Playwright
+Cơ chế điều khiển | Giao thức W3C WebDriver qua HTTP | Chạy trong trình duyệt | Giao thức riêng/CDP qua WebSocket
+Trình duyệt hỗ trợ | Nhiều trình duyệt chính | Chủ yếu Chromium, Firefox; WebKit hạn chế | Chromium, Firefox, WebKit
+Ngôn ngữ lập trình | Nhiều ngôn ngữ | JavaScript/TypeScript | Nhiều ngôn ngữ (có Python)
+Tự chờ phần tử | Không mặc định, phải viết tường minh | Có | Có
+Đa tab, đa ngữ cảnh | Có | Hạn chế | Có
+Ghi vết phục vụ gỡ lỗi | Qua hệ sinh thái bên thứ ba | Thời gian thực trong trình duyệt | Trace viewer tích hợp
+Điểm yếu chính | Độ trễ giao thức, dễ flaky nếu viết ẩu | Giới hạn môi trường chạy, ít ngôn ngữ | Còn non trẻ so với Selenium
+
+Công nghệ | Vai trò trong hệ thống
+Python 3.13, uv, FastAPI | Ngôn ngữ và API backend chung, chạy được trên Windows và Linux
+PostgreSQL 18, SQLAlchemy, psycopg, Alembic | Nguồn sự thật cho revision, quyền, run, queue, ledger; RLS, lease/fence
+Artifact store riêng | Lưu vật chứng lớn (ảnh, trace), truy cập theo ref có phạm vi
+React 19, TanStack, Radix, Monaco, ECharts, pnpm | Giao diện web quản trị workspace, ca kiểm thử, lượt chạy, thí nghiệm
+Pydantic v2 | Hợp đồng dữ liệu và validation giữa các mô-đun
+Playwright (Python, bất đồng bộ) với Chromium | Thực thi hành động, thu thập trạng thái trang, chụp bằng chứng
+OpenCode Go Chat Completions (deepseek-v4.1-flash) | Gọi LLM cho nhiệm vụ mở và sinh văn bản
+OpenCode Zen System One (jev-1.13-free) | Gọi Jev cho quyết định đóng
+Command Code (chat + systemone) | Cặp route dự phòng cho cả hai họ mô hình
+pytest (fake/stub offline) | Kiểm thử đơn vị và tích hợp không gọi API thật
+ruff, import-linter | Chất lượng mã và cưỡng chế ranh giới phụ thuộc
+GitHub Actions | Tích hợp liên tục trên mỗi thay đổi
+
+Nhóm | Nội dung | Truy vết spec
+Tác giả ca kiểm thử | Mô tả ca bằng ngôn ngữ tự nhiên, khám phá từ URL, quản trị revision ca, khai báo dữ liệu và điều kiện kiểm chứng | §5
+Engine thực thi | Ba chế độ chạy (agent, replay, tĩnh), không gian hành động gồm điều hướng/nhấn/nhập/kết thúc, xử lý tab/frame/tải tệp | §6
+Quan sát và chính sách | Ba chế độ quan sát, hai chính sách LLM thuần và cascade Jev–LLM, route OpenCode và Command Code | §7
+Replay và phục hồi | Phát hiện mismatch, đề xuất ứng viên, kiểm tra trước khi tiếp tục, ghi vết phục hồi, phân biệt phục hồi với sửa ca | §8
+Kiểm chứng và kết luận | Assertion thực thi bằng mã, ba chiều kết quả (nghiệp vụ/trạng thái/bằng chứng), gate profile strict | §9
+Giao diện sản phẩm | Quản trị workspace, yêu cầu, bộ ca, lượt chạy, thí nghiệm; theo dõi trực tiếp và so sánh | §10
+Điều phối và vòng đời run | Xếp hàng, lease/fence, thử lại, hủy, song song, cách ly crash giữa các tiến trình | §11
+Trace và kế toán | Dữ liệu bắt buộc mỗi bước, vật chứng, usage và chi phí theo từng lượt gọi mô hình | §12
+Hệ thực nghiệm | Manifest versioned, ma trận bắt buộc RQ1–RQ3, định nghĩa chỉ số trước khi chạy, recompute | §13
+CLI, API và CI | Submit run, truy vấn trạng thái/kết quả, workflow CI, callback có chữ ký | §14
+
+Mã | Yêu cầu | Tiêu chí nghiệm thu
+NFR-01 | Tái lập thí nghiệm | Chạy lại manifest cho bundle khớp digest
+NFR-02 | Ghi vết đầy đủ | Mọi bước và lượt gọi mô hình đều có receipt
+NFR-03 | Fail-closed | Bất định chuyển dự phòng, không hành động liều
+NFR-04 | Cách ly lỗi | Crash worker không mất run đã commit
+NFR-05 | Bảo mật bí mật | Secret không vào prompt/trace/báo cáo
+NFR-06 | Kiểm soát tài nguyên | Ngân sách theo profile, cắt giảm có ghi nhận
+NFR-07 | Trung thực chi phí | Thiếu dữ liệu giá thì báo thiếu, không báo không
+NFR-08 | Hiệu năng điều phối | Mở rộng worker độc lập, hàng đợi không nghẽn API
+NFR-09 | Khả dụng giao diện | Web theo dõi trực tiếp, so sánh và báo cáo
+NFR-10 | Tương thích môi trường | Chạy trên Windows và Linux, không yêu cầu GPU
+NFR-11 | Kiểm thử tự động | Test offline bằng fake/stub, tách live conformance
+NFR-12 | Mở rộng có kiểm soát | Thêm provider/benchmark bằng thay đổi có version
+
+Mã | Ca sử dụng | Tác nhân | Người phụ trách
+UC-01 | Mô tả ca bằng ngôn ngữ tự nhiên, quản trị revision của ca | Người kiểm thử | Hoàng Bình Minh
+UC-02 | Chạy ca và đọc kết luận kèm bằng chứng | Người kiểm thử; ứng dụng benchmark; provider mô hình | Hoàng Bảo Phúc
+UC-03 | Xem bản ghi từng bước, bằng chứng và vật chứng | Người kiểm thử; lưu trữ | Đậu Ngọc Nghĩa
+UC-04 | Cấu hình chính sách quyết định và chế độ quan sát | Kỹ sư/nhà nghiên cứu | Hoàng Bảo Phúc
+UC-05 | Sinh biến thể giao diện và đánh giá phục hồi | Kỹ sư/nhà nghiên cứu; ứng dụng benchmark | Đậu Ngọc Nghĩa
+UC-06 | Chạy ma trận thí nghiệm theo manifest | Kỹ sư/nhà nghiên cứu; lưu trữ | Hoàng Bình Minh
+UC-07 | Phân tích kết quả và recompute bundle | Kỹ sư/nhà nghiên cứu; lưu trữ | Hoàng Bình Minh
+
+Hợp đồng/Port | Vai trò
+TestCase, ObservationSnapshot, Action, StepResult | Đầu vào, quan sát, hành động và kết quả từng bước
+AssertionSpec, Evidence, Verdict, GateDecision | Kiểm chứng, bằng chứng và cổng quyết định
+RunSnapshot, RunResult, RunTrace | Trạng thái, kết quả và bản ghi đầy đủ một lần chạy
+HealingRecord, CalibrationReceipt, CallReceipt | Ghi vết phục hồi, hiệu chuẩn và từng lượt gọi mô hình
+BrowserReadPort / BrowserActionPort | Đọc trạng thái và điều phối hành động trên trình duyệt
+IdentityPort | Giải quyết danh tính phần tử và ứng viên thay thế
+VerificationPort | Đánh giá checkpoint, kết luận verdict, áp gate
+GenerativeModelPort / DecisionModelPort | Gọi LLM sinh và Jev quyết định theo schema
+EventSink / CallLedgerPort, ArtifactPort, FixturePort, ClockPort / BudgetPort | Sự kiện, ledger gọi, vật chứng, fixture và ngân sách
+
+Biến | Vai trò
+AGENTQA_LLM_API_KEY / AGENTQA_LLM_BASE_URL / AGENTQA_LLM_MODEL | Route LLM (mặc định OpenCode Go deepseek-v4.1-flash)
+AGENTQA_JEV_API_KEY / AGENTQA_JEV_BASE_URL / AGENTQA_JEV_MODEL | Route Jev (mặc định OpenCode Zen jev-1.13-free)
+AGENTQA_CMD_API_KEY / AGENTQA_CMD_BASE_URL / AGENTQA_CMD_CHAT_MODEL / AGENTQA_CMD_DECISION_MODEL | Cặp route dự phòng Command Code
+AGENTQA_DATABASE_DSN (+ DSN theo role API/worker/supervisor/evaluator) | Kết nối PostgreSQL 18
+AGENTQA_POLICY / AGENTQA_OBSERVATION_MODE | Chính sách và chế độ quan sát mặc định
+
+Tham số/Mã | Ý nghĩa
+--manifest | Manifest thí nghiệm versioned (bắt buộc cho run thực nghiệm)
+--mode agent\ | replay\
+--policy llm\ | jev-cascade
+--observation semantic\ | hybrid\
+--gate-profile strict | Profile cổng quyết định cho run live
+Mã 0 / 1 / 2 | Đạt / không đạt / lỗi hạ tầng
+
+App | Miền nghiệp vụ | Vai trò trong RQ
+taskboard | Quản trị công việc | RQ1 chính, RQ2 twins, calibration
+shopflow | Thương mại điện tử | RQ2 biến thể mới, calibration ambiguous
+canvasdesk | Quản trị nội dung | RQ2 biến thể mới, calibration ambiguous
+
+RQ | So sánh | Chỉ số chính
+RQ1 | hybrid so với vision-first, cùng LLM đối chứng | Tỉ lệ hoàn thành, token văn bản/ảnh, chi phí, thời gian, tỉ lệ dùng ảnh
+RQ2 | Bật/tắt phục hồi và baseline định vị trên cùng biến thể | Phát hiện đúng/sai, phục hồi đúng/sai, từ chối, tỉ lệ hoàn thành, false pass
+RQ3 | Kịch bản tĩnh, agent LLM, agent cascade, replay có/không phục hồi | Nhất quán kết quả, thời gian/chi phí, tỉ lệ lỗi, tài nguyên song song
+
+Nhánh | Slot | Pass | Calls
+agent_llm_hybrid | 25 | 0,28 | —
+agent_llm_vision_first | 25 | 0,24 | —
+Tổng | 50 | chênh lệch 0,2; CI 95% [0,0; 0,6]; p = 0,65 | 468
+
+Arm | Correct heal | Refusal | False heal
+Mỗi arm (3 arm) | 5 | 5 | 0
+Twins (mỗi arm) | — | 20/20 refuse | 0
+Tổng | 60 slot | 15 calls | 0 blocked/errors
+
+Arm | Oracle | Product pass | Ghi chú
+cascade_agent | 10/10 | 0,0 | Gate strict refused (5 passed + 5 inconclusive)
+healing_replay | 10/10 | — | —
+llm | 4/10 | — | 96 calls
+static_baseline | 5/10 | 1,0 | False pass 5/5
+strict | 5/10 | — | —
+Calibration v8 | 540/540 scorable, bound 0,0055 ≤ 0,01, 0 model calls | verified healing profile đủ điều kiện | production auto-healing vẫn provisional

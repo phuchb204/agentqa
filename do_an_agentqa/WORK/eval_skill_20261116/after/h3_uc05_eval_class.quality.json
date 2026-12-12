@@ -1,0 +1,72 @@
+{
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "nodes": 4,
+    "connectors": 3,
+    "texts": 14,
+    "text_collisions": 0,
+    "crossing_pairs": 0,
+    "unintentional_overlap_pairs": 0,
+    "bends": 2,
+    "straight_connectors": 2,
+    "turnbacks": 0,
+    "endpoint_gaps": 0
+  },
+  "line_jumps": 0,
+  "semantic_equal": true,
+  "source_sha256": "c8da4996852ae8e6a2d5b0c59e33a368b2d7ad2dc62b67d5a69cf8c18e4596a2",
+  "edges": [
+    [
+      "Healer",
+      "IdentityPort",
+      [
+        [
+          346.547421875,
+          40.0
+        ],
+        [
+          346.547421875,
+          118.75
+        ]
+      ]
+    ],
+    [
+      "Healer",
+      "HealingRecord",
+      [
+        [
+          440.417421875,
+          40.0
+        ],
+        [
+          440.417421875,
+          77.0
+        ],
+        [
+          578.3515625,
+          77.0
+        ],
+        [
+          578.3515625,
+          105.0
+        ]
+      ]
+    ],
+    [
+      "HealingRecord",
+      "Oracle",
+      [
+        [
+          578.3515625,
+          198.5
+        ],
+        [
+          578.3515625,
+          263.5
+        ]
+      ]
+    ]
+  ],
+  "roundtrip_equal": true
+}

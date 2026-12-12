@@ -1,0 +1,291 @@
+{
+  "type": "state",
+  "states": [
+    {
+      "id": "s",
+      "kind": "initial",
+      "at": [
+        350,
+        20
+      ]
+    },
+    {
+      "id": "q",
+      "name": "queued",
+      "at": [
+        350,
+        100
+      ],
+      "size": [
+        130,
+        40
+      ]
+    },
+    {
+      "id": "r",
+      "name": "running",
+      "at": [
+        350,
+        260
+      ],
+      "size": [
+        130,
+        40
+      ]
+    },
+    {
+      "id": "w",
+      "name": "waiting",
+      "at": [
+        650,
+        260
+      ],
+      "size": [
+        130,
+        40
+      ]
+    },
+    {
+      "id": "c",
+      "name": "cancel_requested",
+      "at": [
+        650,
+        100
+      ],
+      "size": [
+        130,
+        40
+      ]
+    },
+    {
+      "id": "z",
+      "name": "cancelled",
+      "at": [
+        920,
+        100
+      ],
+      "size": [
+        130,
+        40
+      ]
+    },
+    {
+      "id": "ok",
+      "name": "succeeded",
+      "at": [
+        100,
+        150
+      ],
+      "size": [
+        130,
+        40
+      ]
+    },
+    {
+      "id": "f",
+      "name": "failed",
+      "at": [
+        100,
+        260
+      ],
+      "size": [
+        130,
+        40
+      ]
+    },
+    {
+      "id": "sk",
+      "name": "skipped",
+      "at": [
+        100,
+        40
+      ],
+      "size": [
+        130,
+        40
+      ]
+    },
+    {
+      "id": "err",
+      "name": "error",
+      "at": [
+        100,
+        370
+      ],
+      "size": [
+        130,
+        40
+      ]
+    },
+    {
+      "id": "inc",
+      "name": "inconclusive",
+      "at": [
+        100,
+        480
+      ],
+      "size": [
+        130,
+        40
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "from": "s",
+      "to": "q",
+      "event": "submit"
+    },
+    {
+      "from": "q",
+      "to": "r",
+      "event": "claim và execute"
+    },
+    {
+      "from": "q",
+      "to": "sk",
+      "event": "bỏ qua",
+      "from_side": "left",
+      "to_side": "right",
+      "via": [
+        [
+          240,
+          100
+        ],
+        [
+          240,
+          40
+        ]
+      ]
+    },
+    {
+      "from": "r",
+      "to": "w",
+      "event": "pause"
+    },
+    {
+      "from": "w",
+      "to": "r",
+      "event": "resume",
+      "from_side": "bottom",
+      "to_side": "bottom",
+      "to_t": 0.7,
+      "via": [
+        [
+          650,
+          330
+        ],
+        [
+          376,
+          330
+        ]
+      ]
+    },
+    {
+      "from": "r",
+      "to": "c",
+      "event": "cancel",
+      "from_side": "right",
+      "from_t": 0.25,
+      "to_side": "bottom",
+      "to_t": 0.25,
+      "via": [
+        [
+          535,
+          250
+        ],
+        [
+          535,
+          160
+        ],
+        [
+          617.5,
+          160
+        ]
+      ]
+    },
+    {
+      "from": "q",
+      "to": "c",
+      "event": "cancel"
+    },
+    {
+      "from": "w",
+      "to": "c",
+      "event": "cancel",
+      "from_side": "top",
+      "from_t": 0.75,
+      "to_side": "bottom",
+      "to_t": 0.75
+    },
+    {
+      "from": "c",
+      "to": "z",
+      "event": "ack cancel"
+    },
+    {
+      "from": "r",
+      "to": "ok",
+      "event": "hoàn thành thực thi",
+      "from_side": "left",
+      "from_t": 0.25,
+      "to_side": "right",
+      "via": [
+        [
+          230,
+          250
+        ],
+        [
+          230,
+          150
+        ]
+      ]
+    },
+    {
+      "from": "r",
+      "to": "f",
+      "event": "thất bại",
+      "from_side": "left",
+      "from_t": 0.5,
+      "to_side": "right"
+    },
+    {
+      "from": "r",
+      "to": "err",
+      "event": "lỗi hạ tầng",
+      "from_side": "left",
+      "from_t": 0.75,
+      "to_side": "right",
+      "via": [
+        [
+          230,
+          270
+        ],
+        [
+          230,
+          370
+        ]
+      ]
+    },
+    {
+      "from": "r",
+      "to": "inc",
+      "event": "chưa kết luận được",
+      "from_side": "left",
+      "from_t": 0.95,
+      "to_side": "right",
+      "via": [
+        [
+          250,
+          278
+        ],
+        [
+          250,
+          480
+        ]
+      ]
+    }
+  ],
+  "options": {},
+  "layout": "manual"
+}

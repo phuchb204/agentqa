@@ -1,0 +1,99 @@
+{
+  "type": "class",
+  "layout": "manual",
+  "direction": "TB",
+  "gap_layer": 65,
+  "gap_node": 55,
+  "classes": [
+    {
+      "id": "RunWorker",
+      "name": "RunWorker",
+      "attrs": [],
+      "ops": [
+        "+run_once() : WorkerSummary | None"
+      ],
+      "at": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "Verifier",
+      "name": "Verifier",
+      "attrs": [],
+      "ops": [
+        "+danhGia(request: CheckpointRequest) : AssertionResult[]"
+      ],
+      "at": [
+        190,
+        200
+      ]
+    },
+    {
+      "id": "Gate",
+      "name": "Gate",
+      "attrs": [],
+      "ops": [
+        "+apCong(input: GateInput) : GateResult"
+      ],
+      "at": [
+        190,
+        340
+      ]
+    },
+    {
+      "id": "TraceStore",
+      "name": "TraceStore",
+      "attrs": [],
+      "ops": [
+        "+luu(trace: RunTrace) : None"
+      ],
+      "at": [
+        190,
+        480
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "assoc",
+      "from": "RunWorker",
+      "to": "Verifier"
+    },
+    {
+      "type": "assoc",
+      "from": "RunWorker",
+      "to": "Gate",
+      "from_side": "right",
+      "to_side": "right",
+      "via": [
+        [
+          390,
+          60
+        ],
+        [
+          390,
+          340
+        ]
+      ]
+    },
+    {
+      "type": "assoc",
+      "from": "RunWorker",
+      "to": "TraceStore",
+      "from_side": "left",
+      "to_side": "left",
+      "via": [
+        [
+          10,
+          60
+        ],
+        [
+          10,
+          480
+        ]
+      ]
+    }
+  ],
+  "options": {}
+}

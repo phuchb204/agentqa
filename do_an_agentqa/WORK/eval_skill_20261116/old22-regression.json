@@ -1,0 +1,358 @@
+{
+  "h11_1_giaotiep_module1": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 4,
+      "connectors": 5,
+      "texts": 12,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 4,
+      "straight_connectors": 3,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h11_2_giaotiep_module2": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 8,
+      "connectors": 13,
+      "texts": 29,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 27,
+      "straight_connectors": 1,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h12_1_tuantu_module1": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 4,
+      "connectors": 8,
+      "texts": 14,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 2,
+      "straight_connectors": 7,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h12_2_tuantu_module2": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 8,
+      "connectors": 21,
+      "texts": 45,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 4,
+      "straight_connectors": 19,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h13_1_lop_thuc_the_thiet_ke": {
+    "errors": [],
+    "warnings": [
+      "CROSSING: cus -> oo crosses inv -> invd"
+    ],
+    "metrics": {
+      "nodes": 19,
+      "connectors": 25,
+      "texts": 119,
+      "text_collisions": 0,
+      "crossing_pairs": 1,
+      "unintentional_overlap_pairs": 0,
+      "bends": 30,
+      "straight_connectors": 12,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h14_1_csdl": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 11,
+      "connectors": 15,
+      "texts": 152,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 16,
+      "straight_connectors": 9,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h15_3_lop_tk_module1": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 6,
+      "connectors": 5,
+      "texts": 31,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 0,
+      "straight_connectors": 5,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h15_4_lop_tk_module2": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 13,
+      "connectors": 13,
+      "texts": 55,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 7,
+      "straight_connectors": 10,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h16_1_hoatdong_module1": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 10,
+      "connectors": 9,
+      "texts": 14,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 6,
+      "straight_connectors": 6,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h16_2_hoatdong_module2": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 15,
+      "connectors": 14,
+      "texts": 35,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 18,
+      "straight_connectors": 5,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h18_1_tuantu_tk_module1": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 5,
+      "connectors": 12,
+      "texts": 20,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 4,
+      "straight_connectors": 10,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h18_2_tuantu_tk_module2": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 10,
+      "connectors": 27,
+      "texts": 61,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 8,
+      "straight_connectors": 23,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h19_1_goi": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 9,
+      "connectors": 4,
+      "texts": 10,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 0,
+      "straight_connectors": 4,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h20_1_trien_khai": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 9,
+      "connectors": 2,
+      "texts": 19,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 0,
+      "straight_connectors": 2,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h3_1_uc_tong_quan": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 21,
+      "connectors": 21,
+      "texts": 31,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 45,
+      "straight_connectors": 0,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h4_1_uc_ct_module1": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 6,
+      "connectors": 5,
+      "texts": 12,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 2,
+      "straight_connectors": 4,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h4_2_uc_ct_module2": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 6,
+      "connectors": 5,
+      "texts": 12,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 2,
+      "straight_connectors": 4,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h7_1_lop_thuc_the": {
+    "errors": [],
+    "warnings": [
+      "CROSSING: cus -> oo crosses inv -> invd"
+    ],
+    "metrics": {
+      "nodes": 19,
+      "connectors": 25,
+      "texts": 96,
+      "text_collisions": 0,
+      "crossing_pairs": 1,
+      "unintentional_overlap_pairs": 0,
+      "bends": 32,
+      "straight_connectors": 10,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h8_1_lop_module1": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 4,
+      "connectors": 3,
+      "texts": 23,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 2,
+      "straight_connectors": 2,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h8_2_lop_module2": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 9,
+      "connectors": 9,
+      "texts": 38,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 4,
+      "straight_connectors": 7,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h9_1_trangthai_module1": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 5,
+      "connectors": 4,
+      "texts": 6,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 0,
+      "straight_connectors": 4,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  },
+  "h9_2_trangthai_module2": {
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "nodes": 7,
+      "connectors": 10,
+      "texts": 14,
+      "text_collisions": 0,
+      "crossing_pairs": 0,
+      "unintentional_overlap_pairs": 0,
+      "bends": 0,
+      "straight_connectors": 10,
+      "turnbacks": 0,
+      "endpoint_gaps": 0
+    }
+  }
+}

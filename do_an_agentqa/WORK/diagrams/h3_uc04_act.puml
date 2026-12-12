@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam ActivityBorderColor #2C3E50
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam swimlaneBorderColor #2C3E50
+skinparam ConditionEndStyle hline
+
+|Người dùng|
+start
+:chọn chính sách, chế độ quan sát và ngân sách;
+|AgentQA|
+:nạp profile, kiểm tra hợp lệ;
+if (hợp lệ?) then (có)
+:ghi cấu hình hiệu lực cho lượt chạy;
+:agent quan sát trang theo chế độ đã chọn;
+if (chế độ là hybrid?) then (có)
+:cổng năng lực, chọn ngân sách ảnh;
+else (không)
+endif
+:agent hỏi Jev bằng Choice / Noul / Score;
+if (đạt ngưỡng guard?) then (có)
+:nhận hành động từ Jev;
+else (không)
+:leo thang sang LLM để sinh hành động;
+:ghi receipt leo thang kèm lý do;
+endif
+:trả hành động kèm nguồn quyết định;
+else (không)
+|Người dùng|
+:nhận danh sách lỗi cấu hình;
+endif
+stop
+@enduml

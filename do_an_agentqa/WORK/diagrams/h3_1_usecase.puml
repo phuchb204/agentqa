@@ -1,0 +1,43 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #34495E
+skinparam UsecaseBorderColor #2C3E50
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam ActorBorderColor #2C3E50
+
+left to right direction
+
+actor "Người kiểm thử" as tester
+actor "Kỹ sư / nhà nghiên cứu" as engineer
+
+rectangle "Nền tảng AgentQA" {
+  usecase "UC-01. Mô tả ca\nbằng ngôn ngữ tự nhiên" as uc1
+  usecase "UC-02. Chạy ca\nvà đọc kết luận" as uc2
+  usecase "UC-03. Xem bản ghi\nvà vật chứng" as uc3
+  usecase "UC-04. Cấu hình\nchính sách, quan sát" as uc4
+  usecase "UC-05. Sinh biến thể\ngiao diện" as uc5
+  usecase "UC-06. Chạy ma trận\nthí nghiệm" as uc6
+  usecase "UC-07. Phân tích\nvà recompute" as uc7
+}
+
+actor "Benchmark app" as app <<external system>>
+actor "Provider mô hình" as model <<external system>>
+actor "PostgreSQL + artifact store" as store <<external system>>
+
+tester -- uc1
+tester -- uc2
+tester -- uc3
+engineer -- uc4
+engineer -- uc5
+engineer -- uc6
+engineer -- uc7
+uc1 -- app
+uc2 -- app
+uc5 -- app
+uc1 -- model
+uc2 -- model
+uc3 -- store
+uc6 -- store
+@enduml

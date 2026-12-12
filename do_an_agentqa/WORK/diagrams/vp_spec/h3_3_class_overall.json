@@ -1,0 +1,164 @@
+{
+ "type": "class",
+ "options": {
+  "ascii": true
+ },
+ "layout": "auto",
+ "classes": [
+  {
+   "id": "tc",
+   "name": "TestCase",
+   "attrs": [
+    "-maCa : String",
+    "-moTa : String"
+   ],
+   "ops": [
+    "+getRevision()"
+   ]
+  },
+  {
+   "id": "run",
+   "name": "Run",
+   "attrs": [
+    "-maRun : String",
+    "-trangThai : String"
+   ],
+   "ops": [
+    "+getTrace()"
+   ]
+  },
+  {
+   "id": "trace",
+   "name": "RunTrace",
+   "attrs": [
+    "-buoc : String"
+   ],
+   "ops": [
+    "+getReceipt()"
+   ]
+  },
+  {
+   "id": "runner",
+   "name": "AgentRunner",
+   "ops": [
+    "+runStep()"
+   ]
+  },
+  {
+   "id": "svc",
+   "name": "RunService",
+   "ops": [
+    "+submitRun()"
+   ]
+  },
+  {
+   "id": "worker",
+   "name": "RunWorker",
+   "ops": [
+    "+claimJob()"
+   ]
+  },
+  {
+   "id": "ver",
+   "name": "Verifier",
+   "ops": [
+    "+danhGia()"
+   ]
+  },
+  {
+   "id": "gate",
+   "name": "Gate",
+   "ops": [
+    "+apCong()"
+   ]
+  },
+  {
+   "id": "heal",
+   "name": "HealingRecord",
+   "attrs": [
+    "-ketQua : String"
+   ]
+  },
+  {
+   "id": "pol",
+   "name": "PolicyProfile",
+   "attrs": [
+    "-confidenceMin : float"
+   ],
+   "ops": [
+    "+getNguong()"
+   ]
+  },
+  {
+   "id": "bench",
+   "name": "BenchmarkApp",
+   "attrs": [
+    "-ten : String"
+   ]
+  },
+  {
+   "id": "store",
+   "name": "ArtifactStore",
+   "ops": [
+    "+luuVatChung()"
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "type": "assoc",
+   "from": "svc",
+   "to": "worker"
+  },
+  {
+   "type": "assoc",
+   "from": "worker",
+   "to": "runner"
+  },
+  {
+   "type": "assoc",
+   "from": "runner",
+   "to": "run"
+  },
+  {
+   "type": "aggregation",
+   "from": "run",
+   "to": "tc"
+  },
+  {
+   "type": "aggregation",
+   "from": "run",
+   "to": "trace"
+  },
+  {
+   "type": "assoc",
+   "from": "ver",
+   "to": "run"
+  },
+  {
+   "type": "assoc",
+   "from": "gate",
+   "to": "ver"
+  },
+  {
+   "type": "assoc",
+   "from": "heal",
+   "to": "run"
+  },
+  {
+   "type": "assoc",
+   "from": "runner",
+   "to": "pol"
+  },
+  {
+   "type": "assoc",
+   "from": "run",
+   "to": "bench"
+  },
+  {
+   "type": "assoc",
+   "from": "trace",
+   "to": "store"
+  }
+ ]
+}

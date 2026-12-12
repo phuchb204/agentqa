@@ -1,0 +1,95 @@
+{
+ "type": "usecase",
+ "options": {
+  "ascii": true,
+  "suffix": " 678"
+ },
+ "actors": [
+  {
+   "id": "tv",
+   "name": "Thanh vien",
+   "at": [
+    60,
+    60
+   ]
+  },
+  {
+   "id": "bd",
+   "name": "Ban doc",
+   "at": [
+    60,
+    200
+   ]
+  }
+ ],
+ "usecases": [
+  {
+   "id": "dn",
+   "name": "Dang nhap",
+   "at": [
+    250,
+    60
+   ],
+   "outside": true
+  },
+  {
+   "id": "bddn",
+   "name": "Ban doc dang nhap",
+   "at": [
+    430,
+    60
+   ]
+  },
+  {
+   "id": "tim",
+   "name": "Tim thong tin tai lieu",
+   "at": [
+    430,
+    200
+   ],
+   "extension_points": [
+    "Xem thong tin chi tiet ve tai lieu"
+   ]
+  },
+  {
+   "id": "xem",
+   "name": "Xem thong tin chi tiet ve tai lieu",
+   "at": [
+    680,
+    200
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "type": "assoc",
+   "from": "tv",
+   "to": "dn"
+  },
+  {
+   "type": "generalize",
+   "from": "bddn",
+   "to": "dn"
+  },
+  {
+   "type": "generalize",
+   "from": "bd",
+   "to": "tv"
+  },
+  {
+   "type": "assoc",
+   "from": "bd",
+   "to": "tim"
+  },
+  {
+   "type": "include",
+   "from": "tim",
+   "to": "bddn"
+  },
+  {
+   "type": "extend",
+   "from": "xem",
+   "to": "tim"
+  }
+ ]
+}

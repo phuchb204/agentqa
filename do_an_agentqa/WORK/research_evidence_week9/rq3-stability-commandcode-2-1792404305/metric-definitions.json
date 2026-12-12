@@ -1,0 +1,5 @@
+{
+  "detection_ratio": "detected / (detected + missed) trên oracle opportunities",
+  "false_pass": "product passed và oracle false trên cùng slot",
+  "oracle_task_success": "known_true / valid_scheduled (lower) và (known_true+unscorable)/valid_scheduled (upper)"
+}

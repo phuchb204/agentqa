@@ -1,0 +1,100 @@
+{
+  "type": "deployment",
+  "options": {},
+  "nodes": [
+    {
+      "id": "dev",
+      "name": "Máy phát triển",
+      "kind": "device",
+      "children": [
+        {
+          "id": "code",
+          "kind": "component",
+          "name": "Mã nguồn AgentQA",
+          "at": [
+            180.75,
+            99.0
+          ]
+        }
+      ],
+      "at": [
+        180.75,
+        75.0
+      ],
+      "size": [
+        204.7421875,
+        150.0
+      ]
+    },
+    {
+      "id": "srv",
+      "name": "Máy chủ ứng dụng",
+      "kind": "device",
+      "children": [
+        {
+          "id": "api",
+          "kind": "component",
+          "name": "API",
+          "at": [
+            90.875,
+            349.0
+          ]
+        },
+        {
+          "id": "wk",
+          "kind": "component",
+          "name": "Worker",
+          "at": [
+            270.625,
+            349.0
+          ]
+        }
+      ],
+      "at": [
+        180.75,
+        325.0
+      ],
+      "size": [
+        361.5,
+        150.0
+      ]
+    },
+    {
+      "id": "db",
+      "name": "Máy chủ CSDL",
+      "kind": "device",
+      "children": [
+        {
+          "id": "pg",
+          "kind": "component",
+          "name": "PostgreSQL",
+          "at": [
+            180.75,
+            599.0
+          ]
+        }
+      ],
+      "at": [
+        180.75,
+        575.0
+      ],
+      "size": [
+        181.75,
+        150.0
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "dev",
+      "to": "srv",
+      "route": "orthogonal"
+    },
+    {
+      "from": "srv",
+      "to": "db",
+      "route": "orthogonal"
+    }
+  ],
+  "layout": "manual"
+}

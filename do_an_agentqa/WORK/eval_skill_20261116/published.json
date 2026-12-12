@@ -1,0 +1,15 @@
+{
+  "at": "2026-11-16T01:17:42",
+  "docx": "D:\\WORK\\BÁO CÁO\\do_an_agentqa_v3\\OUTPUT\\Bao_cao_tuan_9.docx",
+  "pdf": "D:\\WORK\\BÁO CÁO\\do_an_agentqa_v3\\OUTPUT\\Bao_cao_tuan_9.pdf",
+  "bundle": "D:\\WORK\\BÁO CÁO\\do_an_agentqa_v3\\OUTPUT\\Bo_bieu_do_tuan_9.zip",
+  "pages": 93,
+  "uml": 43,
+  "retained_images": 13,
+  "backup": "D:\\WORK\\BÁO CÁO\\do_an_agentqa_v3\\WORK\\eval_skill_20261116\\backup",
+  "hashes": {
+    "Bao_cao_tuan_9.docx": "0258340a6fc35b09c08d2334d30e8b80fb57b4d1f02df59347d328cbff7eeb77",
+    "Bao_cao_tuan_9.pdf": "64e706f1419a1e2f19aa1e1508cd8621eaafe34bf4122bcf4eb2946a79398c3c",
+    "Bo_bieu_do_tuan_9.zip": "0ea3cb07a135bae789aebca6478087553a201882663dd692e73cb0513abf7012"
+  }
+}

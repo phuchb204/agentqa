@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="508" height="410" viewBox="-20.0 -20.0 507.7 410.0" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-20.0" width="507.7" height="410.0" fill="#FFFFFF"/>
+<polyline points="204.35,80.00 204.35,117.00 102.38,117.00 102.38,145.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="102.38,238.50 102.38,303.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="261.77,80.00 261.77,143.75 363.74,143.75 363.74,171.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="153.31" y="0.00" width="159.49" height="80.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="233.06" y="9.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">GDBanGhi</text>
+<polyline points="153.31,18.00 312.81,18.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="156.31" y="26.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-inRunId : UUID</text>
+<text x="156.31" y="40.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-outBuoc : RunTrace</text>
+<text x="156.31" y="53.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-subLoc : Button</text>
+<polyline points="153.31,62.50 312.81,62.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="156.31" y="71.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+xem(runId: UUID) : RunTrace</text>
+<rect x="0.00" y="145.00" width="204.75" height="93.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="102.38" y="154.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">RunTrace</text>
+<polyline points="0.00,163.00 204.75,163.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="171.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="3.00" y="185.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-runId : UUID</text>
+<text x="3.00" y="198.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-buoc : StepResult[]</text>
+<polyline points="0.00,207.50 204.75,207.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="216.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+nap(runId: UUID) : RunTrace</text>
+<text x="3.00" y="229.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+getReceipt(runId: UUID) : CallReceipt[]</text>
+<rect x="31.12" y="303.50" width="142.50" height="66.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="102.38" y="312.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Evidence</text>
+<polyline points="31.12,321.50 173.62,321.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="34.12" y="330.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : UUID</text>
+<text x="34.12" y="343.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-artifactRef : String</text>
+<polyline points="31.12,352.50 173.62,352.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="34.12" y="361.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+doc(ref: String) : Evidence</text>
+<rect x="259.75" y="171.75" width="207.99" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="363.74" y="180.75" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">ArtifactStore</text>
+<polyline points="259.75,189.75 467.74,189.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="259.75,193.75 467.74,193.75" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="262.75" y="202.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+docVatChung(ref: String) : Bytes | None</text>
+</svg>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="474" height="393" viewBox="-20.0 -20.0 473.5 393.0" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12">
+<rect x="-20.0" y="-20.0" width="473.5" height="393.0" fill="#FFFFFF"/>
+<polyline points="191.82,216.50 191.82,228.00 45.00,228.00 45.00,286.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="191.82,196.50 197.32,206.50 191.82,216.50 186.32,206.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="208.92,216.50 208.92,242.38 205.00,242.38 205.00,288.25" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="208.92,196.50 214.42,206.50 208.92,216.50 203.42,206.50" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="208.92,40.00 208.92,130.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="226.02,196.50 226.02,256.14 376.75,256.14 376.75,288.25" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<rect x="0.00" y="286.50" width="90.00" height="66.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="45.00" y="295.50" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">TestCase</text>
+<polyline points="0.00,304.50 90.00,304.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="313.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : integer</text>
+<text x="3.00" y="326.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-maCa : String</text>
+<polyline points="0.00,335.50 90.00,335.50" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="3.00" y="344.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+getRevision()</text>
+<rect x="163.92" y="130.00" width="90.00" height="66.50" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="208.92" y="139.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Run</text>
+<polyline points="163.92,148.00 253.92,148.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="166.92" y="156.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : integer</text>
+<text x="166.92" y="170.25" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-maRun : String</text>
+<polyline points="163.92,179.00 253.92,179.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="166.92" y="187.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+getTrace()</text>
+<rect x="160.00" y="288.25" width="90.00" height="63.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="205.00" y="297.25" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">RunTrace</text>
+<polyline points="160.00,306.25 250.00,306.25" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="163.00" y="315.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : integer</text>
+<text x="163.00" y="328.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-buoc : String</text>
+<rect x="163.92" y="0.00" width="90.00" height="40.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="208.92" y="9.00" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">Verifier</text>
+<polyline points="163.92,18.00 253.92,18.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="163.92,22.00 253.92,22.00" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="166.92" y="30.75" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">+danhGia()</text>
+<rect x="320.00" y="288.25" width="113.50" height="63.00" fill="#7ACFF5" stroke="#000000" stroke-width="1"/>
+<text x="376.75" y="297.25" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#000000">PolicyProfile</text>
+<polyline points="320.00,306.25 433.50,306.25" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<text x="323.00" y="315.00" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-id : integer</text>
+<text x="323.00" y="328.50" font-size="11" text-anchor="start" dominant-baseline="central" fill="#000000">-confidenceMin : float</text>
+</svg>
