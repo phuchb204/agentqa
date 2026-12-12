@@ -36,7 +36,15 @@ import type {
   SessionInfo,
   SourceDetail,
   SourceRevision,
+  ProviderConnectionCreateInput,
+  ProviderConnectionSpec,
+  ProviderConnectionUpdateInput,
+  ProviderDefinition,
+  ProviderProbeResult,
+  ProviderRole,
   Workspace,
+  WorkspaceModelBinding,
+  WorkspaceModelBindingUpdateInput,
 } from "./types";
 
 export class ApiClientError extends Error {
@@ -192,6 +200,33 @@ export interface ApiClient {
     revisionId: string,
   ): Promise<ExperimentExecuteSummary>;
   getExperimentResults(workspaceId: string, revisionId: string): Promise<ExperimentResults>;
+  listProviderCatalog(workspaceId: string, role?: ProviderRole): Promise<ProviderDefinition[]>;
+  listProviderConnections(workspaceId: string): Promise<ProviderConnectionSpec[]>;
+  createProviderConnection(
+    workspaceId: string,
+    body: ProviderConnectionCreateInput,
+  ): Promise<ProviderConnectionSpec>;
+  updateProviderConnection(
+    workspaceId: string,
+    connectionId: string,
+    body: ProviderConnectionUpdateInput,
+  ): Promise<ProviderConnectionSpec>;
+  probeProviderConnection(workspaceId: string, connectionId: string): Promise<ProviderProbeResult>;
+  rotateProviderConnection(
+    workspaceId: string,
+    connectionId: string,
+    apiKey: string,
+  ): Promise<ProviderConnectionSpec>;
+  revokeProviderConnection(
+    workspaceId: string,
+    connectionId: string,
+    reason?: string,
+  ): Promise<ProviderConnectionSpec>;
+  getModelBindings(workspaceId: string): Promise<WorkspaceModelBinding>;
+  updateModelBindings(
+    workspaceId: string,
+    body: WorkspaceModelBindingUpdateInput,
+  ): Promise<WorkspaceModelBinding>;
 }
 
 function fieldErrorsFrom(error: unknown): FieldError[] {
@@ -807,6 +842,98 @@ export function createApiClient(
         { params: { path: { workspace_id: workspaceId, revision_id: revisionId } } },
       );
       return unwrap<ExperimentResults>(result);
+    },
+    async listProviderCatalog(workspaceId, role) {
+      const result = await client.GET("/api/v1/workspaces/{workspace_id}/providers/catalog", {
+        params: { path: { workspace_id: workspaceId }, query: role ? { role } : {} },
+      });
+      const body = await unwrap<{ items: ProviderDefinition[] }>(result);
+      return body.items;
+    },
+    async listProviderConnections(workspaceId) {
+      const result = await client.GET("/api/v1/workspaces/{workspace_id}/providers/connections", {
+        params: { path: { workspace_id: workspaceId } },
+      });
+      const body = await unwrap<{ items: ProviderConnectionSpec[] }>(result);
+      return body.items;
+    },
+    async createProviderConnection(workspaceId, body) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST(
+          "/api/v1/workspaces/{workspace_id}/providers/connections",
+          {
+            params: { path: { workspace_id: workspaceId } },
+            body: {
+              custom_headers_meta: [],
+              enabled_models: [],
+              ...body,
+            } as never,
+          },
+        );
+        return unwrap<ProviderConnectionSpec>(result);
+      });
+    },
+    async updateProviderConnection(workspaceId, connectionId, body) {
+      return withCsrfRetry(async () => {
+        const result = await client.PATCH(
+          "/api/v1/workspaces/{workspace_id}/providers/connections/{connection_id}",
+          {
+            params: { path: { workspace_id: workspaceId, connection_id: connectionId } },
+            body: body as never,
+          },
+        );
+        return unwrap<ProviderConnectionSpec>(result);
+      });
+    },
+    async probeProviderConnection(workspaceId, connectionId) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST(
+          "/api/v1/workspaces/{workspace_id}/providers/connections/{connection_id}/probe",
+          {
+            params: { path: { workspace_id: workspaceId, connection_id: connectionId } },
+          },
+        );
+        return unwrap<ProviderProbeResult>(result);
+      });
+    },
+    async rotateProviderConnection(workspaceId, connectionId, apiKey) {
+      return withCsrfRetry(async () => {
+        const result = await client.POST(
+          "/api/v1/workspaces/{workspace_id}/providers/connections/{connection_id}/rotate",
+          {
+            params: { path: { workspace_id: workspaceId, connection_id: connectionId } },
+            body: { api_key: apiKey } as never,
+          },
+        );
+        return unwrap<ProviderConnectionSpec>(result);
+      });
+    },
+    async revokeProviderConnection(workspaceId, connectionId, reason = "owner revoke") {
+      return withCsrfRetry(async () => {
+        const result = await client.POST(
+          "/api/v1/workspaces/{workspace_id}/providers/connections/{connection_id}/revoke",
+          {
+            params: { path: { workspace_id: workspaceId, connection_id: connectionId } },
+            body: { reason } as never,
+          },
+        );
+        return unwrap<ProviderConnectionSpec>(result);
+      });
+    },
+    async getModelBindings(workspaceId) {
+      const result = await client.GET("/api/v1/workspaces/{workspace_id}/providers/bindings", {
+        params: { path: { workspace_id: workspaceId } },
+      });
+      return unwrap<WorkspaceModelBinding>(result);
+    },
+    async updateModelBindings(workspaceId, body) {
+      return withCsrfRetry(async () => {
+        const result = await client.PUT("/api/v1/workspaces/{workspace_id}/providers/bindings", {
+          params: { path: { workspace_id: workspaceId } },
+          body: body as never,
+        });
+        return unwrap<WorkspaceModelBinding>(result);
+      });
     },
   };
 }

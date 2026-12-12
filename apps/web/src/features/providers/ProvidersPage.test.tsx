@@ -1,0 +1,185 @@
+import { describe, expect, it, vi } from "vitest";
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import type { ProviderConnectionSpec, WorkspaceModelBinding } from "../../api/types";
+import { makeFakeClient } from "../../test-utils/fake-client";
+import { renderWithProviders } from "../../test-utils/render";
+import { ProvidersPage } from "./ProvidersPage";
+
+describe("ProvidersPage", () => {
+  it("hiển thị catalog khả dụng, lọc theo LLM / Decision và tương thích readiness legacy", async () => {
+    const client = makeFakeClient({
+      listCredentialReferences: vi.fn(async () => [
+        {
+          credential_ref: "opencode_go",
+          version: 1,
+          kind: "env",
+          status: "active",
+          algorithm: null,
+          rotated_from: null,
+        },
+      ]),
+    });
+
+    renderWithProviders(<ProvidersPage workspaceId="w1" canManage={true} />, { client });
+
+    expect(await screen.findByText("OpenCode Go")).toBeTruthy();
+    expect(screen.getByText("deepseek-v4.1-flash")).toBeTruthy();
+    expect(screen.getByText("jev-1.13-free")).toBeTruthy();
+
+    const goCard = screen.getByTestId("provider-card-opencode_go");
+    await waitFor(() => expect(goCard.getAttribute("data-readiness")).toBe("ready"));
+
+    await userEvent.click(screen.getByTestId("provider-filter-llm"));
+    expect(screen.queryByTestId("provider-card-opencode_zen")).toBeNull();
+    expect(screen.getByTestId("provider-card-google_gemini")).toBeTruthy();
+
+    await userEvent.click(screen.getByTestId("provider-filter-decision"));
+    expect(screen.getByTestId("provider-card-opencode_zen")).toBeTruthy();
+  });
+
+  it("kết nối provider 1 bước với API key + Probe và thêm Custom Provider BYOK", async () => {
+    const connections: ProviderConnectionSpec[] = [];
+    const client = makeFakeClient({
+      listProviderConnections: vi.fn(async () => [...connections]),
+      createProviderConnection: vi.fn(async (workspaceId, body) => {
+        const created: ProviderConnectionSpec = {
+          connection_id: `conn-${connections.length + 1}`,
+          workspace_id: workspaceId,
+          provider_id: body.provider_id,
+          label: body.label,
+          driver: body.driver ?? "google_gemini",
+          roles: body.roles ?? ["llm", "decision"],
+          base_url: body.base_url ?? "https://generativelanguage.googleapis.com/v1beta",
+          auth_scheme: body.auth_scheme ?? "x_goog_api_key",
+          auth_header_name: body.auth_header_name ?? null,
+          credential_ref: `provider:${body.provider_id}:1`,
+          key_hint: `••••${body.api_key.slice(-4)}`,
+          custom_headers_meta: [],
+          enabled_models: body.enabled_models ?? ["gemini-2.5-flash"],
+          default_model: body.default_model ?? "gemini-2.5-flash",
+          decision_mode: body.decision_mode ?? "structured_llm",
+          status: "active",
+          capabilities_receipt: null,
+          last_checked_at: null,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        };
+        connections.push(created);
+        return created;
+      }),
+    });
+
+    renderWithProviders(<ProvidersPage workspaceId="w1" canManage={true} />, { client });
+
+    await screen.findByTestId("connect-provider-google_gemini");
+    await userEvent.click(screen.getByTestId("connect-provider-google_gemini"));
+
+    await userEvent.type(screen.getByLabelText("API Key"), "AIza-test-secret-9999");
+    await userEvent.click(screen.getByTestId("confirm-connect-provider"));
+
+    await waitFor(() => expect(client.createProviderConnection).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(client.probeProviderConnection).toHaveBeenCalledTimes(1));
+
+    await userEvent.click(screen.getByTestId("add-custom-provider"));
+    await userEvent.type(screen.getByLabelText("Tên custom provider"), "Local vLLM");
+    await userEvent.type(screen.getByLabelText("Custom Base URL"), "http://localhost:8000/v1");
+    await userEvent.type(screen.getByLabelText("Custom API Key"), "sk-local-1234");
+    await userEvent.type(screen.getByLabelText("Custom model mặc định"), "qwen-2.5-72b");
+    await userEvent.click(screen.getByTestId("submit-custom-provider"));
+
+    await waitFor(() => expect(client.createProviderConnection).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText("Local vLLM")).toBeTruthy();
+  });
+
+  it("chọn model qua ModelPicker có tìm kiếm và nhãn native / structured", async () => {
+    const connections: ProviderConnectionSpec[] = [
+      {
+        connection_id: "conn-zen",
+        workspace_id: "w1",
+        provider_id: "opencode_zen",
+        label: "OpenCode Zen",
+        driver: "systemone",
+        roles: ["decision"],
+        base_url: "https://opencode.ai/zen/v1",
+        auth_scheme: "bearer",
+        auth_header_name: null,
+        credential_ref: "provider:opencode_zen:1",
+        key_hint: "••••1111",
+        custom_headers_meta: [],
+        enabled_models: ["jev-1.13-free"],
+        default_model: "jev-1.13-free",
+        decision_mode: "native_systemone",
+        status: "active",
+        capabilities_receipt: null,
+        last_checked_at: null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      },
+      {
+        connection_id: "conn-gemini",
+        workspace_id: "w1",
+        provider_id: "google_gemini",
+        label: "Google Gemini",
+        driver: "google_gemini",
+        roles: ["llm", "decision"],
+        base_url: "https://generativelanguage.googleapis.com/v1beta",
+        auth_scheme: "x_goog_api_key",
+        auth_header_name: null,
+        credential_ref: "provider:google_gemini:1",
+        key_hint: "••••2222",
+        custom_headers_meta: [],
+        enabled_models: ["gemini-2.5-flash", "gemini-2.5-pro"],
+        default_model: "gemini-2.5-flash",
+        decision_mode: "structured_llm",
+        status: "active",
+        capabilities_receipt: null,
+        last_checked_at: null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      },
+    ];
+    let currentBinding: WorkspaceModelBinding = {
+      workspace_id: "w1",
+      llm_connection_id: null,
+      llm_model_id: null,
+      decision_connection_id: null,
+      decision_model_id: null,
+      updated_at: null,
+    };
+    const client = makeFakeClient({
+      listProviderConnections: vi.fn(async () => connections),
+      getModelBindings: vi.fn(async () => currentBinding),
+      updateModelBindings: vi.fn(async (_w, patch) => {
+        currentBinding = {
+          ...currentBinding,
+          ...patch,
+          updated_at: new Date().toISOString(),
+        };
+        return currentBinding;
+      }),
+    });
+
+    renderWithProviders(<ProvidersPage workspaceId="w1" canManage={true} />, { client });
+
+    await screen.findByText("OpenCode Zen");
+    await userEvent.click(screen.getByTestId("model-picker-decision"));
+
+    const searchInput = await screen.findByLabelText("Tìm model Decision");
+    expect(screen.getAllByText("native").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("structured").length).toBeGreaterThan(0);
+
+    await userEvent.type(searchInput, "jev-1.13");
+    await userEvent.keyboard("{Enter}");
+
+    await waitFor(() =>
+      expect(client.updateModelBindings).toHaveBeenCalledWith("w1", {
+        llm_connection_id: null,
+        llm_model_id: null,
+        decision_connection_id: "conn-zen",
+        decision_model_id: "jev-1.13-free",
+      }),
+    );
+  });
+});
