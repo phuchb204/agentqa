@@ -17,20 +17,27 @@ export function Modal({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="dialog-overlay" />
-        <DialogPrimitive.Content className="dialog-content">
-          <DialogPrimitive.Title className="panel__title">{title}</DialogPrimitive.Title>
+        <DialogPrimitive.Overlay className="modal__overlay" />
+        <DialogPrimitive.Content className="modal__content">
+          <div className="modal__header">
+            <DialogPrimitive.Title className="modal__title">{title}</DialogPrimitive.Title>
+            <DialogPrimitive.Close asChild>
+              <button type="button" className="btn-ghost" aria-label="Đóng">
+                ✕
+              </button>
+            </DialogPrimitive.Close>
+          </div>
           {description ? (
             <DialogPrimitive.Description className="muted">
               {description}
             </DialogPrimitive.Description>
           ) : null}
           {children}
-          <DialogPrimitive.Close asChild>
-            <button type="button" style={{ marginTop: 12 }}>
-              Đóng
-            </button>
-          </DialogPrimitive.Close>
+          <div className="row" style={{ justifyContent: "flex-end", marginTop: 12 }}>
+            <DialogPrimitive.Close asChild>
+              <button type="button">Đóng</button>
+            </DialogPrimitive.Close>
+          </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

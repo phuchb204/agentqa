@@ -1267,3 +1267,42 @@ tbody tr:hover {
 .text-warning {
   color: var(--status-warning);
 }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--bg-layer-02);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: var(--text-base);
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.kpi-card:hover {
+  border-color: var(--border-base);
+  background: var(--bg-layer-03);
+}
+
+.kpi-card__label {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kpi-card__value {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-base);
+}
