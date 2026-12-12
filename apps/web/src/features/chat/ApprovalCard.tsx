@@ -12,40 +12,23 @@ export function ApprovalCard({
   const isPending = approval.status === "pending";
 
   return (
-    <div
-      className="panel"
-      data-testid="approval-card"
-      style={{
-        padding: 12,
-        borderLeft: "3px solid var(--warning, #f59e0b)",
-      }}
-    >
-      <div className="stack" style={{ gap: 8 }}>
-        <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-          <strong>
+    <div className="oc-card oc-card--warning" data-testid="approval-card">
+      <div className="stack">
+        <div className="oc-card__head">
+          <strong className="oc-card__title">
             Yêu cầu phê duyệt: <span className="mono">{approval.tool_name}</span>
           </strong>
-          <span className="muted" style={{ fontSize: "0.8rem" }}>
-            {approval.tool_source.toUpperCase()} · mức rủi ro: {approval.risk_level}
+          <span className="badge badge--warning">
+            {approval.tool_source.toUpperCase()} · {approval.risk_level}
           </span>
         </div>
         {Object.keys(approval.arguments_preview ?? {}).length > 0 ? (
-          <pre
-            className="mono"
-            style={{
-              margin: 0,
-              padding: 8,
-              fontSize: "0.78rem",
-              overflowX: "auto",
-              background: "var(--surface-muted, rgba(128,128,128,0.1))",
-              borderRadius: 6,
-            }}
-          >
+          <pre className="mono oc-card__pre">
             {JSON.stringify(approval.arguments_preview, null, 2)}
           </pre>
         ) : null}
         {isPending ? (
-          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+          <div className="row">
             <button
               type="button"
               data-variant="primary"
@@ -74,7 +57,7 @@ export function ApprovalCard({
             </button>
           </div>
         ) : (
-          <span className="muted" style={{ fontSize: "0.82rem" }}>
+          <span className="muted" style={{ fontSize: "12.5px" }}>
             Trạng thái: <strong>{approval.status}</strong>
           </span>
         )}

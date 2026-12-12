@@ -5,9 +5,11 @@ import type { ChatMessagePart } from "../../api/types";
 
 export function DiffProposalCard({
   part,
+  initiallyApplied = false,
   onApply,
 }: {
   part: ChatMessagePart;
+  initiallyApplied?: boolean;
   onApply: (
     kind: string,
     payload: Record<string, unknown>,
@@ -16,7 +18,7 @@ export function DiffProposalCard({
 }) {
   const [applying, setApplying] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [applied, setApplied] = useState(false);
+  const [applied, setApplied] = useState(initiallyApplied);
 
   const data = part.data ?? {};
   const kind = String(data.kind ?? "case_patch");
@@ -46,40 +48,20 @@ export function DiffProposalCard({
   }
 
   return (
-    <div
-      className="panel"
-      data-testid="diff-proposal-card"
-      style={{ padding: 12, borderLeft: "3px solid var(--success, #22c55e)" }}
-    >
-      <div className="stack" style={{ gap: 8 }}>
-        <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-          <div>
-            <strong>Đề xuất thay đổi ({kind})</strong>
-            {logicalKey ? <span className="mono muted"> · {logicalKey}</span> : null}
+    <div className="oc-card oc-card--success" data-testid="diff-proposal-card">
+      <div className="stack">
+        <div className="oc-card__head">
+          <div className="row" style={{ gap: 6 }}>
+            <strong className="oc-card__title">Đề xuất thay đổi ({kind})</strong>
+            {logicalKey ? <span className="mono muted">· {logicalKey}</span> : null}
           </div>
           {expectedVersion !== null ? (
-            <span className="muted mono" style={{ fontSize: "0.78rem" }}>
-              If-Match: v{expectedVersion}
-            </span>
+            <span className="badge mono">If-Match: v{expectedVersion}</span>
           ) : null}
         </div>
         {part.text ? <p style={{ margin: 0 }}>{part.text}</p> : null}
-        {diff ? (
-          <pre
-            className="mono"
-            style={{
-              margin: 0,
-              padding: 8,
-              fontSize: "0.78rem",
-              overflowX: "auto",
-              background: "var(--surface-muted, rgba(128,128,128,0.1))",
-              borderRadius: 6,
-            }}
-          >
-            {diff}
-          </pre>
-        ) : null}
-        <div className="row" style={{ alignItems: "center", gap: 10 }}>
+        {diff ? <pre className="mono oc-card__pre">{diff}</pre> : null}
+        <div className="row">
           <button
             type="button"
             data-variant="primary"
@@ -90,7 +72,7 @@ export function DiffProposalCard({
             {applied ? "Đã áp dụng" : applying ? "Đang áp dụng…" : "Áp dụng thay đổi"}
           </button>
           {statusMessage ? (
-            <span role="status" className="muted" style={{ fontSize: "0.82rem" }}>
+            <span role="status" className="muted" style={{ fontSize: "12.5px" }}>
               {statusMessage}
             </span>
           ) : null}
