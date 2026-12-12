@@ -186,7 +186,7 @@ async def test_providers_api_rejects_unknown_provider_id_as_input_invalid(provid
     )
 
     assert response.status_code == 422
-    assert response.json()["code"] == "INPUT_INVALID"
+    assert response.json()["code"] == ErrorCode.INPUT_INVALID.value
     assert "ghost_provider" in response.json()["message"]
 
 
