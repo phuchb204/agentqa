@@ -23,3 +23,5 @@ test-results/
 /artifacts/
 *.tsbuildinfo
 
+/do_an_agentqa
+/.playwright-cli
