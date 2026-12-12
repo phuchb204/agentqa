@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+import asyncio
 import contextlib
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -216,6 +217,7 @@ class _CoordinatorHooks:
         self.healing_records: list[HealingRecord] = []
         self.captures: dict[str, object] = {}
         self._step_seq: int = 0
+        self._last_cursor: dict[str, float] = {"x": 640.0, "y": 360.0}
 
     async def _publish_overlay(
         self,
@@ -225,12 +227,14 @@ class _CoordinatorHooks:
         status: OverlayStatus,
         target_box: dict[str, float] | None = None,
     ) -> None:
-        cursor = {"x": 0.0, "y": 0.0}
         if target_box is not None:
             cursor = {
                 "x": float(target_box["x"]) + float(target_box["w"]) / 2.0,
                 "y": float(target_box["y"]) + float(target_box["h"]) / 2.0,
             }
+            self._last_cursor = cursor
+        else:
+            cursor = dict(self._last_cursor)
         self._coordinator.runtime.publish_overlay(
             self._context_key,
             ActionOverlayEvent(
@@ -249,12 +253,26 @@ class _CoordinatorHooks:
         try:
             page = await self._coordinator.contexts.page(self._context_key)
             for alt in target.locators:
-                if alt.kind.value == "test_id":
+                kind = alt.kind.value
+                if kind == "test_id":
                     locator = page.get_by_test_id(alt.value).first
-                elif alt.kind.value == "css":
+                elif kind == "css":
                     locator = page.locator(alt.value).first
-                elif alt.kind.value == "text":
+                elif kind == "text":
                     locator = page.get_by_text(alt.value).first
+                elif kind == "label":
+                    locator = page.get_by_label(alt.value).first
+                elif kind == "placeholder":
+                    locator = page.get_by_placeholder(alt.value).first
+                elif kind == "xpath":
+                    locator = page.locator(f"xpath={alt.value}").first
+                elif kind == "role":
+                    raw_role = alt.value
+                    if "[name=" in raw_role and raw_role.endswith("]"):
+                        role_part, name_part = raw_role.split("[name=", 1)
+                        locator = page.get_by_role(role_part.strip(), name=name_part[:-1]).first
+                    else:
+                        locator = page.get_by_role(raw_role.strip()).first
                 else:
                     continue
                 box = await locator.bounding_box(timeout=250)
@@ -429,6 +447,15 @@ class _CoordinatorHooks:
             status=OverlayStatus.TARGETING,
             target_box=target_box,
         )
+        if target_box is not None:
+            with contextlib.suppress(Exception):
+                page = await self._coordinator.contexts.page(self._context_key)
+                await page.mouse.move(
+                    target_box["x"] + target_box["w"] / 2.0,
+                    target_box["y"] + target_box["h"] / 2.0,
+                    steps=6,
+                )
+            await asyncio.sleep(0.08)
         payload: dict[str, Any] = {}
         if node.target is not None:
             payload["target"] = node.target.model_dump(mode="json")
@@ -606,6 +633,7 @@ class RunCoordinator:
         guard: TargetGuard | None = None,
         secret_namespace_hook: Callable[[str], None] | None = None,
         agent_models: AgentModels | None = None,
+        agent_models_provider: Callable[[ExecutionSpec], Awaitable[AgentModels]] | None = None,
         taint: Any = None,
         fixture_runs: Any = None,
         baseline_resolver: Callable[[str], bytes | None] | None = None,
@@ -621,6 +649,7 @@ class RunCoordinator:
         self._secret_namespace_hook = secret_namespace_hook
         self._active_spec: ExecutionSpec | None = None
         self.agent_models = agent_models or AgentModels()
+        self._agent_models_provider = agent_models_provider
         self.taint = taint
         self.baseline_resolver = baseline_resolver
         self.active_healer: Healer | None = None
@@ -741,7 +770,12 @@ class RunCoordinator:
         await self.contexts.open(context_key)
         hooks = _CoordinatorHooks(self, spec, session_key, context_key)
         ledger = CallLedger()
-        models = ledgered_composition(self.agent_models, ledger)
+        base_models = (
+            await self._agent_models_provider(spec)
+            if agent_policy and self._agent_models_provider is not None
+            else self.agent_models
+        )
+        models = ledgered_composition(base_models, ledger)
         self.active_healer = self._build_healer(spec, models)
         if agent_policy:
             bundle = await run_agent_bundle(

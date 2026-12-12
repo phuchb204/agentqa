@@ -60,6 +60,8 @@ class LocalSupervisor:
         self,
         *,
         supervisor_dsn: str,
+        provider_dsn: str = "",
+        agent_models: str = "byok",
         workspace_id: UUID,
         principal_id: UUID,
         fixture_base_url: str = "",
@@ -84,7 +86,11 @@ class LocalSupervisor:
             self._token,
             "--port",
             "0",
+            "--agent-models",
+            agent_models,
         ]
+        if provider_dsn:
+            command.extend(["--provider-dsn", provider_dsn])
         if fixture_base_url:
             command.extend(["--fixture-base-url", fixture_base_url])
         if fixture_control_token:
@@ -206,6 +212,8 @@ class WorkerDaemon:
             return
         self._supervisor = LocalSupervisor(
             supervisor_dsn=self._dsn_by_role[ROLE_SUPERVISOR],
+            provider_dsn=self._dsn_by_role.get(ROLE_API, self._dsn_by_role[ROLE_SUPERVISOR]),
+            agent_models=os.environ.get("AGENTQA_AGENT_MODELS", "byok"),
             workspace_id=self._workspace_id,
             principal_id=self._principal_id,
             fixture_base_url=self._fixture_base_url,

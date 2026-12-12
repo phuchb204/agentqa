@@ -187,7 +187,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--baseline-dir", default="")
     parser.add_argument("--fault-loss-intent", default="")
     parser.add_argument("--fault-storage", action="store_true")
-    parser.add_argument("--agent-models", choices=["none", "fake", "live"], default="none")
+    parser.add_argument("--agent-models", choices=["none", "fake", "live", "byok"], default="none")
+    parser.add_argument("--provider-dsn", default="")
     parser.add_argument("--agent-script", default="")
     parser.add_argument("--upload-dir", default="")
     return parser
@@ -247,6 +248,8 @@ async def run(args: argparse.Namespace) -> None:
         register_fixture_endpoint(fixture_registry, endpoint)
     baseline_resolver = DirectoryBaselineResolver(Path(args.baseline_dir)) if args.baseline_dir else None
     agent_models = AgentModels()
+    agent_models_provider = None
+    byok_engine = None
     if args.agent_models == "fake":
         if args.agent_script:
             from importlib import import_module
@@ -260,6 +263,11 @@ async def run(args: argparse.Namespace) -> None:
             agent_models = AgentModels(generative=FakeGo(), decision=FakeJev())
     if args.agent_models == "live":
         agent_models = _build_live_models(sink)
+    if args.agent_models == "byok":
+        byok_engine, agent_models_provider = _build_byok_models_provider(
+            dsn=args.provider_dsn or args.dsn,
+            taint=taint,
+        )
     fixture_runs = BridgedFixtureRuns(bridge, args.dsn, fixture_registry)
     coordinator = RunCoordinator(
         runtime=runtime,
@@ -270,6 +278,7 @@ async def run(args: argparse.Namespace) -> None:
         recorder=BridgedRunEventRecorder(bridge, args.dsn),
         secret_namespace_hook=broker.set_namespace,
         agent_models=agent_models,
+        agent_models_provider=agent_models_provider,
         taint=taint,
         fixture_runs=fixture_runs,
         baseline_resolver=baseline_resolver,
@@ -355,6 +364,8 @@ async def run(args: argparse.Namespace) -> None:
         await session.close()
         await proxy.stop()
         bridge.stop()
+        if byok_engine is not None:
+            await byok_engine.dispose()
 
 
 LIVE_ROUTE_DEFAULTS = {
@@ -437,6 +448,29 @@ def _build_live_models(sink: MemorySink) -> AgentModels:
             api_key=SensitiveValue(jev_key),
         )
     return AgentModels(generative=generative, decision=decision)
+
+
+def _build_byok_models_provider(*, dsn: str, taint: TaintRegistry):
+    from agentqa.platform.providers.resolver import ProviderResolver
+    from agentqa.platform.providers.service import ProviderService
+    from agentqa.platform.runs.composition import resolve_agent_models
+    from agentqa.platform.security.credentials import CredentialService, EnvelopeService, MasterKeyring
+    from agentqa.platform.storage.database import create_engine
+
+    engine = create_engine(dsn)
+    envelope = EnvelopeService(MasterKeyring.synthetic())
+    credentials = CredentialService(envelope)
+    service = ProviderService(engine, credentials=credentials, taint=taint)
+    resolver = ProviderResolver(service)
+
+    async def provider(spec: Any) -> AgentModels:
+        return await resolve_agent_models(
+            resolver,
+            workspace_id=spec.workspace_id,
+            principal_id=spec.principal_id,
+        )
+
+    return engine, provider
 
 
 def _workspace_root() -> str:
