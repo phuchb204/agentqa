@@ -1,0 +1,13 @@
+{
+  "analysis_digest": "a71bfb44aa12dd3a0c33d0652b2c755dfa57037919d8d623745ee8aa2e4e3b83",
+  "files": {
+    "analysis-settings.json": "55ab82954dd933486ca9756883832409d0d7b111735f574709bdf5e1a9f59e05",
+    "manifest.json": "90e23e6df5b85df7068c8516855de7020a017c8e9263b97f11b87464febcf179",
+    "metric-definitions.json": "1edcf02695729e934a753271670bcd0882084e5827334aa3af4d9d97f18aa579",
+    "metrics.json": "87c2372e6c082239953384dce3c6fd19e52b270b2f4baa1fe327b87230cf36e3",
+    "slots.jsonl": "a0d90db12b55ee5a30cc29bd7390ed4f9c6fc2093947f2b5655cab8472e6e93f"
+  },
+  "manifest_digest": "88d86cfcf8fa12f66026b168a78891dd90d5f2e97e41eb98a891fac812a9076f",
+  "oracle_raw_included": false,
+  "schema_version": "research-bundle/1"
+}

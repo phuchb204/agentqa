@@ -1,0 +1,38 @@
+{
+  "seeds": [
+    20261214
+  ],
+  "settings": {
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261214,
+    "comparisons": [
+      [
+        "decision_cascade",
+        "strict_replay"
+      ],
+      [
+        "decision_cascade",
+        "heuristic_ranker"
+      ],
+      [
+        "decision_cascade",
+        "healing_llm"
+      ],
+      [
+        "healing_llm",
+        "heuristic_ranker"
+      ]
+    ],
+    "multiple_comparison": "holm",
+    "primary_endpoints": [
+      "oracle_task_success",
+      "product_pass_rate",
+      "detection_ratio",
+      "false_heals",
+      "refusal_ratio",
+      "execution_wall_time_seconds",
+      "calls",
+      "cost_usd"
+    ]
+  }
+}

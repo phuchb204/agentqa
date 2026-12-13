@@ -2,6 +2,36 @@
 
 Mọi thay đổi đáng chú ý của dự án được ghi tại đây, viết từ hành vi đã triển khai và kiểm chứng.
 
+## [1.0.0] — Bản hoàn thiện đồ án toàn diện & Bộ thực nghiệm live RQ1–RQ3 (2026-12-13)
+
+### Nâng cấp lõi Agent, Verify & Models (5 lớp)
+
+- **Observation & Hybrid Escalation**: Xây dựng Set-of-Marks (SoM) vision grounding trên `src/agentqa/agent/observation/vision.py` (kèm kẹp tọa độ viewport an toàn), tự động leo thang ảnh trong chế độ `hybrid` dựa trên cảnh quan trực quan/stagnation/low-confidence, và chụp ảnh đã che vùng nhạy cảm (`SENSITIVE_REGION_JS` + `mask_encoded_frame`) qua `LiveBrowserPort` / `ArtifactStore`.
+- **Policy & Healing Rankers**: Hoàn thiện `LLMPolicy` (xử lý navigate ban đầu, điền secret tự động và JSON output 2048 token), `JevCascadePolicy` với bước `_planned_navigate` và bộ đếm `cascade_escalations`/`cascade_total_steps`, `GenerativeLLMRanker` và `CascadeRanker` kết hợp `DecisionModelPort` + `GenerativeModelPort`.
+- **Verify độc lập**: Bổ sung eager network flush, async checkpoint polling, kiểm tra trực quan viewport trong `VisualEvaluator` và ghi nhận đầy đủ `execution_wall_time_seconds` cùng `phase_durations` (`prepare_s`/`execute_s`/`finalize_s`).
+- **Multi-Provider & Conformance**: Hỗ trợ `GoogleDecisionsDriver` (`POST /v1beta/decisions`, `native_systemone`) cho `google_gemini_decision:gemini-decision-1` và `opencode_go:deepseek-v4.1-flash` vision; nâng cấp `tools/model_conformance.py` (hình vuông đánh dấu 40×40 chuẩn cho kiểm tra ảnh) và xác minh live 100% cả hai route (`blocked: []`).
+
+### Nâng cấp Platform, API & Web UI v2
+
+- **Backend & Embedded Worker**: Kích hoạt embedded worker mặc định trong CLI (`--disable-embedded-worker` để tắt), dọn tài nguyên `runtime.aclose()` khi shutdown, phân quyền `Permission.RUN_SUBMIT` + CSRF cho Experiments API cùng endpoint `GET /experiments/presets` & `POST /experiments/import-preset`, bổ sung `GET /settings/retention` & `POST /settings/retention/sweep`, cô lập lỗi theo workspace trong `RunWorker`, sửa pixel masking + re-attach CDP tab switch và sửa `ChatToolRuntime` (`MCP namespaced_name`, `@source:`, `PLAN` tool filter).
+- **Web UI v2**: Sửa tạo draft rỗng chuẩn schema `case/1` trên `CaseEditorPage`, thêm luồng tạo + promote yêu cầu (`requirement/1`) trực tiếp trên `RequirementsPage`, thêm trình nạp preset RQ1–RQ3 + biểu đồ SVG trên `ExperimentsPage`, sửa hiển thị mảng `CheckModel[]` tại `WorkersSection` và gắn `RetentionSection` live trên `SettingsPage`; xử lý sạch toàn bộ ESLint warnings (0 errors, 0 warnings).
+
+### Bộ Benchmark 24 ca, 16 Mutation Operators & Thực nghiệm live 677 slot
+
+- **Benchmark Corpus**: Mở rộng lên **24 ca kiểm thử** cân bằng trên 3 ứng dụng (`taskboard`: 9, `shopflow`: 7, `canvasdesk`: 8) kèm 24 static baseline plan và **16 mutation operators** phủ đủ 4 nhóm (lành tính, gây nhầm/trùng tên, lỗi nghiệp vụ, bất đồng bộ/trễ) cùng kiểm tra `tools/check_benchmark_inventory.py`.
+- **Thống kê & Recompute v2**: Nâng cấp `analysis.py` lên `analysis_version="2"` với paired cluster bootstrap (10.000 replicates), Holm correction, thống kê chi phí USD theo bảng giá pin và kiểm tra recompute offline không sai lệch.
+- **Thực nghiệm live thống nhất một cặp mô hình (`opencode_go:deepseek-v4.1-flash` + `google_gemini_decision:gemini-decision-1`)**:
+  - **Calibration (`artifacts/calibration/final-{heuristic,llm,cascade}.json`)**: Cả 3 ranker đạt `3/3` phục hồi đúng, `3/3` từ chối an toàn trên ca mơ hồ, `0` phục hồi sai trên 6 family độc lập (`cluster_bound_upper = 0.393 > 0.01`, giữ nhãn trung thực `provisional`).
+  - **RQ1 (`artifacts/research/rq1-final`, 180 slot = 12 ca × 5 lặp × 3 nhánh)**: Hybrid đạt Oracle `26/60 (43,3%)`, vượt Vision-First `21/60 (35,0%)` (+8,3 điểm %, 95% CI `[-3,3%; +20,0%]`, đạt `non_inferior=true` ở ngưỡng 5pp), giảm **6,86×** số lượt gọi ảnh (`43` so với `295`), nhanh hơn **15,0%** (`36,06s` so với `42,43s`) và chi phí thấp hơn (`$0,4184` so với `$0,4426`), `0` false pass.
+  - **RQ2 (`artifacts/research/rq2-final`, 272 slot = 17 biến thể × 4 lặp × 4 nhánh trên 4 nhóm đột biến)**: `decision_cascade` đạt Oracle cao nhất `36/68 (52,9%)` (vượt `strict_replay` `12/68 = 17,6%` tới `+35,3` điểm %, 95% CI `[+11,8%; +58,8%]`, `p = 0,0331`; đạt `80%` trên đột biến lành tính và `50%` trên trễ bất đồng bộ), `0/272` false pass trên cả 6 lỗi nghiệp vụ.
+  - **RQ3 (`artifacts/research/rq3-final`, 225 slot = 9 ca × 5 lặp × 5 nhánh)**: `healing_replay` đạt cao nhất cả Oracle `40/45 (88,9%)` lẫn Product `30/45 (66,7%)` với thời gian trung bình `3,38s` (nhanh hơn `llm_agent` 9,5×) và chỉ 10 lượt gọi decision; `cascade_agent` vượt `llm_agent` về Oracle (`77,8%` so với `71,1%`) trong khi chỉ leo thang `17,83%` bước sang LLM, giảm **43,7%** chi phí (`$0,1894` so với `$0,3366`) và **41,2%** thời gian (`18,78s` so với `31,93s`).
+  - Cả 3 bundle `rq1-final`, `rq2-final`, `rq3-final` đạt `recompute_matches: true, recompute_diffs: []` và `redaction_scan.py` ghi nhận 0 rò rỉ bí mật.
+
+### Nghiệm thu & Cổng phát hành
+
+- Mở rộng `tools/acceptance/catalog.py` và `tools/check_plan_coverage.py` kiểm phủ tự động toàn bộ `FR-01..FR-51`, `NFR-01..NFR-12`, `AC-01..AC-24`, `V2-AC-01..V2-AC-21` và `P01..P46`.
+- Tự động phát hiện stale `apps/web/dist` trong `tools/run_ui_e2e.py`, mở rộng `scenario_v2_full.py` (tạo yêu cầu, draft rỗng, preset RQ1–RQ3, Workers/Retention) và cập nhật `tools/release/validation.py` kiểm `7/7` kịch bản UI E2E cùng receipt live mới nhất.
+
 ## [0.2.1] — Rà soát toàn diện Wave 10 & Nâng cấp giao diện chuẩn OpenCode Desktop
 
 ### Sửa lỗi Backend, Bảo mật & Độ tin cậy

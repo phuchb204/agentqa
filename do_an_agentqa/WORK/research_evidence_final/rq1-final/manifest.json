@@ -1,0 +1,127 @@
+{
+  "analysis": {
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261213,
+    "comparisons": [
+      [
+        "agent_llm_hybrid",
+        "agent_llm_vision_first"
+      ],
+      [
+        "agent_llm_hybrid",
+        "agent_llm_semantic"
+      ],
+      [
+        "agent_llm_vision_first",
+        "agent_llm_semantic"
+      ]
+    ],
+    "multiple_comparison": "holm",
+    "primary_endpoints": [
+      "oracle_task_success",
+      "product_pass_rate",
+      "execution_wall_time_seconds",
+      "input_tokens",
+      "calls",
+      "cost_usd",
+      "image_escalation_rate"
+    ]
+  },
+  "arms": [
+    {
+      "arm_id": "agent_llm_hybrid",
+      "baseline": false,
+      "cohorts": [
+        "default"
+      ],
+      "gate_profile": "strict",
+      "healing": false,
+      "mode": "agent",
+      "observation": "hybrid",
+      "plan_ref": null,
+      "policy": "llm"
+    },
+    {
+      "arm_id": "agent_llm_vision_first",
+      "baseline": false,
+      "cohorts": [
+        "default"
+      ],
+      "gate_profile": "strict",
+      "healing": false,
+      "mode": "agent",
+      "observation": "vision_first",
+      "plan_ref": null,
+      "policy": "llm"
+    },
+    {
+      "arm_id": "agent_llm_semantic",
+      "baseline": false,
+      "cohorts": [
+        "default"
+      ],
+      "gate_profile": "strict",
+      "healing": false,
+      "mode": "agent",
+      "observation": "semantic",
+      "plan_ref": null,
+      "policy": "llm"
+    }
+  ],
+  "budgets": {
+    "decision_mode": "native_systemone",
+    "decision_model": "gemini-decision-1",
+    "decision_provider_id": "google_gemini_decision",
+    "llm_model": "deepseek-v4.1-flash",
+    "llm_provider_id": "opencode_go",
+    "max_calls": 6000,
+    "max_cost_usd": 40.0,
+    "model_pair": "pinned",
+    "routes": {
+      "google_gemini_decision": "gemini-decision-1",
+      "opencode_go": "deepseek-v4.1-flash"
+    }
+  },
+  "cache": {
+    "bypass_local": true,
+    "record_provider_cache": true
+  },
+  "capability_receipts": [],
+  "corpus": {
+    "cases": [
+      "taskboard_create_item",
+      "taskboard_duplicate_label_rejected",
+      "taskboard_toggle_item",
+      "taskboard_relabel_item",
+      "shopflow_search_filter",
+      "shopflow_stock_rejected",
+      "shopflow_category_stock_combo",
+      "shopflow_multi_item_cart_remove",
+      "canvasdesk_hotspot_select",
+      "canvasdesk_unlabeled_hotspot_visual",
+      "canvasdesk_theme_visual",
+      "canvasdesk_scroll_reveal"
+    ]
+  },
+  "experiment_id": "rq1-hybrid-vs-vision-final",
+  "price_receipts": [],
+  "profile_refs": {},
+  "randomisation": {
+    "block_seed": 20261213,
+    "order": "randomised"
+  },
+  "research_question": "rq1",
+  "samples": {
+    "confidence": 0.95,
+    "non_inferiority_margin": 0.05,
+    "pilot_ref": null,
+    "repetitions": 5,
+    "unit": "case_family"
+  },
+  "schema_version": "experiment-manifest/1",
+  "seeds": [
+    20261213
+  ],
+  "variant_tokens": {},
+  "version": "2.0"
+}

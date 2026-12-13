@@ -1,0 +1,33 @@
+{
+  "seeds": [
+    20261213
+  ],
+  "settings": {
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261213,
+    "comparisons": [
+      [
+        "agent_llm_hybrid",
+        "agent_llm_vision_first"
+      ],
+      [
+        "agent_llm_hybrid",
+        "agent_llm_semantic"
+      ],
+      [
+        "agent_llm_vision_first",
+        "agent_llm_semantic"
+      ]
+    ],
+    "multiple_comparison": "holm",
+    "primary_endpoints": [
+      "oracle_task_success",
+      "product_pass_rate",
+      "execution_wall_time_seconds",
+      "input_tokens",
+      "calls",
+      "cost_usd",
+      "image_escalation_rate"
+    ]
+  }
+}

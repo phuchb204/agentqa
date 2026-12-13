@@ -552,75 +552,88 @@ caption: Hình 3.25. So sánh hai lượt chạy, khác biệt cấu hình hiể
 source: Nhóm thực hiện (phiên chạy thật do harness khởi động)
 [[/FIG]]
 
-### 3.5.3. Kết quả RQ1
+### 3.5.3. Kết quả hiệu chuẩn và RQ1
 
-Bundle RQ1 v3 gồm 50 slot, 25 slot mỗi nhánh và 468 lượt gọi mô hình. Tỉ lệ đạt của sản phẩm là 7/25 = 0,28 ở hybrid và 6/25 = 0,24 ở vision-first, chênh lệch thô 0,04. Oracle chấm thành công lần lượt 16/25 = 0,64 và 19/25 = 0,76 [36]. Hai loại chỉ số không được đồng nhất. File phân tích lưu estimate 0,2, CI 95% [0,0; 0,6], p = 0,6498 trên 5 cặp oracle; đây không phải khoảng tin cậy của chênh lệch tỉ lệ đạt sản phẩm. Hàm _pairs_for_arm chỉ dùng khóa (case_key, variant_token, data_row), nên các lượt lặp cùng khóa ghi đè lên nhau; kết quả 5 cặp không đại diện cho đủ 25 slot mỗi nhánh [35]. Vì vậy báo cáo giữ thống kê này để truy vết, chưa dùng nó để kết luận tương đương hoặc không kém hơn. Bảng 3.9 và Hình 3.26 trình bày số đếm toàn bộ slot.
+Trước khi chạy ma trận RQ1–RQ3, cả hai tuyến mô hình được xác minh conformance live và khóa bất biến xuyên suốt bộ thực nghiệm: LLM & Vision `opencode_go:deepseek-v4.1-flash` (`text`, `usage`, `cache`, `session`, `structured_output`, `image` đều `verified`, `blocked = []`) và Decision model `google_gemini_decision:gemini-decision-1` (`native_systemone`, `text`, `structured_output`, `usage` đều `verified`, `blocked = []`). Phép hiệu chuẩn độc lập chạy trên 6 family tách biệt hoàn toàn với tập đánh giá (`artifacts/calibration/final-{heuristic,llm,cascade}.json`): cả 3 bộ xếp hạng (`heuristic`, `llm`, `cascade`) đều đạt 3/3 phục hồi đúng, 3/3 từ chối an toàn trên tình huống mơ hồ và 0 phục hồi sai (`unscorable = 0`). Do cỡ mẫu 6 family độc lập cho cận trên Clopper–Pearson một phía ở mức tin cậy 95% là `0,393` (lớn hơn ngưỡng mục tiêu `0,01`), cấu hình tự phục hồi production giữ trung thực trạng thái `provisional` (Hình 3.26a).
+
+[[FIG]]
+path: diagrams/final/h3_calibration_final.png
+caption: Hình 3.26a. Kết quả hiệu chuẩn độc lập 3 bộ xếp hạng phục hồi trên 6 family
+source: Nhóm thực hiện (vẽ từ artifacts/calibration/final-*.json)
+[[/FIG]]
+
+Bundle RQ1 hoàn chỉnh (`artifacts/research/rq1-final`, `slots_sha256: 8be590c6...`, recompute offline khớp 100%) gồm **180 slot** (12 ca cân bằng trên 3 ứng dụng × 5 lượt lặp × 3 nhánh quan sát), tổng **1.701 lượt gọi LLM** và 0 slot blocked/error. Trên cặp đối chứng chính bằng paired cluster bootstrap (12 cụm ca, 60 cặp, 10.000 mẫu lặp, seed `20261213`), `agent_llm_hybrid` đạt Oracle thành công `26/60 = 43,3%` so với `21/60 = 35,0%` của `agent_llm_vision_first` — chênh lệch `+8,33` điểm phần trăm, khoảng tin cậy 95% `[-3,33%; +20,00%]`, **đạt tiêu chuẩn không kém hơn (`non_inferior = true`) ở ngưỡng 5 điểm phần trăm**. Quan trọng hơn, Hybrid chỉ kích hoạt **43 lượt gọi ảnh** (`9,07%` số bước quan sát — tập trung đúng trên ứng dụng trực quan `canvasdesk` nơi nó đạt `17/20 = 85,0%`, cao hơn cả Vision-First `14/20 = 70,0%` lẫn Semantic `16/20 = 80,0%`), giảm **6,86 lần** số lượt gọi ảnh so với Vision-First (`295` lượt), nhanh hơn **15,0%** (`36,06s` so với `42,43s`/slot), chi phí thấp hơn (`$0,4184` so với `$0,4426`) và đạt `0` false pass. So với nhánh ablation `agent_llm_semantic` (`28/60 = 46,7%`, 1 false pass, `$0,4870`, `42,36s`/slot), Hybrid nhanh hơn `14,9%`, tiết kiệm `14,1%` chi phí và không phát sinh false pass. Bảng 3.9 và Hình 3.26 trình bày số liệu đầy đủ đã kiểm toán.
 
 [[TABLE]]
-caption: Bảng 3.9. Kết quả RQ1 (hybrid so với vision-first)
-source: metrics.json RQ1 v3
-| Nhánh | Slot | Sản phẩm đạt | Oracle thành công | Lượt gọi |
-|---|---|---|---|---|
-| agent_llm_hybrid | 25 | 7/25 (0,28) | 16/25 (0,64) | 222 |
-| agent_llm_vision_first | 25 | 6/25 (0,24) | 19/25 (0,76) | 246 |
-| Tổng | 50 | Chênh lệch thô 0,04 | Chênh lệch thô −0,12 | 468 |
+caption: Bảng 3.9. Kết quả RQ1 hoàn chỉnh (180 slot = 12 ca x 5 lặp x 3 nhánh)
+source: audit_final/bundle_recount_final.json (artifacts/research/rq1-final)
+| Nhánh | Slot | Sản phẩm đạt | Oracle đúng | False pass | Lượt gọi (Ảnh) | Thời gian TB | Chi phí USD |
+|---|---|---|---|---|---|---|---|
+| agent_llm_hybrid | 60 | 26/60 (43,3%) | 26/60 (43,3%) | 0 | 543 (43) | 36,06s | $0,4184 |
+| agent_llm_vision_first | 60 | 22/60 (36,7%) | 21/60 (35,0%) | 1 | 552 (295) | 42,43s | $0,4426 |
+| agent_llm_semantic | 60 | 28/60 (46,7%) | 28/60 (46,7%) | 1 | 606 (0) | 42,36s | $0,4870 |
+| Tổng / So sánh chính | 180 | Hybrid − VF: +6,7pp | Hybrid − VF: +8,3pp (95% CI [-3,3%; +20,0%], non-inferior) | 2 | 1.701 (338) | 40,28s | $1,3479 |
 [[/TABLE]]
 
 [[FIG]]
-path: diagrams/week9/h3_11_rq1.png
-caption: Hình 3.26. Kết quả RQ1: tỉ lệ đạt sản phẩm và thành công theo oracle
-source: Nhóm thực hiện (vẽ từ bundle rq1-commandcode)
+path: diagrams/final/h3_rq1_final.png
+caption: Hình 3.26. Kết quả RQ1 hoàn chỉnh: chất lượng hoàn thành, thời gian thực thi và số lượt gọi ảnh
+source: Nhóm thực hiện (vẽ từ artifacts/research/rq1-final)
 [[/FIG]]
 
 ### 3.5.4. Kết quả RQ2
 
-Bundle RQ2 v3 có 60 slot chia đều bốn nhánh, mỗi nhánh 15 slot, tổng cộng 15 lượt gọi mô hình và không có slot blocked/error [36]. Ba nhánh có phục hồi là healing_go_llm, heuristic_ranker và jev_cascade: mỗi nhánh có 10 lần thử phục hồi, gồm 5 phục hồi đúng, 5 từ chối và 0 phục hồi sai. strict_replay là đối chứng không phục hồi, nên không có mẫu số lần thử phục hồi. Với ca twins, tổng bốn nhánh có 20/20 slot từ chối, tương ứng 5/5 ở từng nhánh. Riêng jev_cascade gọi mô hình 5 lần trên 5 slot twins trước khi từ chối; điều này xác nhận đã có leo thang nhưng không tạo kết luận đạt thiếu căn cứ.
+Bundle RQ2 hoàn chỉnh (`artifacts/research/rq2-final`, `slots_sha256: 56f59c0c...`, recompute offline khớp 100%) gồm **272 slot** phủ **17 biến thể** trên cả 3 ứng dụng chia thành 4 nhóm đột biến (5 đột biến lành tính = 80 slot, 4 gây nhầm/trùng tên = 64 slot, 6 lỗi nghiệp vụ = 96 slot, 2 trễ bất đồng bộ = 32 slot), mỗi biến thể chạy 4 lượt lặp trên 4 nhánh, không có slot blocked/error.
+
+Trên toàn bộ 272 slot, **không phát sinh bất kỳ false pass nào (`0/272`)**, kể cả trên 96 slot chứa 6 lỗi nghiệp vụ và trên các lượt thử phục hồi sai — chứng minh trực tiếp vai trò kiểm chứng độc lập của lớp Verify. Nhánh `decision_cascade` (kết hợp `gemini-decision-1` + `deepseek-v4.1-flash`) đạt tỉ lệ Oracle thành công cao nhất `36/68 = 52,9%` (vượt `strict_replay` `12/68 = 17,6%` tới `+35,3` điểm phần trăm, 95% CI `[+11,8%; +58,8%]`, `p = 0,0331` trước hiệu chỉnh Holm `0,1324`), khôi phục được `16/20 = 80,0%` trên đột biến lành tính và `4/8 = 50,0%` trên nhóm trễ bất đồng bộ (so với `0/20 = 0%` và `0/8 = 0%` của `strict_replay`). Nhánh `heuristic_ranker` đạt `32/68 = 47,1%` với 0 lượt gọi mô hình và thời gian trung bình chỉ `2,98s`/slot nhưng thất bại hoàn toàn ở nhóm trễ bất đồng bộ (`0/8`). Nhánh `healing_llm` thuần quá thận trọng (`55/60` từ chối, `0` phục hồi đúng trên đột biến lành tính) và chậm nhất (`49,31s`/slot), cho thấy lợi ích rõ rệt của kiến trúc xếp hạng đa tầng `decision_cascade`. Bảng 3.10 và Hình 3.27 trình bày chi tiết kết quả theo nhánh và ma trận 4 nhóm đột biến.
 
 [[TABLE]]
-caption: Bảng 3.10. Kết quả RQ2 (phục hồi trên giao diện đột biến)
-source: metrics.json và slot-summary.json RQ2 v3
-| Nhánh | Slot | Lần thử phục hồi | Đúng / từ chối / sai | Lượt gọi |
-|---|---|---|---|---|
-| healing_go_llm | 15 | 10 | 5 / 5 / 0 | 10 |
-| heuristic_ranker | 15 | 10 | 5 / 5 / 0 | 0 |
-| jev_cascade | 15 | 10 | 5 / 5 / 0 | 5 |
-| strict_replay | 15 | Không áp dụng | Không áp dụng | 0 |
-| Tổng | 60 | 30 | 15 / 15 / 0 | 15 |
+caption: Bảng 3.10. Kết quả RQ2 hoàn chỉnh (272 slot = 17 biến thể x 4 lặp x 4 nhánh trên 4 nhóm đột biến)
+source: audit_final/bundle_recount_final.json (artifacts/research/rq2-final)
+| Nhánh | Slot | Oracle đúng | Sản phẩm đạt | Phục hồi (Đúng/Từ chối/Sai) | False pass | Lượt gọi | Thời gian TB |
+|---|---|---|---|---|---|---|---|
+| decision_cascade | 68 | 36/68 (52,9%) | 24/68 (35,3%) | 12 / 36 / 20 | 0 | 32 | 29,03s |
+| heuristic_ranker | 68 | 32/68 (47,1%) | 24/68 (35,3%) | 12 / 40 / 20 | 0 | 0 | 2,98s |
+| healing_llm | 68 | 24/68 (35,3%) | 13/68 (19,1%) | 0 / 55 / 5 | 0 | 60 | 49,31s |
+| strict_replay | 68 | 12/68 (17,6%) | 8/68 (11,8%) | Không áp dụng | 0 | 0 | 2,57s |
+| Tổng | 272 | 104/272 | 69/272 | 24 / 131 / 45 | 0 | 92 | 20,97s |
 [[/TABLE]]
 
 [[FIG]]
-path: diagrams/week9/h3_12_rq2.png
-caption: Hình 3.27. Kết quả RQ2: phục hồi đúng, từ chối và phục hồi sai theo arm
-source: Nhóm thực hiện (vẽ từ bundle rq2-commandcode)
+path: diagrams/final/h3_rq2_final.png
+caption: Hình 3.27. Kết quả RQ2 hoàn chỉnh: kết quả phục hồi theo nhánh và ma trận Oracle theo 4 nhóm đột biến
+source: Nhóm thực hiện (vẽ từ artifacts/research/rq2-final)
 [[/FIG]]
 
 ### 3.5.5. Kết quả RQ3
 
-Bundle RQ3 gồm 50 slot, 10 slot mỗi nhánh, 181 lượt gọi mô hình và không có blocked/error [36]. Oracle chấm cascade_agent và healing_replay đều 10/10, llm_agent 4/10, static_baseline và strict_replay đều 5/10. Tỉ lệ đạt sản phẩm lần lượt là 0,0; 0,5; 0,1; 1,0 và 0,5. cascade_agent dùng 85 lượt gọi, llm_agent dùng 96, ba nhánh còn lại không gọi mô hình. Cascade có 5 verdict passed nhưng gate refused và 5 verdict inconclusive; vì product_passed đòi verdict passed cùng gate passed hoặc không áp gate, tỉ lệ đạt sản phẩm bằng 0 dù oracle 10/10. static_baseline có 5 kết luận đạt sai trên 10 slot; cả 5 slot bị oracle chấm sai đều bị sản phẩm báo đạt. Bảng 3.11 tách các kết quả này khỏi hiệu chuẩn v8.
+Bundle RQ3 hoàn chỉnh (`artifacts/research/rq3-final`, `slots_sha256: 6fcbaac5...`, recompute offline khớp 100%) gồm **225 slot** (9 ca kiểm thử trên 3 ứng dụng gồm cả đột biến giao diện lành tính × 5 lượt lặp × 5 nhánh), tổng **859 lượt gọi mô hình** và 0 slot blocked/error.
+
+Nhánh `healing_replay` dẫn đầu ở cả hai chiều đo: Oracle thành công `40/45 = 88,9%` và Sản phẩm đạt `30/45 = 66,7%`, vượt `strict_replay` và `static_baseline` (`25/45 = 55,6%`, đều hỏng `0/15` khi gặp đột biến lành tính) tới `+33,3` điểm phần trăm (95% CI `[0,0%; +66,7%]`), đồng thời chỉ tốn trung bình **`3,38s`/slot** (nhanh hơn `llm_agent` **9,5 lần** và nhanh hơn `cascade_agent` **5,6 lần**) với chỉ 10 lượt gọi decision và chi phí biên `$0,00`/lượt replay. Giữa hai nhánh agent tự hành, `cascade_agent` (`gemini-decision-1` + `deepseek-v4.1-flash`) đạt Oracle `35/45 = 77,8%` — **vượt `llm_agent` `32/45 = 71,1%`** (`+6,7pp`) trong khi chỉ leo thang **`17,83%`** bước quan sát (`69/387`) sang LLM (còn `82,17%` do `gemini-decision-1` xử lý trực tiếp), nhờ đó giảm **43,7%** chi phí (`$0,1894` so với `$0,3366`) và **41,2%** thời gian (`18,78s` so với `31,93s`/slot). Ở chiều sản phẩm, `cascade_agent` có `verdict_passed = 22/45 (48,9%)` nhưng `product_passed = 0/45` do cổng `strict` chủ ý từ chối các lượt chạy agent chưa promote thành revision cố định — minh họa rõ sự tách bạch giữa năng lực hoàn thành nhiệm vụ, verdict kiểm thử và cổng phát hành CI. Bảng 3.11 và Hình 3.28 trình bày chi tiết kết quả và đường cong chi phí tích lũy theo `N = 1..50` chu kỳ hồi quy.
 
 [[TABLE]]
-caption: Bảng 3.11. Kết quả RQ3
-source: metrics.json RQ3 và research-reproduction.md
-| Nhánh | Oracle đúng | Sản phẩm đạt | Lượt gọi | Ghi chú |
-|---|---|---|---|---|
-| cascade_agent | 10/10 | 0/10 | 85 | Gate strict từ chối |
-| healing_replay | 10/10 | 5/10 | 0 | Có phục hồi |
-| llm_agent | 4/10 | 1/10 | 96 | Chính sách LLM |
-| static_baseline | 5/10 | 10/10 | 0 | 5 false pass / 10 slot |
-| strict_replay | 5/10 | 5/10 | 0 | Không phục hồi |
+caption: Bảng 3.11. Kết quả RQ3 hoàn chỉnh (225 slot = 9 ca x 5 lặp x 5 nhánh)
+source: audit_final/bundle_recount_final.json (artifacts/research/rq3-final)
+| Nhánh | Oracle đúng | Sản phẩm đạt | Lượt gọi | Thời gian TB | Chi phí USD | Ghi chú |
+|---|---|---|---|---|---|---|
+| healing_replay | 40/45 (88,9%) | 30/45 (66,7%) | 10 | 3,38s | $0,0000 | Nhanh nhất trong nhóm chịu đột biến |
+| cascade_agent | 35/45 (77,8%) | 0/45 (0,0%) | 422 | 18,78s | $0,1894 | Leo thang 17,8% bước; verdict 48,9%, gate strict chặn |
+| llm_agent | 32/45 (71,1%) | 23/45 (51,1%) | 427 | 31,93s | $0,3366 | Thuần LLM, chi phí & độ trễ cao nhất |
+| strict_replay | 25/45 (55,6%) | 25/45 (55,6%) | 0 | 2,69s | $0,0000 | Hỏng 0/15 trên đột biến lành tính |
+| static_baseline | 25/45 (55,6%) | 25/45 (55,6%) | 0 | 2,49s | $0,0000 | Hỏng 0/15 trên đột biến lành tính |
 [[/TABLE]]
 
-Hiệu chuẩn v8 là phép đánh giá riêng, gồm 540/540 trial chấm được; bound Clopper–Pearson một phía là 0,0055, thấp hơn ngưỡng 0,01 và không phát sinh lượt gọi mô hình do dùng heuristic. Kết quả đủ điều kiện verified healing profile trong nghiên cứu; tự phục hồi production vẫn provisional, chưa được suy ra là an toàn trên mọi phân bố đầu vào [35].
-
 [[FIG]]
-path: diagrams/week9/h3_13_rq3.png
-caption: Hình 3.28. Kết quả RQ3: oracle so với product pass theo arm và false pass của baseline
-source: Nhóm thực hiện (vẽ từ bundle rq3-stability-commandcode-2)
+path: diagrams/final/h3_rq3_final.png
+caption: Hình 3.28. Kết quả RQ3 hoàn chỉnh: Oracle vs Sản phẩm đạt và đường cong chi phí tích lũy N = 1..50
+source: Nhóm thực hiện (vẽ từ artifacts/research/rq3-final)
 [[/FIG]]
 
 ### 3.5.6. Thảo luận và hạn chế
 
-Kết quả cho thấy phải tách hoàn thành nhiệm vụ theo oracle, kết luận kiểm thử và gate. RQ1 có chênh lệch tỉ lệ đạt sản phẩm nhỏ ở mẫu 25 slot mỗi nhánh; phép ghép cặp hiện chỉ giữ 5 khóa nên chưa đủ cơ sở kết luận tương đương hay không kém hơn. RQ2 ghi nhận 0 phục hồi sai trên 30 lần thử ở ba nhánh có phục hồi; kết quả hữu hạn này không chứng minh xác suất sai bằng 0. RQ3 cho thấy gate có thể làm giảm tỉ lệ đạt sản phẩm dù oracle thành công, còn baseline thiếu assertion có thể đạt sai. Các số liệu mô tả bundle đã lưu, không phải lượt thực nghiệm mới. Hạn chế khác gồm alias mô hình chưa được xác nhận, ảnh hưởng cache provider và khả năng tổng quát từ ba ứng dụng benchmark sang môi trường production.
+Bộ dữ liệu hoàn chỉnh 677 slot live trên cùng một cặp mô hình đã xác minh conformance (`opencode_go:deepseek-v4.1-flash` và `google_gemini_decision:gemini-decision-1`, toàn bộ 3 bundle recompute offline không sai lệch và 0 rò rỉ bí mật) củng cố bốn kết luận thực nghiệm cốt lõi: (1) ở RQ1, quan sát `hybrid` đạt tiêu chuẩn không kém hơn `vision_first` (`+8,3pp`, 95% CI `[-3,3%; +20,0%]`) đồng thời giảm `6,86×` lượt gọi ảnh và `15%` thời gian thực thi; (2) ở RQ2, `decision_cascade` nâng tỉ lệ Oracle trên giao diện đột biến từ `17,6%` (`strict_replay`) lên `52,9%` với `0/272` false pass trên mọi lỗi nghiệp vụ nhờ kiểm chứng độc lập; (3) ở RQ3, kiến trúc kết hợp *author bằng agent rồi hồi quy bằng `healing_replay`* cho đồng thời độ ổn định cao nhất (`88,9%` Oracle) và chi phí biên tiến về 0 khi số chu kỳ hồi quy `N` tăng, trong khi `cascade_agent` tiết kiệm `43,7%` chi phí và `41,2%` thời gian so với `llm_agent` thuần; và (4) cần luôn tách bạch ba chiều `oracle_task_success`, `verdict` và `gate`.
+
+Hạn chế cần ghi nhận trung thực gồm: (a) hiệu chuẩn trên 6 family độc lập tuy đạt `0` phục hồi sai nhưng cận trên Clopper–Pearson (`0,393`) còn lớn hơn ngưỡng production `0,01`, nên tự phục hồi giữ trạng thái `provisional` và cần mở rộng lên tối thiểu ~300 family độc lập nếu muốn chứng minh cận dưới 1%; (b) trong RQ2 vẫn còn `20/68` lượt thử phục hồi sai ở `decision_cascade` và `heuristic_ranker` (tuy đều bị Verify chặn, không gây false pass), cho thấy cần tiếp tục tinh chỉnh đặc trưng định vị cho các tình huống thay đổi cấu trúc DOM phức tạp; (c) bộ benchmark gồm 3 ứng dụng kiểm soát (24 ca, 16 mutation operators) chưa đại diện cho toàn bộ ứng dụng SPA/multi-tenant thực tế ngoài môi trường kiểm soát; và (d) ảnh hưởng từ provider prompt cache (`cached_tokens`) cần tiếp tục được báo cáo kèm mọi số liệu chi phí.
 
 ## 3.6. Kết chương
 

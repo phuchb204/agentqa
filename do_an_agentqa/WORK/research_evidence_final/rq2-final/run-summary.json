@@ -1,0 +1,9 @@
+{
+  "experiment_id": "rq2-self-healing-final",
+  "generated_at": "2026-12-13T04:48:15.150265+00:00",
+  "out_dir": "D:\\WORK\\AgentQA\\artifacts\\research\\rq2-final",
+  "recompute_diffs": [],
+  "recompute_matches": true,
+  "slots_expected": 272,
+  "slots_recorded": 272
+}
