@@ -177,3 +177,53 @@ async def revoke_credential_reference(
     except SecurityError as error:
         raise to_api_error(error) from error
     return CredentialRevokeResponse(credential_ref=credential_ref, revoked_versions=count)
+
+
+class RetentionStatusResponse(StrictModel):
+    ttls_days: dict[str, int]
+    counts_by_class: dict[str, int]
+    orphan_count: int
+
+
+class RetentionSweepResponse(StrictModel):
+    expired: int
+    swept: int
+    orphan_count: int
+
+
+@router.get("/workspaces/{workspace_id}/settings/retention", response_model=RetentionStatusResponse)
+async def get_retention_status(request: Request, workspace_id: UUID) -> RetentionStatusResponse:
+    principal = await _require_owner(request, workspace_id, mutating=False)
+    runtime = get_runtime(request)
+    factory = create_session_factory(runtime.engines[ROLE_API])
+    counts: dict[str, int] = {"run": 0, "workspace": 0, "research": 0}
+    async with factory() as session, session.begin():
+        await set_scope(session, principal_id=principal.user_id, workspace_id=workspace_id)
+        rows = (
+            await session.execute(
+                sa.select(tables.artifacts.c.retention, sa.func.count())
+                .where(
+                    tables.artifacts.c.workspace_id == workspace_id,
+                    tables.artifacts.c.state == "available",
+                )
+                .group_by(tables.artifacts.c.retention)
+            )
+        ).all()
+        for retention_class, total in rows:
+            counts[str(retention_class)] = int(total)
+    orphans = await runtime.retention.scan_orphans(workspace_id=workspace_id, principal_id=principal.user_id)
+    return RetentionStatusResponse(
+        ttls_days=dict(runtime.retention._ttls),
+        counts_by_class=counts,
+        orphan_count=len(orphans),
+    )
+
+
+@router.post("/workspaces/{workspace_id}/settings/retention/sweep", response_model=RetentionSweepResponse)
+async def sweep_retention(request: Request, workspace_id: UUID) -> RetentionSweepResponse:
+    principal = await _require_owner(request, workspace_id)
+    runtime = get_runtime(request)
+    expired = await runtime.retention.expire_due(workspace_id=workspace_id, principal_id=principal.user_id)
+    swept = await runtime.retention.sweep_tombstones(workspace_id=workspace_id, principal_id=principal.user_id)
+    orphans = await runtime.retention.scan_orphans(workspace_id=workspace_id, principal_id=principal.user_id)
+    return RetentionSweepResponse(expired=expired, swept=swept, orphan_count=len(orphans))

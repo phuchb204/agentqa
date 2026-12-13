@@ -588,7 +588,7 @@ def _build_managed_app(args: argparse.Namespace) -> Any:
     from agentqa.platform.api.application import create_application
     from agentqa.platform.api.runtime import PlatformRuntime, RuntimeProfile
     from agentqa.platform.artifacts.store import FileSystemBlobStore
-    from agentqa.platform.storage.roles import ROLE_API, ROLE_WORKER
+    from agentqa.platform.storage.roles import ROLE_API, ROLE_SUPERVISOR, ROLE_WORKER
 
     dsn = args.dsn or os.environ.get("AGENTQA_DSN")
     if not dsn:
@@ -597,17 +597,23 @@ def _build_managed_app(args: argparse.Namespace) -> Any:
     worker_dsn = args.worker_dsn or os.environ.get("AGENTQA_WORKER_DSN")
     if worker_dsn:
         dsn_by_role[ROLE_WORKER] = worker_dsn
+    supervisor_dsn = os.environ.get("AGENTQA_SUPERVISOR_DSN")
+    if supervisor_dsn:
+        dsn_by_role[ROLE_SUPERVISOR] = supervisor_dsn
     shared_origins = [item.strip() for item in (args.shared_origin or []) if item.strip()]
     require_login = os.environ.get("AGENTQA_REQUIRE_LOGIN", "").strip().lower() in ("1", "true", "yes")
+    disable_worker = os.environ.get("AGENTQA_DISABLE_EMBEDDED_WORKER", "").strip().lower() in ("1", "true", "yes")
+    allow_private = os.environ.get("AGENTQA_ALLOW_PRIVATE_PROVIDER_HOSTS", "").strip().lower() in ("1", "true", "yes")
     profile = (
         RuntimeProfile.shared(frozenset(shared_origins))
         if shared_origins
-        else RuntimeProfile.local(auto_login=not require_login)
+        else RuntimeProfile.local(auto_login=not require_login, embedded_worker=not disable_worker)
     )
     runtime = PlatformRuntime.build(
         profile=profile,
         dsn_by_role=dsn_by_role,
         artifact_store=FileSystemBlobStore(Path(args.artifact_dir)),
+        allow_private_provider_hosts=allow_private,
     )
     return create_application(runtime)
 

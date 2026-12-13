@@ -14,7 +14,12 @@ from dataclasses import dataclass, field
 from typing import Any, TypeVar
 
 from agentqa.platform.security.egress import system_resolver
-from agentqa.platform.supervisor.runtime import build_target_descriptor_from_dom
+from agentqa.platform.supervisor.runtime import (
+    SENSITIVE_REGION_JS,
+    MaskRegion,
+    build_target_descriptor_from_dom,
+    mask_encoded_frame,
+)
 
 T = TypeVar("T")
 
@@ -323,6 +328,24 @@ class WorkspaceBrowserEngine:
             data_b64 = raw_b64
             fmt = "jpeg"
             media_type = "image/jpeg"
+            with contextlib.suppress(Exception):
+                raw_regions = await page.evaluate(SENSITIVE_REGION_JS)
+                if isinstance(raw_regions, list) and raw_regions:
+                    regions = [
+                        MaskRegion(
+                            x=float(item.get("x", 0.0)),
+                            y=float(item.get("y", 0.0)),
+                            w=float(item.get("w", 0.0)),
+                            h=float(item.get("h", 0.0)),
+                        )
+                        for item in raw_regions
+                        if isinstance(item, dict)
+                    ]
+                    if regions:
+                        masked_bytes, fmt, media_type = mask_encoded_frame(
+                            base64.b64decode(raw_b64), regions, output_format="jpeg", quality=65
+                        )
+                        data_b64 = base64.b64encode(masked_bytes).decode("ascii")
             url = ""
             with contextlib.suppress(Exception):
                 url = page.url or "about:blank"

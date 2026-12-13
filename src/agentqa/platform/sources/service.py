@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from hashlib import sha256
@@ -372,7 +373,7 @@ class SourceService:
                 [field_error(("file",), ErrorCode.INPUT_INVALID, rejection.message)]
             ) from rejection
         try:
-            result = self._extraction.run(kind=kind, payload=payload)
+            result = await asyncio.to_thread(self._extraction.run, kind=kind, payload=payload)
         except ExtractionError as error:
             await self._fail_revision(
                 workspace_id=workspace_id,

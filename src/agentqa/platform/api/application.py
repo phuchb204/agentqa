@@ -98,7 +98,21 @@ def _install_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
-        _ = exc
+        import logging
+        import traceback
+
+        logger = logging.getLogger("agentqa.api")
+        runtime_obj = getattr(request.app.state, "runtime", None)
+        raw_tb = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+        if runtime_obj is not None and hasattr(runtime_obj, "redactor"):
+            raw_tb = runtime_obj.redactor.redact_text(raw_tb)
+        logger.error(
+            "http_500 method=%s path=%s request_id=%s\n%s",
+            request.method,
+            request.url.path,
+            request.headers.get("x-request-id"),
+            raw_tb,
+        )
         return _response(
             500,
             ErrorResponse(
@@ -145,6 +159,8 @@ def create_application(runtime: PlatformRuntime | None = None) -> FastAPI:
         finally:
             if runtime is not None and runtime.embedded_worker is not None:
                 await runtime.embedded_worker.stop()
+            if runtime is not None:
+                await runtime.aclose()
 
     app = FastAPI(
         title="AgentQA API",

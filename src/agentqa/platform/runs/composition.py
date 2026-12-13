@@ -8,7 +8,9 @@ from uuid import UUID, uuid4
 import httpx
 
 from agentqa.agent.history import ActionHistory
+from agentqa.agent.observation.hybrid import CapabilityGate, HybridPolicy
 from agentqa.agent.observation.semantic import RawCandidate, RawScene, SemanticObservationBuilder, semantic_payload
+from agentqa.agent.observation.vision import VisionObservationBuilder, render_set_of_marks, vision_payload
 from agentqa.agent.planning.observation import AgentObservation
 from agentqa.agent.planning.runner import AgentRunner, AgentRunOutcome
 from agentqa.agent.policies.cascade import JevCascadePolicy
@@ -16,10 +18,11 @@ from agentqa.agent.policies.llm import LLMPolicy
 from agentqa.agent.policies.profiles import CASCADE_PROFILE, LLM_PROFILE, profile_for
 from agentqa.agent.policies.values import ValueGenerator, ValueResolver
 from agentqa.agent.replay.runner import ActionOutcomeView, StepRecord
-from agentqa.contracts.canonical import digest_content
+from agentqa.contracts.canonical import digest_artifact_bytes, digest_content
 from agentqa.contracts.case import ActionNode, CaseContent, CheckpointNode
 from agentqa.contracts.errors import ErrorCode
 from agentqa.contracts.healing import HealingRecord
+from agentqa.contracts.identity import TargetDescriptor
 from agentqa.contracts.models import (
     DecisionRequest,
     DecisionResult,
@@ -30,7 +33,7 @@ from agentqa.contracts.models import (
     ModelCallRecord,
     ProviderRoute,
 )
-from agentqa.contracts.observation import Actionability, Modality
+from agentqa.contracts.observation import Actionability, Modality, VisionViewport
 from agentqa.contracts.policies import PolicyKind, RunMode, validate_mode_policy_modality
 from agentqa.contracts.ports import DecisionModelPort, GenerativeModelPort
 from agentqa.contracts.verification import AssertionResult
@@ -244,6 +247,7 @@ async def resolve_agent_models(
     decision_model_id: str | None = None,
     ledger: CallLedger | None = None,
     client: httpx.AsyncClient | None = None,
+    image_loader=None,
     value_generator: ValueGenerator | None = None,
 ) -> AgentModels:
     resolved_llm, resolved_decision = await resolver.resolve_pair(
@@ -255,6 +259,7 @@ async def resolve_agent_models(
         decision_model_id=decision_model_id,
         ledger=ledger,
         client=client,
+        image_loader=image_loader,
     )
     return AgentModels(
         generative=resolved_llm.model if resolved_llm is not None else None,
@@ -284,6 +289,11 @@ class RunBundle:
     healing_records: list[HealingRecord] = field(default_factory=list)
     captures: dict[str, object] = field(default_factory=dict)
     visited_instances: list[str] = field(default_factory=list)
+    observation_steps: int = 0
+    image_escalations: int = 0
+    image_calls: int = 0
+    cascade_total_steps: int = 0
+    cascade_escalations: int = 0
 
 
 class CoordinatorHooksPort(Protocol):
@@ -308,6 +318,7 @@ class _AgentHooks:
         modality: Modality,
         case: CaseContent,
         taint: TaintRegistry | None,
+        hybrid_policy: HybridPolicy | None = None,
     ) -> None:
         self._coordinator = coordinator
         self._spec = spec
@@ -315,13 +326,45 @@ class _AgentHooks:
         self._modality = modality
         self._case = case
         self._builder = SemanticObservationBuilder(taint=taint)
+        self._vision_builder = VisionObservationBuilder()
+        self._hybrid_policy = hybrid_policy
+        self._hint_target: TargetDescriptor | None = None
+        self._hint_need_context: bool = False
+        self.observation_steps: int = 0
+        self.image_escalations: int = 0
+        self.image_calls: int = 0
+
+    def set_observation_hint(
+        self,
+        *,
+        target: TargetDescriptor | None = None,
+        need_more_context: bool = False,
+    ) -> None:
+        self._hint_target = target
+        self._hint_need_context = need_more_context
 
     async def observe(self) -> AgentObservation:
+        self.observation_steps += 1
         scene_version = await self._hooks.current_scene_version()
-        scene = await self._hooks.scene()
+        meta_fn = getattr(self._hooks, "scene_with_meta", None)
+        if callable(meta_fn):
+            meta = await meta_fn()
+            scene = meta.candidates
+            page_url = meta.url
+            page_title = meta.title
+            viewport = VisionViewport(
+                width=meta.viewport_width,
+                height=meta.viewport_height,
+                dpr=meta.device_scale_factor,
+            )
+        else:
+            scene = await self._hooks.scene()
+            page_url = ""
+            page_title = None
+            viewport = VisionViewport(width=1280, height=720, dpr=1.0)
         raw = RawScene(
-            url="",
-            title=None,
+            url=page_url,
+            title=page_title,
             scene_version=scene_version,
             candidates=[
                 RawCandidate(
@@ -334,17 +377,120 @@ class _AgentHooks:
                     actionability=_actionability(candidate),
                     entity_key=candidate.entity_text,
                     attributes=dict(candidate.attributes),
+                    box=getattr(candidate, "box", None),
                 )
                 for candidate in scene
             ],
         )
+        obs_id = uuid4()
         snapshot, audit = self._builder.build(
             raw,
-            observation_id=uuid4(),
+            observation_id=obs_id,
             version=max(scene_version, 1),
             session_key=f"exec-{self._spec.execution_id}",
             page_key="main",
         )
+        capture_fn = getattr(self._hooks, "capture_vision_image", None)
+        if self._modality is Modality.VISION_FIRST and callable(capture_fn):
+            raw_png = await capture_fn(f"vision-{obs_id}")
+            if raw_png is not None:
+                vision_snap, marker_map, vision_audit = self._vision_builder.build(
+                    raw,
+                    screenshot=raw_png,
+                    viewport=viewport,
+                    observation_id=obs_id,
+                    version=max(scene_version, 1),
+                    session_key=f"exec-{self._spec.execution_id}",
+                    page_key="main",
+                )
+                marked_png = render_set_of_marks(raw_png, vision_snap.marks)
+                store_fn = getattr(self._hooks, "store_vision_image", None)
+                image_ref = await store_fn(f"vision-{obs_id}", marked_png) if callable(store_fn) else None
+                image_sha = digest_artifact_bytes(marked_png)
+                if image_ref:
+                    self.image_calls += 1
+                marks_lookup = {mid: handle.candidate_ref for mid, handle in marker_map.entries.items()}
+                return AgentObservation(
+                    observation_id=obs_id,
+                    scene_version=scene_version,
+                    modality=Modality.VISION_FIRST,
+                    candidates=list(snapshot.candidates),
+                    payload=vision_payload(vision_snap),
+                    truncated=False,
+                    none_context_sentinel=False,
+                    audit=vision_audit,
+                    url=page_url,
+                    title=page_title,
+                    image_ref=image_ref,
+                    image_media_type="image/png",
+                    image_sha256=image_sha,
+                    image_escalated=False,
+                    escalation_reasons=[],
+                    vision_marks=marks_lookup,
+                )
+
+        if self._modality is Modality.HYBRID and callable(capture_fn):
+            triggers: list[str] = []
+            use_image = False
+            if self._hybrid_policy is not None:
+                decision = self._hybrid_policy.decide(
+                    target=self._hint_target,
+                    candidates=list(snapshot.candidates),
+                    structured_need_context=self._hint_need_context,
+                )
+                triggers = [trigger.value for trigger in decision.triggers]
+                use_image = decision.use_image
+            else:
+                temp_policy = HybridPolicy(CapabilityGate(), model="__unverified__")
+                raw_triggers = temp_policy._triggers(
+                    self._hint_target,
+                    list(snapshot.candidates),
+                    self._hint_need_context,
+                )
+                triggers = [trigger.value for trigger in raw_triggers]
+                use_image = bool(raw_triggers)
+            if use_image:
+                raw_png = await capture_fn(f"hybrid-{obs_id}")
+                if raw_png is not None:
+                    vision_snap, marker_map, _ = self._vision_builder.build(
+                        raw,
+                        screenshot=raw_png,
+                        viewport=viewport,
+                        observation_id=obs_id,
+                        version=max(scene_version, 1),
+                        session_key=f"exec-{self._spec.execution_id}",
+                        page_key="main",
+                    )
+                    marked_png = render_set_of_marks(raw_png, vision_snap.marks)
+                    store_fn = getattr(self._hooks, "store_vision_image", None)
+                    image_ref = await store_fn(f"hybrid-{obs_id}", marked_png) if callable(store_fn) else None
+                    image_sha = digest_artifact_bytes(marked_png)
+                    if image_ref:
+                        self.image_escalations += 1
+                        self.image_calls += 1
+                    marks_lookup = {mid: handle.candidate_ref for mid, handle in marker_map.entries.items()}
+                    payload = semantic_payload(snapshot)
+                    payload["image_escalated"] = True
+                    payload["escalation_reasons"] = triggers
+                    return AgentObservation(
+                        observation_id=obs_id,
+                        scene_version=scene_version,
+                        modality=Modality.HYBRID,
+                        candidates=list(snapshot.candidates),
+                        payload=payload,
+                        truncated=snapshot.budget.truncated,
+                        none_context_sentinel=snapshot.budget.none_context_sentinel,
+                        audit=audit,
+                        url=page_url,
+                        title=page_title,
+                        image_ref=image_ref,
+                        image_media_type="image/png",
+                        image_sha256=image_sha,
+                        image_escalated=True,
+                        escalation_reasons=triggers,
+                        vision_marks=marks_lookup,
+                    )
+
         return AgentObservation(
             observation_id=snapshot.observation_id,
             scene_version=scene_version,
@@ -354,6 +500,8 @@ class _AgentHooks:
             truncated=snapshot.budget.truncated,
             none_context_sentinel=snapshot.budget.none_context_sentinel,
             audit=audit,
+            url=page_url,
+            title=page_title,
         )
 
     async def dispatch(self, action: ActionNode, scene_version: int) -> ActionOutcomeView:
@@ -403,9 +551,10 @@ async def run_agent_bundle(
         generator=composition.value_generator,
         generator_allowed=composition.value_generator is not None,
     )
+    agent_hooks = _AgentHooks(coordinator, spec, hooks, modality=modality, case=case, taint=taint)
     runner = AgentRunner(
         case,
-        hooks=_AgentHooks(coordinator, spec, hooks, modality=modality, case=case, taint=taint),
+        hooks=agent_hooks,
         policy=policy,
         profile=profile,
         value_resolver=resolver,
@@ -413,7 +562,13 @@ async def run_agent_bundle(
         parameters=dict(spec.parameters),
     )
     outcome = await runner.run()
-    return bundle_from_agent(outcome)
+    bundle = bundle_from_agent(outcome)
+    bundle.observation_steps = agent_hooks.observation_steps
+    bundle.image_escalations = agent_hooks.image_escalations
+    bundle.image_calls = agent_hooks.image_calls
+    bundle.cascade_total_steps = int(getattr(policy, "total_steps", 0))
+    bundle.cascade_escalations = int(getattr(policy, "escalations", 0))
+    return bundle
 
 
 def bundle_from_agent(outcome: AgentRunOutcome) -> RunBundle:

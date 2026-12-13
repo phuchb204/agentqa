@@ -204,6 +204,8 @@ class CdpScreencastController:
         self._max_fps = max(1, min(15, max_fps))
         self._min_interval = 1.0 / float(self._max_fps)
         self._sessions: dict[str, Any] = {}
+        self._session_pages: dict[str, Any] = {}
+        self._tasks: set[asyncio.Task[Any]] = set()
         self._frames: dict[str, dict[str, Any]] = {}
         self._last_sent_at: dict[str, float] = {}
         self._seq: dict[str, int] = {}
@@ -225,7 +227,9 @@ class CdpScreencastController:
 
     async def ensure_started(self, context_key: str, page: Any) -> bool:
         if context_key in self._sessions:
-            return True
+            if self._session_pages.get(context_key) is page:
+                return True
+            await self.stop(context_key)
         context = getattr(page, "context", None)
         new_cdp = getattr(context, "new_cdp_session", None)
         if not callable(new_cdp):
@@ -235,10 +239,14 @@ class CdpScreencastController:
         except Exception:
             return False
         self._sessions[context_key] = cdp
-        cdp.on(
-            "Page.screencastFrame",
-            lambda event: asyncio.create_task(self._on_screencast_frame(context_key, page, cdp, event)),
-        )
+        self._session_pages[context_key] = page
+
+        def _dispatch(event: dict[str, Any]) -> None:
+            task = asyncio.create_task(self._on_screencast_frame(context_key, page, cdp, event))
+            self._tasks.add(task)
+            task.add_done_callback(self._tasks.discard)
+
+        cdp.on("Page.screencastFrame", _dispatch)
         cdp_format = "jpeg" if self._format != "png" else "png"
         try:
             await cdp.send(
@@ -252,10 +260,12 @@ class CdpScreencastController:
             return True
         except Exception:
             self._sessions.pop(context_key, None)
+            self._session_pages.pop(context_key, None)
             return False
 
     async def stop(self, context_key: str) -> None:
         cdp = self._sessions.pop(context_key, None)
+        self._session_pages.pop(context_key, None)
         if cdp is not None:
             with contextlib.suppress(Exception):
                 await cdp.send("Page.stopScreencast")

@@ -80,9 +80,46 @@ class RunWorker:
                 job_state="succeeded" if outcome.status == ExecutionStatus.SUCCEEDED.value else "failed",
             )
             return WorkerSummary(execution_id=spec.execution_id, status=outcome.status, verdict=outcome.verdict)
+        except ExecutionLoadError as error:
+            await self._mark_load_error(claim.execution_id, str(error))
+            await self.queue.quarantine(claim.lease_id, reason=f"load_error:{error}")
+            return WorkerSummary(execution_id=claim.execution_id, status=ExecutionStatus.ERROR.value, verdict=None)
         except Exception:
             await self.queue.quarantine(claim.lease_id, reason="worker_error")
             raise
+
+    async def _mark_load_error(self, execution_id: UUID, reason: str) -> None:
+        now = datetime.now(UTC)
+        async with self._factory() as session, session.begin():
+            await set_scope(session, principal_id=self.principal_id, workspace_id=self.workspace_id)
+            row = (
+                await session.execute(
+                    sa.select(tables.executions.c.run_id).where(tables.executions.c.id == execution_id)
+                )
+            ).one_or_none()
+            await session.execute(
+                sa.update(tables.executions)
+                .where(tables.executions.c.id == execution_id)
+                .values(status=ExecutionStatus.ERROR.value, finished_at=now)
+            )
+            if row is not None:
+                existing_reasons = list(
+                    (
+                        await session.execute(sa.select(tables.runs.c.reasons).where(tables.runs.c.id == row.run_id))
+                    ).scalar_one_or_none()
+                    or []
+                )
+                merged = list(dict.fromkeys([*existing_reasons, reason]))
+                await session.execute(
+                    sa.update(tables.runs)
+                    .where(tables.runs.c.id == row.run_id)
+                    .values(
+                        status=ExecutionStatus.ERROR.value,
+                        gate="block",
+                        reasons=merged,
+                        finished_at=now,
+                    )
+                )
 
     async def run_until_idle(self, *, max_jobs: int = 10) -> list[WorkerSummary]:
         summaries: list[WorkerSummary] = []
@@ -350,6 +387,7 @@ class RunWorker:
                     execution_id=spec.execution_id,
                     group_id=record.group_id,
                     attempt=record.attempt,
+                    started_at=record.started_at,
                 )
                 if record.outcome == ModelCallOutcome.UNKNOWN:
                     await usage.mark_unknown(
@@ -367,7 +405,35 @@ class RunWorker:
                         usage=record.usage,
                         resolved_model=record.resolved_model,
                         error_code=record.error_code.value if record.error_code else None,
+                        ended_at=record.ended_at,
                     )
+                    route_key = record.route.value if record.route is not None else (record.provider_id or "byok")
+                    price = await usage.price_at(
+                        session,
+                        route=route_key,
+                        model=record.requested_model,
+                        at=record.started_at or datetime.now(UTC),
+                    )
+                    if price is not None and record.usage is not None:
+                        in_tok = record.usage.input_tokens or 0
+                        out_tok = record.usage.output_tokens or 0
+                        in_rate = price.get("input_per_million")
+                        out_rate = price.get("output_per_million")
+                        if in_rate is not None and out_rate is not None:
+                            from decimal import Decimal
+
+                            amount = (
+                                Decimal(in_tok) * Decimal(str(in_rate)) + Decimal(out_tok) * Decimal(str(out_rate))
+                            ) / Decimal("1000000")
+                            await usage.record_cost(
+                                session,
+                                workspace_id=spec.workspace_id,
+                                call_id=call_id,
+                                basis=str(price["basis"]),
+                                currency=str(price["currency"]),
+                                amount=amount,
+                                price_snapshot_id=price["snapshot_id"],
+                            )
             skipped: list[tuple[UUID, str]] = []
             if outcome.status == ExecutionStatus.FAILED.value:
                 skipped = await self._skip_pending_executions(session, spec)
@@ -381,6 +447,11 @@ class RunWorker:
             statuses = [row.status for row in rows]
             verdicts = [row.verdict for row in rows]
             if all(status in TERMINAL_VALUES for status in statuses):
+                existing_run = (
+                    await session.execute(sa.select(tables.runs.c.reasons).where(tables.runs.c.id == spec.run_id))
+                ).one_or_none()
+                existing_reasons = list(existing_run.reasons or []) if existing_run else []
+                merged_reasons = list(dict.fromkeys([*existing_reasons, *outcome.reasons]))
                 await session.execute(
                     sa.update(tables.runs)
                     .where(tables.runs.c.id == spec.run_id)
@@ -388,7 +459,7 @@ class RunWorker:
                         status=_compose_run_status(statuses, verdicts),
                         verdict=_compose_run_verdict(verdicts),
                         gate=_compose_run_gate([row.gate for row in rows]),
-                        reasons=outcome.reasons,
+                        reasons=merged_reasons,
                         finalized_at=datetime.now(UTC),
                         updated_at=datetime.now(UTC),
                     )
@@ -418,6 +489,13 @@ class RunWorker:
                 "degraded": outcome.degraded,
                 "reasons": list(outcome.reasons),
                 "execution_id": str(spec.execution_id),
+                "execution_wall_time_seconds": outcome.execution_wall_time_seconds,
+                "phase_durations": dict(outcome.phase_durations),
+                "observation_steps": outcome.observation_steps,
+                "image_escalations": outcome.image_escalations,
+                "image_calls": outcome.image_calls,
+                "cascade_total_steps": outcome.cascade_total_steps,
+                "cascade_escalations": outcome.cascade_escalations,
             },
         )
 

@@ -203,7 +203,7 @@ class ProviderService:
         try:
             validated_url = validate_provider_base_url(
                 raw_base_url,
-                allow_private_hosts=self._allow_private_hosts,
+                allow_private_hosts=self._allow_private_hosts or definition.provider_id == "ollama",
                 resolver=self._dns_resolver,
             )
         except EgressDenied as exc:
@@ -447,7 +447,7 @@ class ProviderService:
                 spec,
                 api_key=secret,
                 client=client or self._http_client,
-                allow_private_hosts=self._allow_private_hosts,
+                allow_private_hosts=self._allow_private_hosts or spec.provider_id == "ollama",
                 resolver=self._dns_resolver,
             )
         except EgressDenied as exc:
@@ -460,8 +460,10 @@ class ProviderService:
             "capabilities_receipt": receipt.model_dump(mode="json"),
             "status": new_status.value,
         }
-        if receipt.discovered_models and not spec.enabled_models:
-            updates["enabled_models"] = list(receipt.discovered_models)
+        if receipt.discovered_models:
+            merged_models = list(dict.fromkeys([*spec.enabled_models, *receipt.discovered_models]))
+            if merged_models != list(spec.enabled_models):
+                updates["enabled_models"] = merged_models
             if not spec.default_model:
                 updates["default_model"] = receipt.discovered_models[0]
 
