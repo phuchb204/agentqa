@@ -1,0 +1,77 @@
+schema_version: case/1
+logical_key: canvasdesk_visual_color_verify_static
+title: Đổi nền tối và kiểm chứng màu sắc bảng vẽ qua ảnh chuẩn
+goal: Bấm Đổi nền sang chế độ tối và xác nhận hình ảnh canvas khớp chuẩn không bị lệch màu
+requirements: [hotspot_select]
+
+source_defs:
+  hotspot_select:
+    source_content_digest: 0015a40098c948d44ac2f929e4965ecd771340aac3f8fb0602cdbeaff858a45d
+    anchor: {type: section, value: hotspot-select}
+    quote_digest: 5feaa66c7684a36ac43980bdcfa7345c60f174c9e38c58db756312e10406f262
+    provenance: user
+
+postcondition_defs:
+  board_ready:
+    classification: process
+    condition:
+      kind: comparison
+      comparator: visible
+      target: {intent: board_canvas, locators: [{kind: css, value: "#board-canvas"}]}
+      expected: {kind: literal, value: true}
+
+fixture_refs: [canvasdesk@1]
+
+nodes:
+  - id: open_login
+    kind: action
+    operation: navigate
+    value: {kind: literal, value: /login}
+    side_effect: read
+  - id: username
+    kind: action
+    operation: fill
+    target: {intent: login_username, role: textbox, name: Tài khoản}
+    value: {kind: secret, credential_ref: canvasdesk.alice.username}
+    side_effect: reversible
+  - id: password
+    kind: action
+    operation: fill
+    target: {intent: login_password, role: textbox, name: Mật khẩu}
+    value: {kind: secret, credential_ref: canvasdesk.alice.password}
+    side_effect: reversible
+  - id: sign_in
+    kind: action
+    operation: click
+    target: {intent: login_submit, role: button, name: Đăng nhập}
+    side_effect: external_write
+    postconditions: [board_ready]
+  - id: toggle_theme
+    kind: action
+    operation: click
+    target: {intent: theme_toggle, role: button, name: Đổi nền}
+    side_effect: external_write
+  - id: visual_check
+    kind: checkpoint
+    assertions:
+      - id: dark_theme_attr
+        required: true
+        target:
+          intent: board_stage
+          locators: [{kind: css, value: "#board-stage"}]
+          attributes: {data-theme: dark}
+        comparator: attribute_equals
+        expected: {kind: literal, value: dark}
+        source_refs: [hotspot_select]
+      - id: dark_canvas_visual
+        required: true
+        comparator: visual_match
+        expected: {kind: literal, value: true}
+        visual:
+          baseline_ref: canvasdesk_default_dark
+          max_diff_ratio: 0.02
+        source_refs: [hotspot_select]
+
+completion:
+  required_nodes: [toggle_theme, visual_check]
+  required_assertions: [dark_theme_attr, dark_canvas_visual]

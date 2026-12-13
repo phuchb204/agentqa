@@ -18,3 +18,13 @@ cases:
   benchmarks/public/cases/canvasdesk/theme_visual.yaml: {cohort: visual, error_kinds: []}
   benchmarks/public/cases/canvasdesk/scroll_reveal.yaml: {cohort: visual, error_kinds: []}
   benchmarks/public/cases/canvasdesk/delayed_render.yaml: {cohort: visual, error_kinds: []}
+  benchmarks/public/cases/taskboard/toggle_item.yaml: {cohort: transactional, error_kinds: []}
+  benchmarks/public/cases/taskboard/relabel_item.yaml: {cohort: transactional, error_kinds: []}
+  benchmarks/public/cases/taskboard/multi_item_workflow.yaml: {cohort: transactional, error_kinds: []}
+  benchmarks/public/cases/shopflow/category_stock_combo.yaml: {cohort: transactional, error_kinds: []}
+  benchmarks/public/cases/shopflow/checkout_order_history.yaml: {cohort: async, error_kinds: []}
+  benchmarks/public/cases/shopflow/multi_item_cart_remove.yaml: {cohort: transactional, error_kinds: []}
+  benchmarks/public/cases/canvasdesk/unlabeled_hotspot_visual.yaml: {cohort: visual, error_kinds: []}
+  benchmarks/public/cases/canvasdesk/visual_color_verify.yaml: {cohort: visual, error_kinds: []}
+  benchmarks/public/cases/canvasdesk/multi_step_board_flow.yaml: {cohort: visual, error_kinds: []}
+  benchmarks/public/cases/canvasdesk/delayed_hotspot_chain.yaml: {cohort: async, error_kinds: []}

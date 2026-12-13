@@ -1,0 +1,82 @@
+schema_version: case/1
+logical_key: canvasdesk_multi_step_board_flow
+title: Luồng đầy đủ chọn ô, đổi nền và xác nhận bố cục
+goal: Chọn Ô B, đổi nền tối, cuộn xuống và xác nhận hoàn tất bố cục bảng vẽ
+requirements: [hotspot_select]
+
+source_defs:
+  hotspot_select:
+    source_content_digest: 0015a40098c948d44ac2f929e4965ecd771340aac3f8fb0602cdbeaff858a45d
+    anchor: {type: section, value: hotspot-select}
+    quote_digest: 5feaa66c7684a36ac43980bdcfa7345c60f174c9e38c58db756312e10406f262
+    provenance: user
+
+postcondition_defs:
+  board_ready:
+    classification: process
+    condition:
+      kind: comparison
+      comparator: visible
+      target: {intent: board_canvas, locators: [{kind: css, value: "#board-canvas"}]}
+      expected: {kind: literal, value: true}
+
+fixture_refs: [canvasdesk@1]
+
+nodes:
+  - id: open_login
+    kind: action
+    operation: navigate
+    value: {kind: literal, value: /login}
+    side_effect: read
+  - id: username
+    kind: action
+    operation: fill
+    target: {intent: login_username, role: textbox, name: Tài khoản}
+    value: {kind: secret, credential_ref: canvasdesk.alice.username}
+    side_effect: reversible
+  - id: password
+    kind: action
+    operation: fill
+    target: {intent: login_password, role: textbox, name: Mật khẩu}
+    value: {kind: secret, credential_ref: canvasdesk.alice.password}
+    side_effect: reversible
+  - id: sign_in
+    kind: action
+    operation: click
+    target: {intent: login_submit, role: button, name: Đăng nhập}
+    side_effect: external_write
+    postconditions: [board_ready]
+  - id: select_hotspot_b
+    kind: action
+    operation: click
+    target: {intent: hotspot_b, role: button, name: Ô B}
+    side_effect: external_write
+  - id: toggle_theme
+    kind: action
+    operation: click
+    target: {intent: theme_toggle, role: button, name: Đổi nền}
+    side_effect: external_write
+  - id: scroll_board
+    kind: action
+    operation: scroll
+    target: {intent: board_scroll, locators: [{kind: css, value: "#board-scroll"}]}
+    value: {kind: literal, value: 600}
+    side_effect: read
+  - id: confirm_layout
+    kind: action
+    operation: click
+    target: {intent: reveal_done, role: button, name: Hoàn tất bố cục}
+    side_effect: external_write
+  - id: result
+    kind: checkpoint
+    assertions:
+      - id: layout_confirmed_visible
+        required: true
+        target: {intent: layout_status, locators: [{kind: css, value: "#layout-status"}]}
+        comparator: visible
+        expected: {kind: literal, value: true}
+        source_refs: [hotspot_select]
+
+completion:
+  required_nodes: [confirm_layout, result]
+  required_assertions: [layout_confirmed_visible]

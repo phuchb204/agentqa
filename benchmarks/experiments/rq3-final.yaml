@@ -1,0 +1,91 @@
+schema_version: experiment-manifest/1
+experiment_id: rq3-stability-cost-final
+version: "2.0"
+research_question: rq3
+corpus:
+  cases:
+    - taskboard_create_item
+    - taskboard_relabel_item
+    - taskboard_delete_item_healed
+    - shopflow_search_filter
+    - shopflow_multi_item_cart_remove
+    - shopflow_cart_checkout_async
+    - canvasdesk_theme_visual
+    - canvasdesk_scroll_reveal
+    - canvasdesk_hotspot_select
+variant_tokens:
+  taskboard_delete_item_healed:
+    - rename_label::rq3_tb_drift
+  shopflow_cart_checkout_async:
+    - rename_label::rq3_sf_drift
+  canvasdesk_hotspot_select:
+    - rename_label::rq3_cd_drift
+arms:
+  - arm_id: static_baseline
+    mode: replay
+    policy: replay_strict
+    observation: semantic
+    baseline: true
+    gate_profile: strict
+  - arm_id: strict_replay
+    mode: replay
+    policy: replay_strict
+    observation: semantic
+    gate_profile: strict
+  - arm_id: healing_replay
+    mode: replay
+    policy: replay_healing
+    observation: semantic
+    healing: true
+    gate_profile: allow_healing
+  - arm_id: llm_agent
+    mode: agent
+    policy: llm
+    observation: hybrid
+    gate_profile: strict
+  - arm_id: cascade_agent
+    mode: agent
+    policy: jev_cascade
+    observation: hybrid
+    gate_profile: strict
+randomisation:
+  block_seed: 20261215
+  order: randomised
+samples:
+  unit: case_family
+  confidence: 0.95
+  repetitions: 5
+budgets:
+  max_calls: 8000
+  max_cost_usd: 50.0
+  model_pair: pinned
+  llm_provider_id: opencode_go
+  llm_model: deepseek-v4.1-flash
+  decision_provider_id: google_gemini_decision
+  decision_model: gemini-decision-1
+  decision_mode: native_systemone
+  routes:
+    opencode_go: deepseek-v4.1-flash
+    google_gemini_decision: gemini-decision-1
+cache:
+  bypass_local: true
+  record_provider_cache: true
+analysis:
+  primary_endpoints:
+    - oracle_task_success
+    - product_pass_rate
+    - execution_wall_time_seconds
+    - input_tokens
+    - calls
+    - cost_usd
+  comparisons:
+    - [healing_replay, static_baseline]
+    - [healing_replay, strict_replay]
+    - [cascade_agent, llm_agent]
+    - [healing_replay, cascade_agent]
+  bootstrap_seed: 20261215
+  bootstrap_replicates: 10000
+  multiple_comparison: holm
+profile_refs:
+  cascade: artifacts/calibration/final-cascade.json
+seeds: [20261215]

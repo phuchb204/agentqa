@@ -74,6 +74,13 @@ CANVASDESK_CELLS = [
     {"id": "cell-4", "name": "Ô D", "color": "#f39c12"},
 ]
 
+CANVASDESK_UNLABELED_CELLS = [
+    {"id": "cell-1", "name": "Vùng 1", "color": "#c0392b"},
+    {"id": "cell-2", "name": "Vùng 2", "color": "#27ae60"},
+    {"id": "cell-3", "name": "Vùng 3", "color": "#2980b9"},
+    {"id": "cell-4", "name": "Vùng 4", "color": "#f39c12"},
+]
+
 CANVASDESK_FIXTURE = FixtureDefinition(
     fixture_id="canvasdesk",
     version=1,
@@ -81,6 +88,7 @@ CANVASDESK_FIXTURE = FixtureDefinition(
     seeds={
         "default": {"cells": CANVASDESK_CELLS},
         "visual_state": {"cells": CANVASDESK_CELLS},
+        "unlabeled_visual": {"cells": CANVASDESK_UNLABELED_CELLS},
         "isolation": {"cells": CANVASDESK_CELLS},
     },
 )

@@ -111,6 +111,7 @@ def _render_board(namespace: str, store: CanvasdeskStore) -> str:
     state = store.state(namespace)
     mutation = state.get("mutation") or {}
     mutation_patch = mutation.get("patch") or {}
+    op = mutation.get("operator")
     config = {
         "cells": [
             {
@@ -119,7 +120,9 @@ def _render_board(namespace: str, store: CanvasdeskStore) -> str:
                 "y": cell["y"],
                 "width": cell["width"],
                 "height": cell["height"],
-                "color": cell["color"],
+                "color": (
+                    str(mutation_patch.get("drift_color", "#ff00ff")) if op == "visual_color_drift" else cell["color"]
+                ),
             }
             for cell in state["cells"]
         ],
@@ -154,11 +157,26 @@ def _render_board(namespace: str, store: CanvasdeskStore) -> str:
             f'<button class="hotspot" type="submit" aria-label="{html.escape(duplicated)}" '
             'data-selected="false" style="width:100%;height:100%;opacity:0.01"></button></form>'
         )
+    if op == "hidden_decoy_hotspot" and state["cells"]:
+        decoy_label = str(mutation_patch.get("decoy_label", "Ô B"))
+        hotspots.append(
+            '<button class="hotspot decoy-hidden" type="button" disabled hidden '
+            f'aria-label="{html.escape(decoy_label)}" style="display:none"></button>'
+        )
+    theme_btn_id = (
+        f"theme-toggle-{mutation_patch.get('id_suffix', 'v2')}" if op == "attribute_drift" else "theme-toggle"
+    )
     selected_text = "chưa chọn"
     for cell in state["cells"]:
         if state["selected_ref"] == opaque_ref(namespace, cell["id"]):
             selected_text = cell["name"]
     confirmed = '<p id="layout-status">Bố cục đã xác nhận</p>' if state["layout_confirmed"] else ""
+    theme_form = (
+        f'<form method="post" action="/{namespace}/board/theme">'
+        f'<button type="submit" id="{theme_btn_id}">Đổi nền</button></form>'
+    )
+    if op == "dom_restructure":
+        theme_form = f'<section class="theme-wrapper"><div class="inner-controls">{theme_form}</div></section>'
     body = (
         "<style>body{margin:0;font-family:sans-serif}h1{margin:8px;font-size:20px;line-height:28px}"
         "#board-stage{margin:0 8px}</style>"
@@ -168,8 +186,7 @@ def _render_board(namespace: str, store: CanvasdeskStore) -> str:
         + "".join(hotspots)
         + "</div>"
         + f'<p id="selection-status">Đang chọn: {html.escape(selected_text)}</p>'
-        + f'<form method="post" action="/{namespace}/board/theme">'
-        + '<button type="submit" id="theme-toggle">Đổi nền</button></form>'
+        + theme_form
         + '<div id="board-scroll" style="height:80px;overflow:auto;width:400px">'
         + '<div style="height:600px"></div>'
         + f'<form method="post" action="/{namespace}/board/confirm">'

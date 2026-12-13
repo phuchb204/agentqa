@@ -1,0 +1,74 @@
+schema_version: experiment-manifest/1
+experiment_id: rq1-hybrid-vs-vision-final
+version: "2.0"
+research_question: rq1
+corpus:
+  cases:
+    - taskboard_create_item
+    - taskboard_duplicate_label_rejected
+    - taskboard_toggle_item
+    - taskboard_relabel_item
+    - shopflow_search_filter
+    - shopflow_stock_rejected
+    - shopflow_category_stock_combo
+    - shopflow_multi_item_cart_remove
+    - canvasdesk_hotspot_select
+    - canvasdesk_unlabeled_hotspot_visual
+    - canvasdesk_theme_visual
+    - canvasdesk_scroll_reveal
+arms:
+  - arm_id: agent_llm_hybrid
+    mode: agent
+    policy: llm
+    observation: hybrid
+    gate_profile: strict
+  - arm_id: agent_llm_vision_first
+    mode: agent
+    policy: llm
+    observation: vision_first
+    gate_profile: strict
+  - arm_id: agent_llm_semantic
+    mode: agent
+    policy: llm
+    observation: semantic
+    gate_profile: strict
+randomisation:
+  block_seed: 20261213
+  order: randomised
+samples:
+  unit: case_family
+  confidence: 0.95
+  non_inferiority_margin: 0.05
+  repetitions: 5
+budgets:
+  max_calls: 6000
+  max_cost_usd: 40.0
+  model_pair: pinned
+  llm_provider_id: opencode_go
+  llm_model: deepseek-v4.1-flash
+  decision_provider_id: google_gemini_decision
+  decision_model: gemini-decision-1
+  decision_mode: native_systemone
+  routes:
+    opencode_go: deepseek-v4.1-flash
+    google_gemini_decision: gemini-decision-1
+cache:
+  bypass_local: true
+  record_provider_cache: true
+analysis:
+  primary_endpoints:
+    - oracle_task_success
+    - product_pass_rate
+    - execution_wall_time_seconds
+    - input_tokens
+    - calls
+    - cost_usd
+    - image_escalation_rate
+  comparisons:
+    - [agent_llm_hybrid, agent_llm_vision_first]
+    - [agent_llm_hybrid, agent_llm_semantic]
+    - [agent_llm_vision_first, agent_llm_semantic]
+  bootstrap_seed: 20261213
+  bootstrap_replicates: 10000
+  multiple_comparison: holm
+seeds: [20261213]
