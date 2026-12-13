@@ -205,6 +205,7 @@ export function BrowserChrome({
           data-variant={pickerEnabled ? "primary" : "ghost"}
           className="oc-browser-chrome__ctrl-btn"
           data-testid="browser-element-picker-btn"
+          disabled={!interactiveAllowed}
           onClick={onTogglePicker}
         >
           {pickerEnabled ? "Đang chấm phần tử" : "Element Picker"}

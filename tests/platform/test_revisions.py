@@ -269,3 +269,37 @@ async def test_export_import_portable_and_rejects_foreign_rights(api_client, own
             workspace_id=target.id, principal_id=user_id, actor=username, bundle=poisoned
         )
     assert error.value.code is ErrorCode.PERMISSION_DENIED
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "cases/{entity_id}/revisions",
+        "applications/{entity_id}/environment-revisions",
+        "requirements/{entity_id}/revisions",
+        "suites/{entity_id}/revisions",
+    ],
+)
+async def test_missing_revision_entity_returns_not_found(api_client, owner, path) -> None:
+    workspace_id, _ = owner
+    response = await api_client.get(f"/api/v1/workspaces/{workspace_id}/" + path.format(entity_id=UUID(int=0)))
+    assert response.status_code == 404
+    assert response.json()["code"] == "not_found"
+
+
+async def test_optional_draft_preserves_default_and_etag(api_client, owner):
+    workspace_id, csrf = owner
+    case_id = await _create_case(api_client, csrf, workspace_id, "optional_draft")
+    url = f"/api/v1/workspaces/{workspace_id}/cases/{case_id}/draft"
+    assert (await api_client.get(url)).status_code == 404
+    empty = await api_client.get(url + "?optional=true")
+    assert empty.status_code == 204
+    assert empty.content == b""
+    saved = await api_client.patch(
+        url, json={"content": case_content("optional_draft")}, headers={**csrf_headers(csrf), "If-Match": '"0"'}
+    )
+    assert saved.status_code == 200
+    existing = await api_client.get(url + "?optional=true")
+    assert existing.status_code == 200
+    assert existing.headers["etag"] == '"1"'
+    assert existing.json()["content"]["logical_key"] == "optional_draft"

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { normalizeVietnameseSearch } from "../../app/search";
+
 import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
 import type { ProviderConnectionSpec, ProviderDefinition, ProviderRole } from "../../api/types";
@@ -109,6 +111,7 @@ export function ProvidersPage({
   const legacyRefsQuery = useQuery({
     queryKey: ["credential-references", workspaceId],
     queryFn: () => api.listCredentialReferences(workspaceId),
+    enabled: canManage,
   });
 
   const updateBindingsMutation = useMutation({
@@ -191,16 +194,16 @@ export function ProvidersPage({
     [connections],
   );
 
-  const searchLower = search.trim().toLowerCase();
+  const searchLower = normalizeVietnameseSearch(search);
 
   const filteredConnections = useMemo(
     () =>
       connections.filter((conn) => {
         if (roleFilter !== "all" && !conn.roles.includes(roleFilter)) return false;
         if (!searchLower) return true;
-        return `${conn.label} ${conn.provider_id} ${conn.default_model ?? ""} ${conn.enabled_models.join(" ")}`
-          .toLowerCase()
-          .includes(searchLower);
+        return normalizeVietnameseSearch(
+          `${conn.label} ${conn.provider_id} ${conn.default_model ?? ""} ${conn.enabled_models.join(" ")}`,
+        ).includes(searchLower);
       }),
     [connections, roleFilter, searchLower],
   );
@@ -211,9 +214,9 @@ export function ProvidersPage({
         if (provider.is_custom || HIDDEN_CATALOG_PROVIDERS.has(provider.provider_id)) return false;
         if (roleFilter !== "all" && !provider.roles.includes(roleFilter)) return false;
         if (!searchLower) return true;
-        return `${provider.display_name} ${provider.provider_id}`
-          .toLowerCase()
-          .includes(searchLower);
+        return normalizeVietnameseSearch(
+          `${provider.display_name} ${provider.provider_id}`,
+        ).includes(searchLower);
       }),
     [catalog, roleFilter, searchLower],
   );

@@ -103,3 +103,49 @@ describe("LiveRunPage", () => {
     expect(await screen.findByText(/Cursor hết hạn: thiếu 1–40/)).toBeTruthy();
   });
 });
+
+it("khóa điều khiển và thông báo kết thúc cho terminal run", async () => {
+  const handlersRef: { current: StreamHandlers | null } = { current: null };
+  const client = makeFakeClient({
+    getRunState: vi.fn(async () => ({ ...runningState, status: "succeeded" })),
+  });
+  renderWithProviders(
+    <LiveRunPage workspaceId="w1" runId="run-1" streamFactory={fakeStreamFactory(handlersRef)} />,
+    { client },
+  );
+  expect(await screen.findByText("Lượt chạy đã kết thúc")).toBeTruthy();
+  handlersRef.current?.onError();
+  for (const name of ["Tạm dừng", "Tiếp tục", "Huỷ"])
+    expect((screen.getByRole("button", { name }) as HTMLButtonElement).disabled).toBe(true);
+  expect((screen.getByTestId("browser-take-control-btn") as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByText("Đang kết nối lại…")).toBeNull();
+  expect(client.requestControl).not.toHaveBeenCalled();
+});
+
+it("nạp snapshot cuối sau closed trước khi dừng polling", async () => {
+  const handlersRef: { current: StreamHandlers | null } = { current: null };
+  const getRunState = vi
+    .fn()
+    .mockResolvedValueOnce(runningState)
+    .mockResolvedValue({
+      ...runningState,
+      status: "cancelled",
+      controls: [
+        {
+          control_id: "c1",
+          action: "pause",
+          requested_at: "2026-12-13T00:00:00Z",
+          effective_at: "2026-12-13T00:00:01Z",
+        },
+      ],
+    });
+  const client = makeFakeClient({ getRunState });
+  renderWithProviders(
+    <LiveRunPage workspaceId="w1" runId="run-1" streamFactory={fakeStreamFactory(handlersRef)} />,
+    { client },
+  );
+  await screen.findByText(/Requested: 0 · Effective: 0/);
+  handlersRef.current?.onClosed("cancelled");
+  expect(await screen.findByText(/Requested: 0 · Effective: 1/)).toBeTruthy();
+  expect(getRunState).toHaveBeenCalledTimes(2);
+});

@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useSubmissionLock } from "../../app/use-submission-lock";
 import { ApiClientError } from "../../api/client";
 import type { ChatMessagePart } from "../../api/types";
 
@@ -16,6 +17,7 @@ export function DiffProposalCard({
     expectedEditVersion: number | null,
   ) => Promise<void>;
 }) {
+  const applyLock = useSubmissionLock();
   const [applying, setApplying] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [applied, setApplied] = useState(initiallyApplied);
@@ -28,6 +30,7 @@ export function DiffProposalCard({
     typeof data.expected_edit_version === "number" ? data.expected_edit_version : null;
 
   async function handleApply() {
+    if (applied || !applyLock.acquire()) return;
     setApplying(true);
     setStatusMessage(null);
     try {
@@ -43,6 +46,7 @@ export function DiffProposalCard({
         );
       }
     } finally {
+      applyLock.release();
       setApplying(false);
     }
   }

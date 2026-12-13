@@ -123,3 +123,8 @@ Health/readiness tách DB/schema, queue, workers/supervisor, storage và provide
 Graceful shutdown: API ngừng submit mới theo readiness; workers drain và giữ lease đến close session; scheduler ngừng claim; supervisor settle/close có bound. Browser target, model gateway, database và credential broker là network scopes riêng, không cho browser truy control DB/API.
 
 Kiểm thử fault dùng clocks/process fixtures: lease loss, queue races, cancelled admission, crash-after-side-effect, staged blobs và DB outage. Các khẳng định reliability phải được chứng minh bằng tests này; không suy ra từ việc đã dùng PostgreSQL.
+
+
+## Tính toàn vẹn baseline theo byte
+
+`baselines/index.yaml` pin SHA-256 trên byte tệp kế hoạch. `.gitattributes` khai báo riêng CRLF cho 10 kế hoạch có digest gốc theo CRLF; các tệp khác giữ LF. Checkout trên Windows/Linux phải tái tạo đúng các byte đã pin, không thay digest hoặc nội dung baseline để vượt kiểm tra inventory. Các test `test_baseline_digests_and_provenance_match_index` và `test_inventory_reports_no_gaps_and_covers_required_groups` kiểm tra điều kiện này.

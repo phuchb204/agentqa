@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from typing import Any
 from uuid import uuid4
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -455,3 +456,63 @@ def test_workspace_browser_url_normalization_and_stream(monkeypatch) -> None:
         picked = ws.receive_json()
         assert picked["type"] == "picked_element"
         assert picked["descriptor"]["role"] == "button"
+
+
+@pytest.mark.parametrize("status", ["succeeded", "failed", "cancelled", "error", "inconclusive"])
+def test_terminal_browser_stream_rejects_all_interactions(monkeypatch, status):
+    class WaitingFrames(FakeLiveBrowserPort):
+        async def latest_frame(self, session_key):
+            await asyncio.Event().wait()
+
+    port = WaitingFrames()
+    app, interventions = _build_ws_app(monkeypatch, browser_frames=port)
+    base_model = streams.RunReadModel
+
+    class TerminalReadModel(base_model):
+        async def run_state(self, **kwargs):
+            state = await super().run_state(**kwargs)
+            return {**state, "status": status}
+
+    monkeypatch.setattr(streams, "RunReadModel", TerminalReadModel)
+    with TestClient(app).websocket_connect(
+        f"/api/v1/workspaces/{uuid4()}/runs/{uuid4()}/browser-stream",
+        cookies={SESSION_COOKIE: "session-token"},
+    ) as ws:
+        assert ws.receive_json()["read_only_reason"] == "run_terminal"
+        commands = [{"type": "control", "op": op} for op in ("take_control", "pause", "resume", "step")]
+        commands += [{"type": "input"}, {"type": "navigate"}, {"type": "picker"}]
+        for command in commands:
+            ws.send_json(command)
+            assert ws.receive_json() == {"type": "control_rejected", "reason": "run_terminal"}
+    assert port.controls == []
+    assert port.inputs == []
+    assert port.navigates == []
+    assert interventions == []
+
+
+def test_browser_stream_rechecks_terminal_status_before_control(monkeypatch):
+    class WaitingFrames(FakeLiveBrowserPort):
+        async def latest_frame(self, session_key):
+            await asyncio.Event().wait()
+
+    port = WaitingFrames()
+    app, interventions = _build_ws_app(monkeypatch, browser_frames=port)
+    base_model = streams.RunReadModel
+    current_status = {"value": "running"}
+
+    class ChangingReadModel(base_model):
+        async def run_state(self, **kwargs):
+            state = await super().run_state(**kwargs)
+            return {**state, "status": current_status["value"]}
+
+    monkeypatch.setattr(streams, "RunReadModel", ChangingReadModel)
+    with TestClient(app).websocket_connect(
+        f"/api/v1/workspaces/{uuid4()}/runs/{uuid4()}/browser-stream",
+        cookies={SESSION_COOKIE: "session-token"},
+    ) as ws:
+        assert ws.receive_json()["read_only_reason"] is None
+        current_status["value"] = "succeeded"
+        ws.send_json({"type": "control", "op": "take_control"})
+        assert ws.receive_json() == {"type": "control_rejected", "reason": "run_terminal"}
+    assert port.controls == []
+    assert interventions == []

@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
+import { useSubmissionLock } from "../../app/use-submission-lock";
+import { normalizeVietnameseSearch } from "../../app/search";
+
 import { ApiClientError } from "../../api/client";
 import { useApi } from "../../api/context";
 import { canManageSettings } from "../../app/permissions";
@@ -107,9 +110,11 @@ export function SettingsPage({ workspaceId, section }: { workspaceId: string; se
     SECTIONS[0];
   const active = activeSection.key;
 
-  const query = filter.trim().toLowerCase();
+  const query = normalizeVietnameseSearch(filter);
   const visibleSections = query
-    ? SECTIONS.filter((item) => `${item.label} ${item.subtitle}`.toLowerCase().includes(query))
+    ? SECTIONS.filter((item) =>
+        normalizeVietnameseSearch(`${item.label} ${item.subtitle} ${item.key}`).includes(query),
+      )
     : SECTIONS;
 
   const aiSections = visibleSections.filter((s) => s.group === "ai");
@@ -167,6 +172,11 @@ export function SettingsPage({ workspaceId, section }: { workspaceId: string; se
             </div>
           ) : null}
         </nav>
+        {visibleSections.length === 0 ? (
+          <p className="muted" role="status">
+            Không tìm thấy mục cài đặt phù hợp.
+          </p>
+        ) : null}
         {!user.local_mode ? (
           <div className="oc-settings__group oc-settings__group--spaced">
             <UserMenu role={role} collapsed={false} />
@@ -196,7 +206,9 @@ export function SettingsPage({ workspaceId, section }: { workspaceId: string; se
           <ReferencesSection workspaceId={workspaceId} canManage={canManage} />
         ) : null}
         {active === "workers" ? <WorkersSection /> : null}
-        {active === "retention" ? <RetentionSection workspaceId={workspaceId} /> : null}
+        {active === "retention" ? (
+          <RetentionSection workspaceId={workspaceId} canManage={canManage} />
+        ) : null}
       </div>
     </div>
   );
@@ -449,6 +461,7 @@ function ReferencesSection({
   const referencesQuery = useQuery({
     queryKey: ["credential-references", workspaceId],
     queryFn: () => api.listCredentialReferences(workspaceId),
+    enabled: canManage,
   });
 
   const createMutation = useMutation({
@@ -496,7 +509,7 @@ function ReferencesSection({
               <span className="oc-settings-row__desc">Không tải được credential references.</span>
             </div>
           ) : null}
-          {referencesQuery.isError && !canManage ? (
+          {!canManage ? (
             <div className="oc-settings-row">
               <p className="oc-settings-row__desc" data-testid="settings-permission-note">
                 Vai trò hiện tại không có quyền xem cấu hình credential; liên hệ chủ sở hữu
@@ -719,19 +732,30 @@ function WorkersSection() {
   );
 }
 
-function RetentionSection({ workspaceId }: { workspaceId: string }) {
+function RetentionSection({ workspaceId, canManage }: { workspaceId: string; canManage: boolean }) {
+  const sweepLock = useSubmissionLock();
   const api = useApi();
   const queryClient = useQueryClient();
   const statusQuery = useQuery({
     queryKey: ["retention-status", workspaceId],
     queryFn: () => api.getRetentionStatus(workspaceId),
+    enabled: canManage,
   });
   const sweepMutation = useMutation({
     mutationFn: () => api.sweepRetention(workspaceId),
+    onSettled: () => sweepLock.release(),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["retention-status", workspaceId] });
     },
   });
+
+  if (!canManage)
+    return (
+      <p className="oc-settings-row__desc" data-testid="retention-permission-note">
+        Vai trò hiện tại không có quyền xem hoặc chạy dọn dẹp chính sách lưu giữ; liên hệ chủ sở hữu
+        workspace.
+      </p>
+    );
 
   const data = statusQuery.data;
   return (
@@ -770,7 +794,9 @@ function RetentionSection({ workspaceId }: { workspaceId: string }) {
                 type="button"
                 data-variant="primary"
                 disabled={sweepMutation.isPending}
-                onClick={() => sweepMutation.mutate()}
+                onClick={() => {
+                  if (sweepLock.acquire()) sweepMutation.mutate();
+                }}
               >
                 {sweepMutation.isPending ? "Đang dọn dẹp…" : "Quét & dọn dẹp hết hạn"}
               </button>

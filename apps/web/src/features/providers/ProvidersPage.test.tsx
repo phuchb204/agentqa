@@ -215,3 +215,10 @@ describe("ProvidersPage", () => {
     );
   });
 });
+
+it("non-owner không gọi credential references", async () => {
+  const client = makeFakeClient();
+  renderWithProviders(<ProvidersPage workspaceId="w1" canManage={false} />, { client });
+  await screen.findByText("OpenCode Go");
+  expect(client.listCredentialReferences).toHaveBeenCalledTimes(0);
+});

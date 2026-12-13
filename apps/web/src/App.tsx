@@ -99,7 +99,11 @@ function SessionGate({ api, csrfRef }: { api: ApiClient; csrfRef: { current: str
           }
           return;
         }
-        if (!isExplicitlyLoggedOut() && api.localSession) {
+        if (
+          !isExplicitlyLoggedOut() &&
+          api.localSession &&
+          (await api.authMode?.())?.local_auto_login === true
+        ) {
           try {
             const localResult = await api.localSession();
             if (localResult !== null) {

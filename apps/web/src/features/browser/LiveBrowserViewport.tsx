@@ -21,6 +21,7 @@ export function LiveBrowserViewport({
   workspaceId,
   runId,
   canControl = true,
+  terminal = false,
   compact = false,
   socketFactory,
   onInsertToChat,
@@ -29,6 +30,7 @@ export function LiveBrowserViewport({
   workspaceId: string;
   runId: string;
   canControl?: boolean;
+  terminal?: boolean;
   compact?: boolean;
   socketFactory?: BrowserSocketFactory;
   onInsertToChat?: (snippet: string, descriptor: TargetDescriptorData) => void;
@@ -36,6 +38,7 @@ export function LiveBrowserViewport({
 }) {
   const {
     frame,
+    streamClosed,
     overlay,
     controlState,
     pickedElement,
@@ -63,6 +66,9 @@ export function LiveBrowserViewport({
     };
   }, []);
 
+  const interactiveAllowed =
+    canControl && !terminal && !streamClosed && controlState.read_only_reason === null;
+
   const viewport = frame?.viewport ?? { width: 1280, height: 720 };
 
   function toViewportCoords(event: MouseEvent<HTMLDivElement>) {
@@ -76,6 +82,7 @@ export function LiveBrowserViewport({
   }
 
   function handleMouseDown(event: MouseEvent<HTMLDivElement>) {
+    if (!interactiveAllowed) return;
     const coords = toViewportCoords(event);
     if (pickerEnabled) {
       pickElementAt(coords.x, coords.y);
@@ -90,7 +97,12 @@ export function LiveBrowserViewport({
   }
 
   function handleMouseUp(event: MouseEvent<HTMLDivElement>) {
-    if (pickerEnabled || !controlState.takeover_active || controlState.read_only_reason !== null) {
+    if (
+      !interactiveAllowed ||
+      pickerEnabled ||
+      !controlState.takeover_active ||
+      controlState.read_only_reason !== null
+    ) {
       return;
     }
     const coords = toViewportCoords(event);
@@ -99,7 +111,12 @@ export function LiveBrowserViewport({
   }
 
   function handleMouseMove(event: MouseEvent<HTMLDivElement>) {
-    if (pickerEnabled || !controlState.takeover_active || controlState.read_only_reason !== null) {
+    if (
+      !interactiveAllowed ||
+      pickerEnabled ||
+      !controlState.takeover_active ||
+      controlState.read_only_reason !== null
+    ) {
       return;
     }
     pendingMoveRef.current = toViewportCoords(event);
@@ -117,14 +134,24 @@ export function LiveBrowserViewport({
   }
 
   function handleWheel(event: WheelEvent<HTMLDivElement>) {
-    if (pickerEnabled || !controlState.takeover_active || controlState.read_only_reason !== null) {
+    if (
+      !interactiveAllowed ||
+      pickerEnabled ||
+      !controlState.takeover_active ||
+      controlState.read_only_reason !== null
+    ) {
       return;
     }
     sendInput({ kind: "wheel", delta_x: event.deltaX, delta_y: event.deltaY });
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (pickerEnabled || !controlState.takeover_active || controlState.read_only_reason !== null) {
+    if (
+      !interactiveAllowed ||
+      pickerEnabled ||
+      !controlState.takeover_active ||
+      controlState.read_only_reason !== null
+    ) {
       return;
     }
     event.preventDefault();
@@ -132,7 +159,12 @@ export function LiveBrowserViewport({
   }
 
   function handleKeyUp(event: KeyboardEvent<HTMLDivElement>) {
-    if (pickerEnabled || !controlState.takeover_active || controlState.read_only_reason !== null) {
+    if (
+      !interactiveAllowed ||
+      pickerEnabled ||
+      !controlState.takeover_active ||
+      controlState.read_only_reason !== null
+    ) {
       return;
     }
     event.preventDefault();
@@ -159,7 +191,7 @@ export function LiveBrowserViewport({
         tabs={frame?.tabs ?? []}
         activeTabId={frame?.active_tab_id ?? "tab-0"}
         controlState={controlState}
-        canControl={canControl}
+        canControl={interactiveAllowed}
         pickerEnabled={pickerEnabled}
         fitMode={fitMode}
         isFullscreen={isFullscreen}
@@ -249,7 +281,9 @@ export function LiveBrowserViewport({
                 fontSize: "0.82rem",
               }}
             >
-              Đang chờ luồng CDP Screencast từ Browser Supervisor…
+              {terminal || streamClosed
+                ? "Lượt chạy đã kết thúc — luồng trình duyệt trực tiếp đã đóng. Xem chi tiết lượt chạy và artifact để kiểm tra bằng chứng."
+                : "Đang chờ luồng CDP Screencast từ Browser Supervisor…"}
             </div>
           )}
 

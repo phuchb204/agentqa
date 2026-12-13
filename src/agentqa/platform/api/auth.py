@@ -27,6 +27,10 @@ router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 SESSION_MAX_AGE_SECONDS = 12 * 60 * 60
 
 
+class AuthModeResponse(StrictModel):
+    local_auto_login: bool
+
+
 class LoginRequest(StrictModel):
     username: str
     password: str
@@ -129,6 +133,13 @@ async def local_bootstrap(request: Request, payload: BootstrapRequest, response:
         expires_at=result.expires_at,
         local_mode=_is_local_mode(runtime),
     )
+
+
+@router.get("/mode", response_model=AuthModeResponse)
+async def auth_mode(request: Request) -> AuthModeResponse:
+    runtime = get_runtime(request)
+    client_host = request.client.host if request.client else None
+    return AuthModeResponse(local_auto_login=_is_local_mode(runtime) and is_loopback_host(client_host))
 
 
 @router.post("/local-session", response_model=SessionResponse)

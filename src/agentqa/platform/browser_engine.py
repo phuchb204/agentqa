@@ -192,7 +192,9 @@ class WorkspaceBrowserEngine:
         self._start_lock = threading.Lock()
         self._playwright: Any = None
         self._browser: Any = None
+        self._browser_start: asyncio.Task[Any] | None = None
         self._sessions: dict[str, _WorkspaceBrowserSession] = {}
+        self._session_starts: dict[str, asyncio.Task[_WorkspaceBrowserSession]] = {}
         self._closed = False
 
     def _ensure_loop(self) -> asyncio.AbstractEventLoop:
@@ -220,36 +222,71 @@ class WorkspaceBrowserEngine:
             return self._loop
 
     async def _submit(self, coro: Coroutine[Any, Any, T]) -> T:
+        if self._closed:
+            coro.close()
+            raise RuntimeError("Browser engine đã đóng")
         loop = self._ensure_loop()
         future = asyncio.run_coroutine_threadsafe(coro, loop)
         return await asyncio.wrap_future(future)
 
+    async def _start_browser(self) -> Any:
+        from playwright.async_api import async_playwright
+
+        self._playwright = await async_playwright().start()
+        try:
+            self._browser = await self._playwright.chromium.launch(headless=True)
+        except BaseException:
+            await self._playwright.stop()
+            self._playwright = None
+            raise
+        return self._browser
+
     async def _ensure_browser(self) -> Any:
         if self._closed:
             raise RuntimeError("Browser engine đã đóng")
-        if self._browser is None:
-            from playwright.async_api import async_playwright
-
-            self._playwright = await async_playwright().start()
-            self._browser = await self._playwright.chromium.launch(headless=True)
-        return self._browser
+        if self._browser is not None:
+            return self._browser
+        if self._browser_start is None:
+            self._browser_start = asyncio.create_task(self._start_browser())
+        startup = self._browser_start
+        try:
+            return await asyncio.shield(startup)
+        finally:
+            if startup.done() and self._browser_start is startup:
+                self._browser_start = None
 
     async def _ensure_session(self, workspace_key: str) -> _WorkspaceBrowserSession:
+        if self._closed:
+            raise RuntimeError("Browser engine đã đóng")
         session = self._sessions.get(workspace_key)
         if session is not None and session.tabs:
             return session
+        if workspace_key not in self._session_starts:
+            self._session_starts[workspace_key] = asyncio.create_task(self._start_session(workspace_key))
+        startup = self._session_starts[workspace_key]
+        try:
+            return await asyncio.shield(startup)
+        finally:
+            if startup.done() and self._session_starts.get(workspace_key) is startup:
+                self._session_starts.pop(workspace_key)
+
+    async def _start_session(self, workspace_key: str) -> _WorkspaceBrowserSession:
         browser = await self._ensure_browser()
         context = await browser.new_context(viewport=dict(DEFAULT_VIEWPORT))
-        page = await context.new_page()
-        page.set_default_timeout(15000)
-        session = _WorkspaceBrowserSession(
-            context=context,
-            tabs=[_TabEntry(tab_id="tab-0", page=page)],
-            active_tab_id="tab-0",
-            next_tab_seq=1,
-        )
+        try:
+            page = await context.new_page()
+            page.set_default_timeout(15000)
+            session = _WorkspaceBrowserSession(
+                context=context,
+                tabs=[_TabEntry(tab_id="tab-0", page=page)],
+                active_tab_id="tab-0",
+                next_tab_seq=1,
+            )
+            await self._ensure_screencast(session)
+        except BaseException:
+            await context.close()
+            raise
         self._sessions[workspace_key] = session
-        await self._ensure_screencast(session)
         return session
 
     async def _detach_screencast(self, session: _WorkspaceBrowserSession) -> None:
@@ -818,8 +855,19 @@ class WorkspaceBrowserEngine:
 
     async def _close_inner(self) -> None:
         self._closed = True
+        startups = list(self._session_starts.values())
+        if self._browser_start is not None:
+            startups.append(self._browser_start)
+        await asyncio.gather(*startups, return_exceptions=True)
+        self._session_starts.clear()
+        self._browser_start = None
         for session in list(self._sessions.values()):
             await self._detach_screencast(session)
+            frame_tasks = list(session.frame_tasks)
+            for task in frame_tasks:
+                task.cancel()
+            await asyncio.gather(*frame_tasks, return_exceptions=True)
+            session.frame_tasks.clear()
             with contextlib.suppress(Exception):
                 await session.context.close()
         self._sessions.clear()

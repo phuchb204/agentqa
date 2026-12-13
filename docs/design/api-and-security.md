@@ -13,7 +13,9 @@ Workspace resources có prefix `/workspaces/{workspace_id}`. Paths dưới đây
 
 Response error có code, message tiếng Việt, field_errors[{path,code,message}], request_id và retryable; không có raw stack trace/HTML/provider body. HTTP 401 unauthenticated; 403 thiếu quyền trong workspace đã có quyền nhìn; 404 resource ngoài scope; 409 state/idempotency conflict; 412 stale If-Match; 422 semantic validation; 429 admission/rate; 503 unavailable capability/storage.
 
-GET drafts trả ETag/edit version. PATCH draft dùng If-Match, nếu thiếu trả 428; update field qua whitelist, không mass-assign owner/lifecycle. Ready content không có PATCH; promote tạo immutable revision trong transaction, có confirmation payload và source validation receipt.
+GET drafts trả ETag/edit version. `GET /cases/{id}/draft?optional=true` trả 204 không body khi chưa có draft; bỏ query giữ 404 để tương thích caller hiện có. Các endpoint liệt kê revisions chuyển lỗi entity không tồn tại/ngoài scope thành `ErrorResponse` 404. PATCH draft dùng If-Match, nếu thiếu trả 428; update field qua whitelist, không mass-assign owner/lifecycle. Ready content không có PATCH; promote tạo immutable revision trong transaction, có confirmation payload và source validation receipt.
+
+`GET /api/v1/auth/mode` công khai chỉ trả `local_auto_login`: true khi profile local bật auto login và client là loopback. UI chỉ gọi `POST /auth/local-session` khi capability này là true; endpoint ghi vẫn chặn 403 khi không đủ điều kiện. `GET /auth/session` giữ 401 cho phiên chưa xác thực.
 
 ## 2. Endpoint families
 
@@ -51,6 +53,8 @@ Controls body gồm pause/resume/cancel, reason và expected_control_revision. R
 `GET /workspaces/{w}/runs/{r}/events?after={run_seq}` dùng SSE id theo run_seq, Last-Event-ID hỗ trợ reconnect. Run/suite stream có envelope run_seq và execution_id/execution_seq khi applicable; run_seq cấp dưới root run lock cùng transaction append nên không bỏ late commit của execution khác. Execution filter vẫn dùng run_seq làm cursor, không gộp các execution_seq riêng thành một sequence. Dedupe theo event_id; duplicate transport không tạo event duplicate.
 
 Server cấp initial snapshot với stream cursor trong cùng consistent read, rồi stream records sau cursor. UI merge snapshot và delta, không thay counters bằng optimistic event count. Cursor quá retention trả typed `cursor_expired`, snapshot/cursor mới và missing range; không giả lập đủ events. NOTIFY chỉ wake-up, periodic durable query bù notification bị mất.
+
+Run terminal (`succeeded`, `failed`, `cancelled`, `error`, `inconclusive`) khóa browser controls với `read_only_reason=run_terminal`, kiểm tra lại trạng thái trước mỗi lệnh điều khiển/input/navigation/picker. Research Lock giữ ưu tiên `research_run`.
 
 Live browser route `/runs/{r}/browser-stream` là WebSocket, auth cookie hoặc one-time stream grant scoped run và role. Frames có session/page/frame/observation IDs, seq, viewport/DPR và masked PNG/WebP bytes; bounded latest-frame delivery bỏ frame cũ có metadata, không ghi mọi frame làm evidence. Các evidence frames tại step/checkpoint được lưu riêng.
 

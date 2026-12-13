@@ -65,3 +65,16 @@ describe("liveReducer", () => {
     expect(current.selectedEventId).toBe("e6");
   });
 });
+
+it("không reconnect sau closed hoặc snapshot terminal", () => {
+  const closed = liveReducer(initialLiveState, { type: "closed", status: "succeeded" });
+  expect(liveReducer(closed, { type: "stream_error" }).reconnecting).toBe(false);
+  for (const status of ["succeeded", "failed", "error", "cancelled", "inconclusive"]) {
+    const terminal = liveReducer(initialLiveState, {
+      type: "snapshot",
+      state: { ...state, status },
+      cursor: 3,
+    });
+    expect(liveReducer(terminal, { type: "stream_error" }).reconnecting).toBe(false);
+  }
+});
