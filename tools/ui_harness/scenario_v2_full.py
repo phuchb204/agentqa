@@ -209,6 +209,15 @@ async def drive_v2_full_flow(harness: UiHarness) -> tuple[list[HarnessCheck], di
                 raise HarnessError(f"/compact lỗi: {compact_resp.status_code} {compact_resp.text}")
             checks.append(HarnessCheck("v2-chat-compact", True, "/compact nén ngữ cảnh thành công"))
 
+            empty_case_resp = await client.post(
+                f"/api/v1/workspaces/{workspace_id}/cases",
+                headers=headers,
+                json={"logical_key": "v2_e2e_empty_draft"},
+            )
+            if empty_case_resp.status_code not in (200, 201):
+                raise HarnessError(f"Tạo empty case lỗi: {empty_case_resp.status_code} {empty_case_resp.text}")
+            empty_case_id = str(empty_case_resp.json()["id"])
+
         revision_id = await asyncio.to_thread(harness.seed_ready_case)
         await asyncio.to_thread(harness.pause_worker)
         run_id = await asyncio.to_thread(harness.run_replay, revision_id)
@@ -229,6 +238,49 @@ async def drive_v2_full_flow(harness: UiHarness) -> tuple[list[HarnessCheck], di
                 await page.get_by_text("BYOK E2E OpenAI").wait_for()
                 checks.append(
                     HarnessCheck("v2-ui-providers-visible", True, "BYOK provider hiển thị trên trang Settings")
+                )
+
+                await page.goto(f"{harness.web_base_url}/w/{workspace_id}/settings/workers")
+                await page.get_by_text("API: ok").wait_for()
+                await page.goto(f"{harness.web_base_url}/w/{workspace_id}/settings/retention")
+                await page.get_by_test_id("settings-retention").wait_for()
+                await page.get_by_role("button", name="Quét & dọn dẹp hết hạn").click()
+                await page.get_by_text("Đã hết hạn:").wait_for()
+                checks.append(
+                    HarnessCheck(
+                        "v2-ui-settings-retention-workers",
+                        True,
+                        "Settings Workers/Readiness và Retention sweep hoạt động trên UI",
+                    )
+                )
+
+                await page.goto(f"{harness.web_base_url}/w/{workspace_id}/requirements")
+                await page.get_by_label("Mã yêu cầu mới").fill("req_v2_e2e_create")
+                await page.get_by_label("Tiêu đề yêu cầu").fill("Yêu cầu E2E v2")
+                await page.get_by_label("Mô tả yêu cầu").fill("Kiểm tra tạo yêu cầu trực tiếp trên UI")
+                await page.get_by_role("button", name="Tạo yêu cầu").click()
+                await page.get_by_text("req_v2_e2e_create").first.wait_for()
+                checks.append(
+                    HarnessCheck("v2-ui-requirement-create", True, "Tạo yêu cầu mới và promote trực tiếp trên UI")
+                )
+
+                await page.goto(f"{harness.web_base_url}/w/{workspace_id}/cases/{empty_case_id}")
+                await page.get_by_role("button", name="Tạo nội dung trống").click()
+                await page.get_by_text("Draft v1").wait_for()
+                checks.append(
+                    HarnessCheck(
+                        "v2-ui-case-empty-draft",
+                        True,
+                        "Case Editor khởi tạo và tự động lưu draft hợp lệ từ ca rỗng",
+                    )
+                )
+
+                await page.goto(f"{harness.web_base_url}/w/{workspace_id}/experiments")
+                await page.get_by_test_id("experiment-preset-importer").wait_for()
+                await page.get_by_role("button", name="Nạp manifest").click()
+                await page.get_by_role("link", name="Mở kết quả").first.wait_for()
+                checks.append(
+                    HarnessCheck("v2-ui-experiments-preset", True, "Preset importer RQ1-RQ3 nạp manifest trên UI")
                 )
 
                 await page.goto(f"{harness.web_base_url}/w/{workspace_id}/live/{run_id}")

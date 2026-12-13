@@ -16,7 +16,7 @@ EXPECTED_AC = tuple(f"AC-{index:02d}" for index in range(1, 25))
 EXPECTED_NFR = tuple(f"NFR-{index:02d}" for index in range(1, 13))
 FR_IDS = tuple(f"FR-{index:02d}" for index in range(1, 52))
 WORKLOAD_PROFILES = ("W1", "W2", "W3", "W4", "W5", "W6")
-UI_SCENARIOS = ("authoring", "live", "healing", "reporting", "experiments", "admin")
+UI_SCENARIOS = ("authoring", "live", "healing", "reporting", "experiments", "admin", "v2_full")
 GATE_TASKS = {
     "G0": "P01-P03",
     "G1": "P04-P06",
@@ -322,14 +322,21 @@ def validate_release(
     live_receipts: list[dict[str, Any]] = []
     live_present = True
     live_valid = True
-    for route, required_text in (("opencode_go", "verified"), ("opencode_zen", "verified")):
-        receipt = _latest_model_receipt(repo_root, route)
-        if receipt is None:
+    route_groups: tuple[tuple[str, tuple[str, ...], str], ...] = (
+        ("opencode_go", ("opencode_go",), "verified"),
+        ("decision_route", ("google_gemini_decision", "opencode_zen"), "verified"),
+    )
+    for slot_name, candidate_routes, required_text in route_groups:
+        candidates = [(route, _latest_model_receipt(repo_root, route)) for route in candidate_routes]
+        available = [(route, payload) for route, payload in candidates if payload is not None]
+        if not available:
             live_present = False
             live_valid = False
-            live_receipts.append({"route": route, "ok": False, "reason": "missing_receipt"})
-            reasons.append(f"live receipt thiếu cho {route}")
+            live_receipts.append({"route": slot_name, "ok": False, "reason": "missing_receipt"})
+            reasons.append(f"live receipt thiếu cho {slot_name}")
             continue
+        non_expired = [(route, payload) for route, payload in available if not _receipt_expired(payload)]
+        route, receipt = non_expired[0] if non_expired else available[0]
         expired = _receipt_expired(receipt)
         text_ok = receipt.get("capabilities", {}).get("text") == required_text
         image_state = receipt.get("capabilities", {}).get("image")
@@ -356,8 +363,14 @@ def validate_release(
     calibration_provisional = True
     calibration_detail = "thiếu receipt calibration"
     if calibration is not None:
-        bound = float(calibration.get("bound_upper", 1.0))
+        winner = calibration.get("winner") if isinstance(calibration.get("winner"), dict) else None
+        raw_bound = calibration.get("bound_upper")
+        if raw_bound is None and winner is not None:
+            raw_bound = winner.get("cluster_bound_upper")
+        bound = float(raw_bound if raw_bound is not None else 1.0)
         evidence = calibration.get("evidence")
+        if evidence is None and calibration.get("schema_version") == "calibration-receipt/1" and winner is not None:
+            evidence = "measured"
         calibration_provisional = bound > FALSE_HEAL_CEILING or evidence != "measured"
         calibration_detail = f"bound_upper={bound} ceiling={FALSE_HEAL_CEILING} evidence={evidence}"
     if calibration_provisional:

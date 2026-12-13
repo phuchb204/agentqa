@@ -5,9 +5,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 CATALOG_VERSION = "acceptance-catalog/1"
+V2_CATALOG_VERSION = "acceptance-catalog-v2/1"
 
 EXPECTED_AC = tuple(f"AC-{index:02d}" for index in range(1, 25))
 EXPECTED_NFR = tuple(f"NFR-{index:02d}" for index in range(1, 13))
+EXPECTED_V2_AC = tuple(f"V2-AC-{index:02d}" for index in range(1, 22))
 
 
 @dataclass(frozen=True)
@@ -591,3 +593,256 @@ def build_catalog() -> Catalog:
     )
 
     return Catalog(version=CATALOG_VERSION, checks=checks, scenarios=scenarios)
+
+
+def validate_v2_catalog(catalog: Catalog) -> list[str]:
+    gaps: list[str] = []
+    if catalog.version != V2_CATALOG_VERSION:
+        gaps.append(f"v2 catalog version không khớp: {catalog.version} != {V2_CATALOG_VERSION}")
+    check_ids = [check.id for check in catalog.checks]
+    for item in sorted({cid for cid in check_ids if check_ids.count(cid) > 1}):
+        gaps.append(f"v2 check id trùng: {item}")
+    scenario_ids = [scenario.id for scenario in catalog.scenarios]
+    for item in sorted({sid for sid in scenario_ids if scenario_ids.count(sid) > 1}):
+        gaps.append(f"v2 scenario id trùng: {item}")
+    expected = set(EXPECTED_V2_AC)
+    actual = set(scenario_ids)
+    for missing in sorted(expected - actual):
+        gaps.append(f"thiếu v2 scenario bắt buộc: {missing}")
+    for unknown in sorted(actual - expected):
+        gaps.append(f"v2 scenario ngoài danh sách V2-AC: {unknown}")
+    known_checks = set(check_ids)
+    for scenario in catalog.scenarios:
+        if not scenario.check_ids:
+            gaps.append(f"v2 scenario {scenario.id}: không có check nào")
+        for cid in scenario.check_ids:
+            if cid not in known_checks:
+                gaps.append(f"v2 scenario {scenario.id}: check không tồn tại {cid}")
+    referenced = set(catalog.referenced_check_ids())
+    for cid in check_ids:
+        if cid not in referenced:
+            gaps.append(f"v2 check không được scenario nào dùng: {cid}")
+    return gaps
+
+
+def build_v2_catalog() -> Catalog:
+    checks: tuple[CheckDef, ...] = (
+        PytestCheck("pytest.v2.catalog", ("tests/models/test_catalog.py",)),
+        PytestCheck("pytest.v2.drivers", ("tests/models/test_drivers.py",)),
+        PytestCheck("pytest.v2.structured_decision", ("tests/models/test_structured_decision.py",)),
+        PytestCheck("pytest.v2.providers", ("tests/platform/test_providers.py", "tests/api/test_providers.py")),
+        PytestCheck(
+            "pytest.v2.byok_security",
+            ("tests/security/test_provider_byok_security.py", "tests/security/test_canary_scan.py"),
+        ),
+        PytestCheck("pytest.v2.decision_guard", ("tests/experiments/test_decision_mode_guard.py",)),
+        CommandCheck("cmd.v2.imports", ("uv", "run", "--locked", "lint-imports")),
+        CommandCheck("cmd.v2.schemas", ("uv", "run", "--locked", "python", "tools/export_schemas.py", "--check")),
+        PytestCheck("pytest.v2.chat_rls", ("tests/database/test_chat_rls.py",)),
+        PytestCheck("pytest.v2.chat_api", ("tests/api/test_chat.py", "tests/api/test_agent_runtime.py")),
+        PytestCheck("pytest.v2.skills_profiles", ("tests/platform/test_skills_profiles_permissions.py",)),
+        PytestCheck("pytest.v2.chat_to_run", ("tests/integration/test_chat_to_run.py",)),
+        PytestCheck("pytest.v2.context_compaction", ("tests/platform/test_context_compaction.py",)),
+        PytestCheck(
+            "pytest.v2.mcp_commands",
+            ("tests/platform/test_mcp_and_commands.py", "tests/security/test_mcp_ssrf.py"),
+        ),
+        ArtifactCheck("artifact.v2.web_tests", "web_tests", "artifacts/web-tests/latest.json"),
+        PytestCheck(
+            "pytest.v2.browser_stream",
+            ("tests/browser/test_screencast_and_takeover.py", "tests/api/test_browser_stream.py"),
+        ),
+        ArtifactCheck("artifact.v2.ui_e2e", "run_ui_e2e", "artifacts/ui-e2e/latest.json"),
+    )
+    scenarios: tuple[Scenario, ...] = (
+        Scenario(
+            "V2-AC-01",
+            "Provider Registry built-in và BYOK",
+            "Đủ provider LLM, Decision và Custom BYOK có metadata vai trò rõ ràng.",
+            "Catalog unit tests kiểm tra toàn bộ provider registry.",
+            "Số built-in providers trong catalog.",
+            ("pytest.v2.catalog",),
+            ("V2-AC-01",),
+        ),
+        Scenario(
+            "V2-AC-02",
+            "4 Wire Drivers chuẩn",
+            "OpenAI Chat, Google Gemini, Anthropic Messages, System One tuân thủ retry/usage/redaction.",
+            "Driver unit tests kiểm tra từng wire protocol với fake transport.",
+            "Số wire protocol drivers.",
+            ("pytest.v2.drivers",),
+            ("V2-AC-02",),
+        ),
+        Scenario(
+            "V2-AC-03",
+            "StructuredDecisionAdapter",
+            "Chuẩn hoá choice/noul/score và fail-closed khi sai schema hoặc ngoài criteria.",
+            "Structured decision unit tests.",
+            "Số primitive decision được kiểm.",
+            ("pytest.v2.structured_decision",),
+            ("V2-AC-03",),
+        ),
+        Scenario(
+            "V2-AC-04",
+            "Decoupled LLM x Decision routing",
+            "Chọn độc lập connection/model cho LLM và Decision kèm provenance đầy đủ.",
+            "Platform và API provider binding tests.",
+            "Số tổ hợp kết nối trong fixture.",
+            ("pytest.v2.providers",),
+            ("V2-AC-04",),
+        ),
+        Scenario(
+            "V2-AC-05",
+            "BYOK envelope encryption và SSRF guard",
+            "Key mã hoá AES-GCM, chỉ trả key_hint, chặn SSRF nội bộ, 0 canary leak.",
+            "BYOK security và canary scan tests.",
+            "Số kịch bản bảo mật BYOK.",
+            ("pytest.v2.byok_security",),
+            ("V2-AC-05",),
+        ),
+        Scenario(
+            "V2-AC-06",
+            "Research isolation cho RQ1-RQ3 và calibration",
+            "Manifest và calibration fail-closed khi lệch decision_mode hoặc model pin.",
+            "Decision mode guard tests.",
+            "Số trường hợp mismatch trong test.",
+            ("pytest.v2.decision_guard",),
+            ("V2-AC-06",),
+        ),
+        Scenario(
+            "V2-AC-07",
+            "Backward compatibility và kiến trúc 5 lớp",
+            "Giữ nguyên biên 5 lớp, schema export parity và các tuyến hiện hữu.",
+            "lint-imports và export_schemas --check.",
+            "Số hợp đồng lớp và schema artifacts.",
+            ("cmd.v2.imports", "cmd.v2.schemas"),
+            ("V2-AC-07",),
+        ),
+        Scenario(
+            "V2-AC-08",
+            "PostgreSQL RLS cho workspace_* và chat_*",
+            "Cô lập tuyệt đối dữ liệu chat/runtime theo workspace_id.",
+            "Database chat RLS tests.",
+            "Số bảng chat/runtime trong migration 0016.",
+            ("pytest.v2.chat_rls",),
+            ("V2-AC-08",),
+        ),
+        Scenario(
+            "V2-AC-09",
+            "Chat SSE streaming và reconnect",
+            "SSE trả đủ lifecycle event và reconnect theo after_seq không mất/trùng.",
+            "Chat API tests.",
+            "Số event SSE trong phiên fixture.",
+            ("pytest.v2.chat_api",),
+            ("V2-AC-09",),
+        ),
+        Scenario(
+            "V2-AC-10",
+            "Profiles và Permissions Matrix",
+            "Plan mode chặn cứng write/execute; matrix allow/ask/deny hoạt động đúng.",
+            "Skills/profiles/permissions tests.",
+            "Số quy tắc quyền trong ma trận.",
+            ("pytest.v2.skills_profiles",),
+            ("V2-AC-10",),
+        ),
+        Scenario(
+            "V2-AC-11",
+            "Chat authoring và diff proposal",
+            "Validate bằng Case Compiler, sinh diff preview, tôn trọng If-Match.",
+            "Chat API và runtime tests.",
+            "Số proposal authoring trong fixture.",
+            ("pytest.v2.chat_api",),
+            ("V2-AC-11",),
+        ),
+        Scenario(
+            "V2-AC-12",
+            "Chat live execution qua RunCoordinator và Verify",
+            "Chạy QA từ chat đi qua RunCoordinator và trả verdict độc lập từ Verify.",
+            "Integration chat-to-run tests.",
+            "Số lượt chạy kích hoạt từ chat.",
+            ("pytest.v2.chat_to_run",),
+            ("V2-AC-12",),
+        ),
+        Scenario(
+            "V2-AC-13",
+            "Skills progressive loading",
+            "CRUD built-in/custom SKILL.md và chỉ nạp nội dung chi tiết khi gọi load_skill/@skill.",
+            "Skills/profiles/permissions tests.",
+            "Số skill trong fixture.",
+            ("pytest.v2.skills_profiles",),
+            ("V2-AC-13",),
+        ),
+        Scenario(
+            "V2-AC-14",
+            "Context Engine, Output Spill và Compaction",
+            "Hydrate instructions/@mentions, spill > 8KB, auto-compaction và /compact bảo toàn runs/verdicts.",
+            "Context compaction tests.",
+            "Số lớp ngữ cảnh và ngưỡng nén.",
+            ("pytest.v2.context_compaction",),
+            ("V2-AC-14",),
+        ),
+        Scenario(
+            "V2-AC-15",
+            "Remote MCP Client và Custom Slash Commands",
+            "MCP qua SSRF guard + AES-GCM + permissions; slash command expand tham số đúng.",
+            "MCP/commands và SSRF tests.",
+            "Số MCP server và slash command fixture.",
+            ("pytest.v2.mcp_commands",),
+            ("V2-AC-15",),
+        ),
+        Scenario(
+            "V2-AC-16",
+            "UI v2 Shell, Tokens và Command Palette",
+            "Sidebar thu gọn, titlebar, Cmd/Ctrl+K, Right Inspector 3 tab và keyboard navigation.",
+            "Web unit test suite.",
+            "Số UI component test cases.",
+            ("artifact.v2.web_tests",),
+            ("V2-AC-16",),
+        ),
+        Scenario(
+            "V2-AC-17",
+            "UI Provider và Agent/Skills/MCP Settings",
+            "Trang Settings đầy đủ Providers, Agent & Skills, MCP & Quyền, Workers và Retention.",
+            "Web unit tests và UI E2E v2_full.",
+            "Số mục cấu hình Settings.",
+            ("artifact.v2.web_tests", "artifact.v2.ui_e2e"),
+            ("V2-AC-17",),
+        ),
+        Scenario(
+            "V2-AC-18",
+            "In-App Live Browser CDP Screencast và Action Overlay",
+            "CDP screencast masked + URL/tabs + action_overlay đồng bộ với viewport.",
+            "Browser screencast và stream API tests.",
+            "Số loại frame/overlay được kiểm.",
+            ("pytest.v2.browser_stream",),
+            ("V2-AC-18",),
+        ),
+        Scenario(
+            "V2-AC-19",
+            "Human Takeover và Research Lock",
+            "Chuyển tiếp input, ghi human_intervention + tainted_by_human=true; khoá cứng research runs.",
+            "Screencast takeover tests và UI E2E v2_full.",
+            "Số kịch bản takeover và research lock.",
+            ("pytest.v2.browser_stream", "artifact.v2.ui_e2e"),
+            ("V2-AC-19",),
+        ),
+        Scenario(
+            "V2-AC-20",
+            "Element Picker trích TargetDescriptor",
+            "Chấm phần tử trên LiveBrowserViewport và chèn vào Chat Composer hoặc Case Editor.",
+            "Browser stream tests và UI E2E v2_full.",
+            "Số luồng element picker.",
+            ("pytest.v2.browser_stream", "artifact.v2.ui_e2e"),
+            ("V2-AC-20",),
+        ),
+        Scenario(
+            "V2-AC-21",
+            "UI Regression và Full E2E v2",
+            "Vitest + 6 scenario UI E2E cũ + v2_full xanh 100%.",
+            "Web tests và UI E2E report artifacts.",
+            "7 scenarios UI E2E + web unit suite.",
+            ("artifact.v2.web_tests", "artifact.v2.ui_e2e"),
+            ("V2-AC-21",),
+        ),
+    )
+    return Catalog(version=V2_CATALOG_VERSION, checks=checks, scenarios=scenarios)
