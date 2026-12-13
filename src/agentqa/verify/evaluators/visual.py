@@ -35,6 +35,13 @@ def compare(baseline_bytes: bytes, observed_bytes: bytes, expectation: VisualExp
         observed_image = Image.open(io.BytesIO(observed_bytes)).convert("RGB")
     except Exception:
         return capability("image_decode_failed")
+    if expectation.viewport is not None:
+        vp = expectation.viewport
+        exp_w = vp["width"] if isinstance(vp, dict) else vp.width
+        exp_h = vp["height"] if isinstance(vp, dict) else vp.height
+        expected_size = (int(exp_w), int(exp_h))
+        if observed_image.size != expected_size:
+            return capability("viewport_mismatch")
     if baseline_image.size != observed_image.size:
         return capability("baseline_incompatible")
     baseline = np.asarray(baseline_image, dtype=np.int16)

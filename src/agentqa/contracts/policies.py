@@ -94,6 +94,7 @@ class PolicyOutcome(StrictModel):
     reason: str = ""
     detail: str | None = None
     degraded: bool = False
+    escalated: bool = False
     policy_version: str = ""
     call_group_id: UUID | None = None
 

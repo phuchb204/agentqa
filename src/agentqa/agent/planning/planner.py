@@ -29,10 +29,8 @@ class PlanningPlan:
     required_assertions: tuple[str, ...] = ()
 
 
-def build_plan(case: CaseContent) -> PlanningPlan:
-    subgoals: list[Subgoal] = []
-    order = 0
-    for node in case.nodes:
+def _collect_subgoals(nodes, requirements: tuple[str, ...], subgoals: list[Subgoal]) -> None:
+    for node in nodes:
         kind = getattr(node, "kind", "")
         if kind == "action":
             operation = getattr(node, "operation", None)
@@ -41,30 +39,48 @@ def build_plan(case: CaseContent) -> PlanningPlan:
             goal = f"{operation.value if operation else 'action'} {intent or ''}".strip()
             value_hint = None
             node_value = getattr(node, "value", None)
-            if isinstance(node_value, LiteralValue) and isinstance(node_value.value, str):
-                value_hint = node_value.value
+            if isinstance(node_value, LiteralValue) and isinstance(node_value.value, (str, int, float, bool)):
+                value_hint = str(node_value.value)
             subgoals.append(
                 Subgoal(
                     subgoal_id=f"node:{node.id}",
                     goal=goal,
                     node_ids=(node.id,),
-                    requirement_refs=tuple(case.requirements),
-                    order=order,
+                    requirement_refs=requirements,
+                    order=len(subgoals),
                     value_hint=value_hint,
                 )
             )
-            order += 1
         elif kind == "checkpoint":
             subgoals.append(
                 Subgoal(
                     subgoal_id=f"checkpoint:{node.id}",
                     goal=f"xác nhận checkpoint {node.id}",
                     node_ids=(node.id,),
-                    requirement_refs=tuple(case.requirements),
-                    order=order,
+                    requirement_refs=requirements,
+                    order=len(subgoals),
                 )
             )
-            order += 1
+        elif kind == "capture":
+            subgoals.append(
+                Subgoal(
+                    subgoal_id=f"capture:{node.id}",
+                    goal=f"capture {getattr(node, 'variable', node.id)}",
+                    node_ids=(node.id,),
+                    requirement_refs=requirements,
+                    order=len(subgoals),
+                )
+            )
+        elif kind == "branch":
+            _collect_subgoals(getattr(node, "then_nodes", ()), requirements, subgoals)
+            _collect_subgoals(getattr(node, "else_nodes", ()), requirements, subgoals)
+        elif kind == "loop":
+            _collect_subgoals(getattr(node, "body", ()), requirements, subgoals)
+
+
+def build_plan(case: CaseContent) -> PlanningPlan:
+    subgoals: list[Subgoal] = []
+    _collect_subgoals(case.nodes, tuple(case.requirements), subgoals)
     plan_digest = sha256(f"{PLANNER_VERSION}|{case.logical_key}".encode()).hexdigest()[:16]
     return PlanningPlan(
         plan_id=f"plan:{plan_digest}",

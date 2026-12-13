@@ -23,7 +23,16 @@ from agentqa.contracts.healing import (
 )
 from agentqa.contracts.identity import LocatorAlternative, LocatorKind, TargetDescriptor
 
-STATEFUL_OPERATIONS = frozenset({Operation.CLICK, Operation.CHECK, Operation.UNCHECK, Operation.SELECT})
+STATEFUL_OPERATIONS = frozenset(
+    {
+        Operation.CLICK,
+        Operation.CHECK,
+        Operation.UNCHECK,
+        Operation.SELECT,
+        Operation.FILL,
+        Operation.UPLOAD,
+    }
+)
 
 
 def stable_opportunity_id(context: HealContext, descriptor: TargetDescriptor) -> str:

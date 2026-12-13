@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from typing import Protocol
 
 from agentqa.agent.history import ActionHistory, HistoryEntry
@@ -10,10 +11,10 @@ from agentqa.agent.policies.values import ValueResolutionError, ValueResolver
 from agentqa.agent.replay.runner import ActionOutcomeView, StepRecord
 from agentqa.contracts.actions import Operation, SideEffectClass
 from agentqa.contracts.canonical import digest_content
-from agentqa.contracts.case import ActionNode, CaseContent
+from agentqa.contracts.case import ActionNode, CaseContent, CheckpointNode
 from agentqa.contracts.identity import TargetDescriptor
 from agentqa.contracts.policies import PolicyOutcome, PolicyProfile, ProposalKind
-from agentqa.contracts.verification import AssertionResult
+from agentqa.contracts.verification import AssertionResult, AssertionStatus
 
 READ_OPERATIONS = frozenset(
     {
@@ -96,8 +97,14 @@ class AgentRunner:
         plan = build_plan(self._case)
         outcome = AgentRunOutcome(status="succeeded")
         evaluated_any = False
+        need_context_next = False
         for step in range(1, self._profile.max_steps + 1):
+            hint_fn = getattr(self._hooks, "set_observation_hint", None)
+            if callable(hint_fn):
+                next_target = _next_unvisited_target(self._case, outcome.visited_nodes)
+                hint_fn(target=next_target, need_more_context=need_context_next)
             observation = await self._hooks.observe()
+            need_context_next = False
             policy_result = await self._policy.propose(
                 observation=observation,
                 plan=plan,
@@ -107,6 +114,32 @@ class AgentRunner:
                 outcome.policy_versions.append(policy_result.policy_version)
             if policy_result.degraded:
                 outcome.degraded = True
+            if self._is_retryable_rejection(policy_result):
+                outcome.rejections += 1
+                if policy_result.kind is ProposalKind.NEED_CONTEXT:
+                    need_context_next = True
+                outcome.steps.append(
+                    StepRecord(
+                        node_id=f"agent-step-{step}",
+                        kind="proposal",
+                        status="guard_rejected",
+                        detail={"reason": policy_result.reason, "detail": policy_result.detail},
+                    )
+                )
+                self._history.record(
+                    HistoryEntry(
+                        step=step,
+                        operation="proposal_rejected",
+                        target_intent=policy_result.detail,
+                        outcome="failed",
+                        reason=policy_result.reason or policy_result.kind.value,
+                        scene_version=observation.scene_version,
+                    )
+                )
+                if outcome.rejections >= self._profile.stuck_after:
+                    self._apply_stop(outcome, policy_result)
+                    return await self._finalize(outcome, evaluated_any)
+                continue
             stopped = self._apply_stop(outcome, policy_result)
             if stopped is not None:
                 return await self._finalize(outcome, evaluated_any)
@@ -143,7 +176,13 @@ class AgentRunner:
                     outcome.aborted_reason = "proposal_rejected:candidate_not_actionable"
                     return await self._finalize(outcome, evaluated_any)
                 continue
-            node = match_case_node(self._case, proposal.operation, proposal.target_intent, candidate)
+            node = match_case_node(
+                self._case,
+                proposal.operation,
+                proposal.target_intent,
+                candidate,
+                visited_nodes=outcome.visited_nodes,
+            )
             value, resolution_source = await self._resolve_value(node, proposal, candidate)
             if isinstance(value, str):
                 outcome.aborted_reason = f"value_resolution_failed:{value}"
@@ -206,6 +245,11 @@ class AgentRunner:
         outcome.aborted_reason = "step_budget_exhausted"
         return await self._finalize(outcome, evaluated_any)
 
+    def _is_retryable_rejection(self, result: PolicyOutcome) -> bool:
+        return result.kind is ProposalKind.NEED_CONTEXT or (
+            result.kind is ProposalKind.FAILED and (result.reason or "").startswith("guard_rejected:")
+        )
+
     def _apply_stop(self, outcome: AgentRunOutcome, result: PolicyOutcome) -> str | None:
         if result.kind is ProposalKind.STOP:
             outcome.aborted_reason = f"policy_stop:{result.reason}"
@@ -249,18 +293,38 @@ class AgentRunner:
             if value is None:
                 return ("navigate_value_missing", "error")
             return (value, "node" if node_value is not None else "proposal")
+        if operation in (
+            Operation.WAIT,
+            Operation.SCROLL,
+            Operation.SWITCH_PAGE,
+            Operation.SWITCH_FRAME,
+            Operation.HANDLE_DIALOG,
+        ):
+            value = node_value if node_value is not None else proposal.value
+            if value is not None:
+                return (value, "node" if node_value is not None else "proposal")
         return (node_value, "node" if node_value is not None else "none")
 
     async def _collect_checkpoints(self, outcome: AgentRunOutcome) -> bool:
         evaluations = await self._hooks.evaluate_checkpoints()
         if not evaluations:
             return False
+        terminal_ids = _terminal_checkpoint_ids(self._case)
         latest: dict[str, AssertionResult] = {result.assertion_id: result for result in outcome.assertion_results}
         for node_id, results in evaluations:
             outcome.checkpoint_receipts.add(node_id)
             if node_id not in outcome.visited_nodes:
                 outcome.visited_nodes.append(node_id)
+            is_terminal = node_id in terminal_ids
             for result in results:
+                previous = latest.get(result.assertion_id)
+                if (
+                    not is_terminal
+                    and previous is not None
+                    and previous.status is AssertionStatus.PASSED
+                    and result.status is not AssertionStatus.PASSED
+                ):
+                    continue
                 latest[result.assertion_id] = result
         outcome.assertion_results = list(latest.values())
         return True
@@ -268,9 +332,37 @@ class AgentRunner:
     async def _finalize(self, outcome: AgentRunOutcome, evaluated_any: bool) -> AgentRunOutcome:
         if not evaluated_any:
             await self._collect_checkpoints(outcome)
+        if outcome.aborted_reason is not None and not outcome.aborted_reason.startswith("policy_stop:"):
+            required_assertions = set(self._case.completion.required_assertions)
+            passed_assertions = {
+                result.assertion_id for result in outcome.assertion_results if result.status is AssertionStatus.PASSED
+            }
+            required_nodes = set(self._case.completion.required_nodes)
+            visited_nodes = set(outcome.visited_nodes)
+            if (
+                required_assertions
+                and required_assertions.issubset(passed_assertions)
+                and required_nodes.issubset(visited_nodes)
+            ):
+                outcome.aborted_reason = f"policy_stop:completed_before_{outcome.aborted_reason}"
         if outcome.aborted_reason is not None:
             outcome.status = "error"
         return outcome
+
+
+def _terminal_checkpoint_ids(case: CaseContent) -> set[str]:
+    checkpoints = [node.id for node in case.nodes if isinstance(node, CheckpointNode)]
+    if not checkpoints:
+        return set()
+    return {checkpoints[-1]}
+
+
+def _next_unvisited_target(case: CaseContent, visited_nodes: list[str]) -> TargetDescriptor | None:
+    visited = set(visited_nodes)
+    for node in case.nodes:
+        if isinstance(node, ActionNode) and node.id not in visited and node.target is not None:
+            return node.target
+    return None
 
 
 def match_case_node(
@@ -278,10 +370,14 @@ def match_case_node(
     operation: Operation,
     target_intent: str | None,
     candidate,
+    *,
+    visited_nodes: list[str] | None = None,
 ) -> ActionNode | None:
-    for node in case.nodes:
-        if not isinstance(node, ActionNode) or node.operation != operation:
-            continue
+    visited = set(visited_nodes or ())
+    action_nodes = [node for node in case.nodes if isinstance(node, ActionNode) and node.operation == operation]
+    unvisited = [node for node in action_nodes if node.id not in visited]
+    ordered = [*unvisited, *[node for node in action_nodes if node.id in visited]]
+    for node in ordered:
         if target_intent and node.target is not None and node.target.intent == target_intent:
             return node
         if candidate is not None and node.target is not None:
@@ -291,6 +387,34 @@ def match_case_node(
                 return node
             if candidate.name and any(locator.value == candidate.name for locator in node.target.locators):
                 return node
+    if candidate is not None:
+        best_node: ActionNode | None = None
+        best_score = 0.0
+        for node in unvisited:
+            if node.target is None:
+                continue
+            if node.target.role and candidate.role and node.target.role != candidate.role:
+                continue
+            target_name = (node.target.name or "").strip().casefold()
+            cand_name = (candidate.name or "").strip().casefold()
+            if target_name and cand_name:
+                sim = SequenceMatcher(None, target_name, cand_name).ratio()
+                if target_name in cand_name or cand_name in target_name:
+                    sim = max(sim, 0.75)
+                if sim >= 0.45 and sim > best_score:
+                    best_score = sim
+                    best_node = node
+        if best_node is not None:
+            return best_node
+        role_matches = [
+            node
+            for node in unvisited
+            if node.target is not None and (not node.target.role or node.target.role == candidate.role)
+        ]
+        if len(role_matches) == 1:
+            return role_matches[0]
+    if not operation.needs_target() and unvisited:
+        return unvisited[0]
     return None
 
 

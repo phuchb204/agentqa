@@ -11,8 +11,10 @@ from agentqa.agent.planning.runner import AgentObservation
 from agentqa.contracts.actions import Operation
 from agentqa.contracts.errors import ErrorCode
 from agentqa.contracts.models import (
+    GenerationImagePart,
     GenerationMessage,
     GenerationMessageRole,
+    GenerationPart,
     GenerationRequest,
     GenerationTextPart,
     MessagePurpose,
@@ -91,7 +93,9 @@ def parse_agent_decision(payload: dict[str, Any]) -> ParsedDecision:
     if decision == "action":
         if not isinstance(operation, str) or operation not in {item.value for item in Operation}:
             raise ProposalParseError(ErrorCode.UNKNOWN_OPERATION, f"operation không thuộc registry: {operation!r}")
-        if candidate_id is not None and not (isinstance(candidate_id, str) and candidate_id.startswith("c")):
+        if candidate_id is not None and not (
+            isinstance(candidate_id, str) and (candidate_id.startswith("c") or candidate_id.startswith("m"))
+        ):
             raise ProposalParseError(ErrorCode.PROVIDER_SCHEMA, f"candidate không hợp lệ: {candidate_id!r}")
         if intent is not None and not isinstance(intent, str):
             raise ProposalParseError(ErrorCode.PROVIDER_SCHEMA, "intent phải là chuỗi")
@@ -270,10 +274,7 @@ class LLMPolicy:
             )
         candidate = None
         if parsed.candidate_id is not None:
-            candidate = next(
-                (item for item in observation.candidates if item.candidate_id == parsed.candidate_id),
-                None,
-            )
+            candidate = observation.candidate(parsed.candidate_id)
             if candidate is None:
                 return PolicyOutcome(
                     kind=ProposalKind.FAILED,
@@ -316,7 +317,7 @@ class LLMPolicy:
         plan: PlanningPlan,
         history: ActionHistory,
     ) -> GenerationRequest:
-        context = {
+        context: dict[str, Any] = {
             "goal": plan.goal,
             "plan_version": plan.version,
             "subgoals": [
@@ -324,31 +325,49 @@ class LLMPolicy:
                     "id": subgoal.subgoal_id,
                     "goal": subgoal.goal,
                     "requirements": list(subgoal.requirement_refs),
-                    **({"value_hint": subgoal.value_hint} if subgoal.value_hint else {}),
+                    **({"value_hint": subgoal.value_hint} if subgoal.value_hint is not None else {}),
                 }
                 for subgoal in plan.subgoals
             ],
             "observation": observation.payload,
             "history": history.summary(),
-            "allowed_operations": sorted(
-                item.value for item in Operation if item.needs_target() or item is Operation.NAVIGATE
-            ),
+            "allowed_operations": sorted(item.value for item in Operation),
             "response_schema": {
                 "decision": "action | stop | need_more_context",
-                "operation": "tên operation trong registry khi decision=action",
-                "candidate": "candidate_id từ observation, bắt buộc với operation cần target",
-                "value": {"kind": "literal | parameter | capture", "value": "giá trị hoặc name"},
+                "operation": "tên operation trong allowed_operations khi decision=action",
+                "candidate": "candidate_id (c* hoặc m*) từ observation, bắt buộc với operation cần target",
+                "intent": "mô tả ngắn ý định đích (tùy chọn)",
+                "value": {
+                    "literal": {"kind": "literal", "value": "giá trị chuỗi/số"},
+                    "parameter": {"kind": "parameter", "name": "tên tham số"},
+                    "capture": {"kind": "capture", "name": "tên biến capture"},
+                },
                 "confidence": "0..1",
                 "progress": "0..1",
                 "rationale": "tóm tắt ngắn, không suy nghĩ nội bộ",
             },
         }
+        if observation.url and observation.modality.value != "vision_first":
+            context["page_url"] = observation.url
+        if observation.title and observation.modality.value != "vision_first":
+            context["page_title"] = observation.title
+        user_parts: list[GenerationPart] = [GenerationTextPart(text=json.dumps(context, ensure_ascii=False))]
+        if observation.image_ref and observation.image_sha256:
+            user_parts.append(
+                GenerationImagePart(
+                    ref=observation.image_ref,
+                    media_type=observation.image_media_type or "image/png",
+                    sha256=observation.image_sha256,
+                )
+            )
         return GenerationRequest(
             purpose=MessagePurpose.PROPOSE,
             schema_name="agent_decision",
             schema_version="1",
             prompt_ref=f"policy://llm/{self._profile.version}",
             output_format=OutputFormat.JSON_OBJECT,
+            max_output_tokens=2048,
+            reasoning_variant="low",
             messages=[
                 GenerationMessage(
                     role=GenerationMessageRole.SYSTEM,
@@ -358,15 +377,25 @@ class LLMPolicy:
                                 "Bạn là policy chọn action cho browser agent. "
                                 "Chỉ trả một JSON object theo response_schema; không giải thích ngoài JSON. "
                                 "Không được yêu cầu chạy code hay tool ngoài registry. "
-                                "Khi trang trống hoặc subgoal hiện tại có value_hint, đề xuất operation tương ứng "
-                                "với value literal/value_hint thay vì need_more_context."
+                                "Khi ảnh chụp đính kèm có khung đỏ ghi nhãn m0, m1..., hãy dùng đúng nhãn m* "
+                                "hoặc c* có trong observation. "
+                                "Quy tắc bắt buộc để hoàn thành bài kiểm thử: "
+                                "(1) Khi trang trống hoặc chưa mở trang, chọn operation='navigate' với "
+                                "value={'kind':'literal','value': value_hint} (ví dụ '/login'), "
+                                "KHÔNG trả need_more_context. "
+                                "(2) Với ô nhập tài khoản/mật khẩu đăng nhập (secret), hệ thống tự động điền giá trị "
+                                "bí mật; bạn CHỈ cần trả operation='fill', candidate=<id ô nhập>, value=null, "
+                                "KHÔNG trả need_more_context. "
+                                "(3) Sau khi điền đủ tài khoản và mật khẩu thì bấm nút đăng nhập. "
+                                "(4) Thực hiện tuần tự các subgoal còn lại theo history; "
+                                "khi mọi subgoal và mục tiêu đã hoàn tất, trả decision='stop'."
                             )
                         )
                     ],
                 ),
                 GenerationMessage(
                     role=GenerationMessageRole.USER,
-                    parts=[GenerationTextPart(text=json.dumps(context, ensure_ascii=False))],
+                    parts=user_parts,
                 ),
             ],
         )

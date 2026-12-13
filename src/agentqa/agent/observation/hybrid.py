@@ -33,26 +33,52 @@ class CapabilityGate:
     def add(self, receipt: CapabilityReceipt) -> None:
         self._receipts.append(receipt)
 
-    def latest(self, *, route: ProviderRoute, model: str) -> CapabilityReceipt | None:
+    def latest(
+        self,
+        *,
+        route: ProviderRoute | None = None,
+        model: str,
+        provider_id: str | None = None,
+    ) -> CapabilityReceipt | None:
         matching = [
-            receipt for receipt in self._receipts if receipt.route is route and receipt.model_requested == model
+            receipt
+            for receipt in self._receipts
+            if receipt.model_requested == model
+            and (
+                (provider_id is not None and getattr(receipt, "provider_id", None) == provider_id)
+                or (route is not None and receipt.route is route)
+            )
         ]
         if not matching:
             return None
         return max(matching, key=lambda receipt: receipt.verified_at)
 
-    def image_status(self, *, route: ProviderRoute, model: str, now: datetime | None = None) -> CapabilityStatus:
+    def image_status(
+        self,
+        *,
+        route: ProviderRoute | None = None,
+        model: str,
+        provider_id: str | None = None,
+        now: datetime | None = None,
+    ) -> CapabilityStatus:
         moment = now or datetime.now(UTC)
-        receipt = self.latest(route=route, model=model)
+        receipt = self.latest(route=route, model=model, provider_id=provider_id)
         if receipt is None:
             return CapabilityStatus.UNVERIFIED
         if not receipt.is_valid_at(moment):
             return CapabilityStatus.BLOCKED
         return receipt.capability_status(CapabilityKind.IMAGE)
 
-    def require_image(self, *, route: ProviderRoute, model: str, now: datetime | None = None) -> CapabilityReceipt:
+    def require_image(
+        self,
+        *,
+        route: ProviderRoute | None = None,
+        model: str,
+        provider_id: str | None = None,
+        now: datetime | None = None,
+    ) -> CapabilityReceipt:
         moment = now or datetime.now(UTC)
-        receipt = self.latest(route=route, model=model)
+        receipt = self.latest(route=route, model=model, provider_id=provider_id)
         if receipt is None:
             raise CapabilityBlockedError("image_receipt_missing")
         if not receipt.is_valid_at(moment):
@@ -64,10 +90,18 @@ class CapabilityGate:
 
 
 class HybridPolicy:
-    def __init__(self, gate: CapabilityGate, *, route: ProviderRoute, model: str) -> None:
+    def __init__(
+        self,
+        gate: CapabilityGate,
+        *,
+        route: ProviderRoute | None = None,
+        model: str,
+        provider_id: str | None = None,
+    ) -> None:
         self._gate = gate
         self._route = route
         self._model = model
+        self._provider_id = provider_id
 
     def decide(
         self,
@@ -81,7 +115,7 @@ class HybridPolicy:
         if not triggers:
             return HybridDecision(use_image=False, triggers=[], reason="semantic_sufficient")
         try:
-            self._gate.require_image(route=self._route, model=self._model, now=now)
+            self._gate.require_image(route=self._route, model=self._model, provider_id=self._provider_id, now=now)
         except CapabilityBlockedError as error:
             return HybridDecision(
                 use_image=False,
@@ -109,7 +143,9 @@ class HybridPolicy:
             triggers.append(HybridTrigger.VISUAL_REF)
         if target is not None and _matches_visual_candidate(target, candidates):
             triggers.append(HybridTrigger.VISUAL_TARGET)
-        if _ambiguous(candidates):
+        if target is None and any(candidate.role in VISUAL_ROLES and not candidate.name for candidate in candidates):
+            triggers.append(HybridTrigger.VISUAL_TARGET)
+        if _ambiguous(candidates, target):
             triggers.append(HybridTrigger.AMBIGUOUS_CANDIDATES)
         deduplicated: list[HybridTrigger] = []
         for trigger in triggers:
@@ -150,14 +186,21 @@ def _matches_visual_candidate(target: TargetDescriptor, candidates: list[Semanti
     return False
 
 
-def _ambiguous(candidates: list[SemanticCandidate]) -> bool:
-    seen: set[tuple[str, str]] = set()
+def _ambiguous(candidates: list[SemanticCandidate], target: TargetDescriptor | None = None) -> bool:
+    scoped: list[SemanticCandidate] = []
     for candidate in candidates:
-        if candidate.provenance == "engine":
+        if candidate.provenance == "engine" or not candidate.name:
             continue
-        key = (candidate.role, candidate.name)
-        if not candidate.name:
-            continue
+        if target is not None:
+            if target.role and candidate.role != target.role:
+                continue
+            if target.name and candidate.name.casefold() != target.name.casefold():
+                continue
+        scoped.append(candidate)
+    seen: set[tuple[str, str, str]] = set()
+    for candidate in scoped:
+        entity = (candidate.entity_key or "").strip().casefold()
+        key = (candidate.role, candidate.name.strip().casefold(), entity)
         if key in seen:
             return True
         seen.add(key)

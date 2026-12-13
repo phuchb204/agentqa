@@ -128,6 +128,32 @@ def evaluate_checkpoint(
     return [_to_result(request, assertion, outcomes[assertion.id]) for assertion in request.assertions]
 
 
+async def evaluate_checkpoint_async(
+    request: CheckpointEvaluationRequest,
+    capture_facts_fn,
+    *,
+    clock=None,
+) -> list[AssertionResult]:
+    import asyncio
+    import time
+
+    clock = clock or time.monotonic
+    waiting = [assertion for assertion in request.assertions if assertion.wait is not None]
+    facts = await capture_facts_fn()
+    outcomes = {assertion.id: _guarded_outcome(assertion, facts) for assertion in request.assertions}
+    if waiting:
+        timeout = max(assertion.wait.timeout_ms for assertion in waiting if assertion.wait is not None) / 1000
+        poll = min(assertion.wait.poll_ms for assertion in waiting if assertion.wait is not None) / 1000
+        deadline = clock() + timeout
+        while not all(outcomes[assertion.id].status == AssertionStatus.PASSED for assertion in waiting):
+            if clock() >= deadline:
+                break
+            await asyncio.sleep(poll)
+            facts = await capture_facts_fn()
+            outcomes = {assertion.id: _guarded_outcome(assertion, facts) for assertion in request.assertions}
+    return [_to_result(request, assertion, outcomes[assertion.id]) for assertion in request.assertions]
+
+
 def literal_value(expected: ValueExpr | None) -> object | None:
     return expected.value if isinstance(expected, LiteralValue) else None
 

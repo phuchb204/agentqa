@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from hashlib import sha256
+from io import BytesIO
 from uuid import UUID
 
 from agentqa.agent.observation.provenance import InputAuditor
@@ -177,6 +178,36 @@ def _marker_handles(scene: RawScene) -> list[ExecutorHandle]:
     return handles
 
 
+def render_set_of_marks(image_bytes: bytes, marks: list[VisionMark]) -> bytes:
+    if not marks:
+        return image_bytes
+    from PIL import Image, ImageDraw
+
+    with Image.open(BytesIO(image_bytes)) as opened:
+        canvas = opened.convert("RGBA")
+        draw = ImageDraw.Draw(canvas)
+        for mark in marks:
+            x1 = max(0, round(mark.x))
+            y1 = max(0, round(mark.y))
+            if x1 >= canvas.width - 1 or y1 >= canvas.height - 1:
+                continue
+            x2 = min(canvas.width - 1, max(x1 + 1, round(mark.x + mark.width)))
+            y2 = min(canvas.height - 1, max(y1 + 1, round(mark.y + mark.height)))
+            if x2 <= x1 or y2 <= y1:
+                continue
+            draw.rectangle((x1, y1, x2, y2), outline=(220, 38, 38, 255), width=2)
+            tag_w = max(24, len(mark.marker_id) * 7 + 8)
+            tag_h = 16
+            tag_y = max(0, min(canvas.height - tag_h - 1, y1 - tag_h))
+            tag_x2 = min(canvas.width - 1, x1 + tag_w)
+            if tag_x2 > x1:
+                draw.rectangle((x1, tag_y, tag_x2, tag_y + tag_h), fill=(220, 38, 38, 235))
+                draw.text((x1 + 3, tag_y + 2), mark.marker_id, fill=(255, 255, 255, 255))
+        output = BytesIO()
+        canvas.convert("RGB").save(output, format="PNG")
+        return output.getvalue()
+
+
 __all__ = [
     "VISION_SCRIPT_VERSION",
     "ExecutorHandle",
@@ -184,5 +215,6 @@ __all__ = [
     "VisionFirstHistory",
     "VisionMarkerMap",
     "VisionObservationBuilder",
+    "render_set_of_marks",
     "vision_payload",
 ]

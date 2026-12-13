@@ -120,6 +120,9 @@ def evaluate(assertion: AssertionSpec, facts: SceneFacts) -> Outcome:
             if error is not None:
                 return capability(error)
             if text is None:
+                count = facts.count(target)
+                if count > 1:
+                    return capability("ambiguous_locator")
                 return Outcome(status=_passed(), observed="absent")
             return from_bool(text.strip() != str(expected or ""), observed=text)
         if text is None:

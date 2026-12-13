@@ -67,8 +67,11 @@ class BudgetSelector:
         truncated = bool(dropped)
         sentinel = None
         if truncated:
+            max_index = max(
+                (int(item.candidate_id[1:]) for item in kept if item.candidate_id[1:].isdigit()), default=-1
+            )
             sentinel = SemanticCandidate(
-                candidate_id=f"c{len(kept)}",
+                candidate_id=f"c{max_index + 1}",
                 role="option",
                 name=NONE_CONTEXT_TEXT,
                 text=NONE_CONTEXT_TEXT,

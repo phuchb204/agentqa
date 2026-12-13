@@ -120,46 +120,56 @@ def build_capability_registry() -> dict[Operation, ActionCapability]:
     return registry
 
 
+def _locator_from_alternative(root: Page | Frame | Locator, alternative) -> Locator:
+    kind = alternative.kind.value
+    if kind == "role":
+        raw = alternative.value
+        if "[name=" in raw and raw.endswith("]"):
+            role_part, name_part = raw.split("[name=", 1)
+            return root.get_by_role(role_part.strip(), name=name_part[:-1])
+        return root.get_by_role(raw)
+    if kind == "label":
+        return root.get_by_label(alternative.value)
+    if kind == "text":
+        return root.get_by_text(alternative.value)
+    if kind == "test_id":
+        return root.get_by_test_id(alternative.value)
+    if kind == "placeholder":
+        return root.get_by_placeholder(alternative.value)
+    if kind == "xpath":
+        return root.locator(f"xpath={alternative.value}")
+    return root.locator(alternative.value)
+
+
 def build_locator(root: Page | Frame, target: TargetDescriptor) -> Locator | None:
-    base: Locator | None = None
-    if target.locators:
-        alternative = target.locators[0]
-        if alternative.kind.value == "role":
-            base = root.get_by_role(alternative.value)
-        elif alternative.kind.value == "label":
-            base = root.get_by_label(alternative.value)
-        elif alternative.kind.value == "text":
-            base = root.get_by_text(alternative.value)
-        elif alternative.kind.value == "test_id":
-            base = root.get_by_test_id(alternative.value)
-        else:
-            base = root.locator(alternative.value)
-    elif target.role and target.name:
-        base = root.get_by_role(target.role, name=target.name, exact=True)
-    elif target.role:
-        base = root.get_by_role(target.role)
-    elif target.name:
-        base = root.get_by_text(target.name, exact=True)
-    if target.attributes:
-        css = "".join(f'[{name}="{value}"]' for name, value in sorted(target.attributes.items()))
-        attribute_locator = root.locator(css)
-        base = base.and_(attribute_locator) if base is not None else attribute_locator
+    search_root: Page | Frame | Locator = root
     if (
         target.entity_scope is not None
         and isinstance(target.entity_scope.value, LiteralValue)
         and isinstance(target.entity_scope.value.value, str)
     ):
-        scope_root = root.locator("li", has_text=target.entity_scope.value.value)
-        if target.role == "listitem" and target.name is None:
-            base = scope_root
-        elif target.role and target.name:
-            base = scope_root.get_by_role(target.role, name=target.name, exact=True)
-        elif target.name:
-            base = scope_root.get_by_text(target.name, exact=True)
-        elif target.role:
-            base = scope_root.get_by_role(target.role)
-        else:
-            base = scope_root
+        scope_root = root.locator("li,tr,[data-entity-row]", has_text=target.entity_scope.value.value)
+        if target.role == "listitem" and target.name is None and not target.locators and not target.attributes:
+            return scope_root
+        search_root = scope_root
+
+    base: Locator | None = None
+    if target.locators:
+        for alternative in target.locators:
+            candidate = _locator_from_alternative(search_root, alternative)
+            base = candidate if base is None else base.or_(candidate)
+    elif target.role and target.name:
+        base = search_root.get_by_role(target.role, name=target.name, exact=True)
+    elif target.role:
+        base = search_root.get_by_role(target.role)
+    elif target.name:
+        base = search_root.get_by_text(target.name, exact=True)
+    if target.attributes:
+        css = "".join(f'[{name}="{value}"]' for name, value in sorted(target.attributes.items()))
+        attribute_locator = search_root.locator(css)
+        base = base.and_(attribute_locator) if base is not None else attribute_locator
+    if base is None and search_root is not root:
+        return search_root
     return base
 
 
