@@ -180,3 +180,34 @@ describe("LiveBrowserViewport", () => {
     expect((screen.getByTestId("browser-pause-btn") as HTMLButtonElement).disabled).toBe(true);
   });
 });
+
+it.each(["prop", "closed"])("khóa browser khi terminal qua %s", (source) => {
+  const socket = new FakeBrowserSocket();
+  render(
+    <LiveBrowserViewport
+      workspaceId="w1"
+      runId="r1"
+      terminal={source === "prop"}
+      socketFactory={() => socket}
+    />,
+  );
+  if (source === "closed") act(() => socket.emit({ type: "closed", status: "succeeded" }));
+  for (const testId of [
+    "browser-pause-btn",
+    "browser-step-btn",
+    "browser-take-control-btn",
+    "browser-element-picker-btn",
+  ]) {
+    const button = screen.getByTestId(testId);
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(button);
+  }
+  expect(
+    screen.getByText(/Lượt chạy đã kết thúc — luồng trình duyệt trực tiếp đã đóng/),
+  ).toBeTruthy();
+  if (source === "closed")
+    expect(screen.getByTestId("browser-stream-status").textContent).toContain(
+      "Browser stream đã đóng (succeeded)",
+    );
+  expect(socket.sent).toEqual([]);
+});

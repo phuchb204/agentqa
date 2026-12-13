@@ -1,1 +1,11 @@
 * text=auto eol=lf
+benchmarks/public/baselines/plans/taskboard/toggle_item_baseline.yaml text eol=crlf
+benchmarks/public/baselines/plans/taskboard/relabel_item_baseline.yaml text eol=crlf
+benchmarks/public/baselines/plans/taskboard/multi_item_workflow_baseline.yaml text eol=crlf
+benchmarks/public/baselines/plans/shopflow/category_stock_combo_baseline.yaml text eol=crlf
+benchmarks/public/baselines/plans/shopflow/checkout_order_history_baseline.yaml text eol=crlf
+benchmarks/public/baselines/plans/shopflow/multi_item_cart_remove_baseline.yaml text eol=crlf
+benchmarks/public/baselines/plans/canvasdesk/unlabeled_hotspot_visual_baseline.yaml text eol=crlf
+benchmarks/public/baselines/plans/canvasdesk/visual_color_verify_baseline.yaml text eol=crlf
+benchmarks/public/baselines/plans/canvasdesk/multi_step_board_flow_baseline.yaml text eol=crlf
+benchmarks/public/baselines/plans/canvasdesk/delayed_hotspot_chain_baseline.yaml text eol=crlf

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { closeSocketSafely } from "./useBrowserStream";
+
 import type {
   ActionOverlayData,
   BrowserFrameData,
@@ -158,7 +160,7 @@ export function useEmbeddedBrowser({
       }
       const current = socketRef.current;
       socketRef.current = null;
-      current?.close();
+      closeSocketSafely(current);
     };
   }, [connectNonce, enabled, socketFactory, workspaceId]);
 

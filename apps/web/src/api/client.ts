@@ -89,6 +89,7 @@ type ClientResult = { data?: unknown; error?: unknown; response: Response };
 
 export interface ApiClient {
   session(): Promise<SessionInfo | null>;
+  authMode?(): Promise<{ local_auto_login: boolean }>;
   ensureCsrf(): Promise<void>;
   login(username: string, password: string): Promise<{ csrfToken: string; user: SessionInfo }>;
   localBootstrap(nonce: string): Promise<{ csrfToken: string; user: SessionInfo }>;
@@ -461,6 +462,9 @@ export function createApiClient(
   }
 
   return {
+    async authMode() {
+      return unwrap<{ local_auto_login: boolean }>(await client.GET("/api/v1/auth/mode"));
+    },
     async session() {
       const result = await client.GET("/api/v1/auth/session");
       if (result.response.status === 401) {
@@ -591,9 +595,9 @@ export function createApiClient(
     },
     async getDraft(workspaceId, caseId) {
       const result = await client.GET("/api/v1/workspaces/{workspace_id}/cases/{case_id}/draft", {
-        params: { path: { workspace_id: workspaceId, case_id: caseId } },
+        params: { path: { workspace_id: workspaceId, case_id: caseId }, query: { optional: true } },
       });
-      if (result.response.status === 404) {
+      if (result.response.status === 204 || result.response.status === 404) {
         return null;
       }
       return unwrap<Draft>(result);

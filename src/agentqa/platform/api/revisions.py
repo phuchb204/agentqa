@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Query, Request, Response
 
 from agentqa.contracts.errors import AgentQAValidationError, ErrorCode
 from agentqa.contracts.values import StrictModel
@@ -160,9 +160,12 @@ async def list_cases(
     request: Request, workspace_id: UUID, logical_key: str | None = None, limit: int = 50
 ) -> list[EntityResponse]:
     principal = await _require(request, workspace_id, Permission.WORKSPACE_READ)
-    entities = await _service(request).list_entities(
-        workspace_id=workspace_id, principal_id=principal.user_id, kind="case", logical_key=logical_key, limit=limit
-    )
+    try:
+        entities = await _service(request).list_entities(
+            workspace_id=workspace_id, principal_id=principal.user_id, kind="case", logical_key=logical_key, limit=limit
+        )
+    except IdentityError as error:
+        raise to_api_error(error) from error
     return [EntityResponse(id=entity.id, logical_key=entity.logical_key) for entity in entities]
 
 
@@ -186,9 +189,12 @@ async def create_application(request: Request, workspace_id: UUID, payload: Appl
 @router.get("/workspaces/{workspace_id}/applications", response_model=list[EntityResponse])
 async def list_applications(request: Request, workspace_id: UUID) -> list[EntityResponse]:
     principal = await _require(request, workspace_id, Permission.WORKSPACE_READ)
-    entities = await _service(request).list_entities(
-        workspace_id=workspace_id, principal_id=principal.user_id, kind="environment"
-    )
+    try:
+        entities = await _service(request).list_entities(
+            workspace_id=workspace_id, principal_id=principal.user_id, kind="environment"
+        )
+    except IdentityError as error:
+        raise to_api_error(error) from error
     return [EntityResponse(id=entity.id, logical_key=entity.logical_key) for entity in entities]
 
 
@@ -216,19 +222,33 @@ async def list_entities(
     if kind not in ENTITY_KINDS:
         raise ApiError(404, ErrorCode.NOT_FOUND, "Kind không hỗ trợ")
     principal = await _require(request, workspace_id, Permission.WORKSPACE_READ)
-    entities = await _service(request).list_entities(
-        workspace_id=workspace_id, principal_id=principal.user_id, kind=kind, logical_key=logical_key, limit=limit
-    )
+    try:
+        entities = await _service(request).list_entities(
+            workspace_id=workspace_id, principal_id=principal.user_id, kind=kind, logical_key=logical_key, limit=limit
+        )
+    except IdentityError as error:
+        raise to_api_error(error) from error
     return [EntityResponse(id=entity.id, logical_key=entity.logical_key) for entity in entities]
 
 
-@router.get("/workspaces/{workspace_id}/cases/{case_id}/draft", response_model=None)
-async def get_case_draft(request: Request, workspace_id: UUID, case_id: UUID) -> Response:
+@router.get(
+    "/workspaces/{workspace_id}/cases/{case_id}/draft",
+    response_model=None,
+    responses={204: {"description": "Chưa có draft khi optional=true"}},
+)
+async def get_case_draft(
+    request: Request, workspace_id: UUID, case_id: UUID, optional: bool = Query(default=False)
+) -> Response:
     principal = await _require(request, workspace_id, Permission.WORKSPACE_READ)
-    draft = await _service(request).get_draft(
-        workspace_id=workspace_id, principal_id=principal.user_id, case_id=case_id
-    )
+    try:
+        draft = await _service(request).get_draft(
+            workspace_id=workspace_id, principal_id=principal.user_id, case_id=case_id
+        )
+    except IdentityError as error:
+        raise to_api_error(error) from error
     if draft is None:
+        if optional:
+            return Response(status_code=204)
         raise ApiError(404, ErrorCode.NOT_FOUND, "Chưa có draft")
     body = DraftResponse(
         entity_id=draft.entity_id,
@@ -278,9 +298,12 @@ async def validate_case_draft(
     principal = await _require(request, workspace_id, Permission.WORKSPACE_READ)
     content = payload.content if payload is not None else None
     if content is None:
-        draft = await _service(request).get_draft(
-            workspace_id=workspace_id, principal_id=principal.user_id, case_id=case_id
-        )
+        try:
+            draft = await _service(request).get_draft(
+                workspace_id=workspace_id, principal_id=principal.user_id, case_id=case_id
+            )
+        except IdentityError as error:
+            raise to_api_error(error) from error
         if draft is None:
             raise ApiError(404, ErrorCode.NOT_FOUND, "Chưa có draft")
         content = draft.content
@@ -319,9 +342,12 @@ async def promote_case_draft(request: Request, workspace_id: UUID, case_id: UUID
 @router.get("/workspaces/{workspace_id}/cases/{case_id}/revisions", response_model=list[RevisionResponse])
 async def list_case_revisions(request: Request, workspace_id: UUID, case_id: UUID) -> list[RevisionResponse]:
     principal = await _require(request, workspace_id, Permission.WORKSPACE_READ)
-    revisions = await _service(request).list_revisions(
-        workspace_id=workspace_id, principal_id=principal.user_id, kind="case", entity_id=case_id
-    )
+    try:
+        revisions = await _service(request).list_revisions(
+            workspace_id=workspace_id, principal_id=principal.user_id, kind="case", entity_id=case_id
+        )
+    except IdentityError as error:
+        raise to_api_error(error) from error
     return [_to_revision(view) for view in revisions]
 
 
@@ -374,9 +400,12 @@ async def list_environment_revisions(
     request: Request, workspace_id: UUID, application_id: UUID
 ) -> list[RevisionResponse]:
     principal = await _require(request, workspace_id, Permission.WORKSPACE_READ)
-    revisions = await _service(request).list_revisions(
-        workspace_id=workspace_id, principal_id=principal.user_id, kind="environment", entity_id=application_id
-    )
+    try:
+        revisions = await _service(request).list_revisions(
+            workspace_id=workspace_id, principal_id=principal.user_id, kind="environment", entity_id=application_id
+        )
+    except IdentityError as error:
+        raise to_api_error(error) from error
     return [_to_revision(view) for view in revisions]
 
 
@@ -409,9 +438,12 @@ async def list_entity_revisions(
     if kind not in ENTITY_KINDS:
         raise ApiError(404, ErrorCode.NOT_FOUND, "Kind không hỗ trợ")
     principal = await _require(request, workspace_id, Permission.WORKSPACE_READ)
-    revisions = await _service(request).list_revisions(
-        workspace_id=workspace_id, principal_id=principal.user_id, kind=kind, entity_id=entity_id
-    )
+    try:
+        revisions = await _service(request).list_revisions(
+            workspace_id=workspace_id, principal_id=principal.user_id, kind=kind, entity_id=entity_id
+        )
+    except IdentityError as error:
+        raise to_api_error(error) from error
     return [_to_revision(view) for view in revisions]
 
 

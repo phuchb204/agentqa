@@ -32,6 +32,7 @@ export const eventSourceFactory: StreamFactory = {
     source.addEventListener("closed", (event) => {
       const payload = JSON.parse((event as MessageEvent).data) as { status: string };
       handlers.onClosed(payload.status);
+      source.close();
     });
     source.addEventListener("cursor_expired", (event) => {
       const payload = JSON.parse((event as MessageEvent).data) as {

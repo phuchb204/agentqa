@@ -43,12 +43,20 @@ export type LiveAction =
 
 const MAX_EVENTS = 500;
 
+export function isTerminalStatus(status: string | undefined): boolean {
+  return ["succeeded", "failed", "cancelled", "error", "inconclusive"].includes(status ?? "");
+}
+
 export function liveReducer(state: LiveState, action: LiveAction): LiveState {
   switch (action.type) {
     case "stream_open":
       return { ...state, connected: true, reconnecting: false };
     case "stream_error":
-      return { ...state, connected: false, reconnecting: true };
+      return {
+        ...state,
+        connected: false,
+        reconnecting: state.closedStatus === null && !isTerminalStatus(state.snapshot?.status),
+      };
     case "snapshot": {
       const events = mergeEvents(state.events, state.seenEventIds, []);
       const merged: RunState =

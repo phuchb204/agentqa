@@ -109,3 +109,14 @@ Tooltip chứa detail bổ sung, thông tin quan trọng có text trực tiếp.
 Vitest kiểm reducer/history/query effects, schemas và formatting money/missingness. UI E2E dùng backend+PostgreSQL thật và fake model adapters: author→promote→replay→heal→report, reconnect, conflicts, role permissions và keyboard flows. Screenshots UI kiểm visual regression của chính AgentQA, độc lập với visual assertions cho website mục tiêu.
 
 Không cần gọi API model thật để kiểm editor/live/report. Server supplies authoritative truth/gate và client contract fixtures; kiểm rằng UI không đổi hình thức unknown thành pass/zero, hoặc hiển thị hidden raw artifact vì client state bị sửa.
+
+
+## Hành vi hồi quy QA audit 2026-12-13
+
+- Live nhận `closed` đóng EventSource, lấy snapshot cuối để đồng bộ verdict/controls effective, dừng polling khi terminal và hiển thị lượt chạy đã kết thúc. Viewport khóa Pause/Step/Take Control/Element Picker khi run terminal hoặc WS đóng, giữ thông báo `Browser stream đã đóng (...)`; stage chưa có frame hướng người dùng xem chi tiết/artifact.
+- Cleanup browser socket đang CONNECTING chờ `open` rồi đóng, gỡ callback cũ để không cập nhật component đã unmount; socket OPEN đóng ngay. Backend dùng chung task khởi tạo browser/session giữa các kết nối đồng thời, bảo vệ startup khỏi hủy request đơn lẻ và thu hồi toàn bộ startup/screencast khi đóng engine.
+- Settings/Providers chỉ gọi credential references và retention khi có quyền quản trị. Vai trò còn lại thấy thông báo quyền hạn; backend vẫn bảo vệ API gọi trực tiếp.
+- Các thao tác Retention Sweep, tạo case/yêu cầu, nạp manifest và áp dụng đề xuất khóa đồng bộ trong lúc đang thực hiện và ít nhất 300 ms từ lần gửi trước để chặn click đúp kể cả khi phản hồi hoàn tất nhanh.
+- Tìm kiếm Settings rail và Providers chuẩn hóa Unicode NFD, dấu tiếng Việt và `đ/Đ`; rail rỗng có thông báo riêng và giữ nguyên nội dung mục đang xem.
+
+Truy vết lỗi, test và bằng chứng nghiệm thu nằm trong [kế hoạch sửa lỗi audit](../plans/qa-audit-bugfix-plan.md).

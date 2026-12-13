@@ -8,7 +8,7 @@ import { SelectMenu } from "../../components/SelectMenu";
 import { useWorkspaceRole } from "../../app/use-role";
 import { canRunCases } from "../../app/permissions";
 import { LiveBrowserViewport } from "../browser/LiveBrowserViewport";
-import { initialLiveState, liveReducer } from "./stream";
+import { initialLiveState, isTerminalStatus, liveReducer } from "./stream";
 import { eventSourceFactory, type StreamFactory, type StreamHandlers } from "./stream-factory";
 import { verdictLabel } from "./money";
 
@@ -32,7 +32,8 @@ export function LiveRunPage({
   const stateQuery = useQuery({
     queryKey: ["run-state", workspaceId, runId],
     queryFn: () => api.getRunState(workspaceId, runId),
-    refetchInterval: 3000,
+    refetchInterval: (query) =>
+      state.closedStatus !== null || isTerminalStatus(query.state.data?.status) ? false : 3000,
   });
 
   useEffect(() => {
@@ -41,6 +42,7 @@ export function LiveRunPage({
     }
   }, [stateQuery.data]);
 
+  const { refetch: refetchState } = stateQuery;
   const cursorRef = useRef(0);
   useEffect(() => {
     cursorRef.current = state.cursor;
@@ -55,24 +57,26 @@ export function LiveRunPage({
         onSnapshot: ({ state: snapshot, cursor }) =>
           dispatch({ type: "snapshot", state: snapshot, cursor }),
         onEvents: (events) => dispatch({ type: "events", events }),
-        onClosed: (status) => dispatch({ type: "closed", status }),
+        onClosed: (status) => {
+          dispatch({ type: "closed", status });
+          void refetchState();
+        },
         onCursorExpired: ({ cursor, availableFrom }) =>
           dispatch({ type: "cursor_expired", cursor, availableFrom }),
       },
     );
     return dispose;
-  }, [runId, streamFactory, workspaceId]);
+  }, [refetchState, runId, streamFactory, workspaceId]);
 
   const snapshot = state.snapshot;
-  const terminal = snapshot
-    ? ["succeeded", "failed", "cancelled", "error", "inconclusive"].includes(snapshot.status)
-    : false;
+  const terminal = state.closedStatus !== null || isTerminalStatus(snapshot?.status);
   const verdict = useMemo(
     () => verdictLabel(snapshot?.verdict ?? null, terminal),
     [snapshot, terminal],
   );
 
   async function control(action: string) {
+    if (terminal || !canControl) return;
     setControlMessage(null);
     try {
       await api.requestControl(workspaceId, runId, action);
@@ -112,11 +116,13 @@ export function LiveRunPage({
             </span>
           ) : null}
           <span className="muted" aria-live="polite">
-            {state.connected
-              ? "Đang theo dõi trực tiếp"
-              : state.reconnecting
-                ? "Đang kết nối lại…"
-                : "Chưa kết nối"}
+            {terminal
+              ? "Lượt chạy đã kết thúc"
+              : state.connected
+                ? "Đang theo dõi trực tiếp"
+                : state.reconnecting
+                  ? "Đang kết nối lại…"
+                  : "Chưa kết nối"}
           </span>
           {state.cursorExpired ? (
             <span className="badge badge--warning">
@@ -126,13 +132,18 @@ export function LiveRunPage({
           <div style={{ marginLeft: "auto" }} />
           {canControl ? (
             <>
-              <button type="button" onClick={() => void control("pause")}>
+              <button type="button" disabled={terminal} onClick={() => void control("pause")}>
                 Tạm dừng
               </button>
-              <button type="button" onClick={() => void control("resume")}>
+              <button type="button" disabled={terminal} onClick={() => void control("resume")}>
                 Tiếp tục
               </button>
-              <button type="button" data-variant="danger" onClick={() => void control("cancel")}>
+              <button
+                type="button"
+                disabled={terminal}
+                data-variant="danger"
+                onClick={() => void control("cancel")}
+              >
                 Huỷ
               </button>
             </>
@@ -147,7 +158,12 @@ export function LiveRunPage({
       <div className="live-grid">
         <section className="panel live-grid__viewport">
           <h3 className="panel__title">Live Browser Viewport (ảnh đã mask)</h3>
-          <LiveBrowserViewport workspaceId={workspaceId} runId={runId} canControl={canControl} />
+          <LiveBrowserViewport
+            workspaceId={workspaceId}
+            runId={runId}
+            canControl={canControl && !terminal}
+            terminal={terminal}
+          />
         </section>
 
         <aside className="stack live-grid__aside">

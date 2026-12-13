@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
 import { ApiClientError } from "../../api/client";
+import { useSubmissionLock } from "../../app/use-submission-lock";
 import { useApi } from "../../api/context";
 import type { DraftRun, Promotion, SubmitRunResult } from "../../api/types";
 import { CheckSquareIcon } from "../../components/Icons";
@@ -678,6 +679,7 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
 }
 
 export function CasesListPage({ workspaceId }: { workspaceId: string }) {
+  const createLock = useSubmissionLock();
   const api = useApi();
   const role = useWorkspaceRole(workspaceId);
   const canEdit = canEditCases(role);
@@ -690,6 +692,7 @@ export function CasesListPage({ workspaceId }: { workspaceId: string }) {
   });
 
   async function createCase() {
+    if (!createLock.acquire()) return;
     setError(null);
     try {
       await api.createCase(workspaceId, logicalKey);
@@ -697,6 +700,8 @@ export function CasesListPage({ workspaceId }: { workspaceId: string }) {
       await queryClient.invalidateQueries({ queryKey: ["cases", workspaceId] });
     } catch (caught) {
       setError(errorMessage(caught));
+    } finally {
+      createLock.release();
     }
   }
 

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
+import { useSubmissionLock } from "../../app/use-submission-lock";
 import { useApi } from "../../api/context";
 import type { ExperimentSlot } from "../../api/types";
 import { EmptyView, ErrorView, LoadingView } from "../../components/States";
@@ -12,6 +13,7 @@ function formatRatio(value: number | null): string {
 }
 
 export function ExperimentsListPage({ workspaceId }: { workspaceId: string }) {
+  const importLock = useSubmissionLock();
   const api = useApi();
   const queryClient = useQueryClient();
   const revisionsQuery = useQuery({
@@ -25,6 +27,7 @@ export function ExperimentsListPage({ workspaceId }: { workspaceId: string }) {
   const [selectedPreset, setSelectedPreset] = useState("");
   const [importError, setImportError] = useState<string | null>(null);
   const importMutation = useMutation({
+    onSettled: () => importLock.release(),
     mutationFn: (presetId: string) => api.importExperimentPreset(workspaceId, presetId),
     onSuccess: () => {
       setImportError(null);
@@ -76,7 +79,9 @@ export function ExperimentsListPage({ workspaceId }: { workspaceId: string }) {
           type="button"
           data-variant="primary"
           disabled={!activePreset || importMutation.isPending}
-          onClick={() => importMutation.mutate(activePreset)}
+          onClick={() => {
+            if (importLock.acquire()) importMutation.mutate(activePreset);
+          }}
         >
           {importMutation.isPending ? "Đang nạp…" : "Nạp manifest"}
         </button>

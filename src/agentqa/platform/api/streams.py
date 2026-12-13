@@ -158,6 +158,8 @@ async def browser_stream(websocket: WebSocket, workspace_id: UUID, run_id: UUID)
         read_only_reason = "research_run"
     elif not can_run:
         read_only_reason = "insufficient_role"
+    elif state["status"] in TERMINAL_STATUSES:
+        read_only_reason = "run_terminal"
 
     await websocket.accept()
     send_lock = asyncio.Lock()
@@ -245,6 +247,13 @@ async def browser_stream(websocket: WebSocket, workspace_id: UUID, run_id: UUID)
                 if not isinstance(message, dict):
                     continue
                 msg_type = str(message.get("type") or "")
+                if msg_type in ("control", "input", "navigate", "picker"):
+                    current = await read_model.run_state(
+                        workspace_id=workspace_id, principal_id=principal.user_id, run_id=run_id
+                    )
+                    if current is None or current["status"] in TERMINAL_STATUSES:
+                        await safe_send({"type": "control_rejected", "reason": read_only_reason or "run_terminal"})
+                        continue
                 if msg_type == "control":
                     if read_only_reason is not None:
                         await safe_send({"type": "control_rejected", "reason": read_only_reason})

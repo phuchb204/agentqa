@@ -653,7 +653,7 @@ class ChatToolRuntime:
                 ErrorCode.NOT_FOUND,
                 f"{kind} '{entity_raw}' chưa có revision sẵn sàng để khởi chạy",
             )
-        return chosen.id
+        return chosen.revision_id
 
     async def _execute_builtin(
         self,
@@ -712,7 +712,8 @@ class ChatToolRuntime:
                 {
                     "requirement_id": str(req_id),
                     "revisions": [
-                        {"revision_id": str(r.id), "revision_no": r.revision_no, "content": r.content} for r in revs
+                        {"revision_id": str(r.revision_id), "revision_no": r.revision_no, "content": r.content}
+                        for r in revs
                     ],
                 },
                 [],
@@ -740,7 +741,8 @@ class ChatToolRuntime:
                         {"edit_version": draft.edit_version, "content": draft.content} if draft is not None else None
                     ),
                     "revisions": [
-                        {"revision_id": str(r.id), "revision_no": r.revision_no, "content": r.content} for r in revs
+                        {"revision_id": str(r.revision_id), "revision_no": r.revision_no, "content": r.content}
+                        for r in revs
                     ],
                 },
                 [],
@@ -762,7 +764,8 @@ class ChatToolRuntime:
                 {
                     "suite_id": str(suite_id),
                     "revisions": [
-                        {"revision_id": str(r.id), "revision_no": r.revision_no, "content": r.content} for r in revs
+                        {"revision_id": str(r.revision_id), "revision_no": r.revision_no, "content": r.content}
+                        for r in revs
                     ],
                 },
                 [],

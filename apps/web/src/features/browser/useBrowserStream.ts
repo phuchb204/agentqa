@@ -68,6 +68,22 @@ export interface BrowserSocketLike {
   onclose: ((event: CloseEvent) => void) | null;
 }
 
+export function closeSocketSafely(socket: BrowserSocketLike | null): void {
+  if (!socket) return;
+  socket.onmessage = null;
+  socket.onerror = null;
+  socket.onclose = null;
+  socket.onopen = null;
+  if (socket.readyState === 0) {
+    socket.onopen = () => {
+      socket.onopen = null;
+      socket.close();
+    };
+  } else if (socket.readyState === 1) {
+    socket.close();
+  }
+}
+
 export type BrowserSocketFactory = (url: string) => BrowserSocketLike;
 
 const defaultSocketFactory: BrowserSocketFactory = (url) => new WebSocket(url);
@@ -116,6 +132,7 @@ export function useBrowserStream({
   runId: string;
   socketFactory?: BrowserSocketFactory;
 }) {
+  const [streamClosed, setStreamClosed] = useState(false);
   const [connected, setConnected] = useState(false);
   const [frame, setFrame] = useState<BrowserFrameData | null>(null);
   const [overlay, setOverlay] = useState<ActionOverlayData | null>(null);
@@ -128,6 +145,9 @@ export function useBrowserStream({
   useEffect(() => {
     const protocol = window.location.protocol === "https:" ? "wss" : "ws";
     const url = `${protocol}://${window.location.host}/api/v1/workspaces/${workspaceId}/runs/${runId}/browser-stream`;
+    setStreamClosed(false);
+    setFrame(null);
+    setControlState(INITIAL_CONTROL_STATE);
     let disposed = false;
     let terminalClosed = false;
     let retryAttempt = 0;
@@ -210,6 +230,11 @@ export function useBrowserStream({
           setStatusMessage(`Không có frame (${String(payload.reason ?? "unknown")})`);
         } else if (type === "closed") {
           terminalClosed = true;
+          setStreamClosed(true);
+          setControlState((current) => ({
+            ...current,
+            read_only_reason: current.read_only_reason ?? "run_terminal",
+          }));
           setConnected(false);
           setStatusMessage(`Browser stream đã đóng (${String(payload.status ?? "closed")})`);
         }
@@ -246,7 +271,7 @@ export function useBrowserStream({
       }
       const current = socketRef.current;
       socketRef.current = null;
-      current?.close();
+      closeSocketSafely(current);
     };
   }, [runId, socketFactory, workspaceId]);
 
@@ -306,6 +331,7 @@ export function useBrowserStream({
 
   return {
     connected,
+    streamClosed,
     frame,
     overlay,
     controlState,

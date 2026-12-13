@@ -404,3 +404,93 @@ async def test_chat_viewer_blocked_and_patch_profile_syncs_plan_mode(chat_api_en
             headers=viewer_headers,
         )
     ).status_code == 403
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", ["case", "suite"])
+@pytest.mark.parametrize("decision", ["approved_once", "approved_session"])
+async def test_chat_run_resolves_entity_revision_through_approval(chat_api_env, monkeypatch, kind, decision):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from uuid import UUID
+
+    from tests.support.authoring import authored_case
+
+    runtime, client, model = chat_api_env
+    user_id, username = await create_user(runtime, "revision-run", "pw-123456")
+    csrf = await login(client, username, "pw-123456")
+    workspace_id = await create_workspace(client, csrf, f"revision-{uuid4().hex[:8]}")
+    scope = {"workspace_id": UUID(workspace_id), "principal_id": user_id}
+    entity = await runtime.revisions.create_entity(**scope, kind=kind, logical_key="chat_ready")
+    content = (
+        authored_case("chat_ready")
+        if kind == "case"
+        else {"schema_version": "suite/1", "logical_key": "chat_ready", "case_refs": []}
+    )
+    revision = await runtime.revisions.promote_content(
+        **scope, actor=username, kind=kind, entity_id=entity.id, content=content
+    )
+    outcome = SimpleNamespace(run_id=uuid4(), status="queued", blocked=False, blocked_reasons=[], planned_executions=1)
+    submit = AsyncMock(return_value=outcome)
+    monkeypatch.setattr(runtime.runs, "submit", submit)
+    headers = {"x-csrf-token": csrf}
+    session = await client.post(
+        f"/api/v1/workspaces/{workspace_id}/chat/sessions",
+        headers=headers,
+        json={"title": "Chạy revision", "profile_slug": "build"},
+    )
+    sid = session.json()["session_id"]
+    base = f"/api/v1/workspaces/{workspace_id}/chat/sessions/{sid}"
+    tool = {"tool_call": {"name": f"start_{kind}_run", "arguments": {f"{kind}_id": str(entity.id)}}}
+    model.enqueue(json.dumps(tool), "Đã chạy.")
+    pending = await client.post(base + "/messages", headers=headers, json={"content": "Chạy ca đã lưu"})
+    assert pending.status_code == 200, pending.text
+    approval = pending.json()["pending_approval"]
+    assert approval is not None
+    result = await client.post(
+        base + f"/approvals/{approval['approval_id']}", headers=headers, json={"decision": decision}
+    )
+    assert result.status_code == 200, result.text
+    cards = [part for msg in result.json()["messages"] for part in msg["parts"] if part["type"] == "run_card"]
+    assert cards[-1]["data"]["run_id"] == str(outcome.run_id)
+    request = submit.call_args.args[0]
+    assert (request.case_revision_ids[0] if kind == "case" else request.suite_revision_id) == revision.revision_id
+    if decision == "approved_session":
+        model.enqueue(json.dumps(tool), "Đã chạy tiếp.")
+        automatic = await client.post(base + "/messages", headers=headers, json={"content": "Chạy thêm lần nữa"})
+        assert automatic.status_code == 200, automatic.text
+        assert automatic.json()["pending_approval"] is None
+        assert submit.await_count == 2
+    read_result = await runtime.chat_tools._execute_builtin(
+        **scope, actor=username, tool_name=f"get_{kind}", arguments={f"{kind}_id": str(entity.id)}
+    )
+    assert read_result[0]["revisions"][0]["revision_id"] == str(revision.revision_id)
+
+
+@pytest.mark.asyncio
+async def test_chat_read_requirement_serializes_revision_id(chat_api_env):
+    from uuid import UUID
+
+    runtime, client, _ = chat_api_env
+    user_id, username = await create_user(runtime, "read-requirement", "pw-123456")
+    csrf = await login(client, username, "pw-123456")
+    workspace_id = await create_workspace(client, csrf, f"read-{uuid4().hex[:8]}")
+    scope = {"workspace_id": UUID(workspace_id), "principal_id": user_id}
+    entity = await runtime.revisions.create_entity(**scope, kind="requirement", logical_key="read_req")
+    revision = await runtime.revisions.promote_content(
+        **scope,
+        actor=username,
+        kind="requirement",
+        entity_id=entity.id,
+        content={
+            "schema_version": "requirement/1",
+            "logical_key": "read_req",
+            "text": "Yêu cầu hồi quy",
+            "acceptance_statements": [],
+            "source_refs": [],
+        },
+    )
+    result, _, _ = await runtime.chat_tools._execute_builtin(
+        **scope, actor=username, tool_name="get_requirement", arguments={"requirement_id": str(entity.id)}
+    )
+    assert result["revisions"][0]["revision_id"] == str(revision.revision_id)

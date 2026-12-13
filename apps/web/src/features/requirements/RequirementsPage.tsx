@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { ApiClientError } from "../../api/client";
+import { useSubmissionLock } from "../../app/use-submission-lock";
 import { useApi } from "../../api/context";
 import type { ApplyResult, AuthoringJob, SourceRevision } from "../../api/types";
 import { FileTextIcon } from "../../components/Icons";
@@ -27,6 +28,7 @@ export function RequirementsPage({
   workspaceId: string;
   requirementId?: string;
 }) {
+  const createLock = useSubmissionLock();
   const api = useApi();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -107,6 +109,7 @@ export function RequirementsPage({
     if (newReqKey.trim() === "") {
       return;
     }
+    if (!createLock.acquire()) return;
     setReqCreateError(null);
     setCreatingReq(true);
     try {
@@ -132,6 +135,7 @@ export function RequirementsPage({
     } catch (error) {
       setReqCreateError(errorMessage(error));
     } finally {
+      createLock.release();
       setCreatingReq(false);
     }
   }
