@@ -1019,3 +1019,25 @@ export interface ChatApplyProposalResponse {
   applied: boolean;
   result: Record<string, unknown>;
 }
+
+export interface ExperimentPresetInfo {
+  preset_id: string;
+  filename: string;
+  experiment_id: string;
+  version: string;
+  research_question: string;
+  arms: number;
+  cases: number;
+}
+
+export interface RetentionStatus {
+  ttls_days: Record<string, number>;
+  counts_by_class: Record<string, number>;
+  orphan_count: number;
+}
+
+export interface RetentionSweepResult {
+  expired: number;
+  swept: number;
+  orphan_count: number;
+}

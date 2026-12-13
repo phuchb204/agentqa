@@ -76,6 +76,11 @@ export function RequirementsPage({
     enabled: Boolean(sourcesQuery.data),
   });
 
+  const [newReqKey, setNewReqKey] = useState("");
+  const [newReqTitle, setNewReqTitle] = useState("");
+  const [newReqStatement, setNewReqStatement] = useState("");
+  const [reqCreateError, setReqCreateError] = useState<string | null>(null);
+  const [creatingReq, setCreatingReq] = useState(false);
   const [newSourceKey, setNewSourceKey] = useState("");
   const [uploadSourceId, setUploadSourceId] = useState("");
   const [uploadFile, setUploadFile] = useState<File | null>(null);
@@ -83,10 +88,11 @@ export function RequirementsPage({
   const [goal, setGoal] = useState("");
   const [expectations, setExpectations] = useState("");
   const [authoringSourceId, setAuthoringSourceId] = useState("");
+  const [proposing, setProposing] = useState(false);
   const [job, setJob] = useState<AuthoringJob | null>(null);
   const [authoringError, setAuthoringError] = useState<string | null>(null);
-  const [targetCase, setTargetCase] = useState("");
-  const [newCaseKey, setNewCaseKey] = useState("");
+  const [targetCaseByProposal, setTargetCaseByProposal] = useState<Record<string, string>>({});
+  const [newCaseKeyByProposal, setNewCaseKeyByProposal] = useState<Record<string, string>>({});
   const [applyResult, setApplyResult] = useState<ApplyResult | null>(null);
 
   const selected = useMemo(
@@ -96,6 +102,39 @@ export function RequirementsPage({
   const latestRevision =
     revisionsQuery.data?.filter((revision) => revision.lifecycle === "ready").at(-1) ?? null;
   const impact = impactQuery.data ?? null;
+
+  async function createRequirement() {
+    if (newReqKey.trim() === "") {
+      return;
+    }
+    setReqCreateError(null);
+    setCreatingReq(true);
+    try {
+      const entity = await api.createRequirement(workspaceId, newReqKey.trim());
+      if (newReqTitle.trim() !== "" || newReqStatement.trim() !== "") {
+        await api.promoteRequirementRevision(workspaceId, entity.id, {
+          schema_version: "requirement/1",
+          logical_key: entity.logical_key,
+          text: newReqTitle.trim() || newReqStatement.trim() || entity.logical_key,
+          acceptance_statements: newReqStatement.trim() ? [newReqStatement.trim()] : [],
+          source_refs: [],
+          tags: [],
+        });
+      }
+      setNewReqKey("");
+      setNewReqTitle("");
+      setNewReqStatement("");
+      await queryClient.invalidateQueries({ queryKey: ["requirements", workspaceId] });
+      void navigate({
+        to: "/w/$workspaceId/requirements/$requirementId",
+        params: { workspaceId, requirementId: entity.id },
+      });
+    } catch (error) {
+      setReqCreateError(errorMessage(error));
+    } finally {
+      setCreatingReq(false);
+    }
+  }
 
   async function createSource() {
     setSourceMessage(null);
@@ -134,9 +173,10 @@ export function RequirementsPage({
   }
 
   async function proposeCases() {
-    if (selected === null) {
+    if (selected === null || proposing) {
       return;
     }
+    setProposing(true);
     setAuthoringError(null);
     setJob(null);
     setApplyResult(null);
@@ -159,19 +199,26 @@ export function RequirementsPage({
       setJob(result);
     } catch (error) {
       setAuthoringError(errorMessage(error));
+    } finally {
+      setProposing(false);
     }
   }
 
   async function applyProposal(proposalId: string) {
     setAuthoringError(null);
     try {
-      let caseId = targetCase;
+      let caseId = targetCaseByProposal[proposalId] ?? "";
+      let expectedEditVersion = 0;
       if (caseId === "") {
-        const created = await api.createCase(workspaceId, newCaseKey);
+        const key = (newCaseKeyByProposal[proposalId] ?? "").trim();
+        const created = await api.createCase(workspaceId, key);
         caseId = created.id;
         await queryClient.invalidateQueries({ queryKey: ["cases", workspaceId] });
+      } else {
+        const existingDraft = await api.getDraft(workspaceId, caseId);
+        expectedEditVersion = existingDraft ? existingDraft.edit_version : 0;
       }
-      const result = await api.applyProposal(workspaceId, proposalId, caseId, 0);
+      const result = await api.applyProposal(workspaceId, proposalId, caseId, expectedEditVersion);
       setApplyResult(result);
     } catch (error) {
       setAuthoringError(errorMessage(error));
@@ -200,6 +247,44 @@ export function RequirementsPage({
             {requirements.length} yêu cầu
           </span>
         </div>
+        {canEdit ? (
+          <div className="panel stack" style={{ marginBottom: 12 }}>
+            <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+              <input
+                aria-label="Mã yêu cầu mới"
+                placeholder="req_dang_nhap"
+                value={newReqKey}
+                onChange={(event) => setNewReqKey(event.target.value)}
+              />
+              <input
+                aria-label="Tiêu đề yêu cầu"
+                placeholder="Tiêu đề ngắn"
+                value={newReqTitle}
+                onChange={(event) => setNewReqTitle(event.target.value)}
+              />
+              <input
+                aria-label="Mô tả yêu cầu"
+                placeholder="Mô tả tiêu chí kiểm thử"
+                value={newReqStatement}
+                onChange={(event) => setNewReqStatement(event.target.value)}
+                style={{ flex: 1, minWidth: 200 }}
+              />
+              <button
+                type="button"
+                data-variant="primary"
+                disabled={creatingReq || newReqKey.trim() === ""}
+                onClick={() => void createRequirement()}
+              >
+                {creatingReq ? "Đang tạo…" : "Tạo yêu cầu"}
+              </button>
+            </div>
+            {reqCreateError ? (
+              <p role="alert" className="text-danger" style={{ margin: 0 }}>
+                {reqCreateError}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         {requirements.length === 0 ? (
           <div className="oc-settings-group">
             <div className="oc-settings-row">
@@ -435,10 +520,10 @@ export function RequirementsPage({
                 <button
                   type="button"
                   data-variant="primary"
-                  disabled={goal.trim() === ""}
+                  disabled={proposing || goal.trim() === ""}
                   onClick={() => void proposeCases()}
                 >
-                  Đề xuất ca
+                  {proposing ? "Đang đề xuất ca…" : "Đề xuất ca"}
                 </button>
               </div>
             ) : (
@@ -479,7 +564,7 @@ export function RequirementsPage({
                           <SelectMenu
                             ariaLabel={`Ca đích cho ${proposal.title}`}
                             nativeAriaLabel={`Ca đích cho ${proposal.title}`}
-                            value={targetCase}
+                            value={targetCaseByProposal[proposal.proposal_id] ?? ""}
                             options={[
                               { value: "", label: "— Tạo ca mới —" },
                               ...(casesQuery.data ?? []).map((item) => ({
@@ -487,20 +572,33 @@ export function RequirementsPage({
                                 label: item.logical_key,
                               })),
                             ]}
-                            onChange={(next) => setTargetCase(next)}
+                            onChange={(next) =>
+                              setTargetCaseByProposal((prev) => ({
+                                ...prev,
+                                [proposal.proposal_id]: next,
+                              }))
+                            }
                           />
                         </div>
-                        {targetCase === "" ? (
+                        {(targetCaseByProposal[proposal.proposal_id] ?? "") === "" ? (
                           <input
                             aria-label="Logical key ca mới"
                             placeholder="logical key ca mới"
-                            value={newCaseKey}
-                            onChange={(event) => setNewCaseKey(event.target.value)}
+                            value={newCaseKeyByProposal[proposal.proposal_id] ?? ""}
+                            onChange={(event) =>
+                              setNewCaseKeyByProposal((prev) => ({
+                                ...prev,
+                                [proposal.proposal_id]: event.target.value,
+                              }))
+                            }
                           />
                         ) : null}
                         <button
                           type="button"
-                          disabled={targetCase === "" && newCaseKey.trim() === ""}
+                          disabled={
+                            (targetCaseByProposal[proposal.proposal_id] ?? "") === "" &&
+                            (newCaseKeyByProposal[proposal.proposal_id] ?? "").trim() === ""
+                          }
                           onClick={() => void applyProposal(proposal.proposal_id)}
                         >
                           Áp dụng vào draft

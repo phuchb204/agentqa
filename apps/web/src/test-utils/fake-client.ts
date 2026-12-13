@@ -256,6 +256,10 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
       diff: [],
     })),
     listRequirements: vi.fn(async () => []),
+    createRequirement: vi.fn(async (_w, logicalKey) => ({
+      id: `req-${logicalKey}`,
+      logical_key: logicalKey,
+    })),
     listRequirementRevisions: vi.fn(async () => []),
     promoteRequirementRevision: vi.fn(async () => ({
       revision_id: "rev-1",
@@ -465,6 +469,14 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
       (workspaceId: string, artifactId: string) =>
         `/api/v1/workspaces/${workspaceId}/artifacts/${artifactId}/content`,
     ),
+    listExperimentPresets: vi.fn(async () => []),
+    importExperimentPreset: vi.fn(async (_w, presetId) => ({
+      revision_id: `rev-${presetId}`,
+      experiment_id: `exp-${presetId}`,
+      logical_key: presetId,
+      revision_no: 1,
+      content_digest: "a".repeat(64),
+    })),
     listExperimentRevisions: vi.fn(async () => ({ items: [] })),
     createExperimentRevision: vi.fn(async (_w: string, logicalKey: string) => ({
       revision_id: "exp-rev-1",
@@ -493,6 +505,16 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
         seeds: [],
         charts: { oracle_success: [], false_heals: [], wall_time: [] },
       },
+    })),
+    getRetentionStatus: vi.fn(async () => ({
+      ttls_days: { run: 7, workspace: 30, research: 365 },
+      counts_by_class: { run: 0, workspace: 0, research: 0 },
+      orphan_count: 0,
+    })),
+    sweepRetention: vi.fn(async () => ({
+      expired: 0,
+      swept: 0,
+      orphan_count: 0,
     })),
     listProviderCatalog: vi.fn(async (_w, role) =>
       role

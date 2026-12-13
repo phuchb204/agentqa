@@ -13,6 +13,7 @@ import type {
   DiagnosticSummary,
   Entity,
   ExperimentExecuteSummary,
+  ExperimentPresetInfo,
   ExperimentResults,
   ExperimentRevision,
   ExperimentRevisionList,
@@ -23,6 +24,8 @@ import type {
   Membership,
   Promotion,
   ReportSummary,
+  RetentionStatus,
+  RetentionSweepResult,
   Revision,
   RunComparison,
   RunDetail,
@@ -141,6 +144,7 @@ export interface ApiClient {
     editVersion: number,
   ): Promise<ApplyResult>;
   listRequirements(workspaceId: string): Promise<Entity[]>;
+  createRequirement(workspaceId: string, logicalKey: string): Promise<Entity>;
   listRequirementRevisions(workspaceId: string, requirementId: string): Promise<Revision[]>;
   promoteRequirementRevision(
     workspaceId: string,
@@ -229,6 +233,8 @@ export interface ApiClient {
   ): Promise<{ control_id: string; control_revision: number }>;
   getArtifact(workspaceId: string, artifactId: string): Promise<ArtifactSummary>;
   artifactContentUrl(workspaceId: string, artifactId: string): string;
+  listExperimentPresets(workspaceId: string): Promise<ExperimentPresetInfo[]>;
+  importExperimentPreset(workspaceId: string, presetId: string): Promise<ExperimentRevision>;
   listExperimentRevisions(workspaceId: string): Promise<ExperimentRevisionList>;
   createExperimentRevision(
     workspaceId: string,
@@ -240,6 +246,8 @@ export interface ApiClient {
     revisionId: string,
   ): Promise<ExperimentExecuteSummary>;
   getExperimentResults(workspaceId: string, revisionId: string): Promise<ExperimentResults>;
+  getRetentionStatus(workspaceId: string): Promise<RetentionStatus>;
+  sweepRetention(workspaceId: string): Promise<RetentionSweepResult>;
   listProviderCatalog(workspaceId: string, role?: ProviderRole): Promise<ProviderDefinition[]>;
   listProviderConnections(workspaceId: string): Promise<ProviderConnectionSpec[]>;
   createProviderConnection(
@@ -709,6 +717,13 @@ export function createApiClient(
       });
       return unwrap<Entity[]>(result);
     },
+    async createRequirement(workspaceId, logicalKey) {
+      const result = await client.POST("/api/v1/workspaces/{workspace_id}/{kind}s", {
+        params: { path: { workspace_id: workspaceId, kind: "requirement" } },
+        body: { logical_key: logicalKey },
+      });
+      return unwrap<Entity>(result);
+    },
     async listRequirementRevisions(workspaceId, requirementId) {
       const result = await client.GET(
         "/api/v1/workspaces/{workspace_id}/{kind}s/{entity_id}/revisions",
@@ -1069,6 +1084,23 @@ export function createApiClient(
     artifactContentUrl(workspaceId, artifactId) {
       return `/api/v1/workspaces/${workspaceId}/artifacts/${artifactId}/content`;
     },
+    async listExperimentPresets(workspaceId) {
+      const result = await client.GET("/api/v1/workspaces/{workspace_id}/experiments/presets", {
+        params: { path: { workspace_id: workspaceId } },
+      });
+      const body = await unwrap<{ items: ExperimentPresetInfo[] }>(result);
+      return body.items;
+    },
+    async importExperimentPreset(workspaceId, presetId) {
+      const result = await client.POST(
+        "/api/v1/workspaces/{workspace_id}/experiments/import-preset",
+        {
+          params: { path: { workspace_id: workspaceId } },
+          body: { preset_id: presetId },
+        },
+      );
+      return unwrap<ExperimentRevision>(result);
+    },
     async listExperimentRevisions(workspaceId) {
       const result = await client.GET("/api/v1/workspaces/{workspace_id}/experiments/revisions", {
         params: { path: { workspace_id: workspaceId } },
@@ -1095,6 +1127,21 @@ export function createApiClient(
         { params: { path: { workspace_id: workspaceId, revision_id: revisionId } } },
       );
       return unwrap<ExperimentResults>(result);
+    },
+    async getRetentionStatus(workspaceId) {
+      const result = await client.GET("/api/v1/workspaces/{workspace_id}/settings/retention", {
+        params: { path: { workspace_id: workspaceId } },
+      });
+      return unwrap<RetentionStatus>(result);
+    },
+    async sweepRetention(workspaceId) {
+      const result = await client.POST(
+        "/api/v1/workspaces/{workspace_id}/settings/retention/sweep",
+        {
+          params: { path: { workspace_id: workspaceId } },
+        },
+      );
+      return unwrap<RetentionSweepResult>(result);
     },
     async listProviderCatalog(workspaceId, role) {
       const result = await client.GET("/api/v1/workspaces/{workspace_id}/providers/catalog", {

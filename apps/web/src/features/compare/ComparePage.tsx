@@ -92,6 +92,11 @@ export function ComparePage({ workspaceId }: { workspaceId: string }) {
             />
           </div>
         </div>
+        {runA !== "" && runA === runB ? (
+          <p role="alert" className="text-danger" style={{ marginTop: 8, marginBottom: 0 }}>
+            Run A và Run B đang trùng nhau — hãy chọn hai lượt chạy khác nhau để so sánh.
+          </p>
+        ) : null}
       </section>
 
       {comparisonQuery.isLoading ? <LoadingView label="Đang so sánh" /> : null}

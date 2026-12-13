@@ -8,6 +8,7 @@ interface MonacoEditorLike {
   dispose: () => void;
   getValue: () => string;
   setValue: (value: string) => void;
+  updateOptions: (options: Record<string, unknown>) => void;
   onDidChangeModelContent: (listener: () => void) => void;
 }
 
@@ -21,9 +22,11 @@ interface MonacoModuleLike {
 export function YamlEditor({
   value,
   onChange,
+  readOnly = false,
 }: {
   value: string;
   onChange: (text: string) => void;
+  readOnly?: boolean;
 }) {
   const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -32,12 +35,14 @@ export function YamlEditor({
   const valueRef = useRef(value);
   const onChangeRef = useRef(onChange);
   const themeRef = useRef(theme);
+  const readOnlyRef = useRef(readOnly);
   const [fallback, setFallback] = useState(isTestEnvironment);
   const [buffer, setBuffer] = useState(value);
 
   valueRef.current = value;
   onChangeRef.current = onChange;
   themeRef.current = theme;
+  readOnlyRef.current = readOnly;
 
   useEffect(() => {
     if (fallback || containerRef.current === null) {
@@ -64,6 +69,7 @@ export function YamlEditor({
           fontSize: 13,
           lineHeight: 20,
           padding: { top: 10, bottom: 10 },
+          readOnly: readOnlyRef.current,
         }) as MonacoEditorLike;
         editorRef.current = editor;
         editor.onDidChangeModelContent(() => onChangeRef.current(editor.getValue()));
@@ -90,6 +96,10 @@ export function YamlEditor({
   }, [value]);
 
   useEffect(() => {
+    editorRef.current?.updateOptions({ readOnly });
+  }, [readOnly]);
+
+  useEffect(() => {
     setBuffer(value);
   }, [value]);
 
@@ -98,8 +108,12 @@ export function YamlEditor({
       <textarea
         aria-label="YAML"
         className="yaml-editor"
+        readOnly={readOnly}
         value={buffer}
         onChange={(event) => {
+          if (readOnly) {
+            return;
+          }
           setBuffer(event.target.value);
           onChange(event.target.value);
         }}
