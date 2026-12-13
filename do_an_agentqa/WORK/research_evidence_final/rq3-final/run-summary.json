@@ -1,0 +1,9 @@
+{
+  "experiment_id": "rq3-stability-cost-final",
+  "generated_at": "2026-12-13T05:42:55.355277+00:00",
+  "out_dir": "D:\\WORK\\AgentQA\\artifacts\\research\\rq3-final",
+  "recompute_diffs": [],
+  "recompute_matches": true,
+  "slots_expected": 225,
+  "slots_recorded": 225
+}

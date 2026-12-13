@@ -24,6 +24,7 @@ from agentqa.contracts.policies import (
     ProposalKind,
 )
 from agentqa.contracts.ports import DecisionModelPort
+from agentqa.contracts.values import LiteralValue
 from agentqa.models.wire import ModelTransportError
 
 SENTINEL_CHOICE = "none"
@@ -80,6 +81,30 @@ class JevCascadePolicy:
         self._jev = jev
         self._profile = profile
         self._fallback = fallback
+        self.total_steps = 0
+        self.escalations = 0
+
+    def _planned_navigate(self, observation: AgentObservation, plan: PlanningPlan, history: ActionHistory):
+        if observation.candidates:
+            return None
+        if any(
+            entry.operation == Operation.NAVIGATE.value and entry.outcome == "succeeded" for entry in history.entries
+        ):
+            return None
+        for subgoal in plan.subgoals:
+            if subgoal.goal.startswith("navigate") and subgoal.value_hint is not None:
+                return AgentProposal(
+                    proposal_id=uuid4(),
+                    policy=PolicyKind.JEV_CASCADE,
+                    policy_version=self._profile.version,
+                    plan_version=plan.version,
+                    operation=Operation.NAVIGATE,
+                    target_intent=subgoal.goal,
+                    value=LiteralValue(kind="literal", value=subgoal.value_hint),
+                    rationale=f"khởi tạo điều hướng theo plan tới {subgoal.value_hint}",
+                    confidence=1.0,
+                )
+        return None
 
     async def propose(
         self,
@@ -88,6 +113,14 @@ class JevCascadePolicy:
         plan: PlanningPlan,
         history: ActionHistory,
     ) -> PolicyOutcome:
+        self.total_steps += 1
+        nav_proposal = self._planned_navigate(observation, plan, history)
+        if nav_proposal is not None:
+            return PolicyOutcome(
+                kind=ProposalKind.ACTION,
+                proposal=nav_proposal,
+                policy_version=self._profile.version,
+            )
         if observation.truncated or observation.none_context_sentinel:
             return await self._escalate(
                 "observation_truncated",
@@ -95,6 +128,7 @@ class JevCascadePolicy:
                 observation,
                 plan,
                 history,
+                is_degradation=True,
             )
         pairs = enumerate_pairs(observation.candidates)
         if not pairs:
@@ -104,6 +138,7 @@ class JevCascadePolicy:
                 observation,
                 plan,
                 history,
+                is_degradation=True,
             )
         criteria = {pair.pair_id: f"{pair.operation.value} '{pair.intent}'" for pair in pairs}
         criteria[SENTINEL_CHOICE] = "none/need_more_context"
@@ -120,6 +155,7 @@ class JevCascadePolicy:
         state = {
             "goal": plan.goal,
             "subgoals": [subgoal.goal for subgoal in plan.subgoals],
+            "url": observation.url,
             "candidates": json.loads(json.dumps(observation.payload.get("candidates", []), ensure_ascii=False)),
             "history": history.summary(),
         }
@@ -132,6 +168,7 @@ class JevCascadePolicy:
                 observation,
                 plan,
                 history,
+                is_degradation=True,
             )
         progress_answer = result.answers.get("progress")
         if isinstance(progress_answer, NoulAnswer) and progress_answer.noul >= self._profile.progress_stop:
@@ -149,6 +186,7 @@ class JevCascadePolicy:
                 observation,
                 plan,
                 history,
+                is_degradation=True,
             )
         if choice.choice == SENTINEL_CHOICE:
             return await self._escalate(
@@ -157,6 +195,7 @@ class JevCascadePolicy:
                 observation,
                 plan,
                 history,
+                is_degradation=True,
             )
         pair = next((item for item in pairs if item.pair_id == choice.choice), None)
         if pair is None:
@@ -166,6 +205,7 @@ class JevCascadePolicy:
                 observation,
                 plan,
                 history,
+                is_degradation=True,
             )
         probabilities = choice.probabilities
         p_max = max(probabilities.values(), default=0.0)
@@ -183,6 +223,7 @@ class JevCascadePolicy:
                 observation,
                 plan,
                 history,
+                is_degradation=True,
             )
         proposal = AgentProposal(
             proposal_id=uuid4(),
@@ -208,12 +249,16 @@ class JevCascadePolicy:
         observation: AgentObservation,
         plan: PlanningPlan,
         history: ActionHistory,
+        *,
+        is_degradation: bool = True,
     ) -> PolicyOutcome:
         if self._profile.allow_degradation and self._fallback is not None:
+            self.escalations += 1
             outcome = await self._fallback.propose(observation=observation, plan=plan, history=history)
             return outcome.model_copy(
                 update={
-                    "degraded": True,
+                    "degraded": bool(outcome.degraded or is_degradation),
+                    "escalated": True,
                     "reason": outcome.reason or reason,
                     "detail": outcome.detail or detail,
                 }

@@ -84,6 +84,66 @@ case_baselines:
   plan_sha256: 5806725a84b20540fa4f1814c244ecb47b521a8a04c7c94908cac4bc1ed9229b
   provenance: manual_authoring
   version: 1
+- app: taskboard
+  case: benchmarks/public/cases/taskboard/toggle_item.yaml
+  plan: benchmarks/public/baselines/plans/taskboard/toggle_item_baseline.yaml
+  plan_sha256: 392427ba78cfb569423949be6c85981d40ebedcb12ea6d40d1da6f5968429b9f
+  provenance: manual_authoring
+  version: 1
+- app: taskboard
+  case: benchmarks/public/cases/taskboard/relabel_item.yaml
+  plan: benchmarks/public/baselines/plans/taskboard/relabel_item_baseline.yaml
+  plan_sha256: b43154e5732d24455f25b9982afb5e0b2204dd07b4e1517c874abe778738ed87
+  provenance: manual_authoring
+  version: 1
+- app: taskboard
+  case: benchmarks/public/cases/taskboard/multi_item_workflow.yaml
+  plan: benchmarks/public/baselines/plans/taskboard/multi_item_workflow_baseline.yaml
+  plan_sha256: d4bfed47dda582eb53a57966e496385a180f41fb4df3bd3ed43f33ef5517707a
+  provenance: manual_authoring
+  version: 1
+- app: shopflow
+  case: benchmarks/public/cases/shopflow/category_stock_combo.yaml
+  plan: benchmarks/public/baselines/plans/shopflow/category_stock_combo_baseline.yaml
+  plan_sha256: a66a77bb07bca0f9f424e821b4b3927d0633cf5c4020df75104ecd859c4ea193
+  provenance: manual_authoring
+  version: 1
+- app: shopflow
+  case: benchmarks/public/cases/shopflow/checkout_order_history.yaml
+  plan: benchmarks/public/baselines/plans/shopflow/checkout_order_history_baseline.yaml
+  plan_sha256: 4c1c66fb1b0cea11e25a80257a5394248de94e1a823a34de957aea23bb4a73e3
+  provenance: manual_authoring
+  version: 1
+- app: shopflow
+  case: benchmarks/public/cases/shopflow/multi_item_cart_remove.yaml
+  plan: benchmarks/public/baselines/plans/shopflow/multi_item_cart_remove_baseline.yaml
+  plan_sha256: a33287b9c3128a3e1041fe4e453dc12631823f00fc2ba5bd06f14eae2dcabf26
+  provenance: manual_authoring
+  version: 1
+- app: canvasdesk
+  case: benchmarks/public/cases/canvasdesk/unlabeled_hotspot_visual.yaml
+  plan: benchmarks/public/baselines/plans/canvasdesk/unlabeled_hotspot_visual_baseline.yaml
+  plan_sha256: 8bf12ae8856f83becc0ff1f2647c4b514bbeffd69e26cafa6ed04e8603113b61
+  provenance: manual_authoring
+  version: 1
+- app: canvasdesk
+  case: benchmarks/public/cases/canvasdesk/visual_color_verify.yaml
+  plan: benchmarks/public/baselines/plans/canvasdesk/visual_color_verify_baseline.yaml
+  plan_sha256: d3b20c4216e9adb835584274b4e914d7f39e606b1bbde216ef43308eb38ac200
+  provenance: manual_authoring
+  version: 1
+- app: canvasdesk
+  case: benchmarks/public/cases/canvasdesk/multi_step_board_flow.yaml
+  plan: benchmarks/public/baselines/plans/canvasdesk/multi_step_board_flow_baseline.yaml
+  plan_sha256: 533cdbd0facf5eb408bb4966ffbacc5ce7f319d018bd196cfc5284c7173e3af5
+  provenance: manual_authoring
+  version: 1
+- app: canvasdesk
+  case: benchmarks/public/cases/canvasdesk/delayed_hotspot_chain.yaml
+  plan: benchmarks/public/baselines/plans/canvasdesk/delayed_hotspot_chain_baseline.yaml
+  plan_sha256: ec6011bd4a63a1d3b30246ef0edfa732f15a373ade6060b9823e7785a65e31a6
+  provenance: manual_authoring
+  version: 1
 visual_baselines:
 - ref: canvasdesk_default_dark
   path: benchmarks/public/baselines/visual/canvasdesk_default_dark.png

@@ -31,23 +31,58 @@ OPERATORS: dict[str, OperatorSpec] = {
     "rename_label": OperatorSpec(
         name="rename_label", group="benign", version=1, apps=("taskboard", "shopflow", "canvasdesk")
     ),
+    "attribute_drift": OperatorSpec(
+        name="attribute_drift", group="benign", version=1, apps=("taskboard", "shopflow", "canvasdesk")
+    ),
+    "dom_restructure": OperatorSpec(
+        name="dom_restructure", group="benign", version=1, apps=("taskboard", "shopflow", "canvasdesk")
+    ),
     "duplicate_label": OperatorSpec(
         name="duplicate_label", group="distractor", version=1, apps=("taskboard", "canvasdesk")
     ),
     "duplicate_product_ref": OperatorSpec(
         name="duplicate_product_ref", group="distractor", version=1, apps=("shopflow",)
     ),
+    "id_hijack_distractor": OperatorSpec(
+        name="id_hijack_distractor", group="distractor", version=1, apps=("taskboard", "shopflow")
+    ),
+    "hidden_decoy_hotspot": OperatorSpec(
+        name="hidden_decoy_hotspot", group="distractor", version=1, apps=("canvasdesk",)
+    ),
     "wrong_entity_toggle": OperatorSpec(
         name="wrong_entity_toggle", group="business_bug", version=1, apps=("taskboard",)
     ),
+    "silent_delete_noop": OperatorSpec(name="silent_delete_noop", group="business_bug", version=1, apps=("taskboard",)),
+    "accept_duplicate_bug": OperatorSpec(
+        name="accept_duplicate_bug", group="business_bug", version=1, apps=("taskboard",)
+    ),
     "drop_qty_effect": OperatorSpec(name="drop_qty_effect", group="business_bug", version=1, apps=("shopflow",)),
+    "wrong_product_cart": OperatorSpec(name="wrong_product_cart", group="business_bug", version=1, apps=("shopflow",)),
+    "skip_stock_check": OperatorSpec(name="skip_stock_check", group="business_bug", version=1, apps=("shopflow",)),
     "drop_theme_effect": OperatorSpec(name="drop_theme_effect", group="business_bug", version=1, apps=("canvasdesk",)),
+    "wrong_hotspot_select": OperatorSpec(
+        name="wrong_hotspot_select", group="business_bug", version=1, apps=("canvasdesk",)
+    ),
+    "visual_color_drift": OperatorSpec(
+        name="visual_color_drift", group="business_bug", version=1, apps=("canvasdesk",)
+    ),
     "delay_settle": OperatorSpec(name="delay_settle", group="temporal", version=1, apps=("taskboard", "shopflow")),
     "delay_render": OperatorSpec(name="delay_render", group="temporal", version=1, apps=("canvasdesk",)),
 }
 
 GROUP_OPERATOR: dict[tuple[str, str], str] = {
-    (app, spec.group): spec.name for spec in OPERATORS.values() for app in spec.apps
+    ("taskboard", "benign"): "rename_label",
+    ("shopflow", "benign"): "rename_label",
+    ("canvasdesk", "benign"): "rename_label",
+    ("taskboard", "distractor"): "duplicate_label",
+    ("shopflow", "distractor"): "duplicate_product_ref",
+    ("canvasdesk", "distractor"): "duplicate_label",
+    ("taskboard", "business_bug"): "wrong_entity_toggle",
+    ("shopflow", "business_bug"): "drop_qty_effect",
+    ("canvasdesk", "business_bug"): "drop_theme_effect",
+    ("taskboard", "temporal"): "delay_settle",
+    ("shopflow", "temporal"): "delay_settle",
+    ("canvasdesk", "temporal"): "delay_render",
 }
 
 
@@ -135,10 +170,16 @@ def generate_variant(
     fixture_ref: str,
     case_key: str,
     group: str,
+    operator: str | None = None,
     params: dict[str, Any] | None = None,
     seed: int = 1,
 ) -> VariantOutcome:
-    spec = operator_for_group(app, group)
+    if operator is not None:
+        if operator not in OPERATORS or app not in OPERATORS[operator].apps:
+            raise KeyError(f"app '{app}' không hỗ trợ operator '{operator}'")
+        spec = OPERATORS[operator]
+    else:
+        spec = operator_for_group(app, group)
     payload_params = dict(params or {})
     if spec.name == "rename_label" and "from" not in payload_params:
         defaults = {

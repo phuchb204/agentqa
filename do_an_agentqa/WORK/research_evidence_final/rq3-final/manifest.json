@@ -1,0 +1,165 @@
+{
+  "analysis": {
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261215,
+    "comparisons": [
+      [
+        "healing_replay",
+        "static_baseline"
+      ],
+      [
+        "healing_replay",
+        "strict_replay"
+      ],
+      [
+        "cascade_agent",
+        "llm_agent"
+      ],
+      [
+        "healing_replay",
+        "cascade_agent"
+      ]
+    ],
+    "multiple_comparison": "holm",
+    "primary_endpoints": [
+      "oracle_task_success",
+      "product_pass_rate",
+      "execution_wall_time_seconds",
+      "input_tokens",
+      "calls",
+      "cost_usd"
+    ]
+  },
+  "arms": [
+    {
+      "arm_id": "static_baseline",
+      "baseline": true,
+      "cohorts": [
+        "default"
+      ],
+      "gate_profile": "strict",
+      "healing": false,
+      "mode": "replay",
+      "observation": "semantic",
+      "plan_ref": null,
+      "policy": "replay_strict"
+    },
+    {
+      "arm_id": "strict_replay",
+      "baseline": false,
+      "cohorts": [
+        "default"
+      ],
+      "gate_profile": "strict",
+      "healing": false,
+      "mode": "replay",
+      "observation": "semantic",
+      "plan_ref": null,
+      "policy": "replay_strict"
+    },
+    {
+      "arm_id": "healing_replay",
+      "baseline": false,
+      "cohorts": [
+        "default"
+      ],
+      "gate_profile": "allow_healing",
+      "healing": true,
+      "mode": "replay",
+      "observation": "semantic",
+      "plan_ref": null,
+      "policy": "replay_healing"
+    },
+    {
+      "arm_id": "llm_agent",
+      "baseline": false,
+      "cohorts": [
+        "default"
+      ],
+      "gate_profile": "strict",
+      "healing": false,
+      "mode": "agent",
+      "observation": "hybrid",
+      "plan_ref": null,
+      "policy": "llm"
+    },
+    {
+      "arm_id": "cascade_agent",
+      "baseline": false,
+      "cohorts": [
+        "default"
+      ],
+      "gate_profile": "strict",
+      "healing": false,
+      "mode": "agent",
+      "observation": "hybrid",
+      "plan_ref": null,
+      "policy": "jev_cascade"
+    }
+  ],
+  "budgets": {
+    "decision_mode": "native_systemone",
+    "decision_model": "gemini-decision-1",
+    "decision_provider_id": "google_gemini_decision",
+    "llm_model": "deepseek-v4.1-flash",
+    "llm_provider_id": "opencode_go",
+    "max_calls": 8000,
+    "max_cost_usd": 50.0,
+    "model_pair": "pinned",
+    "routes": {
+      "google_gemini_decision": "gemini-decision-1",
+      "opencode_go": "deepseek-v4.1-flash"
+    }
+  },
+  "cache": {
+    "bypass_local": true,
+    "record_provider_cache": true
+  },
+  "capability_receipts": [],
+  "corpus": {
+    "cases": [
+      "taskboard_create_item",
+      "taskboard_relabel_item",
+      "taskboard_delete_item_healed",
+      "shopflow_search_filter",
+      "shopflow_multi_item_cart_remove",
+      "shopflow_cart_checkout_async",
+      "canvasdesk_theme_visual",
+      "canvasdesk_scroll_reveal",
+      "canvasdesk_hotspot_select"
+    ]
+  },
+  "experiment_id": "rq3-stability-cost-final",
+  "price_receipts": [],
+  "profile_refs": {
+    "cascade": "artifacts/calibration/final-cascade.json"
+  },
+  "randomisation": {
+    "block_seed": 20261215,
+    "order": "randomised"
+  },
+  "research_question": "rq3",
+  "samples": {
+    "confidence": 0.95,
+    "non_inferiority_margin": null,
+    "pilot_ref": null,
+    "repetitions": 5,
+    "unit": "case_family"
+  },
+  "schema_version": "experiment-manifest/1",
+  "seeds": [
+    20261215
+  ],
+  "variant_tokens": {
+    "canvasdesk_hotspot_select": [
+      "rename_label::rq3_cd_drift"
+    ],
+    "shopflow_cart_checkout_async": [
+      "rename_label::rq3_sf_drift"
+    ],
+    "taskboard_delete_item_healed": [
+      "rename_label::rq3_tb_drift"
+    ]
+  },
+  "version": "2.0"
+}

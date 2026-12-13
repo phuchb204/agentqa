@@ -70,31 +70,41 @@ def _render_items(namespace: str, store: TaskboardStore) -> str:
     mutation = state.get("mutation") or {}
     patch = mutation.get("patch") or {}
     delete_label = "Xoá"
-    if mutation.get("operator") == "rename_label":
+    op = mutation.get("operator")
+    if op == "rename_label":
         delete_label = str(patch.get("to", delete_label))
+    id_suffix = f"-{patch.get('id_suffix', 'v2')}" if op == "attribute_drift" else ""
     rows = []
     for item in state["items"]:
         item_id = html.escape(item["id"], quote=True)
-        rendered_id = item_id
+        rendered_id = f"{item_id}{id_suffix}" if id_suffix else item_id
         label = html.escape(item["label"])
         status = "Đã xong" if item["done"] else "Chưa xong"
+        delete_btn = f'<button type="submit" data-item-id="{rendered_id}">{html.escape(delete_label)}</button>'
+        if op == "dom_restructure":
+            delete_btn = f'<div class="action-wrap"><span class="btn-slot">{delete_btn}</span></div>'
+        decoy_html = ""
+        if op == "id_hijack_distractor":
+            decoy_label = html.escape(str(patch.get("decoy_label", "Xoá")))
+            decoy_html = f'<button type="button" data-item-id="{item_id}" class="decoy-btn">{decoy_label}</button>'
         rows.append(
             f'<li data-item-id="{rendered_id}"><span class="item-label">{label}</span> '
             f'<span class="item-status">{status}</span>'
             f'<form method="post" action="/{namespace}/tasks/{item_id}/toggle">'
             '<button type="submit">Đổi trạng thái</button></form>'
             f'<form method="post" action="/{namespace}/tasks/{item_id}/relabel">'
-            f'<label for="relabel-{item_id}">Nhãn mới</label>'
-            f'<input id="relabel-{item_id}" name="label" type="text">'
+            f'<label for="relabel-{rendered_id}">Nhãn mới</label>'
+            f'<input id="relabel-{rendered_id}" name="label" type="text">'
             '<button type="submit">Đổi nhãn</button></form>'
             f'<form method="post" action="/{namespace}/tasks/{item_id}/delete">'
-            f'<button type="submit" data-item-id="{item_id}">{html.escape(delete_label)}</button></form></li>'
+            f"{delete_btn}</form>{decoy_html}</li>"
         )
     listing = '<ul id="task-list">' + "".join(rows) + "</ul>"
+    new_label_id = f"new-label{id_suffix}"
     return (
         f'<form method="post" action="/{namespace}/tasks">'
-        '<label for="new-label">Việc mới</label>'
-        '<input id="new-label" name="label" type="text">'
+        f'<label for="{new_label_id}">Việc mới</label>'
+        f'<input id="{new_label_id}" name="label" type="text">'
         '<button type="submit" name="action" value="create">Thêm việc</button>'
         '<button type="submit" name="action" value="async">Thêm việc không chờ</button>'
         "</form>" + listing

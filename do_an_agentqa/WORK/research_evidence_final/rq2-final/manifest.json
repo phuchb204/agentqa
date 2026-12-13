@@ -1,0 +1,182 @@
+{
+  "analysis": {
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261214,
+    "comparisons": [
+      [
+        "decision_cascade",
+        "strict_replay"
+      ],
+      [
+        "decision_cascade",
+        "heuristic_ranker"
+      ],
+      [
+        "decision_cascade",
+        "healing_llm"
+      ],
+      [
+        "healing_llm",
+        "heuristic_ranker"
+      ]
+    ],
+    "multiple_comparison": "holm",
+    "primary_endpoints": [
+      "oracle_task_success",
+      "product_pass_rate",
+      "detection_ratio",
+      "false_heals",
+      "refusal_ratio",
+      "execution_wall_time_seconds",
+      "calls",
+      "cost_usd"
+    ]
+  },
+  "arms": [
+    {
+      "arm_id": "strict_replay",
+      "baseline": false,
+      "cohorts": [
+        "default"
+      ],
+      "gate_profile": "strict",
+      "healing": false,
+      "mode": "replay",
+      "observation": "semantic",
+      "plan_ref": null,
+      "policy": "replay_strict"
+    },
+    {
+      "arm_id": "heuristic_ranker",
+      "baseline": false,
+      "cohorts": [
+        "default"
+      ],
+      "gate_profile": "allow_healing",
+      "healing": true,
+      "mode": "replay",
+      "observation": "semantic",
+      "plan_ref": null,
+      "policy": "replay_healing"
+    },
+    {
+      "arm_id": "healing_llm",
+      "baseline": false,
+      "cohorts": [
+        "default"
+      ],
+      "gate_profile": "allow_healing",
+      "healing": true,
+      "mode": "replay",
+      "observation": "semantic",
+      "plan_ref": null,
+      "policy": "replay_healing"
+    },
+    {
+      "arm_id": "decision_cascade",
+      "baseline": false,
+      "cohorts": [
+        "default"
+      ],
+      "gate_profile": "allow_healing",
+      "healing": true,
+      "mode": "replay",
+      "observation": "semantic",
+      "plan_ref": null,
+      "policy": "replay_healing"
+    }
+  ],
+  "budgets": {
+    "decision_mode": "native_systemone",
+    "decision_model": "gemini-decision-1",
+    "decision_provider_id": "google_gemini_decision",
+    "llm_model": "deepseek-v4.1-flash",
+    "llm_provider_id": "opencode_go",
+    "max_calls": 6000,
+    "max_cost_usd": 40.0,
+    "model_pair": "pinned",
+    "routes": {
+      "google_gemini_decision": "gemini-decision-1",
+      "opencode_go": "deepseek-v4.1-flash"
+    }
+  },
+  "cache": {
+    "bypass_local": true,
+    "record_provider_cache": true
+  },
+  "capability_receipts": [],
+  "corpus": {
+    "cases": [
+      "taskboard_delete_item_healed",
+      "taskboard_toggle_item",
+      "taskboard_duplicate_label_rejected",
+      "taskboard_async_create_unknown",
+      "shopflow_cart_checkout_async",
+      "shopflow_stock_rejected",
+      "canvasdesk_hotspot_select",
+      "canvasdesk_visual_color_verify",
+      "canvasdesk_delayed_render"
+    ]
+  },
+  "experiment_id": "rq2-self-healing-final",
+  "price_receipts": [],
+  "profile_refs": {
+    "cascade": "artifacts/calibration/final-cascade.json",
+    "heuristic": "artifacts/calibration/final-heuristic.json",
+    "llm": "artifacts/calibration/final-llm.json"
+  },
+  "randomisation": {
+    "block_seed": 20261214,
+    "order": "randomised"
+  },
+  "research_question": "rq2",
+  "samples": {
+    "confidence": 0.95,
+    "non_inferiority_margin": null,
+    "pilot_ref": null,
+    "repetitions": 4,
+    "unit": "case_family"
+  },
+  "schema_version": "experiment-manifest/1",
+  "seeds": [
+    20261214
+  ],
+  "variant_tokens": {
+    "canvasdesk_delayed_render": [
+      "delay_render::cd_temporal"
+    ],
+    "canvasdesk_hotspot_select": [
+      "rename_label::cd_rename",
+      "hidden_decoy_hotspot::cd_decoy"
+    ],
+    "canvasdesk_visual_color_verify": [
+      "visual_color_drift::cd_bug_color"
+    ],
+    "shopflow_cart_checkout_async": [
+      "rename_label::sf_rename",
+      "duplicate_product_ref::sf_dup_ref",
+      "drop_qty_effect::sf_bug_qty"
+    ],
+    "shopflow_stock_rejected": [
+      "skip_stock_check::sf_bug_stock"
+    ],
+    "taskboard_async_create_unknown": [
+      "delay_settle::tb_temporal"
+    ],
+    "taskboard_delete_item_healed": [
+      "rename_label::tb_rename",
+      "attribute_drift::tb_attr",
+      "dom_restructure::tb_dom",
+      "duplicate_label::tb_dup",
+      "id_hijack_distractor::tb_hijack",
+      "silent_delete_noop::tb_bug_noop"
+    ],
+    "taskboard_duplicate_label_rejected": [
+      "accept_duplicate_bug::tb_bug_dup"
+    ],
+    "taskboard_toggle_item": [
+      "wrong_entity_toggle::tb_bug_toggle"
+    ]
+  },
+  "version": "2.0"
+}

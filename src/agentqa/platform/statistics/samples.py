@@ -62,6 +62,22 @@ def sample_size_from_pilot(
         raise ValueError("precision phải nằm trong (0, 1)")
     if not 0.0 < confidence < 1.0:
         raise ValueError("confidence phải nằm trong (0, 1)")
+    if pilot_rate == 0.0:
+        units = conservative_zero_event_units(precision, confidence=confidence)
+        return SampleSizeReport(
+            method="pilot_variance",
+            confidence=confidence,
+            target_rate=precision,
+            units=units,
+            assumptions={
+                "precision": precision,
+                "pilot_rate": pilot_rate,
+                "pilot_units": pilot_units,
+                "zero_event_fallback": True,
+                "rule": "zero observed rate falls back to conservative exact bound",
+            },
+            pilot_digest=pilot_digest,
+        )
     z = _z_for_confidence(confidence)
     variance = max(pilot_rate * (1.0 - pilot_rate), 1e-6)
     units = math.ceil((z**2) * variance / (precision**2))

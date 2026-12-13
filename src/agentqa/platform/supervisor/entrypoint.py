@@ -188,8 +188,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--baseline-dir", default="")
     parser.add_argument("--fault-loss-intent", default="")
     parser.add_argument("--fault-storage", action="store_true")
-    parser.add_argument("--agent-models", choices=["none", "fake", "live", "byok"], default="none")
+    parser.add_argument("--agent-models", choices=["none", "fake", "live", "byok", "pinned"], default="none")
     parser.add_argument("--provider-dsn", default="")
+    parser.add_argument("--llm-provider", default="")
+    parser.add_argument("--llm-model", default="")
+    parser.add_argument("--decision-provider", default="")
+    parser.add_argument("--decision-model", default="")
+    parser.add_argument("--decision-mode", default="")
     parser.add_argument("--agent-script", default="")
     parser.add_argument("--upload-dir", default="")
     return parser
@@ -264,10 +269,13 @@ async def run(args: argparse.Namespace) -> None:
             agent_models = AgentModels(generative=FakeGo(), decision=FakeJev())
     if args.agent_models == "live":
         agent_models = _build_live_models(sink)
+    if args.agent_models == "pinned":
+        agent_models = await _build_pinned_models(args, sink)
     if args.agent_models == "byok":
         byok_engine, agent_models_provider = _build_byok_models_provider(
             dsn=args.provider_dsn or args.dsn,
             taint=taint,
+            sink=sink,
         )
     fixture_runs = BridgedFixtureRuns(bridge, args.dsn, fixture_registry)
     coordinator = RunCoordinator(
@@ -452,7 +460,166 @@ def _build_live_models(sink: MemorySink) -> AgentModels:
     return AgentModels(generative=generative, decision=decision)
 
 
-def _build_byok_models_provider(*, dsn: str, taint: TaintRegistry):
+def _resolve_pinned_env_credentials(provider_id: str, *, is_decision: bool) -> tuple[str, str]:
+    from agentqa.models.catalog import get_provider
+
+    definition = get_provider(provider_id)
+    key = (os.environ.get(definition.key_env) or "").strip() if definition.key_env else ""
+    base = (
+        (os.environ.get(definition.base_url_env) if definition.base_url_env else None)
+        or definition.default_base_url
+        or ""
+    ).strip()
+    if is_decision and not key:
+        jev_provider = (os.environ.get("AGENTQA_JEV_PROVIDER") or "").strip()
+        if jev_provider == provider_id or (not jev_provider and os.environ.get("AGENTQA_JEV_API_KEY")):
+            key = (os.environ.get("AGENTQA_JEV_API_KEY") or "").strip()
+            jev_base = (os.environ.get("AGENTQA_JEV_BASE_URL") or "").strip()
+            if jev_base:
+                base = jev_base
+    if not is_decision and not key:
+        llm_provider = (os.environ.get("AGENTQA_LLM_PROVIDER") or "").strip()
+        if llm_provider == provider_id or (not llm_provider and os.environ.get("AGENTQA_LLM_API_KEY")):
+            key = (os.environ.get("AGENTQA_LLM_API_KEY") or "").strip()
+            llm_base = (os.environ.get("AGENTQA_LLM_BASE_URL") or "").strip()
+            if llm_base:
+                base = llm_base
+    if not key:
+        raise SystemExit(f"pinned provider '{provider_id}' thiếu khóa API trong biến môi trường")
+    if not base:
+        raise SystemExit(f"pinned provider '{provider_id}' thiếu base_url")
+    return key, base
+
+
+async def _resolve_pinned_db_credentials(provider_id: str, dsn: str) -> tuple[str, str]:
+    import sqlalchemy as sa
+
+    from agentqa.platform.providers.service import ProviderService
+    from agentqa.platform.security.credentials import CredentialService, EnvelopeService, MasterKeyring
+    from agentqa.platform.storage import tables
+    from agentqa.platform.storage.database import create_engine
+
+    def _query_sync() -> tuple[str, str]:
+        async def _inner() -> tuple[str, str]:
+            engine = create_engine(dsn)
+            try:
+                async with engine.connect() as conn:
+                    row = (
+                        await conn.execute(
+                            sa.select(
+                                tables.provider_connections.c.id,
+                                tables.provider_connections.c.workspace_id,
+                            )
+                            .where(
+                                tables.provider_connections.c.provider_id == provider_id,
+                                tables.provider_connections.c.status == "active",
+                            )
+                            .order_by(tables.provider_connections.c.updated_at.desc())
+                            .limit(1)
+                        )
+                    ).first()
+                    if row is None:
+                        return "", ""
+                    member = (
+                        await conn.execute(
+                            sa.select(tables.memberships.c.user_id)
+                            .where(tables.memberships.c.workspace_id == row.workspace_id)
+                            .limit(1)
+                        )
+                    ).first()
+                    if member is None:
+                        return "", ""
+                envelope = EnvelopeService(MasterKeyring.synthetic())
+                service = ProviderService(engine, credentials=CredentialService(envelope))
+                spec, secret = await service.resolve_connection_secret(
+                    workspace_id=row.workspace_id,
+                    principal_id=member.user_id,
+                    connection_id=row.id,
+                )
+                return secret.reveal(), spec.base_url
+            finally:
+                await engine.dispose()
+
+        loop = asyncio.SelectorEventLoop() if sys.platform == "win32" else asyncio.new_event_loop()
+        try:
+            return loop.run_until_complete(_inner())
+        finally:
+            loop.run_until_complete(loop.shutdown_asyncgens())
+            loop.close()
+
+    return await asyncio.to_thread(_query_sync)
+
+
+async def _build_pinned_models(args: argparse.Namespace, sink: MemorySink) -> AgentModels:
+    from agentqa.contracts.models import ProviderRoute
+    from agentqa.contracts.providers import DecisionMode, WireProtocol
+    from agentqa.contracts.values import SensitiveValue
+    from agentqa.models.catalog import default_decision_mode, get_provider
+    from agentqa.models.drivers import is_google_native_decision_model
+    from agentqa.models.factory import create_decision_model, create_generative_model
+    from agentqa.models.wire import ImagePayload
+
+    def load_image(ref: str) -> ImagePayload:
+        artifact = sink.get(ref)
+        return ImagePayload(media_type=artifact.media_type, data=artifact.data)
+
+    generative = None
+    decision = None
+    if args.llm_provider:
+        llm_def = get_provider(args.llm_provider)
+        llm_key, llm_base = ("", "")
+        if args.provider_dsn:
+            llm_key, llm_base = await _resolve_pinned_db_credentials(args.llm_provider, args.provider_dsn)
+        if not llm_key:
+            llm_key, llm_base = _resolve_pinned_env_credentials(args.llm_provider, is_decision=False)
+        llm_model = args.llm_model or (
+            llm_def.curated_models[0].model_id if llm_def.curated_models else "deepseek-v4.1-flash"
+        )
+        llm_route = ProviderRoute(llm_def.legacy_route) if llm_def.legacy_route else None
+        generative = create_generative_model(
+            driver=llm_def.default_driver,
+            base_url=llm_base,
+            model=llm_model,
+            api_key=SensitiveValue(llm_key),
+            provider_id=llm_def.provider_id,
+            route=llm_route,
+            session_id=f"live-{uuid4().hex[:12]}" if llm_def.provider_id == "opencode_go" else None,
+            auth_scheme=llm_def.auth_scheme,
+            image_loader=load_image,
+            structured_output=True,
+        )
+    if args.decision_provider:
+        dec_def = get_provider(args.decision_provider)
+        dec_key, dec_base = ("", "")
+        if args.provider_dsn:
+            dec_key, dec_base = await _resolve_pinned_db_credentials(args.decision_provider, args.provider_dsn)
+        if not dec_key:
+            dec_key, dec_base = _resolve_pinned_env_credentials(args.decision_provider, is_decision=True)
+        dec_model = args.decision_model or (
+            dec_def.curated_models[0].model_id if dec_def.curated_models else "gemini-decision-1"
+        )
+        dec_route = ProviderRoute(dec_def.legacy_route) if dec_def.legacy_route else None
+        if args.decision_mode:
+            dec_mode = DecisionMode(args.decision_mode)
+        elif dec_def.default_driver is WireProtocol.GOOGLE_GEMINI and is_google_native_decision_model(dec_model):
+            dec_mode = DecisionMode.NATIVE_SYSTEMONE
+        else:
+            dec_mode = dec_def.decision_mode or default_decision_mode(dec_def.default_driver)
+        decision = create_decision_model(
+            driver=dec_def.default_driver,
+            base_url=dec_base,
+            model=dec_model,
+            api_key=SensitiveValue(dec_key),
+            provider_id=dec_def.provider_id,
+            route=dec_route,
+            decision_mode=dec_mode,
+            auth_scheme=dec_def.auth_scheme,
+        )
+    return AgentModels(generative=generative, decision=decision)
+
+
+def _build_byok_models_provider(*, dsn: str, taint: TaintRegistry, sink: MemorySink | None = None):
+    from agentqa.models.wire import ImagePayload
     from agentqa.platform.providers.resolver import ProviderResolver
     from agentqa.platform.providers.service import ProviderService
     from agentqa.platform.runs.composition import resolve_agent_models
@@ -465,11 +632,17 @@ def _build_byok_models_provider(*, dsn: str, taint: TaintRegistry):
     service = ProviderService(engine, credentials=credentials, taint=taint)
     resolver = ProviderResolver(service)
 
+    def load_image(ref: str) -> ImagePayload:
+        assert sink is not None
+        artifact = sink.get(ref)
+        return ImagePayload(media_type=artifact.media_type, data=artifact.data)
+
     async def provider(spec: Any) -> AgentModels:
         return await resolve_agent_models(
             resolver,
             workspace_id=spec.workspace_id,
             principal_id=spec.principal_id,
+            image_loader=load_image if sink is not None else None,
         )
 
     return engine, provider

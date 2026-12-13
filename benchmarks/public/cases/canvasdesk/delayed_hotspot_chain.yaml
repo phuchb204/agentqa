@@ -1,0 +1,71 @@
+schema_version: case/1
+logical_key: canvasdesk_delayed_hotspot_chain
+title: Chờ tiện ích hiển thị rồi chọn vùng Ô B
+goal: Đợi tiện ích tải trễ xuất hiện sau đó chọn Ô B và xác nhận cả hai trạng thái
+requirements: [hotspot_select]
+
+source_defs:
+  hotspot_select:
+    source_content_digest: 0015a40098c948d44ac2f929e4965ecd771340aac3f8fb0602cdbeaff858a45d
+    anchor: {type: section, value: hotspot-select}
+    quote_digest: 5feaa66c7684a36ac43980bdcfa7345c60f174c9e38c58db756312e10406f262
+    provenance: user
+
+postcondition_defs:
+  board_ready:
+    classification: process
+    condition:
+      kind: comparison
+      comparator: visible
+      target: {intent: board_canvas, locators: [{kind: css, value: "#board-canvas"}]}
+      expected: {kind: literal, value: true}
+
+fixture_refs: [canvasdesk@1]
+
+nodes:
+  - id: open_login
+    kind: action
+    operation: navigate
+    value: {kind: literal, value: /login}
+    side_effect: read
+  - id: username
+    kind: action
+    operation: fill
+    target: {intent: login_username, role: textbox, name: Tài khoản}
+    value: {kind: secret, credential_ref: canvasdesk.alice.username}
+    side_effect: reversible
+  - id: password
+    kind: action
+    operation: fill
+    target: {intent: login_password, role: textbox, name: Mật khẩu}
+    value: {kind: secret, credential_ref: canvasdesk.alice.password}
+    side_effect: reversible
+  - id: sign_in
+    kind: action
+    operation: click
+    target: {intent: login_submit, role: button, name: Đăng nhập}
+    side_effect: external_write
+    postconditions: [board_ready]
+  - id: wait_widget
+    kind: action
+    operation: wait
+    value: {kind: literal, value: 1}
+    side_effect: read
+  - id: select_hotspot_b
+    kind: action
+    operation: click
+    target: {intent: hotspot_b, role: button, name: Ô B}
+    side_effect: external_write
+  - id: result
+    kind: checkpoint
+    assertions:
+      - id: selection_status_text
+        required: true
+        target: {intent: selection_status, locators: [{kind: css, value: "#selection-status"}]}
+        comparator: text_equals
+        expected: {kind: literal, value: "Đang chọn: Ô B"}
+        source_refs: [hotspot_select]
+
+completion:
+  required_nodes: [select_hotspot_b, result]
+  required_assertions: [selection_status_text]

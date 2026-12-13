@@ -1,7 +1,7 @@
 # Thực nghiệm, benchmark và đánh giá
 
-- Ngày: 2026-10-06
-- Trạng thái: Pipeline/protocol đã triển khai (P27–P30); đã chạy live calibration + RQ1–RQ3 với provider thật (receipts/bundles trong `artifacts/`), calibration còn provisional theo bound đo được
+- Ngày: 2026-12-13
+- Trạng thái: Pipeline/protocol đã triển khai hoàn chỉnh (P27–P30 + nâng cấp v1.0: 24 ca benchmark, 16 mutation operators/4 nhóm, paired cluster bootstrap 10.000 replicates, Holm correction, cost USD theo bảng giá pin); đã hoàn tất bộ thực nghiệm live thống nhất một cặp mô hình (`opencode_go:deepseek-v4.1-flash` + `google_gemini_decision:gemini-decision-1`) gồm Calibration (`artifacts/calibration/final-*.json`) và 677 slot RQ1–RQ3 (`artifacts/research/{rq1,rq2,rq3}-final/`), cả 3 bundle recompute khớp 100%; calibration giữ trạng thái trung thực `provisional` (`cluster_bound_upper = 0.393 > 0.01` trên 6 family độc lập)
 - Phạm vi: RQ1–RQ3, calibration, mutation, oracle và export
 - Liên quan: [Mục tiêu RQ](../research-questions.md), [spec](../specs/product-spec.md), [Platform](platform-and-storage.md)
 

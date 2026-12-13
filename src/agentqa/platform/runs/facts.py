@@ -153,6 +153,9 @@ async def capture_facts(
                     await locator.first.get_attribute(name) if count >= 1 else None
                 )
     if read_port is not None:
+        flush_fn = getattr(read_port, "flush_network", None)
+        if callable(flush_fn):
+            await flush_fn()
         snapshot.network_entries = [
             NetworkEntry(
                 method=record.method,

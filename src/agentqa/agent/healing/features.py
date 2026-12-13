@@ -104,7 +104,13 @@ def candidate_features(
             scores["stable_attribute"] = matched / len(comparable)
             reasons.append(f"stable_attribute={matched}/{len(comparable)}")
 
-    missing.add("geometry")
+    if candidate.box is not None:
+        x, y, width, height = candidate.box
+        in_viewport = x >= 0 and y >= 0 and width > 0 and height > 0 and x < 1600 and y < 1200
+        scores["geometry"] = 1.0 if in_viewport else 0.25
+        reasons.append("geometry_in_viewport" if in_viewport else "geometry_offscreen")
+    else:
+        missing.add("geometry")
 
     return CandidateFeatures(scores=scores, missing=frozenset(missing), reasons=tuple(reasons))
 

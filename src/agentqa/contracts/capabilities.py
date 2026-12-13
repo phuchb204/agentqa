@@ -32,7 +32,9 @@ class CapabilityStatus(StrEnum):
 class CapabilityReceipt(StrictModel):
     schema_version: str = CAPABILITY_SCHEMA_VERSION
     receipt_id: UUID
-    route: ProviderRoute
+    route: ProviderRoute | None = None
+    provider_id: str | None = None
+    decision_mode: str | None = None
     model_requested: str
     model_resolved: str | None = None
     adapter_schema_version: str
@@ -64,10 +66,19 @@ class CapabilityReceipt(StrictModel):
     def image_ready_at(self, now: datetime) -> bool:
         return self.capability_status(CapabilityKind.IMAGE) is CapabilityStatus.VERIFIED and self.is_valid_at(now)
 
+    @property
+    def provider_key(self) -> str:
+        if self.provider_id:
+            return self.provider_id
+        if self.route is not None:
+            return self.route.value
+        return "unknown"
+
     def sanitized_view(self) -> dict[str, str]:
         return {
             "receipt_id": str(self.receipt_id),
-            "route": self.route.value,
+            "route": self.route.value if self.route is not None else self.provider_key,
+            "provider_id": self.provider_id or (self.route.value if self.route is not None else ""),
             "model_requested": self.model_requested,
             "model_resolved": self.model_resolved or "",
             "adapter_schema_version": self.adapter_schema_version,

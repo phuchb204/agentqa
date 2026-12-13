@@ -71,7 +71,7 @@ class CapabilityReceiptStore:
 
     def save(self, receipt: CapabilityReceipt) -> Path:
         self._root.mkdir(parents=True, exist_ok=True)
-        path = self._root / f"{receipt.route.value}-{receipt.receipt_id}.json"
+        path = self._root / f"{receipt.provider_key}-{receipt.receipt_id}.json"
         path.write_text(
             json.dumps(receipt.model_dump(mode="json"), ensure_ascii=False, indent=2),
             encoding="utf-8",
@@ -88,9 +88,21 @@ class CapabilityReceiptStore:
             receipts.append(parse_receipt(document))
         return receipts
 
-    def latest(self, *, route: ProviderRoute, model: str) -> CapabilityReceipt | None:
+    def latest(
+        self,
+        *,
+        route: ProviderRoute | None = None,
+        model: str,
+        provider_id: str | None = None,
+    ) -> CapabilityReceipt | None:
         matching = [
-            receipt for receipt in self.load_all() if receipt.route is route and receipt.model_requested == model
+            receipt
+            for receipt in self.load_all()
+            if receipt.model_requested == model
+            and (
+                (provider_id is not None and receipt.provider_key == provider_id)
+                or (route is not None and receipt.route is route)
+            )
         ]
         if not matching:
             return None
@@ -99,26 +111,35 @@ class CapabilityReceiptStore:
     def status(
         self,
         *,
-        route: ProviderRoute,
+        route: ProviderRoute | None = None,
         model: str,
         kind: CapabilityKind,
+        provider_id: str | None = None,
         now: datetime | None = None,
     ) -> CapabilityStatus:
         moment = now or datetime.now(UTC)
-        receipt = self.latest(route=route, model=model)
+        receipt = self.latest(route=route, model=model, provider_id=provider_id)
         if receipt is None:
             return CapabilityStatus.UNVERIFIED
         if not receipt.is_valid_at(moment):
             return CapabilityStatus.BLOCKED
         return receipt.capability_status(kind)
 
-    def image_gate(self, *, route: ProviderRoute, model: str, now: datetime | None = None) -> CapabilityStatus:
-        return self.status(route=route, model=model, kind=CapabilityKind.IMAGE, now=now)
+    def image_gate(
+        self,
+        *,
+        route: ProviderRoute | None = None,
+        model: str,
+        provider_id: str | None = None,
+        now: datetime | None = None,
+    ) -> CapabilityStatus:
+        return self.status(route=route, model=model, kind=CapabilityKind.IMAGE, provider_id=provider_id, now=now)
 
 
-def route_epoch(route: ProviderRoute, model: str, *, day: str | None = None) -> str:
+def route_epoch(route: ProviderRoute | str, model: str, *, day: str | None = None) -> str:
     stamp = day or datetime.now(UTC).date().isoformat()
-    return sha256(f"{route.value}|{model}|{stamp}".encode()).hexdigest()[:16]
+    key = route.value if isinstance(route, ProviderRoute) else str(route)
+    return sha256(f"{key}|{model}|{stamp}".encode()).hexdigest()[:16]
 
 
 def request_digest(payload: object) -> str:

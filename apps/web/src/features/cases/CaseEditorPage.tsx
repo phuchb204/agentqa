@@ -54,7 +54,13 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
     queryFn: () => api.getDraft(workspaceId, caseId),
   });
 
+  const dirtyRef = useRef(false);
+  dirtyRef.current = state.dirty;
+
   useEffect(() => {
+    if (dirtyRef.current) {
+      return;
+    }
     if (draftQuery.data) {
       dispatch({ type: "load_draft", draft: draftQuery.data });
     } else if (revisionsQuery.data) {
@@ -286,8 +292,40 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
                   type: "edit",
                   content: {
                     schema_version: "case/1",
-                    nodes: [],
-                    completion: { required_nodes: [], required_assertions: [] },
+                    logical_key: `case_${caseId.slice(0, 8)}`,
+                    title: "Ca kiểm thử mới",
+                    goal: "Mô tả mục tiêu kiểm thử của ca này",
+                    requirements: [],
+                    source_defs: {},
+                    nodes: [
+                      {
+                        id: "open_app",
+                        kind: "action",
+                        operation: "navigate",
+                        value: { kind: "literal", value: "/" },
+                        side_effect: "read",
+                      },
+                      {
+                        id: "verify_loaded",
+                        kind: "checkpoint",
+                        assertions: [
+                          {
+                            id: "page_visible",
+                            required: true,
+                            target: {
+                              intent: "page_root",
+                              locators: [{ kind: "css", value: "body" }],
+                            },
+                            comparator: "visible",
+                            expected: { kind: "literal", value: true },
+                          },
+                        ],
+                      },
+                    ],
+                    completion: {
+                      required_nodes: ["verify_loaded"],
+                      required_assertions: ["page_visible"],
+                    },
                   },
                 })
               }
@@ -415,7 +453,11 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
                 label: "YAML",
                 content: (
                   <div className="stack">
-                    <YamlEditor value={yamlText} onChange={onYamlChange} />
+                    <YamlEditor
+                      value={yamlText}
+                      onChange={onYamlChange}
+                      readOnly={state.mode !== "draft" || !canEdit}
+                    />
                     {yamlError ? (
                       <p role="alert" className="text-danger">
                         YAML chưa hợp lệ, buffer được giữ nguyên: {yamlError}

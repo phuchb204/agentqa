@@ -77,6 +77,7 @@ class ProviderResolver:
         session_id: str | None = None,
         ledger: CallLedgerPort | None = None,
         client: httpx.AsyncClient | None = None,
+        image_loader=None,
     ) -> ResolvedGenerative:
         active_client = client or self._http_client
         target_conn_id = connection_id
@@ -118,6 +119,7 @@ class ProviderResolver:
                 client=active_client,
                 ledger=ledger,
                 session_id=session_id,
+                image_loader=image_loader,
             )
             return ResolvedGenerative(
                 model=model,
@@ -129,7 +131,11 @@ class ProviderResolver:
             )
 
         return self._resolve_llm_from_env(
-            model_id=target_model_id, session_id=session_id, ledger=ledger, client=active_client
+            model_id=target_model_id,
+            session_id=session_id,
+            ledger=ledger,
+            client=active_client,
+            image_loader=image_loader,
         )
 
     async def resolve_decision(
@@ -210,6 +216,7 @@ class ProviderResolver:
         decision_model_id: str | None = None,
         ledger: CallLedgerPort | None = None,
         client: httpx.AsyncClient | None = None,
+        image_loader=None,
         require_llm: bool = False,
         require_decision: bool = False,
     ) -> tuple[ResolvedGenerative | None, ResolvedDecision | None]:
@@ -223,6 +230,7 @@ class ProviderResolver:
                 model_id=llm_model_id,
                 ledger=ledger,
                 client=client,
+                image_loader=image_loader,
             )
         except IdentityError:
             if require_llm:
@@ -248,6 +256,7 @@ class ProviderResolver:
         session_id: str | None = None,
         ledger: CallLedgerPort | None,
         client: httpx.AsyncClient | None,
+        image_loader=None,
     ) -> ResolvedGenerative:
         environ = self._environ()
         for definition in list_providers(role=ProviderRole.LLM):
@@ -282,6 +291,7 @@ class ProviderResolver:
                 auth_scheme=definition.auth_scheme,
                 client=client,
                 ledger=ledger,
+                image_loader=image_loader,
             )
             return ResolvedGenerative(
                 model=model,
@@ -325,7 +335,12 @@ class ProviderResolver:
             if not resolved_model:
                 continue
             route = ProviderRoute(definition.legacy_route) if definition.legacy_route else None
-            mode = definition.decision_mode or default_decision_mode(definition.default_driver)
+            mode = (
+                DecisionMode.NATIVE_SYSTEMONE
+                if definition.default_driver is WireProtocol.GOOGLE_GEMINI
+                and is_google_native_decision_model(resolved_model)
+                else (definition.decision_mode or default_decision_mode(definition.default_driver))
+            )
             model = create_decision_model(
                 driver=definition.default_driver,
                 base_url=base_url,

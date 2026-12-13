@@ -142,30 +142,33 @@ class EmbeddedLocalWorker:
         engine = self._ensure_worker_engine()
         processed = 0
         for workspace_id, principal_id in pairs:
-            run_id = await self._next_queued_run_id(engine, workspace_id, principal_id)
-            if run_id is None:
-                continue
-            supervisor = await asyncio.to_thread(self._ensure_supervisor, workspace_id, principal_id)
-            endpoint = FrameEndpoint(host="127.0.0.1", port=supervisor.port, token=supervisor.token)
-            if self._frame_registry is not None:
-                self._frame_registry.register(endpoint, session_key=str(run_id))
-            queue = JobQueue(
-                create_session_factory(engine),
-                workspace_id=workspace_id,
-                principal_id=principal_id,
-            )
-            worker = RunWorker(
-                queue=queue,
-                coordinator=RemoteCoordinator(supervisor),
-                recorder=RunEventRecorder(engine),
-                engine=engine,
-                principal_id=principal_id,
-                workspace_id=workspace_id,
-                worker_id="embedded-local-worker",
-            )
-            summary = await worker.run_once()
-            if summary is not None:
-                processed += 1
+            try:
+                run_id = await self._next_queued_run_id(engine, workspace_id, principal_id)
+                if run_id is None:
+                    continue
+                supervisor = await asyncio.to_thread(self._ensure_supervisor, workspace_id, principal_id)
+                endpoint = FrameEndpoint(host="127.0.0.1", port=supervisor.port, token=supervisor.token)
+                if self._frame_registry is not None:
+                    self._frame_registry.register(endpoint, session_key=str(run_id))
+                queue = JobQueue(
+                    create_session_factory(engine),
+                    workspace_id=workspace_id,
+                    principal_id=principal_id,
+                )
+                worker = RunWorker(
+                    queue=queue,
+                    coordinator=RemoteCoordinator(supervisor),
+                    recorder=RunEventRecorder(engine),
+                    engine=engine,
+                    principal_id=principal_id,
+                    workspace_id=workspace_id,
+                    worker_id="embedded-local-worker",
+                )
+                summary = await worker.run_once()
+                if summary is not None:
+                    processed += 1
+            except Exception:
+                logger.exception("embedded_local_worker_workspace_failed workspace_id=%s", workspace_id)
         return processed
 
     async def _loop(self) -> None:

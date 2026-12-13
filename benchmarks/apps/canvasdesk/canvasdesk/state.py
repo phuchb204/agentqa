@@ -32,7 +32,19 @@ EVENT_KINDS = frozenset(
 )
 WRITE_EVENTS = frozenset({"hotspot_selected", "theme_toggled", "layout_confirmed", "delayed_rendered"})
 
-MUTATION_OPERATORS = frozenset({"rename_label", "duplicate_label", "drop_theme_effect", "delay_render"})
+MUTATION_OPERATORS = frozenset(
+    {
+        "rename_label",
+        "attribute_drift",
+        "dom_restructure",
+        "duplicate_label",
+        "hidden_decoy_hotspot",
+        "drop_theme_effect",
+        "wrong_hotspot_select",
+        "visual_color_drift",
+        "delay_render",
+    }
+)
 
 
 class NamespaceError(ValueError):
@@ -184,8 +196,12 @@ class CanvasdeskStore:
             namespace = self._namespace(name)
             if not any(cell.id == cell_id for cell in namespace.cells):
                 return False
-            namespace.selected_id = cell_id
-            namespace.events.append(Event(kind="hotspot_selected", at=time.time(), entity_id=cell_id))
+            mutation = namespace.mutation or {}
+            target_id = cell_id
+            if mutation.get("operator") == "wrong_hotspot_select" and namespace.cells:
+                target_id = namespace.cells[0].id
+            namespace.selected_id = target_id
+            namespace.events.append(Event(kind="hotspot_selected", at=time.time(), entity_id=target_id))
             namespace.revision += 1
             return True
 
@@ -245,6 +261,16 @@ class CanvasdeskStore:
                 }
             elif operator == "drop_theme_effect":
                 patch = {"theme_updates_dropped": True}
+            elif operator == "attribute_drift":
+                patch = {"id_suffix": str(payload.get("suffix", "v2"))}
+            elif operator == "dom_restructure":
+                patch = {"wrapped": True}
+            elif operator == "hidden_decoy_hotspot":
+                patch = {"decoy_label": str(payload.get("label", "Ô B"))}
+            elif operator == "wrong_hotspot_select":
+                patch = {"selects_first_cell": True}
+            elif operator == "visual_color_drift":
+                patch = {"drift_color": str(payload.get("color", "#ff00ff"))}
             elif operator == "delay_render":
                 milliseconds = int(payload.get("ms", 0) or 0)
                 if milliseconds <= 0:

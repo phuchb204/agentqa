@@ -118,6 +118,24 @@ def _auth_headers(connection: ProviderConnectionSpec, api_key: SensitiveValue) -
     return headers
 
 
+EXCLUDED_MODEL_SUBSTRINGS = (
+    "-tts",
+    "embedding",
+    "imagen",
+    "veo-",
+    "lyria-",
+    "transcribe",
+    "robotics",
+    "nano-banana",
+    "-image",
+)
+
+
+def _is_usable_discovered_model(model_id: str) -> bool:
+    lower = model_id.lower()
+    return not any(token in lower for token in EXCLUDED_MODEL_SUBSTRINGS)
+
+
 def _extract_models(driver: WireProtocol, payload: object) -> list[str]:
     if not isinstance(payload, dict):
         return []
@@ -128,7 +146,7 @@ def _extract_models(driver: WireProtocol, payload: object) -> list[str]:
             for item in raw_items:
                 if isinstance(item, dict) and isinstance(item.get("name"), str):
                     name = item["name"].removeprefix("models/").strip()
-                    if name:
+                    if name and _is_usable_discovered_model(name):
                         models.append(name)
         return models
     raw_items = payload.get("data")
@@ -138,9 +156,9 @@ def _extract_models(driver: WireProtocol, payload: object) -> list[str]:
         for item in raw_items:
             if isinstance(item, dict):
                 mid = item.get("id") or item.get("name")
-                if isinstance(mid, str) and mid.strip():
+                if isinstance(mid, str) and mid.strip() and _is_usable_discovered_model(mid.strip()):
                     models.append(mid.strip())
-            elif isinstance(item, str) and item.strip():
+            elif isinstance(item, str) and item.strip() and _is_usable_discovered_model(item.strip()):
                 models.append(item.strip())
     return models
 
@@ -161,9 +179,10 @@ async def probe_provider_connection(
     resolver: Resolver | None = None,
     timeout: float = 15.0,
 ) -> ProviderCapabilitiesReceipt:
+    effective_allow_private = allow_private_hosts or connection.provider_id == "ollama"
     base_url = validate_provider_base_url(
         connection.base_url,
-        allow_private_hosts=allow_private_hosts,
+        allow_private_hosts=effective_allow_private,
         resolver=resolver,
         resolve_dns=True,
     )

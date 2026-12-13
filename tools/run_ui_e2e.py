@@ -18,9 +18,25 @@ SCENARIOS = ("authoring", "live", "healing", "reporting", "experiments", "admin"
 REPORT_DIR = REPO_ROOT / "artifacts" / "ui-e2e"
 
 
+def _web_dist_stale(dist: Path) -> bool:
+    if not dist.is_file():
+        return True
+    dist_mtime = dist.stat().st_mtime
+    web_root = REPO_ROOT / "apps" / "web"
+    watched_files: list[Path] = [
+        web_root / "index.html",
+        web_root / "package.json",
+        web_root / "vite.config.ts",
+    ]
+    src_dir = web_root / "src"
+    if src_dir.is_dir():
+        watched_files.extend(path for path in src_dir.rglob("*") if path.is_file())
+    return any(path.is_file() and path.stat().st_mtime > dist_mtime for path in watched_files)
+
+
 def _ensure_dist() -> None:
     dist = REPO_ROOT / "apps" / "web" / "dist" / "index.html"
-    if dist.is_file():
+    if not _web_dist_stale(dist):
         return
     subprocess.run(
         ["pnpm", "--dir", "apps/web", "build"],

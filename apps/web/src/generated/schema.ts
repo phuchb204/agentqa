@@ -799,6 +799,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/experiments/import-preset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["import_preset_api_v1_workspaces__workspace_id__experiments_import_preset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/experiments/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_presets_api_v1_workspaces__workspace_id__experiments_presets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/experiments/revisions": {
         parameters: {
             query?: never;
@@ -1481,6 +1513,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["add_revision_api_v1_workspaces__workspace_id__schedules__schedule_id__revisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/settings/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_retention_status_api_v1_workspaces__workspace_id__settings_retention_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/settings/retention/sweep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sweep_retention_api_v1_workspaces__workspace_id__settings_retention_sweep_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2393,6 +2457,21 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        PresetImportRequest: {
+            preset_id: string;
+        };
+        PresetInfo: {
+            arms: number;
+            cases: number;
+            experiment_id: string;
+            filename: string;
+            preset_id: string;
+            research_question: string;
+            version: string;
+        };
+        PresetListResponse: {
+            items: components["schemas"]["PresetInfo"][];
+        };
         PrincipalResponse: {
             local_mode: boolean;
             session_id?: string | null;
@@ -2600,6 +2679,20 @@ export interface components {
             media_type: string;
             report_id: string;
             run_id: string;
+        };
+        RetentionStatusResponse: {
+            counts_by_class: {
+                [key: string]: number;
+            };
+            orphan_count: number;
+            ttls_days: {
+                [key: string]: number;
+            };
+        };
+        RetentionSweepResponse: {
+            expired: number;
+            orphan_count: number;
+            swept: number;
         };
         RevisionCreateRequest: {
             content: {
@@ -5077,6 +5170,68 @@ export interface operations {
             };
         };
     };
+    import_preset_api_v1_workspaces__workspace_id__experiments_import_preset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresetImportRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["agentqa__platform__api__experiments__RevisionResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_presets_api_v1_workspaces__workspace_id__experiments_presets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresetListResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_revisions_api_v1_workspaces__workspace_id__experiments_revisions_get: {
         parameters: {
             query?: never;
@@ -6736,6 +6891,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScheduleRevisionSummary"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_retention_status_api_v1_workspaces__workspace_id__settings_retention_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionStatusResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sweep_retention_api_v1_workspaces__workspace_id__settings_retention_sweep_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionSweepResponse"];
                 };
             };
             422: {

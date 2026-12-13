@@ -43,6 +43,7 @@ from agentqa.platform.providers.resolver import ProviderResolver
 from agentqa.platform.providers.service import ProviderService
 from agentqa.platform.reports.service import ReportService
 from agentqa.platform.requirements.impact import RequirementImpactService
+from agentqa.platform.retention import RetentionService
 from agentqa.platform.revisions.service import RevisionService
 from agentqa.platform.runs.embedded_worker import EmbeddedLocalWorker
 from agentqa.platform.runs.service import RunService
@@ -131,6 +132,7 @@ class PlatformRuntime:
     chat: ChatOrchestrator
     browser_frames: BrowserFramePort | None
     browser_engine: WorkspaceBrowserEngine
+    retention: RetentionService
     embedded_worker: EmbeddedLocalWorker | None = None
 
     @classmethod
@@ -279,7 +281,10 @@ class PlatformRuntime:
                 usage=usage,
                 provider_resolver=provider_resolver,
             ),
-            exploration=ExplorationService(api_engine, port=exploration_port),
+            exploration=ExplorationService(
+                api_engine,
+                port=exploration_port or _BrowserExplorationAdapter(browser_engine),
+            ),
             bundles=BundleService(api_engine, revisions=revisions),
             suites=SuiteService(api_engine),
             datasets=DatasetService(api_engine),
@@ -302,6 +307,7 @@ class PlatformRuntime:
             chat=chat_orchestrator,
             browser_frames=resolved_frames,
             browser_engine=browser_engine,
+            retention=RetentionService(api_engine, store),
             embedded_worker=embedded_worker,
         )
 
@@ -312,6 +318,36 @@ class PlatformRuntime:
         await self.browser_engine.aclose()
         for engine in self.engines.values():
             await engine.dispose()
+
+
+class _BrowserExplorationAdapter:
+    def __init__(self, engine: WorkspaceBrowserEngine) -> None:
+        self._engine = engine
+        self._workspace_key = "exploration-shared"
+
+    async def open(self, base_url: str) -> None:
+        await self._engine.navigate(self._workspace_key, "goto", url=base_url)
+
+    async def snapshot(self, url: str) -> dict:
+        await self._engine.navigate(self._workspace_key, "goto", url=url)
+        raw = await self._engine.agent_snapshot(self._workspace_key)
+        elements = raw.get("elements") or []
+        return {
+            "url": raw.get("url") or url,
+            "title": raw.get("title") or "",
+            "links": [],
+            "controls": [
+                {
+                    "role": item.get("role") or item.get("tag") or "element",
+                    "name": item.get("name") or item.get("selector") or "",
+                }
+                for item in elements
+                if isinstance(item, dict)
+            ],
+        }
+
+    async def attempt_write(self, url: str) -> bool:
+        return False
 
 
 def _grant_resolver(engine: AsyncEngine, credentials: CredentialService):

@@ -139,6 +139,8 @@ def _spec_payload(spec: ExecutionSpec) -> dict[str, Any]:
         "observation_mode": spec.observation_mode,
         "snapshot_digest": spec.snapshot_digest,
         "provisional": spec.provisional,
+        "cache_profile": spec.cache_profile,
+        "research_lock": spec.research_lock,
     }
     if spec.healing_profile is not None:
         payload["healing_profile"] = spec.healing_profile.model_dump(mode="json")
@@ -155,6 +157,7 @@ class ProfileWorker(RunWorker):
 
     async def _load(self, execution_id: UUID) -> ExecutionSpec:
         spec = await super()._load(execution_id)
+        spec = dataclasses.replace(spec, research_lock=True, cache_profile="research")
         if self.healing_profile is None:
             return spec
         return dataclasses.replace(spec, healing_profile=self.healing_profile)
@@ -170,6 +173,13 @@ class LiveResearchHarness:
     root: Path
     ref_resolver: Callable[[str, str, str], str | None] | None = None
     extra_env: dict[str, str] = field(default_factory=dict)
+    agent_models_mode: str = "live"
+    llm_provider_id: str | None = None
+    llm_model: str | None = None
+    decision_provider_id: str | None = None
+    decision_model: str | None = None
+    decision_mode: str | None = None
+    provider_dsn: str = ""
     db_name: str = ""
     workspace_id: UUID | None = None
     user_id: UUID | None = None
@@ -219,6 +229,11 @@ class LiveResearchHarness:
     def _start_supervisor(self) -> None:
         assert self.workspace_id is not None and self.user_id is not None
         token = secrets.token_urlsafe(16)
+        use_pinned = (
+            self.agent_models_mode == "pinned"
+            or self.llm_provider_id is not None
+            or self.decision_provider_id is not None
+        )
         command = [
             sys.executable,
             "-m",
@@ -234,8 +249,21 @@ class LiveResearchHarness:
             "--control-token",
             token,
             "--agent-models",
-            "live",
+            "pinned" if use_pinned else self.agent_models_mode,
         ]
+        if use_pinned:
+            if self.llm_provider_id:
+                command.extend(["--llm-provider", self.llm_provider_id])
+            if self.llm_model:
+                command.extend(["--llm-model", self.llm_model])
+            if self.decision_provider_id:
+                command.extend(["--decision-provider", self.decision_provider_id])
+            if self.decision_model:
+                command.extend(["--decision-model", self.decision_model])
+            if self.decision_mode:
+                command.extend(["--decision-mode", self.decision_mode])
+            if self.provider_dsn:
+                command.extend(["--provider-dsn", self.provider_dsn])
         for app in self.apps:
             host_port = app.base_url.split("//", 1)[1]
             command.extend(["--allow-origin", host_port])
@@ -418,6 +446,7 @@ class LiveResearchHarness:
                     provided_capabilities=frozenset(),
                     policy=policy,
                     observation_mode=Modality(observation),
+                    cache_profile="research",
                     gate_profile=gate_profile,
                 )
             )
@@ -544,9 +573,29 @@ class LiveResearchHarness:
                 totals["cached_tokens"] += bucket["cached_tokens"]
             requested = sorted({row.requested_model for row in calls})
             resolved = sorted({row.resolved_model for row in calls if row.resolved_model})
+            from agentqa.platform.events.service import EventService
+
+            events = await EventService(self._engines[ROLE_API]).query_durable(
+                workspace_id=self.workspace_id,
+                principal_id=self.user_id,
+                run_id=run_id,
+                limit=500,
+            )
+            finalized_summary: dict[str, Any] = {}
+            for event in reversed(events):
+                if event["type"] == "run.finalized":
+                    finalized_summary = dict(event.get("summary") or {})
+                    break
             return {
                 **totals,
                 "wall_time_seconds": wall.get("wall_time_seconds", 0.0),
+                "execution_wall_time_seconds": finalized_summary.get("execution_wall_time_seconds"),
+                "phase_durations": finalized_summary.get("phase_durations") or {},
+                "observation_steps": int(finalized_summary.get("observation_steps", 0) or 0),
+                "image_escalations": int(finalized_summary.get("image_escalations", 0) or 0),
+                "image_calls": int(finalized_summary.get("image_calls", 0) or 0),
+                "cascade_total_steps": int(finalized_summary.get("cascade_total_steps", 0) or 0),
+                "cascade_escalations": int(finalized_summary.get("cascade_escalations", 0) or 0),
                 "unknown_intervals": wall.get("unknown_intervals", 0),
                 "model_requested": requested,
                 "model_resolved": resolved,

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -55,7 +56,7 @@ from agentqa.verify import (
     evaluate_gate,
     reduce_verdict,
 )
-from agentqa.verify.evaluators import evaluate_assertion, evaluate_checkpoint
+from agentqa.verify.evaluators import evaluate_assertion, evaluate_checkpoint_async
 
 AGENT_POLICIES = frozenset({PolicyKind.LLM.value, PolicyKind.JEV_CASCADE.value})
 
@@ -85,6 +86,7 @@ class ExecutionSpec:
     cache_profile: str = "off"
     case_id: UUID | None = None
     case_revision_id: UUID | None = None
+    research_lock: bool = False
 
 
 @dataclass
@@ -108,6 +110,13 @@ class ExecutionOutcome:
     healing_records: list[HealingRecord] = field(default_factory=list)
     model_calls: list[ModelCallRecord] = field(default_factory=list)
     tainted_by_human: bool = False
+    execution_wall_time_seconds: float = 0.0
+    phase_durations: dict[str, float] = field(default_factory=dict)
+    observation_steps: int = 0
+    image_escalations: int = 0
+    image_calls: int = 0
+    cascade_total_steps: int = 0
+    cascade_escalations: int = 0
 
 
 class BridgedRunEventRecorder:
@@ -354,6 +363,45 @@ class _CoordinatorHooks:
     async def scene(self):
         return await self._coordinator.scene_provider.scene(self._context_key)
 
+    async def scene_with_meta(self):
+        return await self._coordinator.scene_provider.scene_with_meta(self._context_key)
+
+    async def capture_vision_image(self, label: str) -> bytes | None:
+        _ = label
+        try:
+            page = await self._coordinator.contexts.page(self._context_key)
+            raw_bytes = await page.screenshot(type="png")
+            from agentqa.platform.supervisor.runtime import SENSITIVE_REGION_JS, MaskRegion, mask_encoded_frame
+
+            raw_regions = await page.evaluate(SENSITIVE_REGION_JS)
+            if isinstance(raw_regions, list) and raw_regions:
+                regions = [
+                    MaskRegion(
+                        x=float(item.get("x", 0.0)),
+                        y=float(item.get("y", 0.0)),
+                        w=float(item.get("w", 0.0)),
+                        h=float(item.get("h", 0.0)),
+                    )
+                    for item in raw_regions
+                    if isinstance(item, dict)
+                ]
+                if regions:
+                    masked, _, _ = mask_encoded_frame(raw_bytes, regions, output_format="png")
+                    return masked
+            return raw_bytes
+        except Exception:
+            return None
+
+    async def store_vision_image(self, label: str, image_bytes: bytes) -> str | None:
+        try:
+            evidence = getattr(self._coordinator.read_port, "_evidence", None)
+            sink = getattr(evidence, "_sink", None) if evidence is not None else None
+            if sink is None:
+                return None
+            return sink.put(label, image_bytes, "image/png")
+        except Exception:
+            return None
+
     async def record_healing(self, record: HealingRecord) -> None:
         if record.proposal is not None and record.proposal.source_run_id is None:
             record = record.model_copy(
@@ -569,17 +617,20 @@ class _CoordinatorHooks:
             baseline_resolver=self._coordinator.baseline_resolver,
         )
         overrides = await self._recover_evidence_targets(node, initial_facts, observation)
-        facts = await capture_facts(
-            self._coordinator.contexts,
-            self._context_key,
-            list(node.assertions),
-            evidence_map,
-            overrides=overrides,
-            captures=self.captures,
-            parameters=dict(self._spec.parameters),
-            read_port=self._coordinator.read_port,
-            baseline_resolver=self._coordinator.baseline_resolver,
-        )
+
+        async def _capture_current_facts():
+            return await capture_facts(
+                self._coordinator.contexts,
+                self._context_key,
+                list(node.assertions),
+                evidence_map,
+                overrides=overrides,
+                captures=self.captures,
+                parameters=dict(self._spec.parameters),
+                read_port=self._coordinator.read_port,
+                baseline_resolver=self._coordinator.baseline_resolver,
+            )
+
         request = CheckpointEvaluationRequest(
             run_id=self._spec.run_id,
             execution_id=self._spec.execution_id,
@@ -588,7 +639,7 @@ class _CoordinatorHooks:
             assertions=list(node.assertions),
             observation=observation,
         )
-        results = evaluate_checkpoint(request, facts)
+        results = await evaluate_checkpoint_async(request, _capture_current_facts)
         counts = {"passed": 0, "failed": 0, "errors": 0, "not_evaluated": 0}
         for result in results:
             if result.status == AssertionStatus.PASSED:
@@ -766,6 +817,7 @@ class RunCoordinator:
                 [],
                 [],
             )
+        exec_started = time.perf_counter()
         await self.runtime.open_session(
             run_id=spec.run_id,
             attempt_id=spec.attempt_id,
@@ -773,6 +825,10 @@ class RunCoordinator:
             fence_epoch=spec.fence_epoch,
         )
         await self.contexts.open(context_key)
+        with contextlib.suppress(Exception):
+            page = await self.contexts.page(context_key)
+            self.read_port.wire_page(context_key, page)
+        prepare_done = time.perf_counter()
         hooks = _CoordinatorHooks(self, spec, session_key, context_key)
         ledger = CallLedger()
         needs_models = agent_policy or spec.policy == "replay_healing"
@@ -782,7 +838,12 @@ class RunCoordinator:
             else self.agent_models
         )
         models = ledgered_composition(base_models, ledger)
-        research_locked = bool(self.runtime.control_state(context_key).get("research_lock", False))
+        control_state = self.runtime.control_state(context_key)
+        research_locked = bool(
+            spec.research_lock
+            or control_state.get("research_lock", False)
+            or control_state.get("read_only_reason") == "research_run"
+        )
         if (
             self.cache is not None
             and models.decision is not None
@@ -802,6 +863,7 @@ class RunCoordinator:
                 value_generator=models.value_generator,
             )
         self.active_healer = self._build_healer(spec, models)
+        run_started = time.perf_counter()
         if agent_policy:
             bundle = await run_agent_bundle(
                 self,
@@ -815,6 +877,7 @@ class RunCoordinator:
             runner = ReplayRunner(case, hooks=hooks, guard=self.guard, healer=self.active_healer, actor=spec.actor)
             replay = await runner.run()
             bundle = bundle_from_replay(replay)
+        run_done = time.perf_counter()
         self.active_healer = None
         if bundle.aborted_reason is not None:
             await self.recorder.record(
@@ -924,6 +987,13 @@ class RunCoordinator:
                 quarantine=bool(hooks.unknown_commands),
             )
         tainted_by_human = bool(self.runtime.control_state(context_key).get("tainted_by_human", False))
+        exec_done = time.perf_counter()
+        total_wall = round(max(0.0, exec_done - exec_started), 4)
+        phase_durations = {
+            "prepare_s": round(max(0.0, prepare_done - exec_started), 4),
+            "execute_s": round(max(0.0, run_done - run_started), 4),
+            "finalize_s": round(max(0.0, exec_done - run_done), 4),
+        }
         outcome = ExecutionOutcome(
             execution_id=spec.execution_id,
             status=run_result.status.value,
@@ -956,13 +1026,20 @@ class RunCoordinator:
             healing_records=healing_records,
             model_calls=list(ledger.records),
             tainted_by_human=tainted_by_human,
+            execution_wall_time_seconds=total_wall,
+            phase_durations=phase_durations,
+            observation_steps=bundle.observation_steps,
+            image_escalations=bundle.image_escalations,
+            image_calls=bundle.image_calls,
+            cascade_total_steps=bundle.cascade_total_steps,
+            cascade_escalations=bundle.cascade_escalations,
         )
         return outcome
 
     def _build_healer(self, spec: ExecutionSpec, models: AgentModels) -> Healer | None:
         if spec.policy != "replay_healing" or spec.healing_profile is None:
             return None
-        return build_healer(spec.healing_profile, decision=models.decision)
+        return build_healer(spec.healing_profile, decision=models.decision, generative=models.generative)
 
     @staticmethod
     def _healing_guards_ok(records: list[HealingRecord]) -> bool:
@@ -1038,6 +1115,13 @@ def outcome_to_dict(outcome: ExecutionOutcome) -> dict[str, Any]:
         "healing_records": [record.model_dump(mode="json") for record in outcome.healing_records],
         "model_calls": [record.model_dump(mode="json") for record in outcome.model_calls],
         "tainted_by_human": outcome.tainted_by_human,
+        "execution_wall_time_seconds": outcome.execution_wall_time_seconds,
+        "phase_durations": dict(outcome.phase_durations),
+        "observation_steps": outcome.observation_steps,
+        "image_escalations": outcome.image_escalations,
+        "image_calls": outcome.image_calls,
+        "cascade_total_steps": outcome.cascade_total_steps,
+        "cascade_escalations": outcome.cascade_escalations,
     }
 
 
@@ -1069,6 +1153,13 @@ def outcome_from_dict(data: dict[str, Any]) -> ExecutionOutcome:
         healing_records=[HealingRecord.model_validate(item) for item in data.get("healing_records", [])],
         model_calls=[ModelCallRecord.model_validate(item) for item in data.get("model_calls", [])],
         tainted_by_human=bool(data.get("tainted_by_human", False)),
+        execution_wall_time_seconds=float(data.get("execution_wall_time_seconds", 0.0) or 0.0),
+        phase_durations={str(k): float(v) for k, v in (data.get("phase_durations") or {}).items()},
+        observation_steps=int(data.get("observation_steps", 0) or 0),
+        image_escalations=int(data.get("image_escalations", 0) or 0),
+        image_calls=int(data.get("image_calls", 0) or 0),
+        cascade_total_steps=int(data.get("cascade_total_steps", 0) or 0),
+        cascade_escalations=int(data.get("cascade_escalations", 0) or 0),
     )
 
 

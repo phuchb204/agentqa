@@ -18,6 +18,22 @@ export function ExperimentsListPage({ workspaceId }: { workspaceId: string }) {
     queryKey: ["experiment-revisions", workspaceId],
     queryFn: () => api.listExperimentRevisions(workspaceId),
   });
+  const presetsQuery = useQuery({
+    queryKey: ["experiment-presets", workspaceId],
+    queryFn: () => api.listExperimentPresets(workspaceId),
+  });
+  const [selectedPreset, setSelectedPreset] = useState("");
+  const [importError, setImportError] = useState<string | null>(null);
+  const importMutation = useMutation({
+    mutationFn: (presetId: string) => api.importExperimentPreset(workspaceId, presetId),
+    onSuccess: () => {
+      setImportError(null);
+      void queryClient.invalidateQueries({ queryKey: ["experiment-revisions", workspaceId] });
+    },
+    onError: (err: unknown) => {
+      setImportError(err instanceof Error ? err.message : "Không thể nạp preset manifest");
+    },
+  });
   const executeMutation = useMutation({
     mutationFn: (revisionId: string) => api.executeExperimentRevision(workspaceId, revisionId),
     onSuccess: () => {
@@ -37,16 +53,56 @@ export function ExperimentsListPage({ workspaceId }: { workspaceId: string }) {
     );
   }
   const items = revisionsQuery.data?.items ?? [];
+  const presets = presetsQuery.data ?? [];
+  const activePreset = selectedPreset || presets[0]?.preset_id || "";
+
+  const presetImporter = (
+    <section className="panel" data-testid="experiment-preset-importer">
+      <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <strong>Nạp manifest RQ1–RQ3:</strong>
+        <div style={{ minWidth: 260 }}>
+          <SelectMenu
+            ariaLabel="Chọn preset thực nghiệm"
+            nativeAriaLabel="Chọn preset thực nghiệm"
+            value={activePreset}
+            options={presets.map((preset) => ({
+              value: preset.preset_id,
+              label: `${preset.research_question.toUpperCase()} · ${preset.experiment_id} (${preset.arms} arms, ${preset.cases} ca)`,
+            }))}
+            onChange={(next) => setSelectedPreset(next)}
+          />
+        </div>
+        <button
+          type="button"
+          data-variant="primary"
+          disabled={!activePreset || importMutation.isPending}
+          onClick={() => importMutation.mutate(activePreset)}
+        >
+          {importMutation.isPending ? "Đang nạp…" : "Nạp manifest"}
+        </button>
+      </div>
+      {importError ? (
+        <p role="alert" className="text-danger" style={{ marginTop: 8, marginBottom: 0 }}>
+          {importError}
+        </p>
+      ) : null}
+    </section>
+  );
+
   if (items.length === 0) {
     return (
-      <EmptyView
-        title="Chưa có experiment revision"
-        hint="Tạo manifest RQ1–RQ3 qua API/CLI trước khi chạy thực nghiệm."
-      />
+      <div className="stack" data-testid="experiments-list">
+        {presetImporter}
+        <EmptyView
+          title="Chưa có experiment revision"
+          hint="Chọn một preset RQ1–RQ3 ở trên hoặc tạo manifest qua API/CLI."
+        />
+      </div>
     );
   }
   return (
     <div className="stack" data-testid="experiments-list">
+      {presetImporter}
       <section className="panel">
         <h2 className="panel__title">Thực nghiệm nghiên cứu</h2>
         <table>
@@ -241,7 +297,80 @@ export function ExperimentDetailPage({
       </section>
 
       <section className="panel" data-testid="experiment-charts">
-        <h3 className="panel__title">Biểu đồ oracle success (lower…upper)</h3>
+        <h3 className="panel__title">Biểu đồ trực quan thực nghiệm</h3>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+            gap: 16,
+          }}
+        >
+          <div>
+            <h4 style={{ margin: "0 0 8px" }}>Oracle vs Product Pass Rate</h4>
+            <svg
+              viewBox="0 0 360 180"
+              width="100%"
+              height="180"
+              role="img"
+              aria-label="Biểu đồ Oracle vs Product Pass Rate"
+            >
+              {analysis.charts.oracle_success.map((entry, idx) => {
+                const y = 14 + idx * 32;
+                const lowerW = Math.max(0, Math.min(1, entry.lower ?? 0)) * 200;
+                const upperW = Math.max(0, Math.min(1, entry.upper ?? 0)) * 200;
+                const prodW =
+                  Math.max(0, Math.min(1, analysis.arms[entry.arm]?.product_pass_rate ?? 0)) * 200;
+                return (
+                  <g key={entry.arm} transform={`translate(0, ${y})`}>
+                    <text x="0" y="10" fontSize="10" fill="currentColor">
+                      {entry.arm.slice(0, 18)}
+                    </text>
+                    <rect x="130" y="0" width={upperW} height="8" rx="2" fill="#93c5fd" />
+                    <rect x="130" y="0" width={lowerW} height="8" rx="2" fill="#2563eb" />
+                    <rect x="130" y="10" width={prodW} height="8" rx="2" fill="#10b981" />
+                    <text x="336" y="10" fontSize="9" fill="currentColor" textAnchor="end">
+                      {formatRatio(entry.lower)}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+          <div>
+            <h4 style={{ margin: "0 0 8px" }}>Phục hồi (Correct / Refusal / False Heal)</h4>
+            <svg
+              viewBox="0 0 360 180"
+              width="100%"
+              height="180"
+              role="img"
+              aria-label="Biểu đồ Healing Breakdown"
+            >
+              {Object.entries(analysis.arms).map(([armId, arm], idx) => {
+                const y = 14 + idx * 32;
+                const total = Math.max(
+                  1,
+                  arm.healing.correct_heals + arm.healing.refusals + arm.healing.false_heals,
+                );
+                const cW = (arm.healing.correct_heals / total) * 190;
+                const rW = (arm.healing.refusals / total) * 190;
+                const fW = (arm.healing.false_heals / total) * 190;
+                return (
+                  <g key={armId} transform={`translate(0, ${y})`}>
+                    <text x="0" y="11" fontSize="10" fill="currentColor">
+                      {armId.slice(0, 18)}
+                    </text>
+                    <rect x="130" y="2" width={cW} height="12" fill="#16a34a" />
+                    <rect x={130 + cW} y="2" width={rW} height="12" fill="#f59e0b" />
+                    <rect x={130 + cW + rW} y="2" width={fW} height="12" fill="#dc2626" />
+                    <text x="355" y="11" fontSize="9" fill="currentColor" textAnchor="end">
+                      {arm.healing.correct_heals}/{arm.healing.refusals}/{arm.healing.false_heals}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        </div>
         <ul>
           {analysis.charts.oracle_success.map((entry) => (
             <li key={entry.arm}>

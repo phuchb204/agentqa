@@ -66,7 +66,19 @@ class Job:
     item_id: str | None = None
 
 
-MUTATION_OPERATORS = frozenset({"rename_label", "duplicate_label", "wrong_entity_toggle", "delay_settle"})
+MUTATION_OPERATORS = frozenset(
+    {
+        "rename_label",
+        "attribute_drift",
+        "dom_restructure",
+        "duplicate_label",
+        "id_hijack_distractor",
+        "wrong_entity_toggle",
+        "silent_delete_noop",
+        "accept_duplicate_bug",
+        "delay_settle",
+    }
+)
 
 
 @dataclass
@@ -197,7 +209,10 @@ class TaskboardStore:
         with self._lock:
             namespace = self._namespace(name)
             duplicate = any(item.label == cleaned for item in namespace.items.values())
+            mutation = namespace.mutation or {}
             policy_allows = allow_duplicate if allow_duplicate is not None else namespace.duplicate_policy == "allow"
+            if mutation.get("operator") == "accept_duplicate_bug":
+                policy_allows = True
             if duplicate and not policy_allows:
                 namespace.events.append(
                     Event(kind="duplicate_rejected", at=time.time(), entity_label=cleaned, detail="label tồn tại")
@@ -270,6 +285,16 @@ class TaskboardStore:
                 if not namespace.items:
                     return {"applied": False, "reason": "insufficient_rows", "operator": operator, "patch": {}}
                 patch = {"toggles_first_item": True}
+            elif operator == "attribute_drift":
+                patch = {"id_suffix": str(payload.get("suffix", "v2"))}
+            elif operator == "dom_restructure":
+                patch = {"wrapped": True}
+            elif operator == "id_hijack_distractor":
+                patch = {"decoy_label": str(payload.get("label", "Xoá"))}
+            elif operator == "silent_delete_noop":
+                patch = {"delete_noop": True}
+            elif operator == "accept_duplicate_bug":
+                patch = {"duplicate_accepted": True}
             elif operator == "delay_settle":
                 seconds = float(payload.get("seconds", 0) or 0)
                 if seconds <= 0:
@@ -286,6 +311,9 @@ class TaskboardStore:
     def delete_item(self, name: str, item_id: str) -> bool:
         with self._lock:
             namespace = self._namespace(name)
+            mutation = namespace.mutation or {}
+            if mutation.get("operator") == "silent_delete_noop":
+                return item_id in namespace.items
             item = namespace.items.pop(item_id, None)
             if item is None:
                 return False

@@ -48,7 +48,19 @@ DEFAULT_CATALOG = (
 )
 
 
-MUTATION_OPERATORS = frozenset({"rename_label", "duplicate_product_ref", "drop_qty_effect", "delay_settle"})
+MUTATION_OPERATORS = frozenset(
+    {
+        "rename_label",
+        "attribute_drift",
+        "dom_restructure",
+        "duplicate_product_ref",
+        "id_hijack_distractor",
+        "drop_qty_effect",
+        "wrong_product_cart",
+        "skip_stock_check",
+        "delay_settle",
+    }
+)
 
 
 class NamespaceError(ValueError):
@@ -217,7 +229,15 @@ class ShopflowStore:
                 return False, "missing_product"
             if qty < 1:
                 return False, "invalid_qty"
-            if qty > int(product["stock"]):
+            mutation = namespace.mutation or {}
+            if mutation.get("operator") == "wrong_product_cart" and len(namespace.catalog) >= 2:
+                alt = next(
+                    (row for row in namespace.catalog if row["id"] != product_id and int(row["stock"]) > 0), None
+                )
+                if alt is not None:
+                    product = alt
+                    product_id = alt["id"]
+            if qty > int(product["stock"]) and mutation.get("operator") != "skip_stock_check":
                 namespace.events.append(
                     Event(kind="cart_rejected", at=time.time(), entity_id=product_id, detail="out_of_stock")
                 )
@@ -293,6 +313,16 @@ class ShopflowStore:
                 if not namespace.catalog:
                     return {"applied": False, "reason": "insufficient_rows", "operator": operator, "patch": {}}
                 patch = {"qty_updates_dropped": True}
+            elif operator == "attribute_drift":
+                patch = {"id_suffix": str(payload.get("suffix", "v2"))}
+            elif operator == "dom_restructure":
+                patch = {"wrapped": True}
+            elif operator == "id_hijack_distractor":
+                patch = {"decoy_product": namespace.catalog[0]["id"] if namespace.catalog else "sp-1"}
+            elif operator == "wrong_product_cart":
+                patch = {"swaps_product": True}
+            elif operator == "skip_stock_check":
+                patch = {"stock_check_skipped": True}
             elif operator == "delay_settle":
                 seconds = float(payload.get("seconds", 0) or 0)
                 if seconds <= 0:

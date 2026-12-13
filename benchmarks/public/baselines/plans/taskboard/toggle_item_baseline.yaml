@@ -1,0 +1,95 @@
+schema_version: case/1
+logical_key: taskboard_toggle_item_static
+title: Đổi trạng thái hoàn thành một việc
+goal: Tạo hai việc rồi chuyển trạng thái của Việc B sang Đã xong và xác nhận hiển thị đúng
+requirements: [create_item]
+
+source_defs:
+  create_item:
+    source_content_digest: 1b37b1a900f62fb258ea067be0549ac1521129604f18dc316566c10fefe057d0
+    anchor: {type: section, value: create-item}
+    quote_digest: 99030afd9733cdd28fd467f6139c23619d4846791e829a44bb789867b2ee8aa3
+    provenance: user
+
+postcondition_defs:
+  authenticated:
+    classification: process
+    condition:
+      kind: comparison
+      comparator: visible
+      target: {intent: task_page_heading, role: heading, name: Danh sách việc}
+      expected: {kind: literal, value: true}
+
+fixture_refs: [taskboard@1]
+
+nodes:
+  - id: open_login
+    kind: action
+    operation: navigate
+    value: {kind: literal, value: /login}
+    side_effect: read
+  - id: username
+    kind: action
+    operation: fill
+    target: {intent: login_username, role: textbox, name: Tài khoản}
+    value: {kind: secret, credential_ref: taskboard.alice.username}
+    side_effect: reversible
+  - id: password
+    kind: action
+    operation: fill
+    target: {intent: login_password, locators: [{kind: label, value: Mật khẩu}]}
+    value: {kind: secret, credential_ref: taskboard.alice.password}
+    side_effect: reversible
+  - id: sign_in
+    kind: action
+    operation: click
+    target: {intent: login_submit, role: button, name: Đăng nhập}
+    side_effect: external_write
+    postconditions: [authenticated]
+  - id: fill_a
+    kind: action
+    operation: fill
+    target: {intent: new_item, role: textbox, name: Việc mới}
+    value: {kind: literal, value: Việc A}
+    side_effect: reversible
+  - id: add_a
+    kind: action
+    operation: click
+    target: {intent: create_item, role: button, name: Thêm việc}
+    side_effect: external_write
+  - id: fill_b
+    kind: action
+    operation: fill
+    target: {intent: new_item, role: textbox, name: Việc mới}
+    value: {kind: literal, value: Việc B}
+    side_effect: reversible
+  - id: add_b
+    kind: action
+    operation: click
+    target: {intent: create_item, role: button, name: Thêm việc}
+    side_effect: external_write
+  - id: toggle_btn
+    kind: action
+    operation: click
+    target:
+      intent: toggle_second_item
+      role: button
+      name: Đổi trạng thái
+      entity_scope: {field: text, value: {kind: literal, value: Việc B}}
+    side_effect: external_write
+  - id: result
+    kind: checkpoint
+    assertions:
+      - id: item_done_visible
+        required: true
+        target:
+          intent: toggled_item_row
+          role: listitem
+          entity_scope: {field: text, value: {kind: literal, value: Việc B}}
+        comparator: contains
+        expected: {kind: literal, value: Đã xong}
+        source_refs: [create_item]
+
+completion:
+  required_nodes: [toggle_btn, result]
+  required_assertions: [item_done_visible]

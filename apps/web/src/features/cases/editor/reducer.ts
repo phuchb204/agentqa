@@ -90,6 +90,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     case "edit":
       return {
         ...state,
+        mode: state.mode === "empty" ? "draft" : state.mode,
         content: action.content,
         history: state.content
           ? [...state.history, state.content].slice(-MAX_HISTORY)

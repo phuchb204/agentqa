@@ -11,7 +11,9 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from agentqa.contracts.agent_runtime import (
+    AgentBaseMode,
     PermissionEffect,
+    ToolRiskLevel,
 )
 from agentqa.contracts.chat import (
     ApprovalDecision,
@@ -638,7 +640,17 @@ class ChatOrchestrator:
         )
         custom_skills = await self._repo.list_skills(workspace_id=workspace_id, principal_id=principal_id)
         available_skills = merge_workspace_skills(custom_skills)
-        available_tools = await self._tools.list_tool_schemas(workspace_id=workspace_id, principal_id=principal_id)
+        raw_tools = await self._tools.list_tool_schemas(workspace_id=workspace_id, principal_id=principal_id)
+        allowed_set = set(profile.allowed_tools) if profile.allowed_tools else None
+        available_tools = []
+        for tool_schema in raw_tools:
+            if allowed_set is not None and "*" not in allowed_set and tool_schema.name not in allowed_set:
+                continue
+            if session.mode is AgentBaseMode.PLAN:
+                risk, _ = self._tools.resolve_tool_meta(tool_schema.name)
+                if risk is not ToolRiskLevel.READ and not tool_schema.name.startswith("propose_"):
+                    continue
+            available_tools.append(tool_schema)
         hydrated = await self._hydrate_mentions(workspace_id=workspace_id, principal_id=principal_id, mentions=mentions)
         model = await self._resolve_model_required(
             workspace_id=workspace_id, principal_id=principal_id, session=session
@@ -1021,6 +1033,22 @@ class ChatOrchestrator:
                         active_skills=[*session.active_skills, outcome.loaded_skill_slug],
                     )
 
+        limit_msg = await self._repo.append_message(
+            workspace_id=workspace_id,
+            principal_id=principal_id,
+            session_id=session.session_id,
+            role=ChatMessageRole.ASSISTANT,
+            parts=[
+                ChatMessagePart(
+                    type="text",
+                    text=(
+                        f"Đã đạt giới hạn {self._max_turns} vòng gọi công cụ trong một lượt. "
+                        "Bạn có thể gửi tiếp yêu cầu để tiếp tục từ bước hiện tại."
+                    ),
+                )
+            ],
+        )
+        produced.append(limit_msg)
         session = await self._repo.update_session(
             workspace_id=workspace_id,
             principal_id=principal_id,
@@ -1066,6 +1094,7 @@ class ChatOrchestrator:
             MentionKind.REQUIREMENT: ("get_requirement", "requirement_id"),
             MentionKind.SUITE: ("get_suite", "suite_id"),
             MentionKind.RUN: ("get_run_report", "run_id"),
+            MentionKind.SOURCE: ("list_sources", "query"),
         }
         for kind, ref_id in mentions:
             if kind is MentionKind.SKILL:

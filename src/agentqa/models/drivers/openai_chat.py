@@ -447,7 +447,7 @@ class OpenAIChatDriver:
             content.append(
                 {
                     "type": "image_url",
-                    "image_url": {"url": f"data:{payload.media_type};base64,{encoded}"},
+                    "image_url": {"url": f"data:{payload.media_type};base64,{encoded}", "detail": "auto"},
                 }
             )
         return {"role": message.role.value, "content": content}

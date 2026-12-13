@@ -421,7 +421,7 @@ class ChatToolRuntime:
             for discovered in server.discovered_tools:
                 schemas.append(
                     ToolSchema(
-                        name=f"mcp.{server.name}.{discovered.name}",
+                        name=discovered.namespaced_name,
                         description=discovered.description or f"MCP tool {discovered.name}",
                         parameters=dict(discovered.input_schema)
                         if isinstance(discovered.input_schema, dict)
@@ -996,7 +996,7 @@ class ChatToolRuntime:
             revs = await self._revisions.list_revisions(
                 workspace_id=workspace_id, principal_id=principal_id, kind="suite", entity_id=suite_id
             )
-            prev_content = revs[0].content if revs else {}
+            prev_content = revs[-1].content if revs else {}
             diff_text = _unified_diff(prev_content, content, label=str(suite_id))
             proposal_id = str(uuid4())
             summary = f"Đề xuất cập nhật bộ ca {suite_id}"
@@ -1041,7 +1041,12 @@ class ChatToolRuntime:
                         )
                     )
                 ).scalar_one()
-            has_inline_anchors = bool(draft.content.get("source_anchors") or draft.content.get("requirement_refs"))
+            has_inline_anchors = bool(
+                draft.content.get("source_defs")
+                or draft.content.get("requirements")
+                or draft.content.get("source_anchors")
+                or draft.content.get("requirement_refs")
+            )
             if int(link_count) == 0 and not has_inline_anchors:
                 raise IdentityError(
                     ErrorCode.INPUT_INVALID,
@@ -1078,7 +1083,7 @@ class ChatToolRuntime:
                 if arguments.get("environment_revision_id")
                 else None
             )
-            policy_value = str(arguments.get("policy") or "default").strip() or "default"
+            policy_value = str(arguments.get("policy") or "jev_cascade").strip() or "jev_cascade"
             outcome = await self._runs.submit(
                 SubmitRequest(
                     workspace_id=workspace_id,
@@ -1120,7 +1125,7 @@ class ChatToolRuntime:
                 if arguments.get("environment_revision_id")
                 else None
             )
-            policy_value = str(arguments.get("policy") or "default").strip() or "default"
+            policy_value = str(arguments.get("policy") or "jev_cascade").strip() or "jev_cascade"
             outcome = await self._runs.submit(
                 SubmitRequest(
                     workspace_id=workspace_id,

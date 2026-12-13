@@ -1,0 +1,112 @@
+schema_version: experiment-manifest/1
+experiment_id: rq2-self-healing-final
+version: "2.0"
+research_question: rq2
+corpus:
+  cases:
+    - taskboard_delete_item_healed
+    - taskboard_toggle_item
+    - taskboard_duplicate_label_rejected
+    - taskboard_async_create_unknown
+    - shopflow_cart_checkout_async
+    - shopflow_stock_rejected
+    - canvasdesk_hotspot_select
+    - canvasdesk_visual_color_verify
+    - canvasdesk_delayed_render
+variant_tokens:
+  taskboard_delete_item_healed:
+    - rename_label::tb_rename
+    - attribute_drift::tb_attr
+    - dom_restructure::tb_dom
+    - duplicate_label::tb_dup
+    - id_hijack_distractor::tb_hijack
+    - silent_delete_noop::tb_bug_noop
+  taskboard_toggle_item:
+    - wrong_entity_toggle::tb_bug_toggle
+  taskboard_duplicate_label_rejected:
+    - accept_duplicate_bug::tb_bug_dup
+  taskboard_async_create_unknown:
+    - delay_settle::tb_temporal
+  shopflow_cart_checkout_async:
+    - rename_label::sf_rename
+    - duplicate_product_ref::sf_dup_ref
+    - drop_qty_effect::sf_bug_qty
+  shopflow_stock_rejected:
+    - skip_stock_check::sf_bug_stock
+  canvasdesk_hotspot_select:
+    - rename_label::cd_rename
+    - hidden_decoy_hotspot::cd_decoy
+  canvasdesk_visual_color_verify:
+    - visual_color_drift::cd_bug_color
+  canvasdesk_delayed_render:
+    - delay_render::cd_temporal
+arms:
+  - arm_id: strict_replay
+    mode: replay
+    policy: replay_strict
+    observation: semantic
+    healing: false
+    gate_profile: strict
+  - arm_id: heuristic_ranker
+    mode: replay
+    policy: replay_healing
+    observation: semantic
+    healing: true
+    gate_profile: allow_healing
+  - arm_id: healing_llm
+    mode: replay
+    policy: replay_healing
+    observation: semantic
+    healing: true
+    gate_profile: allow_healing
+  - arm_id: decision_cascade
+    mode: replay
+    policy: replay_healing
+    observation: semantic
+    healing: true
+    gate_profile: allow_healing
+randomisation:
+  block_seed: 20261214
+  order: randomised
+samples:
+  unit: case_family
+  confidence: 0.95
+  repetitions: 4
+budgets:
+  max_calls: 6000
+  max_cost_usd: 40.0
+  model_pair: pinned
+  llm_provider_id: opencode_go
+  llm_model: deepseek-v4.1-flash
+  decision_provider_id: google_gemini_decision
+  decision_model: gemini-decision-1
+  decision_mode: native_systemone
+  routes:
+    opencode_go: deepseek-v4.1-flash
+    google_gemini_decision: gemini-decision-1
+cache:
+  bypass_local: true
+  record_provider_cache: true
+analysis:
+  primary_endpoints:
+    - oracle_task_success
+    - product_pass_rate
+    - detection_ratio
+    - false_heals
+    - refusal_ratio
+    - execution_wall_time_seconds
+    - calls
+    - cost_usd
+  comparisons:
+    - [decision_cascade, strict_replay]
+    - [decision_cascade, heuristic_ranker]
+    - [decision_cascade, healing_llm]
+    - [healing_llm, heuristic_ranker]
+  bootstrap_seed: 20261214
+  bootstrap_replicates: 10000
+  multiple_comparison: holm
+profile_refs:
+  heuristic: artifacts/calibration/final-heuristic.json
+  llm: artifacts/calibration/final-llm.json
+  cascade: artifacts/calibration/final-cascade.json
+seeds: [20261214]

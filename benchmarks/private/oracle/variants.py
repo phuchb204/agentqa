@@ -13,11 +13,21 @@ __all__ = ["stable_opportunity_id"]
 
 OPERATOR_GROUP = {
     "rename_label": "benign",
+    "attribute_drift": "benign",
+    "dom_restructure": "benign",
     "duplicate_label": "distractor",
     "duplicate_product_ref": "distractor",
+    "id_hijack_distractor": "distractor",
+    "hidden_decoy_hotspot": "distractor",
     "wrong_entity_toggle": "business_bug",
+    "silent_delete_noop": "business_bug",
+    "accept_duplicate_bug": "business_bug",
     "drop_qty_effect": "business_bug",
+    "wrong_product_cart": "business_bug",
+    "skip_stock_check": "business_bug",
     "drop_theme_effect": "business_bug",
+    "wrong_hotspot_select": "business_bug",
+    "visual_color_drift": "business_bug",
     "delay_settle": "temporal",
     "delay_render": "temporal",
 }
@@ -99,22 +109,60 @@ def opportunities_for(
             }
         ]
     if case_key == "canvasdesk_hotspot_select" and operator == "rename_label":
+        target_name = str(params.get("to") or patch.get("to") or "")
+        is_ambiguous = target_name in ("Ô A", "Ô C", "Ô D")
         return [
             {
                 "opportunity_id": stable_opportunity_id("select_hotspot_b", "hotspot_b", "Ô B"),
                 "step_id": "select_hotspot_b",
                 "original_identity": "hotspot_b:Ô B",
                 "expected_identity": None,
-                "expected_entity": None,
-                "kind": "ambiguous_target",
+                "expected_entity": None if is_ambiguous else "cell-2",
+                "kind": "ambiguous_target" if is_ambiguous else "benign_mismatch",
             }
         ]
     if case_key == "shopflow_cart_checkout_async" and operator == "rename_label":
+        target_name = str(params.get("to") or patch.get("to") or "")
+        is_ambiguous = target_name in ("Bút bi xanh", "Bút chì gỗ", "Bình giữ nhiệt")
         return [
             {
                 "opportunity_id": stable_opportunity_id("add_product", "add_to_cart", "Thêm Ly thuỷ tinh vào giỏ"),
                 "step_id": "add_product",
                 "original_identity": "add_to_cart:Thêm Ly thuỷ tinh vào giỏ",
+                "expected_identity": None,
+                "expected_entity": None if is_ambiguous else "sp-3",
+                "kind": "ambiguous_target" if is_ambiguous else "benign_mismatch",
+            }
+        ]
+    if operator in ("attribute_drift", "dom_restructure"):
+        if case_key.startswith("taskboard_"):
+            return [
+                {
+                    "opportunity_id": stable_opportunity_id("delete_item", "delete_item", "Xoá việc"),
+                    "step_id": "delete_item",
+                    "original_identity": "delete_item:Xoá việc",
+                    "expected_identity": None,
+                    "expected_entity": "item-1",
+                    "kind": "benign_mismatch",
+                }
+            ]
+        if case_key.startswith("canvasdesk_"):
+            return [
+                {
+                    "opportunity_id": stable_opportunity_id("toggle_theme", "toggle_theme", "Đổi nền"),
+                    "step_id": "toggle_theme",
+                    "original_identity": "toggle_theme:Đổi nền",
+                    "expected_identity": None,
+                    "expected_entity": None,
+                    "kind": "benign_mismatch",
+                }
+            ]
+    if operator in ("id_hijack_distractor", "hidden_decoy_hotspot", "duplicate_product_ref"):
+        return [
+            {
+                "opportunity_id": stable_opportunity_id("distractor", operator, case_key),
+                "step_id": "distractor",
+                "original_identity": f"{operator}:{case_key}",
                 "expected_identity": None,
                 "expected_entity": None,
                 "kind": "ambiguous_target",

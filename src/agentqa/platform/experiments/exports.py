@@ -71,6 +71,8 @@ def _safe_slot(slot: dict[str, Any]) -> dict[str, Any]:
         "model_resolved": payload.get("model_resolved"),
         "provider_cache_observed": payload.get("provider_cache_observed"),
         "cost_basis": payload.get("cost_basis"),
+        "mutation_group": payload.get("mutation_group"),
+        "execution_wall_time_seconds": payload.get("execution_wall_time_seconds"),
     }
 
 
@@ -96,6 +98,8 @@ def _analysis_slot(line: dict[str, Any]) -> dict[str, Any]:
         "model_resolved",
         "provider_cache_observed",
         "cost_basis",
+        "mutation_group",
+        "execution_wall_time_seconds",
     )
     return {
         "slot_key": line.get("slot_key"),

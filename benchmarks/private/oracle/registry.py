@@ -191,6 +191,104 @@ RECORDS: dict[str, dict[str, Any]] = {
         ],
         "oracle_task_success": "all_effects",
     },
+    "taskboard_toggle_item": {
+        "app": "taskboard",
+        "fixture_ref": "taskboard@1",
+        "expected_effects": [
+            _effect("counter_equals", counter="item_created", value=2),
+            _effect("counter_equals", counter="item_toggled", value=1),
+        ],
+        "oracle_task_success": "all_effects",
+    },
+    "taskboard_relabel_item": {
+        "app": "taskboard",
+        "fixture_ref": "taskboard@1",
+        "expected_effects": [
+            _effect("counter_equals", counter="item_created", value=1),
+            _effect("counter_equals", counter="item_relabelled", value=1),
+            _effect("label_count_equals", parameter="new_label", value=1),
+        ],
+        "oracle_task_success": "all_effects",
+    },
+    "taskboard_multi_item_workflow": {
+        "app": "taskboard",
+        "fixture_ref": "taskboard@1",
+        "expected_effects": [
+            _effect("counter_equals", counter="item_created", value=2),
+            _effect("counter_equals", counter="item_toggled", value=1),
+            _effect("counter_equals", counter="item_deleted", value=1),
+            _effect("label_count_equals", parameter="item_a", value=1),
+            _effect("label_count_equals", parameter="item_b", value=0),
+        ],
+        "oracle_task_success": "all_effects",
+    },
+    "shopflow_category_stock_combo": {
+        "app": "shopflow",
+        "fixture_ref": "shopflow@1",
+        "expected_effects": [
+            _effect("counter_at_least", counter="search_performed", value=1),
+            _effect("counter_equals", counter="cart_line_added", value=0),
+        ],
+        "oracle_task_success": "all_effects",
+    },
+    "shopflow_checkout_order_history": {
+        "app": "shopflow",
+        "fixture_ref": "shopflow@1",
+        "expected_effects": [
+            _effect("counter_equals", counter="cart_line_added", value=1),
+            _effect("counter_equals", counter="checkout_settled", value=1),
+            _effect("order_count_equals", value=1),
+        ],
+        "oracle_task_success": "all_effects",
+    },
+    "shopflow_multi_item_cart_remove": {
+        "app": "shopflow",
+        "fixture_ref": "shopflow@1",
+        "expected_effects": [
+            _effect("counter_equals", counter="cart_line_added", value=1),
+            _effect("counter_equals", counter="cart_line_removed", value=1),
+            _effect("cart_line_count_equals", value=0),
+        ],
+        "oracle_task_success": "all_effects",
+    },
+    "canvasdesk_unlabeled_hotspot_visual": {
+        "app": "canvasdesk",
+        "fixture_ref": "canvasdesk@1",
+        "expected_effects": [
+            _effect("counter_equals", counter="hotspot_selected", value=1),
+            _effect("resolved_target_equals", ref_field="selected_ref", expected_entity="cell-2"),
+        ],
+        "oracle_task_success": "all_effects",
+    },
+    "canvasdesk_visual_color_verify": {
+        "app": "canvasdesk",
+        "fixture_ref": "canvasdesk@1",
+        "expected_effects": [
+            _effect("counter_equals", counter="theme_toggled", value=1),
+            _effect("field_equals", field="theme", value="dark"),
+        ],
+        "oracle_task_success": "all_effects",
+    },
+    "canvasdesk_multi_step_board_flow": {
+        "app": "canvasdesk",
+        "fixture_ref": "canvasdesk@1",
+        "expected_effects": [
+            _effect("counter_equals", counter="hotspot_selected", value=1),
+            _effect("counter_equals", counter="theme_toggled", value=1),
+            _effect("counter_equals", counter="layout_confirmed", value=1),
+            _effect("field_equals", field="layout_confirmed", value=True),
+        ],
+        "oracle_task_success": "all_effects",
+    },
+    "canvasdesk_delayed_hotspot_chain": {
+        "app": "canvasdesk",
+        "fixture_ref": "canvasdesk@1",
+        "expected_effects": [
+            _effect("counter_equals", counter="hotspot_selected", value=1),
+            _effect("resolved_target_equals", ref_field="selected_ref", expected_entity="cell-2"),
+        ],
+        "oracle_task_success": "all_effects",
+    },
 }
 
 

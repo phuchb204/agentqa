@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import UTC, datetime
 from hashlib import sha256
@@ -68,6 +69,16 @@ class PlaywrightReadPort:
         self._downloads = downloads or DownloadJournal()
         self._download_metadata: dict[str, list[dict[str, str]]] = {}
         self._wired_pages: set[int] = set()
+        self._pending_tasks: set[asyncio.Task[None]] = set()
+
+    def wire_page(self, context_key: str, page: Page) -> None:
+        self._wire_page(context_key, page)
+
+    async def flush_network(self) -> None:
+        if not self._pending_tasks:
+            return
+        tasks = list(self._pending_tasks)
+        await asyncio.gather(*tasks, return_exceptions=True)
 
     async def observe(self, context_key: str, mode: Modality = Modality.SEMANTIC) -> Observation:
         if mode not in (Modality.SEMANTIC, Modality.HYBRID):
@@ -238,30 +249,50 @@ class PlaywrightReadPort:
                 request = response.request
                 if request.resource_type not in ("xhr", "fetch", "document"):
                     return
+                method = request.method
+                url = self._evidence.sanitize_url(response.url)
+                status = response.status
+                headers = response.headers or {}
+            except Exception:
+                return
+
+            async def _capture() -> None:
                 body_digest = None
                 body_excerpt = None
                 try:
-                    body = response.body()
+                    raw_body = response.body()
+                    body = await raw_body if asyncio.iscoroutine(raw_body) else raw_body
                 except Exception:
                     body = None
-                if body:
-                    body_digest = sha256(body).hexdigest()
-                    content_type = (response.headers or {}).get("content-type", "")
-                    if "json" in content_type and len(body) <= MAX_NETWORK_EXCERPT * 4:
-                        excerpt = body.decode("utf-8", errors="replace")[:MAX_NETWORK_EXCERPT]
+                if isinstance(body, (bytes, bytearray)) and body:
+                    raw_bytes = bytes(body)
+                    body_digest = sha256(raw_bytes).hexdigest()
+                    content_type = headers.get("content-type", "")
+                    if "json" in content_type and len(raw_bytes) <= MAX_NETWORK_EXCERPT * 4:
+                        excerpt = raw_bytes.decode("utf-8", errors="replace")[:MAX_NETWORK_EXCERPT]
                         body_excerpt = self._evidence.sanitize_text(excerpt)
                 self._network.record(
                     context_key,
                     NetworkRecord(
-                        method=request.method,
-                        url=self._evidence.sanitize_url(response.url),
-                        status=response.status,
+                        method=method,
+                        url=url,
+                        status=status,
                         body_digest=body_digest,
                         body_excerpt=body_excerpt,
                     ),
                 )
-            except Exception:
+
+            try:
+                loop = asyncio.get_running_loop()
+            except RuntimeError:
+                self._network.record(
+                    context_key,
+                    NetworkRecord(method=method, url=url, status=status),
+                )
                 return
+            task = loop.create_task(_capture())
+            self._pending_tasks.add(task)
+            task.add_done_callback(self._pending_tasks.discard)
 
         page.on("download", record)
         page.on("response", record_response)

@@ -1,0 +1,7 @@
+{
+  "detection_ratio": "detected / (detected + missed) trên oracle opportunities",
+  "execution_wall_time_seconds": "thời gian thực thi toàn trình trên trình duyệt thật (prepare + execute + finalize)",
+  "false_pass": "product passed và oracle false trên cùng slot",
+  "image_escalation_rate": "image_escalations / observation_steps",
+  "oracle_task_success": "known_true / valid_scheduled (lower) và (known_true+unscorable)/valid_scheduled (upper)"
+}

@@ -1,16 +1,25 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import re
 import sys
 from pathlib import Path
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
 FR_IDS = [f"FR-{index:02d}" for index in range(1, 52)]
 NFR_IDS = [f"NFR-{index:02d}" for index in range(1, 13)]
 AC_IDS = [f"AC-{index:02d}" for index in range(1, 25)]
+V2_AC_IDS = [f"V2-AC-{index:02d}" for index in range(1, 22)]
 TASK_IDS = [f"P{index:02d}" for index in range(1, 33)]
+V2_TASK_IDS = [f"P{index:02d}" for index in range(33, 47)]
 
 ROW_RE = re.compile(r"^\|\s*((?:FR|NFR|AC)-\d{2})\s*\|", re.MULTILINE)
+V2_ROW_RE = re.compile(r"^\|\s*(V2-AC-\d{2})\s*\|", re.MULTILINE)
+V2_TASK_HEADING_RE = re.compile(r"^###\s+(P\d{2})\b", re.MULTILINE)
 ID_RE = re.compile(r"\b(?:FR|NFR|AC)-\d{2}\b")
 TASK_ROW_RE = re.compile(r"^\|\s*(P\d{2})\s*\|\s*([^|]*)\|", re.MULTILINE)
 TASK_REF_RE = re.compile(r"\bP\d{2}\b")
@@ -126,6 +135,29 @@ def check_links(docs_root: Path, gaps: Gaps) -> None:
                 gaps.add("LINK_BROKEN", f"{markdown.as_posix()} -> {cleaned}")
 
 
+def check_v2_coverage(docs_root: Path, gaps: Gaps) -> None:
+    v2_spec_path = docs_root / "specs" / "workspace-v2-spec.md"
+    v2_plan_path = docs_root / "plans" / "10-workspace-v2-plan.md"
+    if not v2_spec_path.is_file():
+        gaps.add("V2_SPEC_MISSING", "docs/specs/workspace-v2-spec.md is missing")
+    else:
+        seen = [match.group(1) for match in V2_ROW_RE.finditer(read_text(v2_spec_path))]
+        for ident in sorted(set(V2_AC_IDS) - set(seen)):
+            gaps.add("V2_AC_MISSING", f"{ident} has no definition row in workspace-v2-spec.md")
+        for ident in sorted({item for item in seen if seen.count(item) > 1}):
+            gaps.add("V2_AC_DUPLICATE", f"{ident} has multiple definition rows in workspace-v2-spec.md")
+    if not v2_plan_path.is_file():
+        gaps.add("V2_PLAN_MISSING", "docs/plans/10-workspace-v2-plan.md is missing")
+    else:
+        seen_tasks = set(V2_TASK_HEADING_RE.findall(read_text(v2_plan_path)))
+        for task_id in sorted(set(V2_TASK_IDS) - seen_tasks):
+            gaps.add("V2_TASK_MISSING", f"{task_id} has no section heading in 10-workspace-v2-plan.md")
+    catalog_mod = importlib.import_module("tools.acceptance.catalog")
+    v2_catalog = catalog_mod.build_v2_catalog()
+    for catalog_gap in catalog_mod.validate_v2_catalog(v2_catalog):
+        gaps.add("V2_CATALOG_GAP", catalog_gap)
+
+
 def run(docs_root: Path) -> Gaps:
     gaps = Gaps()
     spec_text = read_text(docs_root / "specs" / "product-spec.md")
@@ -138,6 +170,7 @@ def run(docs_root: Path) -> Gaps:
         if task_id not in used:
             gaps.add("TASK_UNUSED", f"{task_id} is not referenced in acceptance-plan.md")
     check_task_graph(rebuild_plan, gaps)
+    check_v2_coverage(docs_root, gaps)
     check_links(docs_root, gaps)
     return gaps
 
@@ -156,7 +189,9 @@ def main(argv: list[str] | None = None) -> int:
             print(item)
         print(f"GAPS: {len(gaps.items)}")
         return 1
-    print("CHECK OK: FR-01..FR-51, NFR-01..NFR-12, AC-01..AC-24 mapped; P01..P32 DAG valid; links resolve")
+    print(
+        "CHECK OK: FR-01..FR-51, NFR-01..NFR-12, AC-01..AC-24, V2-AC-01..V2-AC-21 mapped; P01..P46 valid; links resolve"
+    )
     return 0
 
 

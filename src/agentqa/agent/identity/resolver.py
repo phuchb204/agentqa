@@ -26,6 +26,9 @@ class SceneCandidate:
     checked: bool | None = None
     attributes: Mapping[str, str] = field(default_factory=dict)
     entity_text: str | None = None
+    box: tuple[float, float, float, float] | None = None
+    value: str | None = None
+    options: tuple[Mapping[str, object], ...] = ()
 
     def stable_signature(self) -> str:
         parts = [self.role or "", (self.name or "").strip().casefold()]

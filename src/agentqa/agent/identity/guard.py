@@ -8,7 +8,16 @@ from agentqa.contracts.errors import ErrorCode
 from agentqa.contracts.identity import TargetDescriptor
 from agentqa.contracts.values import LiteralValue
 
-STATEFUL_OPERATIONS = frozenset({Operation.CLICK, Operation.CHECK, Operation.UNCHECK, Operation.SELECT})
+STATEFUL_OPERATIONS = frozenset(
+    {
+        Operation.CLICK,
+        Operation.CHECK,
+        Operation.UNCHECK,
+        Operation.SELECT,
+        Operation.FILL,
+        Operation.UPLOAD,
+    }
+)
 
 
 @dataclass(frozen=True)

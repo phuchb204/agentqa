@@ -173,7 +173,10 @@ async def browser_stream(websocket: WebSocket, workspace_id: UUID, run_id: UUID)
 
     async def safe_send(payload: dict[str, Any]) -> None:
         async with send_lock:
-            await websocket.send_json(payload)
+            try:
+                await websocket.send_json(payload)
+            except (WebSocketDisconnect, RuntimeError):
+                stop_event.set()
 
     await safe_send(
         {
@@ -478,7 +481,10 @@ async def workspace_browser_stream(websocket: WebSocket, workspace_id: UUID) -> 
 
     async def safe_send(payload: dict[str, Any]) -> None:
         async with send_lock:
-            await websocket.send_json(payload)
+            try:
+                await websocket.send_json(payload)
+            except (WebSocketDisconnect, RuntimeError):
+                stop_event.set()
 
     initial_seq = 0
     try:

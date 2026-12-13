@@ -1,0 +1,55 @@
+{
+  "decision_mode": "native_systemone",
+  "decision_model": "gemini-decision-1",
+  "decision_provider_id": "google_gemini_decision",
+  "generated_at": "2026-12-13T02:58:17.587450+00:00",
+  "llm_model": "deepseek-v4.1-flash",
+  "llm_provider_id": "opencode_go",
+  "ranker": "heuristic",
+  "ranking": [
+    {
+      "cluster_bound_upper": 0.39303776899708265,
+      "correct_heals": 3,
+      "false_heals": 0,
+      "families": 6,
+      "params": {
+        "margin_min": 0.1,
+        "max_candidates": 24,
+        "min_score": 0.5
+      },
+      "refusals": 3,
+      "unit_bound_upper": 0.39303776899708265,
+      "unscorable_units": 0
+    },
+    {
+      "cluster_bound_upper": 0.39303776899708265,
+      "correct_heals": 3,
+      "false_heals": 0,
+      "families": 6,
+      "params": {
+        "margin_min": 0.15,
+        "max_candidates": 24,
+        "min_score": 0.6
+      },
+      "refusals": 3,
+      "unit_bound_upper": 0.39303776899708265,
+      "unscorable_units": 0
+    }
+  ],
+  "receipt_id": "final-heuristic-v2",
+  "schema_version": "calibration-receipt/1",
+  "winner": {
+    "cluster_bound_upper": 0.39303776899708265,
+    "correct_heals": 3,
+    "false_heals": 0,
+    "families": 6,
+    "params": {
+      "margin_min": 0.1,
+      "max_candidates": 24,
+      "min_score": 0.5
+    },
+    "refusals": 3,
+    "unit_bound_upper": 0.39303776899708265,
+    "unscorable_units": 0
+  }
+}

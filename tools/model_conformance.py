@@ -33,8 +33,11 @@ from agentqa.contracts.models import (
     ProviderRoute,
     ScoreQuestion,
 )
+from agentqa.contracts.providers import DecisionMode, WireProtocol
 from agentqa.contracts.values import SensitiveValue
+from agentqa.models.catalog import PROVIDER_CATALOG
 from agentqa.models.commandcode import CommandCodeChatAdapter, CommandCodeSystemOneAdapter
+from agentqa.models.factory import create_decision_model
 from agentqa.models.opencode_go import GoChatAdapter
 from agentqa.models.opencode_zen import ZenSystemOneAdapter
 from agentqa.models.retry import RetryController, RetryPolicy
@@ -59,6 +62,22 @@ ROUTE_MODELS: dict[ProviderRoute, str] = {
     ProviderRoute.OPENCODE_GO: "deepseek-v4.1-flash",
     ProviderRoute.COMMANDCODE_CHAT: "deepseek/deepseek-v4.1-flash",
     ProviderRoute.COMMANDCODE_SYSTEMONE: "typesafe/jev",
+}
+
+PROVIDER_PINNED_MODELS: dict[str, tuple[str, ...]] = {
+    ProviderRoute.OPENCODE_ZEN.value: ("jev-1.13-free",),
+    ProviderRoute.OPENCODE_GO.value: ("deepseek-v4.1-flash", "deepseek-v4.1-flash-1017"),
+    ProviderRoute.COMMANDCODE_CHAT.value: ("deepseek/deepseek-v4.1-flash",),
+    ProviderRoute.COMMANDCODE_SYSTEMONE.value: ("typesafe/jev",),
+    "google_gemini_decision": ("gemini-decision-1",),
+}
+
+PROVIDER_ADAPTER_SCHEMA: dict[str, str] = {
+    ProviderRoute.OPENCODE_ZEN.value: ZEN_WIRE_VERSION,
+    ProviderRoute.OPENCODE_GO.value: GO_WIRE_VERSION,
+    ProviderRoute.COMMANDCODE_CHAT.value: COMMANDCODE_CHAT_WIRE_VERSION,
+    ProviderRoute.COMMANDCODE_SYSTEMONE.value: COMMANDCODE_SYSTEMONE_WIRE_VERSION,
+    "google_gemini_decision": "google-decisions/1",
 }
 
 ROUTE_BASE_URLS: dict[ProviderRoute, str] = {
@@ -178,7 +197,7 @@ def marker_image_bytes() -> bytes:
     draw = ImageDraw.Draw(image)
     for index in range(MARKER_SQUARES):
         x = 20 + index * 70
-        draw.rectangle([x, 30, x + 40, 90], fill=(220, 0, 0))
+        draw.rectangle([x, 40, x + 40, 80], fill=(220, 0, 0))
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
     return buffer.getvalue()
@@ -193,7 +212,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="model_conformance",
         description="Conformance hai phase cho đúng hai route model; mặc định offline validate",
     )
-    parser.add_argument("--provider", required=True, choices=[route.value for route in ROUTE_MODELS])
+    parser.add_argument("--provider", required=True, choices=list(PROVIDER_PINNED_MODELS))
     parser.add_argument("--model", required=True)
     parser.add_argument("--live", action="store_true", help="bắt buộc để gọi provider thật")
     parser.add_argument("--max-calls", type=int, default=0, help="call budget bắt buộc khi --live")
@@ -201,19 +220,20 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-request-bytes", type=int, default=DEFAULT_MAX_REQUEST_BYTES)
     parser.add_argument("--receipts-dir", default=DEFAULT_RECEIPTS_DIR)
     parser.add_argument("--expiry-days", type=int, default=DEFAULT_EXPIRY_DAYS)
+    parser.add_argument("--provider-dsn", default="")
     return parser
 
 
 def validate_offline(args: argparse.Namespace) -> dict[str, Any]:
-    route = ProviderRoute(args.provider)
-    expected_model = ROUTE_MODELS[route]
-    if args.model != expected_model:
+    provider = str(args.provider)
+    allowed_models = PROVIDER_PINNED_MODELS[provider]
+    if args.model not in allowed_models:
         print(
             json.dumps(
                 {
                     "status": "rejected",
                     "reason": "model_not_pinned",
-                    "expected": expected_model,
+                    "expected": allowed_models[0],
                     "requested": args.model,
                 },
                 ensure_ascii=False,
@@ -223,10 +243,10 @@ def validate_offline(args: argparse.Namespace) -> dict[str, Any]:
     if args.max_calls <= 0:
         print(json.dumps({"status": "rejected", "reason": "missing_call_budget"}, ensure_ascii=False))
         raise SystemExit(64)
-    if route is ProviderRoute.OPENCODE_GO and args.max_output_tokens <= 0:
-        print(json.dumps({"status": "rejected", "reason": "missing_output_budget"}, ensure_ascii=False))
-        raise SystemExit(64)
-    if route is ProviderRoute.COMMANDCODE_CHAT and args.max_output_tokens <= 0:
+    if (
+        provider in (ProviderRoute.OPENCODE_GO.value, ProviderRoute.COMMANDCODE_CHAT.value)
+        and args.max_output_tokens <= 0
+    ):
         print(json.dumps({"status": "rejected", "reason": "missing_output_budget"}, ensure_ascii=False))
         raise SystemExit(64)
     if args.max_request_bytes <= 0:
@@ -234,13 +254,92 @@ def validate_offline(args: argparse.Namespace) -> dict[str, Any]:
         raise SystemExit(64)
     return {
         "status": "validated_offline",
-        "provider": route.value,
-        "model": expected_model,
+        "provider": provider,
+        "model": args.model,
         "max_calls": args.max_calls,
         "max_output_tokens": args.max_output_tokens,
         "max_request_bytes": args.max_request_bytes,
-        "adapter_schema_version": ROUTE_ADAPTER_SCHEMA[route],
+        "adapter_schema_version": PROVIDER_ADAPTER_SCHEMA[provider],
     }
+
+
+def _resolve_conformance_key_and_base(provider: str, environment: dict[str, str]) -> tuple[str, str, str]:
+    if provider == "google_gemini_decision":
+        definition = PROVIDER_CATALOG["google_gemini_decision"]
+        key_env = definition.key_env or "AGENTQA_GEMINI_API_KEY"
+        key = (environment.get(key_env) or "").strip()
+        base = (
+            environment.get(definition.base_url_env or "AGENTQA_GEMINI_BASE_URL")
+            or definition.default_base_url
+            or "https://generativelanguage.googleapis.com/v1beta"
+        ).strip()
+        if not key:
+            jev_provider = (environment.get("AGENTQA_JEV_PROVIDER") or "").strip()
+            if jev_provider == "google_gemini_decision" or environment.get("AGENTQA_JEV_API_KEY"):
+                key = (environment.get("AGENTQA_JEV_API_KEY") or "").strip()
+                jev_base = (environment.get("AGENTQA_JEV_BASE_URL") or "").strip()
+                if jev_base:
+                    base = jev_base
+                key_env = "AGENTQA_JEV_API_KEY"
+        return key, base, key_env
+    route = ProviderRoute(provider)
+    key_env = ROUTE_KEY_ENV[route]
+    key = (environment.get(key_env) or "").strip()
+    base = ROUTE_BASE_URLS[route]
+    if route is ProviderRoute.OPENCODE_GO and environment.get("AGENTQA_LLM_BASE_URL"):
+        base = environment["AGENTQA_LLM_BASE_URL"].strip()
+    elif route is ProviderRoute.OPENCODE_ZEN and environment.get("AGENTQA_JEV_BASE_URL"):
+        base = environment["AGENTQA_JEV_BASE_URL"].strip()
+    return key, base, key_env
+
+
+async def _resolve_conformance_from_db(provider: str, dsn: str) -> tuple[str, str]:
+    import sqlalchemy as sa
+
+    from agentqa.platform.providers.service import ProviderService
+    from agentqa.platform.security.credentials import CredentialService, EnvelopeService, MasterKeyring
+    from agentqa.platform.storage import tables
+    from agentqa.platform.storage.database import create_engine
+
+    engine = create_engine(dsn)
+    try:
+        async with engine.connect() as conn:
+            row = (
+                await conn.execute(
+                    sa.select(
+                        tables.provider_connections.c.id,
+                        tables.provider_connections.c.workspace_id,
+                        tables.provider_connections.c.base_url,
+                    )
+                    .where(
+                        tables.provider_connections.c.provider_id == provider,
+                        tables.provider_connections.c.status == "active",
+                    )
+                    .order_by(tables.provider_connections.c.updated_at.desc())
+                    .limit(1)
+                )
+            ).first()
+            if row is None:
+                return "", ""
+            member = (
+                await conn.execute(
+                    sa.select(tables.memberships.c.user_id)
+                    .where(tables.memberships.c.workspace_id == row.workspace_id)
+                    .limit(1)
+                )
+            ).first()
+            if member is None:
+                return "", ""
+        envelope = EnvelopeService(MasterKeyring.synthetic())
+        service = ProviderService(engine, credentials=CredentialService(envelope))
+        spec, secret = await service.resolve_connection_secret(
+            workspace_id=row.workspace_id,
+            principal_id=member.user_id,
+            connection_id=row.id,
+        )
+        return secret.reveal(), spec.base_url
+    finally:
+        await engine.dispose()
 
 
 async def run_live(
@@ -250,20 +349,27 @@ async def run_live(
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> int:
     environment = env if env is not None else dict(os.environ)
-    route = ProviderRoute(args.provider)
+    provider = str(args.provider)
+    route = ProviderRoute(provider) if provider in {r.value for r in ProviderRoute} else None
     summary = validate_offline(args)
-    sink = SanitizingSink([environment.get(ROUTE_KEY_ENV[route], "")])
+    provider_dsn = getattr(args, "provider_dsn", "")
+    if provider_dsn:
+        key, base_url = await _resolve_conformance_from_db(provider, provider_dsn)
+        key_env = f"provider_dsn:{provider}"
+    else:
+        key, base_url, key_env = _resolve_conformance_key_and_base(provider, environment)
+    sink = SanitizingSink([key])
     budget = CallBudget(args.max_calls)
     recording = RecordingTransport(transport)
     client = httpx.AsyncClient(transport=recording, follow_redirects=False, timeout=60.0)
     store = CapabilityReceiptStore(Path(args.receipts_dir))
-    key = environment.get(ROUTE_KEY_ENV[route], "")
     if not key:
         receipt = _blocked_receipt(
             route=route,
+            provider_id=provider,
             args=args,
             sink=sink,
-            reason=f"missing_credential_env:{ROUTE_KEY_ENV[route]}",
+            reason=f"missing_credential_env:{key_env}",
             summary=summary,
         )
         path = store.save(receipt)
@@ -276,14 +382,17 @@ async def run_live(
         await client.aclose()
         return 2
     try:
-        if route in CHAT_ROUTES:
-            outcome = await _probe_go(args, client, key, sink, budget, recording)
+        if provider == "google_gemini_decision":
+            outcome = await _probe_google_decision(args, client, key, base_url, sink, budget, recording)
+        elif route in CHAT_ROUTES:
+            outcome = await _probe_go(args, client, key, base_url, sink, budget, recording)
         else:
-            outcome = await _probe_zen(args, client, key, sink, budget, recording)
+            outcome = await _probe_zen(args, client, key, base_url, sink, budget, recording)
     except (BudgetError, ModelTransportError) as error:
         reason = getattr(error, "reason", None) or getattr(error, "code", ErrorCode.PROVIDER_SCHEMA)
         receipt = _blocked_receipt(
             route=route,
+            provider_id=provider,
             args=args,
             sink=sink,
             reason=str(reason),
@@ -298,7 +407,14 @@ async def run_live(
         )
         await client.aclose()
         return 2
-    receipt = _build_receipt(route=route, args=args, sink=sink, summary=summary, outcome=outcome)
+    receipt = _build_receipt(
+        route=route,
+        provider_id=provider,
+        args=args,
+        sink=sink,
+        summary=summary,
+        outcome=outcome,
+    )
     path = store.save(receipt)
     failed = [kind.value for kind, status in outcome.capabilities.items() if status is CapabilityStatus.BLOCKED]
     status = "verified" if not failed else "blocked"
@@ -309,6 +425,7 @@ async def run_live(
                 "receipt": str(path),
                 "capabilities": {kind.value: value.value for kind, value in outcome.capabilities.items()},
                 "blocked": failed,
+                "reasons": {kind.value: reason for kind, reason in outcome.reasons.items()},
             },
             ensure_ascii=False,
         )
@@ -321,6 +438,7 @@ async def _probe_go(
     args: argparse.Namespace,
     client: httpx.AsyncClient,
     key: str,
+    base_url: str,
     sink: SanitizingSink,
     budget: CallBudget,
     recording: RecordingTransport,
@@ -336,7 +454,7 @@ async def _probe_go(
     }
     if args.provider == ProviderRoute.COMMANDCODE_CHAT.value:
         adapter: GoChatAdapter = CommandCodeChatAdapter(
-            base_url=ROUTE_BASE_URLS[ProviderRoute.COMMANDCODE_CHAT],
+            base_url=base_url,
             model=args.model,
             api_key=SensitiveValue(key),
             client=client,
@@ -347,7 +465,7 @@ async def _probe_go(
         )
     else:
         adapter = GoChatAdapter(
-            base_url=ROUTE_BASE_URLS[ProviderRoute.OPENCODE_GO],
+            base_url=base_url,
             model=args.model,
             api_key=SensitiveValue(key),
             session_id=session_id,
@@ -363,6 +481,7 @@ async def _probe_go(
         schema_version="1",
         prompt_ref="conformance://go/text",
         max_output_tokens=args.max_output_tokens,
+        reasoning_variant="low",
         output_format=OutputFormat.TEXT,
         messages=[
             GenerationMessage(
@@ -470,6 +589,7 @@ async def _probe_zen(
     args: argparse.Namespace,
     client: httpx.AsyncClient,
     key: str,
+    base_url: str,
     sink: SanitizingSink,
     budget: CallBudget,
     recording: RecordingTransport,
@@ -477,7 +597,7 @@ async def _probe_zen(
     outcome = ProbeOutcome()
     if args.provider == ProviderRoute.COMMANDCODE_SYSTEMONE.value:
         adapter = CommandCodeSystemOneAdapter(
-            base_url=ROUTE_BASE_URLS[ProviderRoute.COMMANDCODE_SYSTEMONE],
+            base_url=base_url,
             model=args.model,
             api_key=SensitiveValue(key),
             client=client,
@@ -486,7 +606,7 @@ async def _probe_zen(
         )
     else:
         adapter = ZenSystemOneAdapter(
-            base_url=ROUTE_BASE_URLS[ProviderRoute.OPENCODE_ZEN],
+            base_url=base_url,
             model=args.model,
             api_key=SensitiveValue(key),
             client=client,
@@ -552,6 +672,86 @@ async def _probe_zen(
     return outcome
 
 
+async def _probe_google_decision(
+    args: argparse.Namespace,
+    client: httpx.AsyncClient,
+    key: str,
+    base_url: str,
+    sink: SanitizingSink,
+    budget: CallBudget,
+    recording: RecordingTransport,
+) -> ProbeOutcome:
+    outcome = ProbeOutcome()
+    definition = PROVIDER_CATALOG["google_gemini_decision"]
+    adapter = create_decision_model(
+        driver=WireProtocol.GOOGLE_GEMINI,
+        base_url=base_url,
+        model=args.model,
+        api_key=SensitiveValue(key),
+        provider_id="google_gemini_decision",
+        decision_mode=DecisionMode.NATIVE_SYSTEMONE,
+        auth_scheme=definition.auth_scheme,
+        client=client,
+        retry=RetryController(RetryPolicy(max_attempts=1)),
+        timeout=60.0,
+    )
+    request = DecisionRequest(
+        state={"synthetic": "state cho conformance", "note": "không chứa dữ liệu thật"},
+        questions=[
+            ChoiceQuestion(
+                question_id="tone",
+                instructions="Chọn nhãn phù hợp",
+                criteria={"ok": "nội dung bình thường", "alert": "nội dung cần chú ý"},
+            ),
+            NoulQuestion(question_id="complete", instructions="Nội dung đã đủ chưa?"),
+            ScoreQuestion(
+                question_id="urgency",
+                instructions="Mức độ khẩn cấp",
+                criteria=["thấp", "trung bình", "cao"],
+            ),
+        ],
+    )
+    budget.consume("google_decision")
+    body_size = len(json.dumps({"state": request.state, "questions": len(request.questions)}, ensure_ascii=False))
+    if body_size > args.max_request_bytes:
+        raise BudgetError("request_budget_exceeded:google_decision")
+    result = await _probe_call("google_decision", CapabilityKind.TEXT, outcome, adapter.decide(request))
+    outcome.request_payloads.append(
+        sink.sanitize({"questions": [question.question_id for question in request.questions]})
+    )
+    if result is not None:
+        outcome.result_payloads.append({"answers": {k: v.model_dump(mode="json") for k, v in result.answers.items()}})
+        outcome.model_resolved = result.model
+        expected_ids = {question.question_id for question in request.questions}
+        answers_ok = set(result.answers) == expected_ids
+        outcome.capabilities[CapabilityKind.TEXT] = (
+            CapabilityStatus.VERIFIED if answers_ok else CapabilityStatus.BLOCKED
+        )
+        if not answers_ok:
+            outcome.reasons[CapabilityKind.TEXT] = "answers_not_keyed_by_question_ids"
+        outcome.capabilities[CapabilityKind.STRUCTURED_OUTPUT] = (
+            CapabilityStatus.VERIFIED if answers_ok else CapabilityStatus.BLOCKED
+        )
+        if not answers_ok:
+            outcome.reasons[CapabilityKind.STRUCTURED_OUTPUT] = "answers_not_keyed_by_question_ids"
+        outcome.capabilities[CapabilityKind.USAGE] = (
+            CapabilityStatus.VERIFIED if result.usage is not None else CapabilityStatus.UNVERIFIED
+        )
+    else:
+        outcome.capabilities[CapabilityKind.STRUCTURED_OUTPUT] = CapabilityStatus.BLOCKED
+        outcome.reasons[CapabilityKind.STRUCTURED_OUTPUT] = outcome.reasons.get(
+            CapabilityKind.TEXT, "provider_schema:google_decision"
+        )
+        outcome.capabilities[CapabilityKind.USAGE] = CapabilityStatus.UNVERIFIED
+    outcome.capabilities[CapabilityKind.CACHE] = CapabilityStatus.UNSUPPORTED
+    outcome.reasons[CapabilityKind.CACHE] = "google_decision_khong_co_cache_semantics"
+    outcome.capabilities[CapabilityKind.IMAGE] = CapabilityStatus.UNSUPPORTED
+    outcome.reasons[CapabilityKind.IMAGE] = "google_decision_text_only"
+    outcome.capabilities[CapabilityKind.SESSION] = CapabilityStatus.UNSUPPORTED
+    outcome.reasons[CapabilityKind.SESSION] = "google_decision_khong_dung_go_session"
+    return outcome
+
+
 async def _probe_call(label: str, capability: CapabilityKind, outcome: ProbeOutcome, coroutine):
     try:
         return await coroutine
@@ -609,7 +809,8 @@ def _image_part_model(image_part: dict):
 
 def _build_receipt(
     *,
-    route: ProviderRoute,
+    route: ProviderRoute | None,
+    provider_id: str,
     args: argparse.Namespace,
     sink: SanitizingSink,
     summary: dict[str, Any],
@@ -621,9 +822,12 @@ def _build_receipt(
         if status in (CapabilityStatus.BLOCKED, CapabilityStatus.UNSUPPORTED):
             blocked_reason = outcome.reasons.get(kind, f"{kind.value}_{status.value}")
             break
+    decision_mode = DecisionMode.NATIVE_SYSTEMONE if provider_id == "google_gemini_decision" else None
     return CapabilityReceipt(
         receipt_id=uuid4(),
         route=route,
+        provider_id=provider_id,
+        decision_mode=decision_mode,
         model_requested=args.model,
         model_resolved=outcome.model_resolved,
         adapter_schema_version=summary["adapter_schema_version"],
@@ -631,7 +835,7 @@ def _build_receipt(
         result_digest=sink.digest(outcome.result_payloads),
         capabilities=dict(outcome.capabilities),
         version_identity="unverified",
-        route_epoch=route_epoch(route, args.model),
+        route_epoch=route_epoch(route if route is not None else provider_id, args.model),
         verified_at=now,
         expires_at=now + timedelta(days=args.expiry_days),
         blocked_reason=blocked_reason,
@@ -640,16 +844,20 @@ def _build_receipt(
 
 def _blocked_receipt(
     *,
-    route: ProviderRoute,
+    route: ProviderRoute | None,
+    provider_id: str,
     args: argparse.Namespace,
     sink: SanitizingSink,
     reason: str,
     summary: dict[str, Any],
 ) -> CapabilityReceipt:
     now = datetime.now(UTC)
+    decision_mode = DecisionMode.NATIVE_SYSTEMONE if provider_id == "google_gemini_decision" else None
     return CapabilityReceipt(
         receipt_id=uuid4(),
         route=route,
+        provider_id=provider_id,
+        decision_mode=decision_mode,
         model_requested=args.model,
         model_resolved=None,
         adapter_schema_version=summary["adapter_schema_version"],
@@ -657,7 +865,7 @@ def _blocked_receipt(
         result_digest=result_digest({"phase": "blocked"}),
         capabilities={CapabilityKind.TEXT: CapabilityStatus.BLOCKED},
         version_identity="unverified",
-        route_epoch=route_epoch(route, args.model),
+        route_epoch=route_epoch(route if route is not None else provider_id, args.model),
         verified_at=now,
         expires_at=now + timedelta(days=args.expiry_days),
         blocked_reason=reason,
@@ -672,6 +880,14 @@ def main(argv: list[str] | None = None) -> int:
         summary = validate_offline(args)
         print(json.dumps(summary, ensure_ascii=False))
         return 0
+    if sys.platform == "win32" and getattr(args, "provider_dsn", ""):
+        loop = asyncio.SelectorEventLoop()
+        asyncio.set_event_loop(loop)
+        try:
+            return loop.run_until_complete(run_live(args))
+        finally:
+            loop.run_until_complete(loop.shutdown_asyncgens())
+            loop.close()
     return asyncio.run(run_live(args))
 
 

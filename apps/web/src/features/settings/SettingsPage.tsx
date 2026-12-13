@@ -196,7 +196,7 @@ export function SettingsPage({ workspaceId, section }: { workspaceId: string; se
           <ReferencesSection workspaceId={workspaceId} canManage={canManage} />
         ) : null}
         {active === "workers" ? <WorkersSection /> : null}
-        {active === "retention" ? <RetentionSection /> : null}
+        {active === "retention" ? <RetentionSection workspaceId={workspaceId} /> : null}
       </div>
     </div>
   );
@@ -622,17 +622,49 @@ function ReferencesSection({
   );
 }
 
+interface HealthCheckItem {
+  name: string;
+  ok: boolean;
+  detail: string;
+}
+
+interface HealthPayload {
+  status: string;
+  ready?: boolean;
+  checks?: HealthCheckItem[] | Record<string, string>;
+}
+
+function normalizeHealthChecks(checks: HealthPayload["checks"]): HealthCheckItem[] {
+  if (!checks) {
+    return [];
+  }
+  if (Array.isArray(checks)) {
+    return checks.map((item) => ({
+      name: String(item.name),
+      ok: Boolean(item.ok),
+      detail: String(item.detail ?? ""),
+    }));
+  }
+  return Object.entries(checks).map(([name, detail]) => ({
+    name,
+    ok: true,
+    detail: String(detail),
+  }));
+}
+
 function WorkersSection() {
-  const [health, setHealth] = useState<{ status: string } | null>(null);
+  const [health, setHealth] = useState<HealthPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    fetch("/health/live")
-      .then((response) => (response.ok ? response.json() : Promise.reject(new Error("health lỗi"))))
-      .then((body: { status: string }) => {
+    fetch("/health/ready")
+      .then((response) =>
+        response.ok ? response.json() : fetch("/health/live").then((r) => r.json()),
+      )
+      .then((body: HealthPayload) => {
         if (!cancelled) {
           setHealth(body);
           setError(null);
@@ -650,15 +682,17 @@ function WorkersSection() {
     };
   }, []);
 
+  const checkItems = normalizeHealthChecks(health?.checks);
+
   return (
     <section className="oc-settings-section" data-testid="settings-workers">
       <h3 className="oc-settings-section__title">Trạng thái dịch vụ</h3>
       <div className="oc-settings-group">
         <div className="oc-settings-row">
           <div className="oc-settings-row__meta">
-            <span className="oc-settings-row__label">API Server</span>
+            <span className="oc-settings-row__label">API Server & Readiness</span>
             <span className="oc-settings-row__desc">
-              Trạng thái hoạt động của máy chủ điều phối.
+              Trạng thái máy chủ điều phối, PostgreSQL và worker nền.
             </span>
           </div>
           <div>
@@ -669,34 +703,88 @@ function WorkersSection() {
             ) : null}
           </div>
         </div>
-        <div className="oc-settings-row">
-          <div className="oc-settings-row__meta">
-            <span className="oc-settings-row__label">Readiness vận hành</span>
-            <span className="oc-settings-row__desc">
-              Hàng đợi thực thi, worker và kho lưu trữ artifact được giám sát tự động bởi dịch vụ
-              nền.
+        {checkItems.map((item) => (
+          <div className="oc-settings-row" key={item.name}>
+            <div className="oc-settings-row__meta">
+              <span className="oc-settings-row__label">{item.name}</span>
+              {item.detail ? <span className="oc-settings-row__desc">{item.detail}</span> : null}
+            </div>
+            <span className={`oc-subtle-tag ${item.ok ? "oc-subtle-tag--ok" : ""}`}>
+              {item.ok ? "ok" : "lỗi"}
             </span>
           </div>
-        </div>
+        ))}
       </div>
     </section>
   );
 }
 
-function RetentionSection() {
+function RetentionSection({ workspaceId }: { workspaceId: string }) {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  const statusQuery = useQuery({
+    queryKey: ["retention-status", workspaceId],
+    queryFn: () => api.getRetentionStatus(workspaceId),
+  });
+  const sweepMutation = useMutation({
+    mutationFn: () => api.sweepRetention(workspaceId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["retention-status", workspaceId] });
+    },
+  });
+
+  const data = statusQuery.data;
   return (
     <section className="oc-settings-section" data-testid="settings-retention">
-      <h3 className="oc-settings-section__title">Lưu giữ dữ liệu</h3>
+      <h3 className="oc-settings-section__title">Lưu giữ dữ liệu & dọn dẹp</h3>
       <div className="oc-settings-group">
-        <div className="oc-settings-row">
-          <div className="oc-settings-row__meta">
-            <span className="oc-settings-row__label">Vòng đời artifact & lưu trữ</span>
-            <span className="oc-settings-row__desc">
-              Chính sách lưu giữ bằng chứng kiểm thử và bản ghi sự kiện được quản lý tập trung theo
-              cấu hình hệ thống.
-            </span>
+        {statusQuery.isLoading ? (
+          <div className="oc-settings-row">
+            <span className="oc-settings-row__desc">Đang tải chính sách lưu giữ…</span>
           </div>
-        </div>
+        ) : statusQuery.isError ? (
+          <div className="oc-settings-row">
+            <span className="text-danger">Không tải được trạng thái lưu giữ.</span>
+          </div>
+        ) : data ? (
+          <>
+            {Object.entries(data.ttls_days).map(([cls, days]) => (
+              <div className="oc-settings-row" key={cls}>
+                <div className="oc-settings-row__meta">
+                  <span className="oc-settings-row__label">Lớp {cls}</span>
+                  <span className="oc-settings-row__desc">
+                    Thời hạn lưu giữ: {days} ngày · Hiện có {data.counts_by_class[cls] ?? 0}{" "}
+                    artifact
+                  </span>
+                </div>
+              </div>
+            ))}
+            <div className="oc-settings-row">
+              <div className="oc-settings-row__meta">
+                <span className="oc-settings-row__label">Tệp mồ côi (orphans)</span>
+                <span className="oc-settings-row__desc">
+                  Phát hiện {data.orphan_count} tệp chưa liên kết trong kho lưu trữ.
+                </span>
+              </div>
+              <button
+                type="button"
+                data-variant="primary"
+                disabled={sweepMutation.isPending}
+                onClick={() => sweepMutation.mutate()}
+              >
+                {sweepMutation.isPending ? "Đang dọn dẹp…" : "Quét & dọn dẹp hết hạn"}
+              </button>
+            </div>
+            {sweepMutation.data ? (
+              <div className="oc-settings-row">
+                <span className="oc-settings-row__desc" role="status">
+                  Đã hết hạn: {sweepMutation.data.expired} · Đã xoá tệp: {sweepMutation.data.swept}{" "}
+                  · Còn lại mồ côi: {sweepMutation.data.orphan_count}
+                </span>
+              </div>
+            ) : null}
+          </>
+        ) : null}
       </div>
     </section>
   );

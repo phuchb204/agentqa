@@ -1,15 +1,6 @@
-import { useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
-import {
-  createRootRouteWithContext,
-  createRoute,
-  createRouter,
-  useNavigate,
-} from "@tanstack/react-router";
+import { createRootRouteWithContext, createRoute, createRouter } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
 
-import { useApi } from "../api/context";
-import { LoadingView } from "../components/States";
 import { CaseEditorPage, CasesListPage } from "../features/cases/CaseEditorPage";
 import { ChatPage } from "../features/chat/ChatPage";
 import { ComparePage } from "../features/compare/ComparePage";
@@ -20,6 +11,7 @@ import { RunDetailPage } from "../features/runs/RunDetailPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { SuitesPage } from "../features/suites/SuitesPage";
 import { OverviewPage } from "../features/workspace/OverviewPage";
+import { IndexRedirect } from "./IndexRedirect";
 import { Shell } from "./shell/Shell";
 
 export interface RouterContext {
@@ -29,22 +21,6 @@ export interface RouterContext {
 const rootRoute = createRootRouteWithContext<RouterContext>()({
   component: Shell,
 });
-
-function IndexRedirect() {
-  const api = useApi();
-  const navigate = useNavigate();
-  const query = useQuery({ queryKey: ["workspaces"], queryFn: () => api.listWorkspaces() });
-  useEffect(() => {
-    if (query.data && query.data.length > 0) {
-      void navigate({
-        to: "/w/$workspaceId",
-        params: { workspaceId: query.data[0].id },
-        replace: true,
-      });
-    }
-  }, [navigate, query.data]);
-  return <LoadingView label="Đang chọn workspace" />;
-}
 
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
