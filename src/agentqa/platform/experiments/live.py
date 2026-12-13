@@ -38,12 +38,43 @@ APP_DEFAULT_SEED = {
 CASE_SEEDS = {
     "taskboard_duplicate_label_rejected": "duplicate_rejected",
     "taskboard_delete_twins_healed": "twins",
+    "taskboard_toggle_item": "success",
+    "taskboard_relabel_item": "success",
+    "taskboard_multi_item_workflow": "success",
+    "shopflow_stock_rejected": "stock_shortage",
+    "canvasdesk_unlabeled_hotspot_visual": "unlabeled_visual",
 }
 
 CASE_PARAMETERS = {
     "taskboard_duplicate_label_rejected": {"item_name": "Việc trùng"},
     "taskboard_delete_twins_healed": {"item_name": "Việc trùng"},
+    "taskboard_relabel_item": {"item_name": "Việc cũ", "new_label": "Việc mới"},
+    "taskboard_multi_item_workflow": {"item_a": "Việc A", "item_b": "Việc B"},
+    "shopflow_search_filter": {"keyword": "Bút"},
+    "shopflow_category_stock_combo": {"keyword": "Bút"},
+    "shopflow_multi_item_cart_remove": {"keyword": "Bút"},
+    "shopflow_checkout_order_history": {"keyword": "Ly"},
 }
+
+
+def _baseline_plan_for(case_key: str, fallback_plan_ref: str | None) -> dict[str, Any] | None:
+    import yaml
+
+    index_path = REPO_ROOT / "benchmarks" / "public" / "baselines" / "index.yaml"
+    if index_path.is_file():
+        index_doc = yaml.safe_load(index_path.read_text(encoding="utf-8")) or {}
+        for entry in index_doc.get("case_baselines") or []:
+            case_file = REPO_ROOT / str(entry.get("case", ""))
+            if case_file.is_file():
+                case_doc = yaml.safe_load(case_file.read_text(encoding="utf-8")) or {}
+                if case_doc.get("logical_key") == case_key:
+                    plan_path = REPO_ROOT / str(entry.get("plan", ""))
+                    if plan_path.is_file():
+                        return yaml.safe_load(plan_path.read_text(encoding="utf-8"))
+    if fallback_plan_ref:
+        return yaml.safe_load((REPO_ROOT / str(fallback_plan_ref)).read_text(encoding="utf-8"))
+    return None
+
 
 SCRATCH_SEEDS = {
     "taskboard": "wrong_entity",
@@ -52,16 +83,29 @@ SCRATCH_SEEDS = {
 }
 
 
-def chat_image_verified(pair: str) -> bool:
+def chat_image_verified(
+    pair: str | None,
+    *,
+    provider_id: str | None = None,
+    model: str | None = None,
+) -> bool:
     from datetime import UTC, datetime
 
+    from agentqa.contracts.capabilities import CapabilityKind, CapabilityStatus
     from agentqa.models.routes import MODEL_PAIRS
+    from agentqa.platform.models.capabilities import CapabilityReceiptStore
 
+    if not CAPABILITY_DIR.is_dir():
+        return False
+    if provider_id is not None and model is not None:
+        store = CapabilityReceiptStore(CAPABILITY_DIR)
+        status = store.status(provider_id=provider_id, model=model, kind=CapabilityKind.IMAGE)
+        return status is CapabilityStatus.VERIFIED
+    if pair is None:
+        return False
     try:
         chat_route, _ = MODEL_PAIRS[pair]
     except KeyError:
-        return False
-    if not CAPABILITY_DIR.is_dir():
         return False
     receipts = sorted(CAPABILITY_DIR.glob(f"{chat_route.value}-*.json"), key=lambda path: path.stat().st_mtime)
     if not receipts:
@@ -104,20 +148,50 @@ def _parameters_for(document: dict[str, Any]) -> dict[str, Any]:
     return parameters
 
 
+def _load_profile_from_ref(ref: str, ranker: RankerKind, version: str) -> CalibrationProfile | None:
+    path = Path(ref)
+    if not path.is_absolute():
+        path = REPO_ROOT / path
+    if not path.is_file():
+        return None
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError:
+        return None
+    winner = document.get("winner") or {}
+    params = winner.get("params") or {}
+    return CalibrationProfile(
+        profile_id=str(document.get("receipt_id") or f"calibrated-{ranker.value}"),
+        version=version,
+        ranker=ranker,
+        min_score=float(params.get("min_score", 0.55)),
+        margin_min=float(params.get("margin_min", 0.15)),
+        max_candidates=int(params.get("max_candidates", 24)),
+    )
+
+
 def _healing_profile(arm_payload: dict[str, Any], manifest: ExperimentManifest) -> CalibrationProfile | None:
     if not arm_payload.get("healing"):
         return None
+    arm_id = str(arm_payload.get("arm_id", ""))
     ranker = {
         "heuristic": RankerKind.HEURISTIC,
         "llm": RankerKind.LLM,
         "cascade": RankerKind.CASCADE,
-    }.get(str(arm_payload.get("arm_id", "")).split("_")[-1], RankerKind.HEURISTIC)
-    if arm_payload.get("arm_id") == "healing_go_llm":
+    }.get(arm_id.split("_")[-1], RankerKind.HEURISTIC)
+    if arm_id in ("healing_go_llm", "healing_llm"):
         ranker = RankerKind.LLM
-    if arm_payload.get("arm_id") == "jev_cascade":
+    elif arm_id in ("jev_cascade", "decision_cascade", "healing_replay"):
         ranker = RankerKind.CASCADE
+    elif arm_id == "heuristic_ranker":
+        ranker = RankerKind.HEURISTIC
+    ref = manifest.profile_refs.get(ranker.value) or manifest.profile_refs.get(arm_id)
+    if ref:
+        loaded = _load_profile_from_ref(ref, ranker, manifest.version)
+        if loaded is not None:
+            return loaded
     return CalibrationProfile(
-        profile_id=f"live-{arm_payload.get('arm_id')}",
+        profile_id=f"live-{arm_id}",
         version=manifest.version,
         ranker=ranker,
         min_score=0.55,
@@ -165,27 +239,73 @@ class LiveSlotRunner:
         seed = CASE_SEEDS.get(slot.case_key, APP_DEFAULT_SEED.get(app_name, "success"))
         variant_manifest = None
         if slot.variant_token:
-            from agentqa.platform.experiments.variants import generate_variant
+            from agentqa.platform.experiments.variants import OPERATORS, generate_variant
 
+            token_parts = slot.variant_token.split("::", 1)
+            explicit_op = token_parts[0] if len(token_parts) == 2 and token_parts[0] in OPERATORS else None
+            if explicit_op == "duplicate_label" and app_name == "taskboard":
+                seed = "duplicate_rejected"
             scratch = f"scratch-{uuid4().hex[:8]}"
-            self.harness.prepare_namespace(app, scratch, SCRATCH_SEEDS.get(app_name, seed))
-            outcome = generate_variant(
-                app=app.name,
-                base_url=app.base_url,
-                control_token=app.control_token,
-                control_header={
-                    "taskboard": "x-taskboard-control",
-                    "shopflow": "x-shopflow-control",
-                    "canvasdesk": "x-canvasdesk-control",
-                }[app.name],
-                namespace=scratch,
-                fixture_ref=app.fixture_ref,
-                case_key=slot.case_key,
-                group="benign",
+            scratch_seed = (
+                "duplicate_rejected"
+                if (explicit_op == "duplicate_label" and app_name == "taskboard")
+                else SCRATCH_SEEDS.get(app_name, seed)
             )
-            if not outcome.valid or outcome.manifest is None:
-                return {"status": "blocked", "blocked_reason": f"variant_invalid:{outcome.reason}"}
-            if outcome.manifest["variant_token"] != slot.variant_token:
+            self.harness.prepare_namespace(app, scratch, scratch_seed)
+            explicit_params = (
+                {"label": "Việc trùng"} if (explicit_op == "duplicate_label" and app_name == "taskboard") else None
+            )
+            outcome = None
+            if explicit_op is not None:
+                op_spec = OPERATORS[explicit_op]
+                outcome = generate_variant(
+                    app=app.name,
+                    base_url=app.base_url,
+                    control_token=app.control_token,
+                    control_header={
+                        "taskboard": "x-taskboard-control",
+                        "shopflow": "x-shopflow-control",
+                        "canvasdesk": "x-canvasdesk-control",
+                    }[app.name],
+                    namespace=scratch,
+                    fixture_ref=app.fixture_ref,
+                    case_key=slot.case_key,
+                    group=op_spec.group,
+                    operator=explicit_op,
+                    params=explicit_params,
+                )
+            else:
+                for candidate_group in ("benign", "distractor", "business_bug", "temporal"):
+                    try:
+                        cand = generate_variant(
+                            app=app.name,
+                            base_url=app.base_url,
+                            control_token=app.control_token,
+                            control_header={
+                                "taskboard": "x-taskboard-control",
+                                "shopflow": "x-shopflow-control",
+                                "canvasdesk": "x-canvasdesk-control",
+                            }[app.name],
+                            namespace=scratch,
+                            fixture_ref=app.fixture_ref,
+                            case_key=slot.case_key,
+                            group=candidate_group,
+                        )
+                    except KeyError:
+                        continue
+                    if (
+                        cand.valid
+                        and cand.manifest is not None
+                        and cand.manifest["variant_token"] == slot.variant_token
+                    ):
+                        outcome = cand
+                        break
+                    if outcome is None:
+                        outcome = cand
+            if outcome is None or not outcome.valid or outcome.manifest is None:
+                reason = outcome.reason if outcome is not None else "variant_not_found"
+                return {"status": "blocked", "blocked_reason": f"variant_invalid:{reason}"}
+            if explicit_op is None and outcome.manifest["variant_token"] != slot.variant_token:
                 return {"status": "blocked", "blocked_reason": "variant_token_mismatch"}
             armed = self.harness.arm_mutation(
                 app,
@@ -199,12 +319,14 @@ class LiveSlotRunner:
         else:
             self.harness.prepare_namespace(app, namespace, seed)
         case_document = document
-        if arm_payload.get("baseline") and arm_payload.get("plan_ref"):
-            import yaml
-
-            case_document = yaml.safe_load((REPO_ROOT / str(arm_payload["plan_ref"])).read_text(encoding="utf-8"))
+        if arm_payload.get("baseline"):
+            loaded_baseline = _baseline_plan_for(slot.case_key, arm_payload.get("plan_ref"))
+            if loaded_baseline is not None:
+                case_document = loaded_baseline
         revision = self._case_revision(case_document)
         parameters = {**_parameters_for(document), **CASE_PARAMETERS.get(slot.case_key, {})}
+        if slot.variant_token and slot.variant_token.startswith("duplicate_label::") and app_name == "taskboard":
+            parameters["item_name"] = "Việc trùng"
         environment = self.harness.seed_environment(
             app=app, namespace=namespace, parameters=parameters, fixture_seed=seed
         )
@@ -259,6 +381,8 @@ class LiveSlotRunner:
             "provider_cache_observed": bool(run.usage.get("provider_cache_observed")),
             "cost_basis": (run.usage.get("cost_bases") or [None])[0],
             "variant_token": slot.variant_token,
+            "mutation_group": (variant_manifest.get("group") if variant_manifest is not None else None),
+            "execution_wall_time_seconds": run.usage.get("execution_wall_time_seconds"),
         }
         return payload
 
@@ -282,7 +406,11 @@ def run_live_experiment(
     *,
     slot_limit: int | None = None,
 ) -> dict[str, Any]:
-    image_verified = chat_image_verified(manifest.budgets.model_pair)
+    image_verified = chat_image_verified(
+        manifest.budgets.model_pair,
+        provider_id=manifest.budgets.llm_provider_id,
+        model=manifest.budgets.llm_model,
+    )
     runner = LiveSlotRunner(
         harness=harness,
         manifest=manifest,

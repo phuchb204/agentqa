@@ -48,6 +48,7 @@ class UsageLedgerService:
         group_id: UUID | None = None,
         attempt: int = 1,
         payload_month=None,
+        started_at: datetime | None = None,
     ) -> UUID:
         call_id = uuid4()
         route_value = (
@@ -55,21 +56,22 @@ class UsageLedgerService:
             if isinstance(route, ProviderRoute)
             else (route.strip() if isinstance(route, str) and route.strip() else (provider_id or "byok"))
         )
-        await session.execute(
-            sa.insert(tables.model_calls).values(
-                id=call_id,
-                workspace_id=workspace_id,
-                run_id=run_id,
-                execution_id=execution_id,
-                group_id=group_id,
-                attempt=attempt,
-                purpose=purpose.value,
-                requested_model=requested_model,
-                route=route_value,
-                record_state="started",
-                payload_month=payload_month or _current_month(),
-            )
-        )
+        values: dict = {
+            "id": call_id,
+            "workspace_id": workspace_id,
+            "run_id": run_id,
+            "execution_id": execution_id,
+            "group_id": group_id,
+            "attempt": attempt,
+            "purpose": purpose.value,
+            "requested_model": requested_model,
+            "route": route_value,
+            "record_state": "started",
+            "payload_month": payload_month or _current_month(),
+        }
+        if started_at is not None:
+            values["started_at"] = started_at
+        await session.execute(sa.insert(tables.model_calls).values(**values))
         return call_id
 
     async def settle_call(
@@ -82,11 +84,12 @@ class UsageLedgerService:
         usage: Usage | None,
         resolved_model: str | None = None,
         error_code: str | None = None,
+        ended_at: datetime | None = None,
     ) -> None:
         values: dict = {
             "record_state": "settled",
             "outcome": outcome.value,
-            "ended_at": datetime.now(UTC),
+            "ended_at": ended_at or datetime.now(UTC),
             "resolved_model": resolved_model,
             "error_code": error_code,
         }
@@ -246,7 +249,7 @@ class UsageLedgerService:
         self,
         session: AsyncSession,
         *,
-        route: ProviderRoute,
+        route: ProviderRoute | str,
         model: str,
         currency: str,
         basis: str,
@@ -255,10 +258,11 @@ class UsageLedgerService:
         source: str | None = None,
     ) -> UUID:
         snapshot_id = uuid4()
+        route_str = route.value if isinstance(route, ProviderRoute) else str(route)
         await session.execute(
             sa.insert(tables.price_snapshots).values(
                 id=snapshot_id,
-                provider_route=route.value,
+                provider_route=route_str,
                 model=model,
                 currency=currency,
                 input_per_million=input_per_million,
@@ -273,15 +277,16 @@ class UsageLedgerService:
         self,
         session: AsyncSession,
         *,
-        route: ProviderRoute,
+        route: ProviderRoute | str,
         model: str,
         at: datetime,
     ) -> dict | None:
+        route_str = route.value if isinstance(route, ProviderRoute) else str(route)
         row = (
             await session.execute(
                 sa.select(tables.price_snapshots)
                 .where(
-                    tables.price_snapshots.c.provider_route == route.value,
+                    tables.price_snapshots.c.provider_route == route_str,
                     tables.price_snapshots.c.model == model,
                     tables.price_snapshots.c.created_at <= at,
                 )

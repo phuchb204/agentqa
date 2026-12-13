@@ -99,8 +99,18 @@ BUILTIN_PROVIDERS: tuple[ProviderDefinition, ...] = (
         auth_header="x-goog-api-key",
         curated_models=[
             ProviderModelInfo(
-                model_id="gemini-2.5-flash",
-                display_name="Gemini 2.5 Flash",
+                model_id="gemini-3.5-flash-lite",
+                display_name="Gemini 3.5 Flash Lite",
+                roles=[ProviderRole.LLM],
+                context_window=1048576,
+                supports_vision=True,
+                supports_structured_output=True,
+                supports_tool_calling=True,
+                supported_variants=["low", "medium", "high", "max"],
+            ),
+            ProviderModelInfo(
+                model_id="gemini-3.5-flash",
+                display_name="Gemini 3.5 Flash",
                 roles=[ProviderRole.LLM],
                 context_window=1048576,
                 supports_vision=True,

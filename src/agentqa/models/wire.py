@@ -181,16 +181,43 @@ def classify_http_status(status_code: int, *, headers: Any = None, body_text: st
     return ModelTransportError(ErrorCode.PROVIDER_SCHEMA, f"Provider trả lỗi không retry được: {status_code}{suffix}")
 
 
+def _strip_json_wrappers(text: str) -> str:
+    import re
+
+    cleaned = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+    fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, flags=re.DOTALL)
+    if fence:
+        return fence.group(1).strip()
+    if cleaned.startswith("```"):
+        lines = [line for line in cleaned.splitlines() if not line.strip().startswith("```")]
+        cleaned = "\n".join(lines).strip()
+    return cleaned
+
+
 def parse_json_object(text: str) -> dict[str, JsonValue]:
     def reject_constant(value: str) -> JsonValue:
         raise ModelTransportError(ErrorCode.PROVIDER_SCHEMA, f"JSON chứa hằng số không an toàn: {value}")
 
+    candidate = _strip_json_wrappers(text) if isinstance(text, str) else text
     try:
-        parsed = json.loads(text, parse_constant=reject_constant)
+        parsed = json.loads(candidate, parse_constant=reject_constant)
     except ModelTransportError:
         raise
     except (TypeError, ValueError) as error:
-        raise ModelTransportError(ErrorCode.PROVIDER_SCHEMA, "Output không phải JSON hợp lệ") from error
+        if isinstance(candidate, str):
+            start = candidate.find("{")
+            end = candidate.rfind("}")
+            if start != -1 and end > start:
+                try:
+                    parsed = json.loads(candidate[start : end + 1], parse_constant=reject_constant)
+                except ModelTransportError:
+                    raise
+                except (TypeError, ValueError):
+                    raise ModelTransportError(ErrorCode.PROVIDER_SCHEMA, "Output không phải JSON hợp lệ") from error
+            else:
+                raise ModelTransportError(ErrorCode.PROVIDER_SCHEMA, "Output không phải JSON hợp lệ") from error
+        else:
+            raise ModelTransportError(ErrorCode.PROVIDER_SCHEMA, "Output không phải JSON hợp lệ") from error
     if not isinstance(parsed, dict):
         raise ModelTransportError(ErrorCode.PROVIDER_SCHEMA, "Output JSON phải là một object")
     _ensure_safe(parsed)

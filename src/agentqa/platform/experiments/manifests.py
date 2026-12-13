@@ -44,7 +44,7 @@ class Budgets(StrictModel):
     max_calls: int
     max_cost_usd: float
     routes: dict[str, str] = Field(default_factory=dict)
-    model_pair: str = "opencode"
+    model_pair: str | None = "opencode"
     decision_mode: DecisionMode = DecisionMode.NATIVE_SYSTEMONE
     decision_provider_id: str | None = None
     decision_model: str | None = None
@@ -54,13 +54,35 @@ class Budgets(StrictModel):
     @model_validator(mode="after")
     def validate_pair(self) -> Budgets:
         from agentqa.models.catalog import PROVIDER_CATALOG
+        from agentqa.models.drivers import is_google_native_decision_model
         from agentqa.models.routes import MODEL_PAIRS
 
-        if self.model_pair not in MODEL_PAIRS:
+        has_pinned = bool(self.llm_provider_id or self.decision_provider_id)
+        if self.model_pair is not None and self.model_pair != "pinned" and self.model_pair not in MODEL_PAIRS:
             raise AgentQAValidationError(
                 [
                     field_error(
                         ("budgets", "model_pair"), ErrorCode.INPUT_INVALID, f"pair không hỗ trợ: {self.model_pair}"
+                    )
+                ]
+            )
+        if (self.model_pair is None or self.model_pair == "pinned") and not has_pinned:
+            raise AgentQAValidationError(
+                [
+                    field_error(
+                        ("budgets", "model_pair"),
+                        ErrorCode.INPUT_INVALID,
+                        "cần model_pair hoặc pin llm_provider_id/decision_provider_id",
+                    )
+                ]
+            )
+        if self.llm_provider_id is not None and self.llm_provider_id not in PROVIDER_CATALOG:
+            raise AgentQAValidationError(
+                [
+                    field_error(
+                        ("budgets", "llm_provider_id"),
+                        ErrorCode.CAPABILITY_MISMATCH,
+                        f"llm provider không tồn tại: {self.llm_provider_id}",
                     )
                 ]
             )
@@ -76,7 +98,14 @@ class Budgets(StrictModel):
                         )
                     ]
                 )
-            if definition.decision_mode is not None and definition.decision_mode is not self.decision_mode:
+            expected_mode = definition.decision_mode
+            if self.decision_provider_id == "google_gemini_decision" and self.decision_model:
+                expected_mode = (
+                    DecisionMode.NATIVE_SYSTEMONE
+                    if is_google_native_decision_model(self.decision_model)
+                    else DecisionMode.STRUCTURED_LLM
+                )
+            if expected_mode is not None and expected_mode is not self.decision_mode:
                 raise AgentQAValidationError(
                     [
                         field_error(

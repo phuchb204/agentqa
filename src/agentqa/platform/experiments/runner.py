@@ -193,8 +193,9 @@ class ExperimentService:
                 )
             await session.execute(sa.insert(tables.experiment_slots), rows)
 
-        summary = {"attempt_no": attempt_no, "slots": len(slots), "completed": 0, "blocked": 0, "errors": 0}
-        for slot in slots:
+        ordered_slots = _order_slots(slots, manifest)
+        summary = {"attempt_no": attempt_no, "slots": len(ordered_slots), "completed": 0, "blocked": 0, "errors": 0}
+        for slot in ordered_slots:
             arm_payload = arms[slot.arm_id]
             try:
                 result = await slot_runner.run_slot(slot, arm_payload)
@@ -280,3 +281,21 @@ class ExperimentService:
                 for row in rows
             ],
         }
+
+
+def _order_slots(slots: list[Slot], manifest: ExperimentManifest) -> list[Slot]:
+    if manifest.randomisation.order != "randomised":
+        return list(slots)
+    import random
+
+    blocks: dict[tuple[str, str, str, int], list[Slot]] = {}
+    for slot in slots:
+        block_key = (slot.case_key, slot.variant_token or "-", str(slot.data_row or "-"), int(slot.repetition))
+        blocks.setdefault(block_key, []).append(slot)
+    rng = random.Random(manifest.randomisation.block_seed)
+    ordered: list[Slot] = []
+    for block_key in sorted(blocks):
+        group = list(blocks[block_key])
+        rng.shuffle(group)
+        ordered.extend(group)
+    return ordered
