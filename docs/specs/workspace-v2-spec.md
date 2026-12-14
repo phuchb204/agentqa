@@ -129,6 +129,12 @@
 
 ---
 
+### 4.3. Tiêu đề, trạng thái và số liệu QA
+
+Tiêu đề của màn soạn ca, lượt chạy trực tiếp, chi tiết lượt chạy và kết quả thực nghiệm nằm ở dòng riêng. Thẻ trạng thái và dữ liệu nhận diện nằm ở dòng dưới, tự xuống hàng ở vùng hẹp. Thao tác chính có thể nằm cạnh tiêu đề hoặc chuyển xuống khi thiếu chỗ. Thẻ lượt chạy trong hội thoại cũng hiển thị tiêu đề trước thẻ trạng thái.
+
+Biểu đồ thực nghiệm trình bày riêng khoảng dưới–trên của oracle và tỷ lệ đạt theo sản phẩm. Từng nhóm hiển thị cả hai giá trị dạng chữ, có ký hiệu `—` khi thiếu số liệu và thể hiện phần không chấm được theo số lượng hiện có.
+
 ## 5. Trình duyệt trực quan trong App (In-App Live Browser Viewport)
 
 ### 5.1. CDP Screencast Engine (`supervisor/runtime.py`, `platform/frames.py`, `api/streams.py`)

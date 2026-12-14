@@ -7,10 +7,16 @@ import { useApi } from "../../api/context";
 import type { ExperimentSlot } from "../../api/types";
 import { EmptyView, ErrorView, LoadingView } from "../../components/States";
 import { SelectMenu } from "../../components/SelectMenu";
+import { SummaryHeader } from "../../components/SummaryHeader";
 
 function formatRatio(value: number | null): string {
   return value === null ? "—" : value.toFixed(3);
 }
+
+const formatPercent = new Intl.NumberFormat("vi", {
+  style: "percent",
+  maximumFractionDigits: 1,
+});
 
 export function ExperimentsListPage({ workspaceId }: { workspaceId: string }) {
   const importLock = useSubmissionLock();
@@ -205,12 +211,17 @@ export function ExperimentDetailPage({
   return (
     <div className="stack" data-testid="experiment-results">
       <section className="panel">
-        <h2 className="panel__title">
-          Kết quả · digest {results.content_digest.slice(0, 12)}… · seed {analysis.seeds.join(", ")}
-        </h2>
-        <p className="muted" data-testid="metric-definitions">
-          Oracle success: {analysis.metric_definitions.oracle_task_success}
-        </p>
+        <SummaryHeader
+          title="Kết quả thực nghiệm"
+          detail={
+            <span data-testid="metric-definitions">
+              Oracle success: {analysis.metric_definitions.oracle_task_success}
+            </span>
+          }
+        >
+          <span className="badge mono">Digest {results.content_digest.slice(0, 12)}…</span>
+          <span className="badge mono">Seed {analysis.seeds.join(", ")}</span>
+        </SummaryHeader>
         <table data-testid="arm-summary">
           <thead>
             <tr>
@@ -303,43 +314,55 @@ export function ExperimentDetailPage({
 
       <section className="panel" data-testid="experiment-charts">
         <h3 className="panel__title">Biểu đồ trực quan thực nghiệm</h3>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-            gap: 16,
-          }}
-        >
-          <div>
-            <h4 style={{ margin: "0 0 8px" }}>Oracle vs Product Pass Rate</h4>
-            <svg
-              viewBox="0 0 360 180"
-              width="100%"
-              height="180"
-              role="img"
-              aria-label="Biểu đồ Oracle vs Product Pass Rate"
-            >
-              {analysis.charts.oracle_success.map((entry, idx) => {
-                const y = 14 + idx * 32;
-                const lowerW = Math.max(0, Math.min(1, entry.lower ?? 0)) * 200;
-                const upperW = Math.max(0, Math.min(1, entry.upper ?? 0)) * 200;
-                const prodW =
-                  Math.max(0, Math.min(1, analysis.arms[entry.arm]?.product_pass_rate ?? 0)) * 200;
-                return (
-                  <g key={entry.arm} transform={`translate(0, ${y})`}>
-                    <text x="0" y="10" fontSize="10" fill="currentColor">
-                      {entry.arm.slice(0, 18)}
-                    </text>
-                    <rect x="130" y="0" width={upperW} height="8" rx="2" fill="#93c5fd" />
-                    <rect x="130" y="0" width={lowerW} height="8" rx="2" fill="#2563eb" />
-                    <rect x="130" y="10" width={prodW} height="8" rx="2" fill="#10b981" />
-                    <text x="336" y="10" fontSize="9" fill="currentColor" textAnchor="end">
-                      {formatRatio(entry.lower)}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
+        <div className="experiment-charts">
+          <div className="experiment-chart">
+            <h4>Khoảng oracle và tỷ lệ đạt theo sản phẩm</h4>
+            {analysis.charts.oracle_success.length === 0 ? (
+              <p className="muted">Chưa có số liệu.</p>
+            ) : (
+              <dl className="experiment-chart__series">
+                {analysis.charts.oracle_success.map(({ arm, lower, upper }) => {
+                  const product = analysis.arms[arm]?.product_pass_rate ?? null;
+                  const unscorable = analysis.arms[arm]?.oracle.unscorable ?? 0;
+                  return (
+                    <div className="experiment-chart__arm" key={arm}>
+                      <dt className="mono">{arm}</dt>
+                      <dd>
+                        <span>Khoảng oracle</span>
+                        <span className="experiment-chart__track" aria-hidden="true">
+                          {lower !== null && upper !== null ? (
+                            <span
+                              className="experiment-chart__interval"
+                              style={{ insetInline: `${lower * 100}% ${(1 - upper) * 100}%` }}
+                            />
+                          ) : null}
+                        </span>
+                        <strong>
+                          {lower === null || upper === null
+                            ? "—"
+                            : `${formatPercent.format(lower)} – ${formatPercent.format(upper)}`}
+                        </strong>
+                      </dd>
+                      <dd>
+                        <span>Sản phẩm</span>
+                        <span className="experiment-chart__track" aria-hidden="true">
+                          {product !== null ? (
+                            <span
+                              className="experiment-chart__product"
+                              style={{ inlineSize: `${product * 100}%` }}
+                            />
+                          ) : null}
+                        </span>
+                        <strong>{product === null ? "—" : formatPercent.format(product)}</strong>
+                      </dd>
+                      {unscorable > 0 ? (
+                        <dd className="muted">{unscorable} lượt không chấm được bằng oracle</dd>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </dl>
+            )}
           </div>
           <div>
             <h4 style={{ margin: "0 0 8px" }}>Phục hồi (Correct / Refusal / False Heal)</h4>
@@ -376,13 +399,6 @@ export function ExperimentDetailPage({
             </svg>
           </div>
         </div>
-        <ul>
-          {analysis.charts.oracle_success.map((entry) => (
-            <li key={entry.arm}>
-              {entry.arm}: {formatRatio(entry.lower)} … {formatRatio(entry.upper)}
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section className="panel" data-testid="slot-filters">

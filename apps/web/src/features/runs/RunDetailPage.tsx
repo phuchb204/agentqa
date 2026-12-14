@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useApi } from "../../api/context";
 import type { HealingRecord } from "../../api/types";
 import { ErrorView, LoadingView } from "../../components/States";
+import { SummaryHeader } from "../../components/SummaryHeader";
 import { applyHealingPatch, summarizeTarget } from "./healing";
 import { formatCost, formatUsage, verdictLabel } from "../live/money";
 
@@ -98,17 +99,14 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
   return (
     <div className="stack">
       <section className="panel">
-        <div className="row">
-          <h2 className="panel__title">Kết luận lượt chạy {runId.slice(0, 8)}</h2>
-          <span className="badge">{verdictLabel(detail.verdict, detail.terminal)}</span>
-          <span className="badge">{detail.status}</span>
-          <span className="badge">Gate: {detail.gate ?? "chưa có"}</span>
-          {detail.annotations.map((annotation) => (
-            <span key={annotation} className="badge badge--warning">
-              {annotation}
-            </span>
-          ))}
-          <div style={{ marginLeft: "auto" }}>
+        <SummaryHeader
+          title={
+            <>
+              Kết luận lượt chạy{" "}
+              <span className="summary-header__id mono">{runId.slice(0, 8)}</span>
+            </>
+          }
+          actions={
             <Link
               to="/w/$workspaceId/live/$runId"
               params={{ workspaceId, runId }}
@@ -116,12 +114,27 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
             >
               Mở Live Browser →
             </Link>
-          </div>
-        </div>
-        <p className="muted">
-          Evidence: {detail.artifacts.length} artifact · thiếu/redacted/expired:{" "}
-          {evidenceIssues.length}
-        </p>
+          }
+          detail={
+            <>
+              Vật chứng: {detail.artifacts.length} · Thiếu, đã che hoặc hết hạn:{" "}
+              {evidenceIssues.length}
+            </>
+          }
+        >
+          <span
+            className={`badge${detail.verdict === "passed" ? " badge--passed" : detail.verdict === "failed" ? " badge--danger" : " badge--provisional"}`}
+          >
+            {verdictLabel(detail.verdict, detail.terminal)}
+          </span>
+          <span className="badge">{detail.status}</span>
+          <span className="badge">Gate: {detail.gate ?? "chưa có"}</span>
+          {detail.annotations.map((annotation) => (
+            <span key={annotation} className="badge badge--warning">
+              {annotation}
+            </span>
+          ))}
+        </SummaryHeader>
       </section>
 
       {firstProblem ? (

@@ -108,6 +108,8 @@ Wave 10D (In-App Live Browser Viewport & Nghiệm thu tổng thể)             
 
 ---
 
+Kiểm tra các trang QA và thẻ hội thoại có trạng thái đặt cùng dòng tiêu đề. Dùng cấu trúc tổng quan chung cho các trang chi tiết, sau đó thay danh sách khoảng oracle lặp dưới biểu đồ bằng giá trị cạnh từng nhóm. Kiểm tra trên trình duyệt ở kích thước desktop và vùng nội dung hẹp, bao gồm theo dõi trực tiếp, hoàn tất, tiếp quản và khóa nghiên cứu.
+
 ## Wave 10C — Nền tảng Agent Runtime & Chat toàn diện (7 trụ cột)
 
 ### P39 — Agent Runtime Contracts, DB Migration, Skills, Profiles & Permissions
