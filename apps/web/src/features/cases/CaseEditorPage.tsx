@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { ApiClientError } from "../../api/client";
 import { useSubmissionLock } from "../../app/use-submission-lock";
 import { useApi } from "../../api/context";
+import { SummaryHeader } from "../../components/SummaryHeader";
 import type { DraftRun, Promotion, SubmitRunResult } from "../../api/types";
 import { CheckSquareIcon } from "../../components/Icons";
 import { Modal } from "../../components/Modal";
@@ -353,59 +354,61 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
   return (
     <div className="stack">
       <section className="panel">
-        <div className="row" style={{ gap: 8 }}>
-          <h2 className="panel__title" style={{ margin: 0 }}>
-            Ca: {String(state.content.logical_key ?? caseId)}
-          </h2>
+        <SummaryHeader
+          title={`Ca: ${String(state.content.logical_key ?? caseId)}`}
+          detail={
+            <span role="status" aria-live="polite">
+              {saveLabel}
+            </span>
+          }
+          actions={
+            <>
+              {state.mode === "ready" && canEdit ? (
+                <button type="button" data-variant="primary" onClick={() => void createDraft()}>
+                  Tạo bản chỉnh sửa
+                </button>
+              ) : null}
+              {state.mode === "draft" ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={state.history.length === 0}
+                    onClick={() => dispatch({ type: "undo" })}
+                  >
+                    Hoàn tác
+                  </button>
+                  <button
+                    type="button"
+                    disabled={state.future.length === 0}
+                    onClick={() => dispatch({ type: "redo" })}
+                  >
+                    Làm lại
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!state.dirty || state.validation.length > 0}
+                    onClick={() => void save()}
+                  >
+                    Lưu
+                  </button>
+                  <button
+                    type="button"
+                    data-variant="primary"
+                    disabled={!canPromote || state.dirty || state.validation.length > 0}
+                    onClick={() => setPromoteOpen(true)}
+                  >
+                    Promote…
+                  </button>
+                </>
+              ) : null}
+            </>
+          }
+        >
           <span className="badge">
             {state.mode === "ready" ? "Ready (chỉ đọc)" : `Draft v${state.editVersion}`}
           </span>
           {state.dirty ? <span className="badge badge--warning">Chưa lưu</span> : null}
-          <span className="muted" role="status" aria-live="polite" style={{ fontSize: 12.5 }}>
-            {saveLabel}
-          </span>
-          <div className="app-shell__spacer" />
-          <div className="row" style={{ gap: 6 }}>
-            {state.mode === "ready" && canEdit ? (
-              <button type="button" data-variant="primary" onClick={() => void createDraft()}>
-                Tạo bản chỉnh sửa
-              </button>
-            ) : null}
-            {state.mode === "draft" ? (
-              <>
-                <button
-                  type="button"
-                  disabled={state.history.length === 0}
-                  onClick={() => dispatch({ type: "undo" })}
-                >
-                  Hoàn tác
-                </button>
-                <button
-                  type="button"
-                  disabled={state.future.length === 0}
-                  onClick={() => dispatch({ type: "redo" })}
-                >
-                  Làm lại
-                </button>
-                <button
-                  type="button"
-                  disabled={!state.dirty || state.validation.length > 0}
-                  onClick={() => void save()}
-                >
-                  Lưu
-                </button>
-                <button
-                  type="button"
-                  data-variant="primary"
-                  disabled={!canPromote || state.dirty || state.validation.length > 0}
-                  onClick={() => setPromoteOpen(true)}
-                >
-                  Promote…
-                </button>
-              </>
-            ) : null}
-          </div>
-        </div>
+        </SummaryHeader>
         {promoteReceipt ? (
           <p role="status" className="badge badge--passed">
             Đã promote revision {promoteReceipt.revision_no} · digest{" "}

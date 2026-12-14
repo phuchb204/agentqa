@@ -1598,6 +1598,111 @@ button.v2-sidebar__session-delete:disabled {
   color: var(--text-muted);
 }
 
+.summary-header {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.summary-header__lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.summary-header__lead h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.summary-header__id {
+  margin-inline-start: 0.2em;
+  color: var(--text-muted);
+  font-size: 0.82em;
+  letter-spacing: 0;
+}
+
+.summary-header__tags .badge {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.summary-header__detail {
+  margin: 0;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.experiment-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-4);
+}
+
+.experiment-chart h4 {
+  margin: 0 0 var(--space-2);
+}
+
+.experiment-chart__series {
+  margin: 0;
+}
+
+.experiment-chart__arm {
+  display: grid;
+  gap: 4px;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.experiment-chart__arm dt {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.experiment-chart__arm dd {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) 7em;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.experiment-chart__arm dd.muted {
+  display: block;
+}
+
+.experiment-chart__arm strong {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.experiment-chart__track {
+  position: relative;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--border-base);
+}
+
+.experiment-chart__interval,
+.experiment-chart__product {
+  position: absolute;
+  inset-block: 0;
+  min-inline-size: 2px;
+  border-radius: inherit;
+}
+
+.experiment-chart__interval {
+  background: var(--state-info-fg);
+}
+
+.experiment-chart__product {
+  inset-inline-start: 0;
+  background: var(--state-success-fg);
+}
+
 .row {
   display: flex;
   align-items: center;
@@ -3418,10 +3523,15 @@ button.v2-sidebar__session-delete:disabled {
 
 .oc-card__head {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.oc-card__head .badge {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .oc-card__title {

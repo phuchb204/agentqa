@@ -5,6 +5,7 @@ import { Link, useSearch } from "@tanstack/react-router";
 import { useApi } from "../../api/context";
 import { EmptyView, ErrorView, LoadingView } from "../../components/States";
 import { SelectMenu } from "../../components/SelectMenu";
+import { SummaryHeader } from "../../components/SummaryHeader";
 import { useWorkspaceRole } from "../../app/use-role";
 import { canRunCases } from "../../app/permissions";
 import { LiveBrowserViewport } from "../browser/LiveBrowserViewport";
@@ -103,10 +104,52 @@ export function LiveRunPage({
   return (
     <div className="stack">
       <section className="panel">
-        <div className="row">
-          <h2 className="panel__title">Lượt chạy {runId.slice(0, 8)}</h2>
+        <SummaryHeader
+          title={
+            <>
+              Lượt chạy <span className="summary-header__id mono">{runId.slice(0, 8)}</span>
+            </>
+          }
+          actions={
+            canControl ? (
+              <>
+                <button type="button" disabled={terminal} onClick={() => void control("pause")}>
+                  Tạm dừng
+                </button>
+                <button type="button" disabled={terminal} onClick={() => void control("resume")}>
+                  Tiếp tục
+                </button>
+                <button
+                  type="button"
+                  disabled={terminal}
+                  data-variant="danger"
+                  onClick={() => void control("cancel")}
+                >
+                  Huỷ
+                </button>
+              </>
+            ) : null
+          }
+          detail={
+            <>
+              <span aria-live="polite">
+                {terminal
+                  ? "Lượt chạy đã kết thúc"
+                  : state.connected
+                    ? "Đang theo dõi trực tiếp"
+                    : state.reconnecting
+                      ? "Đang kết nối lại…"
+                      : "Chưa kết nối"}
+              </span>
+              {" · "}Requested: {requested.length} · Effective: {effective.length}
+            </>
+          }
+        >
           <span className="badge">{snapshot.status}</span>
-          <span className="badge badge--provisional" role="status">
+          <span
+            className={`badge${snapshot.verdict === "passed" ? " badge--passed" : snapshot.verdict === "failed" ? " badge--danger" : " badge--provisional"}`}
+            role="status"
+          >
             {verdict}
           </span>
           {snapshot.reasons.includes("tainted_by_human") ||
@@ -115,44 +158,13 @@ export function LiveRunPage({
               human_intervention · tainted_by_human
             </span>
           ) : null}
-          <span className="muted" aria-live="polite">
-            {terminal
-              ? "Lượt chạy đã kết thúc"
-              : state.connected
-                ? "Đang theo dõi trực tiếp"
-                : state.reconnecting
-                  ? "Đang kết nối lại…"
-                  : "Chưa kết nối"}
-          </span>
           {state.cursorExpired ? (
             <span className="badge badge--warning">
               Cursor hết hạn: thiếu {state.cursorExpired.cursor}–{state.cursorExpired.availableFrom}
             </span>
           ) : null}
-          <div style={{ marginLeft: "auto" }} />
-          {canControl ? (
-            <>
-              <button type="button" disabled={terminal} onClick={() => void control("pause")}>
-                Tạm dừng
-              </button>
-              <button type="button" disabled={terminal} onClick={() => void control("resume")}>
-                Tiếp tục
-              </button>
-              <button
-                type="button"
-                disabled={terminal}
-                data-variant="danger"
-                onClick={() => void control("cancel")}
-              >
-                Huỷ
-              </button>
-            </>
-          ) : null}
-        </div>
+        </SummaryHeader>
         {controlMessage ? <p role="status">{controlMessage}</p> : null}
-        <p className="muted">
-          Requested: {requested.length} · Effective: {effective.length}
-        </p>
       </section>
 
       <div className="live-grid">

@@ -83,6 +83,10 @@ Run progress có scheduled/running/completed/blocked/invalid/unscorable, không 
 
 Manifest/scoring/calibration versions read-only sau pin; sửa tạo revision mới. Không có thao tác chỉnh denominator để ẩn lượt lỗi; exclusions có provenance trước evaluation. Protocol/sample report có rationale và label kết quả thực, không seed số minh hoạ vào dashboard production.
 
+Ở mức trình bày, màn soạn ca, theo dõi trực tiếp, chi tiết lượt chạy và kết quả thực nghiệm dùng cùng cấu trúc thẻ tổng quan. Tiêu đề và thao tác nằm ở hàng đầu, các thẻ trạng thái sử dụng hàng riêng, còn số liệu phụ nằm sát trạng thái. Khi thu hẹp vùng nội dung, các thao tác và thẻ tự xuống dòng. Các thẻ lượt chạy trong hội thoại tuân theo cùng thứ tự đọc.
+
+Kết quả thực nghiệm dùng hai thanh trên cùng thang 0–100% cho mỗi nhóm. Thanh oracle vẽ từ cận dưới đến cận trên, thanh sản phẩm vẽ từ 0 đến tỷ lệ đạt. Các giá trị và số lượt oracle không chấm được đặt cạnh thanh tương ứng để đọc được ở cả chế độ bàn phím và màn hình hẹp.
+
 ## 8. Async/error states
 
 | State | Hành vi UI |
