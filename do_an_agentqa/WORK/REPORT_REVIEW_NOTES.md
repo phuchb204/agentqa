@@ -3,7 +3,7 @@
 Trích xuất trực tiếp, nguyên văn 100% trường `/Contents` từ các file PDF có annotation trong `do_an_agentqa/` (không tóm tắt, không rút gọn, giữ nguyên chính tả và xuống dòng gốc của thầy). Bổ sung ghi chú Tuần 6 và Tuần 7.
 
 - Tổng số PDF có annotation (không tính bản trùng): **8 file**, tổng **37 annotation**.
-- `do_an_agentqa/Bao_cao_tuan_10.pdf` và `do_an_agentqa/OUTPUT/Bao_cao_tuan_10_reviewed_by_teacher.pdf` có cùng 5 annotation giống hệt nhau.
+- Bản báo cáo tuần 10 có 5 annotation của giảng viên. [PDF tuần 10 đã nhận xét](../Bao_cao_tuan_10.pdf)
 - `do_an_agentqa/Báo_cáo_tuần_6.pdf` có **0 PDF annotation** (nhận xét Tuần 6 và Tuần 7 được ghi nhận ở mục riêng bên dưới).
 
 ## Tuần 2 — `Báo_cáo_tuần_2.pdf` (9 nhận xét)
