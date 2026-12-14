@@ -273,3 +273,5 @@ vẽ lại tất cả các hình, ko để không gian chết ntn
 ```text
 lại thêm BD tuần tự nữa?
 ```
+note: dùng loại BD nào thì tất cả chức năng đều dùng BD ấy
+activity và sequence đều mô tả hoạt động nên chỉ nên chọn 1 trong 2 loại BD đấy và dùng cho tất cả chức năng
