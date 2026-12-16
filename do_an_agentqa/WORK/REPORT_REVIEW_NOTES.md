@@ -2,7 +2,7 @@
 
 Trích xuất trực tiếp, nguyên văn 100% trường `/Contents` từ các file PDF có annotation trong `do_an_agentqa/` (không tóm tắt, không rút gọn, giữ nguyên chính tả và xuống dòng gốc của thầy). Bổ sung ghi chú Tuần 6 và Tuần 7.
 
-- Tổng số PDF có annotation (không tính bản trùng): **9 file**, tổng **39 annotation**.
+- Tổng số PDF có annotation (không tính bản trùng): **10 file**, tổng **44 annotation**.
 - Bản báo cáo tuần 10 có 5 annotation của giảng viên. [PDF tuần 10 đã nhận xét](../Bao_cao_tuan_10.pdf)
 - `do_an_agentqa/Báo_cáo_tuần_6.pdf` có **0 PDF annotation** (nhận xét Tuần 6 và Tuần 7 được ghi nhận ở mục riêng bên dưới).
 
@@ -291,4 +291,39 @@ có lời gọi hàm nhưng có thấy thực hiện hàm nào đâu? các hàm 
 
 ```text
 căn lề
+```
+
+## Bản báo cáo đồ án v2 trả ngày 16/12/2026 — `Bao_cao_do_an_AgentQA_2026-v2.pdf` (5 nhận xét)
+
+[PDF báo cáo đồ án v2 có nhận xét](../Bao_cao_do_an_AgentQA_2026-v2.pdf)
+
+### 1. Trang PDF 16 (trang in 10) — Tiêu đề Kết luận chương 1 (`/Highlight` — `Manh Hung Nguyen`)
+
+```text
+mục 1.5
+```
+
+### 2. Trang PDF 28 (trang in 22) — Hình 3.3, biểu đồ lớp tổng thể của AgentQA (`/Highlight` — `Manh Hung Nguyen`)
+
+```text
+sai kí hiệu quan hệ gữa các lớp hết cả
+```
+
+### 3. Trang PDF 30 (trang in 24) — Hình 3.6, biểu đồ tuần tự của UC-01 (`/Highlight` — `Manh Hung Nguyen`)
+
+```text
+kịch bản tương ứng với các biểu đồ đâu?
+```
+
+### 4. Trang PDF 31 (trang in 25) — Hình 3.8, bước 13 `run_once()` của `RunWorker` (`/Highlight` — `Manh Hung Nguyen`)
+
+```text
+ntn thì chỗ này nó tự động chạy từ đầu đc à? ko cần ai gọi nó chạy?
+```
+
+### 5. Trang PDF 39 (trang in 33) — Khoảng trắng cuối trang trong mục 3.5.1 (`/Highlight` — `Manh Hung Nguyen`)
+
+```text
+lỗi cũ: khoảng trống chết
+chưa sửa mà đã nộp à?
 ```
