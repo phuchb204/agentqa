@@ -65,6 +65,7 @@ async def test_providers_api_full_lifecycle(provider_api_env) -> None:
         "openrouter",
         "commandcode",
         "opencode_zen",
+        "opencode_go_decision",
         "commandcode_decision",
         "jev_direct",
         "google_gemini_decision",

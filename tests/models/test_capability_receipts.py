@@ -395,6 +395,43 @@ async def test_live_zen_missing_answer_is_blocked(tmp_path: Path, capsys) -> Non
     assert "provider_schema" in document["blocked_reason"]
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("model_id", ["jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"])
+async def test_live_opencode_go_decision_conformance_verifies_three_models(
+    tmp_path: Path, capsys, model_id: str
+) -> None:
+    payload = zen_success_payload()
+    payload["model"] = model_id
+    args = mc.build_parser().parse_args(
+        [
+            "--provider",
+            "opencode_go_decision",
+            "--model",
+            model_id,
+            "--live",
+            "--max-calls",
+            "4",
+            "--receipts-dir",
+            str(tmp_path),
+        ]
+    )
+    exit_code = await mc.run_live(
+        args,
+        env={"AGENTQA_LLM_API_KEY": "sk-canary-go-decision"},
+        transport=marker_transport([{"json": payload}]),
+    )
+    assert exit_code == 0
+    output = json.loads(capsys.readouterr().out)
+    assert output["status"] == "verified"
+    document = json.loads(Path(output["receipt"]).read_text(encoding="utf-8"))
+    assert document["provider_id"] == "opencode_go_decision"
+    assert document["decision_mode"] == "native_systemone"
+    assert document["model_requested"] == model_id
+    assert document["model_resolved"] == model_id
+    assert document["capabilities"]["text"] == "verified"
+    assert document["capabilities"]["structured_output"] == "verified"
+
+
 def test_marker_image_is_visual_not_text() -> None:
     data = mc.marker_image_bytes()
     image = Image.open(io.BytesIO(data)).convert("RGB")

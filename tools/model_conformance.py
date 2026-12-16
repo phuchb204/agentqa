@@ -65,7 +65,8 @@ ROUTE_MODELS: dict[ProviderRoute, str] = {
 }
 
 PROVIDER_PINNED_MODELS: dict[str, tuple[str, ...]] = {
-    ProviderRoute.OPENCODE_ZEN.value: ("jev-1.13-free",),
+    ProviderRoute.OPENCODE_ZEN.value: ("jev-1.13-free", "jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"),
+    "opencode_go_decision": ("jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"),
     ProviderRoute.OPENCODE_GO.value: ("deepseek-v4.1-flash", "deepseek-v4.1-flash-1017"),
     ProviderRoute.COMMANDCODE_CHAT.value: ("deepseek/deepseek-v4.1-flash",),
     ProviderRoute.COMMANDCODE_SYSTEMONE.value: ("typesafe/jev",),
@@ -74,6 +75,7 @@ PROVIDER_PINNED_MODELS: dict[str, tuple[str, ...]] = {
 
 PROVIDER_ADAPTER_SCHEMA: dict[str, str] = {
     ProviderRoute.OPENCODE_ZEN.value: ZEN_WIRE_VERSION,
+    "opencode_go_decision": "opencode-go-systemone/1",
     ProviderRoute.OPENCODE_GO.value: GO_WIRE_VERSION,
     ProviderRoute.COMMANDCODE_CHAT.value: COMMANDCODE_CHAT_WIRE_VERSION,
     ProviderRoute.COMMANDCODE_SYSTEMONE.value: COMMANDCODE_SYSTEMONE_WIRE_VERSION,
@@ -264,6 +266,19 @@ def validate_offline(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _resolve_conformance_key_and_base(provider: str, environment: dict[str, str]) -> tuple[str, str, str]:
+    if provider == "opencode_go_decision":
+        definition = PROVIDER_CATALOG["opencode_go_decision"]
+        key_env = definition.key_env or "AGENTQA_LLM_API_KEY"
+        key = (environment.get(key_env) or "").strip()
+        base = (
+            environment.get(definition.base_url_env or "AGENTQA_OPENCODE_GO_DECISION_BASE_URL")
+            or definition.default_base_url
+            or "https://opencode.ai/inference/go/systemone/v1"
+        ).strip()
+        if not key and environment.get("AGENTQA_JEV_API_KEY"):
+            key = (environment.get("AGENTQA_JEV_API_KEY") or "").strip()
+            key_env = "AGENTQA_JEV_API_KEY"
+        return key, base, key_env
     if provider == "google_gemini_decision":
         definition = PROVIDER_CATALOG["google_gemini_decision"]
         key_env = definition.key_env or "AGENTQA_GEMINI_API_KEY"
@@ -604,6 +619,20 @@ async def _probe_zen(
             retry=RetryController(RetryPolicy(max_attempts=1)),
             timeout=60.0,
         )
+    elif args.provider == "opencode_go_decision":
+        definition = PROVIDER_CATALOG["opencode_go_decision"]
+        adapter = create_decision_model(
+            driver=WireProtocol.SYSTEMONE,
+            base_url=base_url,
+            model=args.model,
+            api_key=SensitiveValue(key),
+            provider_id="opencode_go_decision",
+            decision_mode=DecisionMode.NATIVE_SYSTEMONE,
+            auth_scheme=definition.auth_scheme,
+            client=client,
+            retry=RetryController(RetryPolicy(max_attempts=1)),
+            timeout=60.0,
+        )
     else:
         adapter = ZenSystemOneAdapter(
             base_url=base_url,
@@ -822,7 +851,9 @@ def _build_receipt(
         if status in (CapabilityStatus.BLOCKED, CapabilityStatus.UNSUPPORTED):
             blocked_reason = outcome.reasons.get(kind, f"{kind.value}_{status.value}")
             break
-    decision_mode = DecisionMode.NATIVE_SYSTEMONE if provider_id == "google_gemini_decision" else None
+    decision_mode = (
+        DecisionMode.NATIVE_SYSTEMONE if provider_id in ("google_gemini_decision", "opencode_go_decision") else None
+    )
     return CapabilityReceipt(
         receipt_id=uuid4(),
         route=route,
@@ -852,7 +883,9 @@ def _blocked_receipt(
     summary: dict[str, Any],
 ) -> CapabilityReceipt:
     now = datetime.now(UTC)
-    decision_mode = DecisionMode.NATIVE_SYSTEMONE if provider_id == "google_gemini_decision" else None
+    decision_mode = (
+        DecisionMode.NATIVE_SYSTEMONE if provider_id in ("google_gemini_decision", "opencode_go_decision") else None
+    )
     return CapabilityReceipt(
         receipt_id=uuid4(),
         route=route,

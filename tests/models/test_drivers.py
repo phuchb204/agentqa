@@ -461,6 +461,72 @@ async def test_google_decisions_driver_for_gemini_decision_1() -> None:
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("model_id", ["jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"])
+async def test_opencode_go_decision_systemone_models_and_cached_usage(model_id: str) -> None:
+    from agentqa.models.factory import create_decision_model
+
+    transport = FakeProviderTransport(
+        script=[
+            ScriptedHttp(
+                status=200,
+                json_payload={
+                    "model": model_id,
+                    "answers": {
+                        "is_ready": {"type": "noul", "noul": 0.91},
+                        "next_step": {
+                            "type": "choice",
+                            "choice": "submit",
+                            "confidence": 0.94,
+                            "probabilities": {"submit": 0.94, "cancel": 0.06},
+                        },
+                    },
+                    "usage": {"input_tokens": 140, "output_tokens": 0, "cached_tokens": 60},
+                },
+            )
+        ]
+    )
+    model = create_decision_model(
+        driver=WireProtocol.SYSTEMONE,
+        base_url="https://opencode.ai/inference/go/systemone/v1",
+        model=model_id,
+        api_key=SensitiveValue("sk-opencode-go-test"),
+        provider_id="opencode_go_decision",
+        auth_scheme=AuthScheme.BEARER,
+        decision_mode=DecisionMode.NATIVE_SYSTEMONE,
+        client=httpx.AsyncClient(transport=transport, follow_redirects=False),
+        retry=RetryController(RetryPolicy(max_attempts=1)),
+    )
+    res = await model.decide(
+        DecisionRequest(
+            state="Trang thanh toán",
+            questions=[
+                NoulQuestion(question_id="is_ready", instructions="Form hợp lệ?"),
+                ChoiceQuestion(
+                    question_id="next_step",
+                    instructions="Bước tiếp theo",
+                    criteria={"submit": "Gửi", "cancel": "Huỷ"},
+                ),
+            ],
+        )
+    )
+    req = transport.requests[0]
+    assert str(req.url) == "https://opencode.ai/inference/go/systemone/v1/systemone"
+    assert req.headers["authorization"] == "Bearer sk-opencode-go-test"
+    assert "x-opencode-session" not in req.headers
+    assert transport.bodies[0]["model"] == model_id
+    assert res.provider_id == "opencode_go_decision"
+    assert res.model == model_id
+    assert res.decision_mode is DecisionMode.NATIVE_SYSTEMONE
+    assert isinstance(res.answers["is_ready"], NoulAnswer)
+    assert res.answers["is_ready"].noul == pytest.approx(0.91)
+    assert isinstance(res.answers["next_step"], ChoiceAnswer)
+    assert res.answers["next_step"].choice == "submit"
+    assert res.usage is not None
+    assert (res.usage.input_tokens, res.usage.output_tokens, res.usage.cached_tokens) == (140, 0, 60)
+    await model.aclose()
+
+
+@pytest.mark.asyncio
 async def test_llm_drivers_extract_reasoning_text() -> None:
     openai_transport = FakeProviderTransport(
         script=[
