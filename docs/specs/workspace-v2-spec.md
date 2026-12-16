@@ -46,7 +46,8 @@
 
 | Provider ID | Tên hiển thị | Wire Driver | `decision_mode` | Base URL mặc định | Ghi chú |
 |---|---|---|---|---|---|
-| `opencode_zen` | OpenCode Zen (Jev) | `systemone` | `native_systemone` | `https://opencode.ai/zen/v1` | Mặc định `jev-1.13-free` |
+| `opencode_zen` | OpenCode Zen (Jev) | `systemone` | `native_systemone` | `https://opencode.ai/zen/v1` | Mặc định `jev-1.13-free` (bổ sung `jev-1.14`, `gemini-decision-1`, `gpt-6-luna-decision`) |
+| `opencode_go_decision` | OpenCode Go (Decision) | `systemone` | `native_systemone` | `https://opencode.ai/inference/go/systemone/v1` | 3 model Decision thuộc gói OpenCode Go: `jev-1.14`, `gemini-decision-1`, `gpt-6-luna-decision` (không cần `x-opencode-session`) |
 | `commandcode_decision` | Command Code (System One) | `systemone` | `native_systemone` | `https://api.commandcode.ai/provider/v1` | Mặc định `typesafe/jev` |
 | `jev_direct` | Jev (Direct / Self-hosted) | `systemone` | `native_systemone` | Người dùng nhập | Endpoint Jev độc lập theo chuẩn `/systemone` |
 | `google_gemini_decision` | Gemini Decision | `google_gemini` | `structured_llm` | `https://generativelanguage.googleapis.com/v1beta` | Dùng `StructuredDecisionAdapter`; có thể dùng chung key với `google_gemini` |

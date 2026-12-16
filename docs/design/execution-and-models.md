@@ -101,7 +101,8 @@ Với policy LLM live, parser chấp nhận JSON object nằm trong text (bỏ c
 
 | Adapter | Route | Request | Parse/normalization |
 |---|---|---|---|
-| `ZenSystemOneAdapter` | `opencode_zen` | POST `https://opencode.ai/zen/v1/systemone`; model `jev-1.13-free`, state, questions keyed ID | Parse System One `answers` theo question type, model/usage nếu có; kiểm tra expected IDs, lựa chọn thuộc criteria và finite values |
+| `ZenSystemOneAdapter` | `opencode_zen` | POST `https://opencode.ai/zen/v1/systemone`; mặc định `jev-1.13-free` (hỗ trợ `jev-1.14`, `gemini-decision-1`, `gpt-6-luna-decision`), state, questions keyed ID | Parse System One `answers` theo question type, model/usage (gồm `cached_tokens` nếu có); kiểm tra expected IDs, lựa chọn thuộc criteria và finite values |
+| `SystemOneDriver` | `opencode_go_decision` | POST `https://opencode.ai/inference/go/systemone/v1/systemone`; 3 model gói Go (`jev-1.14`, `gemini-decision-1`, `gpt-6-luna-decision`), không cần `x-opencode-session` | Cùng shape System One native (`native_systemone`), dùng chung Go API key (`AGENTQA_LLM_API_KEY` hoặc BYOK connection) |
 | `GoChatAdapter` | `opencode_go` | POST `https://opencode.ai/zen/go/v1/chat/completions`; model `deepseek-v4.1-flash`, messages và parameters được conformance cho phép | Parse choices/message structured content hoặc JSON một object; usage/cache/reasoning fields chỉ khi được xác minh |
 | `CommandCodeSystemOneAdapter` | `commandcode_systemone` | POST `https://api.commandcode.ai/provider/v1/systemone`; model `typesafe/jev`, state, questions keyed ID | Cùng shape System One; không có session header; [Provider API](https://commandcode.ai/docs/provider), xác minh live 2026-10-19 |
 | `CommandCodeChatAdapter` | `commandcode_chat` | POST `https://api.commandcode.ai/provider/v1/chat/completions`; model `deepseek/deepseek-v4.1-flash` | Cùng parse OpenAI chat; không gửi `x-opencode-session`; usage `prompt_tokens/completion_tokens` đã có trong parser chung |

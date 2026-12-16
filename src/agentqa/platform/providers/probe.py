@@ -170,6 +170,46 @@ def _sanitize_error(message: str, api_key: SensitiveValue) -> str:
     return message
 
 
+async def _probe_systemone(
+    client: httpx.AsyncClient,
+    *,
+    systemone_url: str,
+    headers: dict[str, str],
+    model_id: str,
+    vision: bool,
+    context_window: int | None,
+    started: float,
+) -> ProviderCapabilitiesReceipt:
+    ping = await client.post(
+        systemone_url,
+        headers={**headers, "content-type": "application/json"},
+        json={
+            "model": model_id,
+            "state": "ping",
+            "questions": {
+                "ok": {
+                    "type": "choice",
+                    "instructions": "Confirm service readiness",
+                    "criteria": {"yes": "ready", "no": "not ready"},
+                }
+            },
+        },
+    )
+    latency_ms = int((time.perf_counter() - started) * 1000)
+    ok = 200 <= ping.status_code < 300
+    return ProviderCapabilitiesReceipt(
+        vision=vision,
+        structured_output=True,
+        tool_calling=False,
+        context_window=context_window,
+        latency_ms=latency_ms,
+        discovered_models=[],
+        checked_at=datetime.now(UTC),
+        ok=ok,
+        error=None if ok else f"HTTP {ping.status_code}",
+    )
+
+
 async def probe_provider_connection(
     connection: ProviderConnectionSpec,
     *,
@@ -211,10 +251,41 @@ async def probe_provider_connection(
 
     headers = _auth_headers(connection, api_key)
     models_url = f"{base_url}/models"
+    systemone_url = base_url if base_url.endswith("/systemone") else f"{base_url}/systemone"
+    systemone_model = (
+        connection.default_model
+        or (definition.curated_models[0].model_id if definition is not None and definition.curated_models else None)
+        or "jev-latest"
+    )
+    systemone_vision = False
+    if definition is not None:
+        matched_model = next(
+            (item for item in definition.curated_models if item.model_id == systemone_model),
+            None,
+        )
+        if matched_model is not None:
+            systemone_vision = matched_model.supports_vision
+            if matched_model.context_window is not None:
+                context_window = matched_model.context_window
     started = time.perf_counter()
     owns_client = client is None
     active_client = client or httpx.AsyncClient(timeout=timeout)
     try:
+        skip_models_discovery = (
+            connection.driver is WireProtocol.SYSTEMONE
+            and definition is not None
+            and not definition.supports_model_discovery
+        )
+        if skip_models_discovery:
+            return await _probe_systemone(
+                active_client,
+                systemone_url=systemone_url,
+                headers=headers,
+                model_id=systemone_model,
+                vision=systemone_vision,
+                context_window=context_window,
+                started=started,
+            )
         response = await active_client.get(models_url, headers=headers)
         latency_ms = int((time.perf_counter() - started) * 1000)
         if 200 <= response.status_code < 300:
@@ -235,44 +306,14 @@ async def probe_provider_connection(
                 error=None,
             )
         if connection.driver is WireProtocol.SYSTEMONE and response.status_code in (404, 405):
-            ping = await active_client.post(
-                f"{base_url}/systemone",
-                headers={**headers, "content-type": "application/json"},
-                json={
-                    "model": connection.default_model or "jev-latest",
-                    "state": "ping",
-                    "questions": {
-                        "ok": {
-                            "type": "choice",
-                            "instructions": "Confirm service readiness",
-                            "criteria": {"yes": "ready", "no": "not ready"},
-                        }
-                    },
-                },
-            )
-            latency_ms = int((time.perf_counter() - started) * 1000)
-            if 200 <= ping.status_code < 300:
-                return ProviderCapabilitiesReceipt(
-                    vision=False,
-                    structured_output=False,
-                    tool_calling=False,
-                    context_window=context_window,
-                    latency_ms=latency_ms,
-                    discovered_models=[],
-                    checked_at=datetime.now(UTC),
-                    ok=True,
-                    error=None,
-                )
-            return ProviderCapabilitiesReceipt(
-                vision=False,
-                structured_output=False,
-                tool_calling=False,
+            return await _probe_systemone(
+                active_client,
+                systemone_url=systemone_url,
+                headers=headers,
+                model_id=systemone_model,
+                vision=systemone_vision,
                 context_window=context_window,
-                latency_ms=latency_ms,
-                discovered_models=[],
-                checked_at=datetime.now(UTC),
-                ok=False,
-                error=f"HTTP {ping.status_code}",
+                started=started,
             )
         return ProviderCapabilitiesReceipt(
             vision=default_vision,

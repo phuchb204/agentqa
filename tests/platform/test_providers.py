@@ -27,6 +27,7 @@ from agentqa.contracts.providers import (
     ProviderRole,
     WireProtocol,
 )
+from agentqa.contracts.values import SensitiveValue
 from agentqa.models.fakes import FakeProviderTransport, ScriptedHttp
 from agentqa.models.usage import CallLedger
 from agentqa.platform.authoring.service import AuthoringService
@@ -258,6 +259,133 @@ async def test_env_fallback_when_workspace_has_no_connections(provider_env) -> N
     assert resolved_dec.source == "env_fallback"
     assert resolved_dec.provider_id == "opencode_zen"
     assert resolved_dec.decision_mode is DecisionMode.NATIVE_SYSTEMONE
+
+
+@pytest.mark.asyncio
+async def test_opencode_go_decision_probe_routing_and_env_fallback(provider_env) -> None:
+    from agentqa.platform.providers.probe import probe_provider_connection
+
+    engine, service, _, _ = provider_env
+    ws_id, user_id = await _seed_workspace(engine)
+
+    conn = await service.create_connection(
+        workspace_id=ws_id,
+        principal_id=user_id,
+        actor=str(user_id),
+        provider_id="opencode_go_decision",
+        label="OpenCode Go Decision",
+        api_key="sk-go-decision-key-4321",
+        default_model="gpt-6-luna-decision",
+    )
+    assert conn.base_url == "https://opencode.ai/inference/go/systemone/v1"
+    assert conn.driver is WireProtocol.SYSTEMONE
+    assert conn.decision_mode is DecisionMode.NATIVE_SYSTEMONE
+    assert conn.enabled_models == ["jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"]
+
+    probe_requests: list[httpx.Request] = []
+
+    def probe_handler(request: httpx.Request) -> httpx.Response:
+        probe_requests.append(request)
+        if request.url.path.endswith("/models"):
+            return httpx.Response(500, json={"error": "should_not_call_models"})
+        body = json.loads(request.content.decode("utf-8"))
+        return httpx.Response(
+            200,
+            json={
+                "model": body["model"],
+                "answers": {
+                    "ok": {
+                        "type": "choice",
+                        "choice": "yes",
+                        "confidence": 0.99,
+                        "probabilities": {"yes": 0.99, "no": 0.01},
+                    }
+                },
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(probe_handler)) as client:
+        _, receipt = await service.probe_connection(
+            workspace_id=ws_id,
+            principal_id=user_id,
+            connection_id=conn.connection_id,
+            client=client,
+        )
+        assert receipt.ok is True
+        assert receipt.structured_output is True
+        assert receipt.vision is True
+        assert len(probe_requests) == 1
+        assert probe_requests[0].method == "POST"
+        assert str(probe_requests[0].url) == "https://opencode.ai/inference/go/systemone/v1/systemone"
+        assert json.loads(probe_requests[0].content.decode("utf-8"))["model"] == "gpt-6-luna-decision"
+
+        full_url_spec = conn.model_copy(update={"base_url": "https://opencode.ai/inference/go/systemone/v1/systemone"})
+        direct_receipt = await probe_provider_connection(
+            full_url_spec,
+            api_key=SensitiveValue("sk-go-decision-key-4321"),
+            client=client,
+            resolver=lambda _host: ["93.184.216.34"],
+        )
+        assert direct_receipt.ok is True
+        assert str(probe_requests[-1].url) == "https://opencode.ai/inference/go/systemone/v1/systemone"
+
+    def forbidden_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(403, json={"error": {"message": "OpenCode Go subscription required."}})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(forbidden_handler)) as client:
+        failed_receipt = await probe_provider_connection(
+            conn,
+            api_key=SensitiveValue("sk-go-decision-key-4321"),
+            client=client,
+            resolver=lambda _host: ["93.184.216.34"],
+        )
+        assert failed_receipt.ok is False
+        assert failed_receipt.error == "HTTP 403"
+
+    for model_id in ("jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"):
+        await service.set_bindings(
+            workspace_id=ws_id,
+            principal_id=user_id,
+            decision_connection_id=conn.connection_id,
+            decision_model_id=model_id,
+        )
+        transport = FakeProviderTransport()
+        async with httpx.AsyncClient(transport=transport) as client:
+            resolver = ProviderResolver(service, http_client=client)
+            resolved = await resolver.resolve_decision(workspace_id=ws_id, principal_id=user_id, client=client)
+            assert resolved.provider_id == "opencode_go_decision"
+            assert resolved.model_id == model_id
+            assert resolved.decision_mode is DecisionMode.NATIVE_SYSTEMONE
+            dec_res = await resolved.model.decide(
+                DecisionRequest(
+                    state={"page": "checkout"},
+                    questions=[
+                        ChoiceQuestion(
+                            question_id="pick",
+                            instructions="pick button",
+                            criteria={"submit": "Submit", "cancel": "Cancel"},
+                        )
+                    ],
+                )
+            )
+            assert dec_res.provider_id == "opencode_go_decision"
+            assert str(transport.requests[0].url) == "https://opencode.ai/inference/go/systemone/v1/systemone"
+            assert transport.bodies[0]["model"] == model_id
+
+    ws_env_id, env_user_id = await _seed_workspace(engine)
+    async with httpx.AsyncClient(transport=FakeProviderTransport()) as client:
+        go_only_resolver = ProviderResolver(
+            service,
+            env={"AGENTQA_LLM_API_KEY": "sk-go-only-key-1111"},
+            http_client=client,
+        )
+        resolved_go_dec = await go_only_resolver.resolve_decision(
+            workspace_id=ws_env_id, principal_id=env_user_id, client=client
+        )
+        assert resolved_go_dec.source == "env_fallback"
+        assert resolved_go_dec.provider_id == "opencode_go_decision"
+        assert resolved_go_dec.model_id == "jev-1.14"
+        assert resolved_go_dec.decision_mode is DecisionMode.NATIVE_SYSTEMONE
 
 
 @pytest.mark.asyncio

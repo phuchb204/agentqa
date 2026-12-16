@@ -135,6 +135,17 @@ def test_parse_zen_usage() -> None:
     assert parsed.input_tokens == 120
     assert parsed.output_tokens == 12
     assert parsed.cached_tokens is None
+    cached_direct = parse_zen_usage({"input_tokens": 200, "output_tokens": 0, "cached_tokens": 80})
+    assert cached_direct is not None
+    assert (cached_direct.input_tokens, cached_direct.output_tokens, cached_direct.cached_tokens) == (200, 0, 80)
+    cached_details = parse_zen_usage(
+        {"input_tokens": 300, "output_tokens": 0, "input_tokens_details": {"cached_tokens": 150}}
+    )
+    assert cached_details is not None
+    assert cached_details.cached_tokens == 150
+    cached_read = parse_zen_usage({"input_tokens": 100, "output_tokens": 0, "cache_read_input_tokens": 40})
+    assert cached_read is not None
+    assert cached_read.cached_tokens == 40
     assert parse_zen_usage({}) is None
     assert parse_zen_usage(None) is None
 

@@ -19,6 +19,7 @@ type ModalStep = "list" | "accounts" | "methods" | "oauth" | "connect";
 
 const POPULAR_PROVIDER_IDS = new Set([
   "opencode_go",
+  "opencode_go_decision",
   "google_gemini",
   "openai",
   "anthropic",

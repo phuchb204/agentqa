@@ -37,6 +37,10 @@ describe("ProvidersPage", () => {
 
     await userEvent.click(screen.getByTestId("provider-filter-decision"));
     expect(screen.getByTestId("provider-card-opencode_zen")).toBeTruthy();
+    expect(screen.getByTestId("provider-card-opencode_go_decision")).toBeTruthy();
+    expect(
+      screen.getByTestId("provider-card-opencode_go_decision").getAttribute("data-readiness"),
+    ).toBe("ready");
   });
 
   it("kết nối provider 1 bước với API key + Probe và thêm Custom Provider BYOK", async () => {
@@ -211,6 +215,75 @@ describe("ProvidersPage", () => {
         llm_model_id: null,
         decision_connection_id: "conn-zen",
         decision_model_id: "jev-1.13-free",
+      }),
+    );
+  });
+
+  it("chọn được 3 model System One trong gói OpenCode Go qua ModelPicker", async () => {
+    const connections: ProviderConnectionSpec[] = [
+      {
+        connection_id: "conn-go-dec",
+        workspace_id: "w1",
+        provider_id: "opencode_go_decision",
+        label: "OpenCode Go (Decision)",
+        driver: "systemone",
+        roles: ["decision"],
+        base_url: "https://opencode.ai/inference/go/systemone/v1",
+        auth_scheme: "bearer",
+        auth_header_name: null,
+        credential_ref: "provider:opencode_go_decision:1",
+        key_hint: "••••3333",
+        custom_headers_meta: [],
+        enabled_models: ["jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"],
+        default_model: "jev-1.14",
+        decision_mode: "native_systemone",
+        status: "active",
+        capabilities_receipt: null,
+        last_checked_at: null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      },
+    ];
+    let currentBinding: WorkspaceModelBinding = {
+      workspace_id: "w1",
+      llm_connection_id: null,
+      llm_model_id: null,
+      decision_connection_id: null,
+      decision_model_id: null,
+      updated_at: null,
+    };
+    const client = makeFakeClient({
+      listProviderConnections: vi.fn(async () => connections),
+      getModelBindings: vi.fn(async () => currentBinding),
+      updateModelBindings: vi.fn(async (_w, patch) => {
+        currentBinding = {
+          ...currentBinding,
+          ...patch,
+          updated_at: new Date().toISOString(),
+        };
+        return currentBinding;
+      }),
+    });
+
+    renderWithProviders(<ProvidersPage workspaceId="w1" canManage={true} />, { client });
+
+    await screen.findByTestId("provider-card-opencode_go_decision");
+    await userEvent.click(screen.getByTestId("model-picker-decision"));
+
+    const searchInput = await screen.findByLabelText("Tìm model Decision");
+    expect(screen.getByText("Jev 1.14")).toBeTruthy();
+    expect(screen.getByText("Gemini Decision 1")).toBeTruthy();
+    expect(screen.getByText("GPT-6 Luna Decision")).toBeTruthy();
+
+    await userEvent.type(searchInput, "gpt-6-luna");
+    await userEvent.keyboard("{Enter}");
+
+    await waitFor(() =>
+      expect(client.updateModelBindings).toHaveBeenCalledWith("w1", {
+        llm_connection_id: null,
+        llm_model_id: null,
+        decision_connection_id: "conn-go-dec",
+        decision_model_id: "gpt-6-luna-decision",
       }),
     );
   });

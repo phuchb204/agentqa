@@ -168,9 +168,16 @@ def parse_zen_usage(payload: object) -> Usage | None:
         return None
     input_tokens = _as_token(payload.get("input_tokens"))
     output_tokens = _as_token(payload.get("output_tokens"))
-    if input_tokens is None and output_tokens is None:
+    cached_tokens = _as_token(payload.get("cached_tokens"))
+    if cached_tokens is None:
+        cached_tokens = _as_token(payload.get("cache_read_input_tokens"))
+    if cached_tokens is None:
+        details = payload.get("input_tokens_details")
+        if isinstance(details, dict):
+            cached_tokens = _as_token(details.get("cached_tokens"))
+    if input_tokens is None and output_tokens is None and cached_tokens is None:
         return None
-    return Usage(input_tokens=input_tokens, output_tokens=output_tokens, cached_tokens=None)
+    return Usage(input_tokens=input_tokens, output_tokens=output_tokens, cached_tokens=cached_tokens)
 
 
 def utc_now() -> datetime:

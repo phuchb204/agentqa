@@ -15,7 +15,10 @@ type RoleFilter = "all" | ProviderRole;
 
 const PROVIDER_DESCRIPTIONS: Record<string, string> = {
   opencode_go: "Mô hình chuẩn cho Chat, biên soạn ca kiểm thử và chẩn đoán",
-  opencode_zen: "Mô hình Decision gốc (Jev) cho điều phối trình duyệt tự động",
+  opencode_go_decision:
+    "3 mô hình Decision gốc trong gói OpenCode Go (Jev 1.14, Gemini Decision 1, GPT-6 Luna Decision)",
+  opencode_zen:
+    "Mô hình Decision gốc trên OpenCode Zen/Console (Jev 1.13 Free, Jev 1.14, Gemini Decision 1, GPT-6 Luna Decision)",
   commandcode: "Các mô hình Chat và suy luận qua Command Code API",
   commandcode_decision: "Mô hình Decision gốc (System One) qua Command Code",
   jev_direct: "Mô hình Decision gốc (Jev) trực tiếp từ TypeSafe System One",
@@ -225,6 +228,12 @@ export function ProvidersPage({
     if (activeConnectedProviderIds.has(provider.provider_id)) return true;
     if (activeLegacyRefs.has(provider.provider_id)) return true;
     if (provider.legacy_route && activeLegacyRefs.has(provider.legacy_route)) return true;
+    if (
+      (provider.provider_id === "opencode_go" || provider.provider_id === "opencode_go_decision") &&
+      activeLegacyRefs.has("opencode_go")
+    ) {
+      return true;
+    }
     if (
       (provider.provider_id === "commandcode" || provider.provider_id === "commandcode_decision") &&
       activeLegacyRefs.has("commandcode")
