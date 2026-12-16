@@ -2,7 +2,7 @@
 
 Trích xuất trực tiếp, nguyên văn 100% trường `/Contents` từ các file PDF có annotation trong `do_an_agentqa/` (không tóm tắt, không rút gọn, giữ nguyên chính tả và xuống dòng gốc của thầy). Bổ sung ghi chú Tuần 6 và Tuần 7.
 
-- Tổng số PDF có annotation (không tính bản trùng): **8 file**, tổng **37 annotation**.
+- Tổng số PDF có annotation (không tính bản trùng): **9 file**, tổng **39 annotation**.
 - Bản báo cáo tuần 10 có 5 annotation của giảng viên. [PDF tuần 10 đã nhận xét](../Bao_cao_tuan_10.pdf)
 - `do_an_agentqa/Báo_cáo_tuần_6.pdf` có **0 PDF annotation** (nhận xét Tuần 6 và Tuần 7 được ghi nhận ở mục riêng bên dưới).
 
@@ -275,3 +275,20 @@ lại thêm BD tuần tự nữa?
 ```
 note: dùng loại BD nào thì tất cả chức năng đều dùng BD ấy
 activity và sequence đều mô tả hoạt động nên chỉ nên chọn 1 trong 2 loại BD đấy và dùng cho tất cả chức năng
+
+## Bản báo cáo đồ án trả ngày 15/12/2026 — `Bao_cao_do_an_AgentQA_2026.pdf` (2 nhận xét)
+
+[PDF báo cáo đồ án có nhận xét](../Bao_cao_do_an_AgentQA_2026.pdf)
+
+### 1. Trang PDF 32 (trang in 26) — Hình 3.6, biểu đồ tuần tự của UC-01 (`/Highlight` — `Manh Hung Nguyen`)
+
+```text
+có lời gọi hàm nhưng có thấy thực hiện hàm nào đâu? các hàm phải xuất hiện trong BD lớp tương ứng phía trên
+=> sửa lại toàn bộ các BD
+```
+
+### 2. Trang PDF 59 (trang in 53) — Tài liệu tham khảo (`/Highlight` — `Manh Hung Nguyen`)
+
+```text
+căn lề
+```
