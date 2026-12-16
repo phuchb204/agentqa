@@ -265,7 +265,13 @@ async def test_env_fallback_when_workspace_has_no_connections(provider_env) -> N
 async def test_opencode_go_decision_probe_routing_and_env_fallback(provider_env) -> None:
     from agentqa.platform.providers.probe import probe_provider_connection
 
-    engine, service, _, _ = provider_env
+    engine, _, credentials, taint = provider_env
+    service = ProviderService(
+        engine,
+        credentials=credentials,
+        taint=taint,
+        dns_resolver=lambda _host: ["93.184.216.34"],
+    )
     ws_id, user_id = await _seed_workspace(engine)
 
     conn = await service.create_connection(
