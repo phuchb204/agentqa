@@ -1,0 +1,127 @@
+{
+  "goal": "Sau khi bấm 'Thêm vào giỏ' một lần, danh sách giỏ hàng có đúng một dòng Sổ tay",
+  "nodes": [
+    {
+      "id": "open_home",
+      "kind": "action",
+      "wait": null,
+      "value": {
+        "kind": "literal",
+        "value": "/"
+      },
+      "target": null,
+      "context": null,
+      "operation": "navigate",
+      "side_effect": "read",
+      "postconditions": []
+    },
+    {
+      "id": "add_to_cart_once",
+      "kind": "action",
+      "wait": null,
+      "value": null,
+      "target": {
+        "name": "Thêm vào giỏ",
+        "role": "button",
+        "intent": "add_to_cart",
+        "locators": [],
+        "attributes": {},
+        "visual_ref": null,
+        "entity_scope": null
+      },
+      "context": null,
+      "operation": "click",
+      "side_effect": "external_write",
+      "postconditions": []
+    },
+    {
+      "id": "cart_result",
+      "kind": "checkpoint",
+      "assertions": [
+        {
+          "id": "cart_has_one_so_tay_line",
+          "wait": null,
+          "target": {
+            "name": null,
+            "role": "listitem",
+            "intent": "cart_line",
+            "locators": [],
+            "attributes": {},
+            "visual_ref": null,
+            "entity_scope": {
+              "field": "text",
+              "value": {
+                "kind": "literal",
+                "value": "Sổ tay"
+              }
+            }
+          },
+          "visual": null,
+          "network": null,
+          "download": null,
+          "evidence": "required",
+          "expected": {
+            "kind": "literal",
+            "value": 1
+          },
+          "required": true,
+          "comparator": "count_equals",
+          "source_refs": [
+            "input_spec",
+            "doc_1_1"
+          ],
+          "checkpoint_id": null
+        }
+      ]
+    }
+  ],
+  "title": "Thêm một lần vào giỏ hiện đúng một dòng Sổ tay",
+  "completion": {
+    "required_nodes": [
+      "open_home",
+      "add_to_cart_once",
+      "cart_result"
+    ],
+    "required_assertions": [
+      "cart_has_one_so_tay_line"
+    ]
+  },
+  "logical_key": "them_mot_lan_gio_hang_mot_dong_so_tay",
+  "source_defs": {
+    "doc_1_1": {
+      "anchor": {
+        "row": null,
+        "type": "section",
+        "value": "Giỏ hàng của Mộc",
+        "column": null,
+        "table_index": null
+      },
+      "provenance": "document",
+      "quote_digest": "8fbf25b0008981904ac1132588f91d0dc0ffd86b89a09c28789c888cf46f4adc",
+      "confirmation_ref": null,
+      "source_content_digest": "cf8698551dc0006ce688757f57a081915534a1e3bd48570200fb80a55a29c7db"
+    },
+    "input_spec": {
+      "anchor": {
+        "row": null,
+        "type": "section",
+        "value": "criterion:e954c923f40b14b252d0eb14d22f7b7034caa9fbd54d813aeda7605d9eeab68e",
+        "column": null,
+        "table_index": null
+      },
+      "provenance": "user",
+      "quote_digest": "dcd68b2b48756f8264acd583c0c970119d5568ef80d1a7b76dae300e09eb3720",
+      "confirmation_ref": null,
+      "source_content_digest": "6139bb197e4a852e0605b4919c8b184c13938f3e3cefb3d0ade84ddeac0bdf4c"
+    }
+  },
+  "fixture_refs": [],
+  "requirements": [
+    "gio_hang"
+  ],
+  "preconditions": [],
+  "parameter_defs": {},
+  "schema_version": "case/1",
+  "postcondition_defs": {},
+  "required_capabilities": []
+}

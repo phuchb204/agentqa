@@ -1,0 +1,55 @@
+{
+  "workspace": "72d0c38f-6d23-425d-89b2-a5c4650085ba",
+  "session": "c447c9dd-6ea4-4ec9-9ff0-1fde8ad64c6b",
+  "source_revision": "95ba2adb-7e93-475f-834c-b4fcf12d6502",
+  "model": "deepseek-v4.1-flash",
+  "policy": "jev_cascade",
+  "decision": "jev-1.16",
+  "approval": "propose_case_create",
+  "logical_key": "check_duplicate",
+  "wait": [
+    {
+      "kind": "literal",
+      "value": 5
+    }
+  ],
+  "compiler": "proposal displayed",
+  "case_id": "17790cd8-17fd-40e6-84f2-74b9073e2567",
+  "draft_version": 1,
+  "reloaded": true,
+  "unchanged": true,
+  "step_count": 8,
+  "assertion": "count_equals 1",
+  "operations": [
+    "navigate",
+    "fill",
+    "fill",
+    "click",
+    "fill",
+    "click",
+    "wait",
+    "checkpoint"
+  ],
+  "revision_id": "335550f6-6696-4173-a6d4-7e3e9d5abc5e",
+  "revision_no": 1,
+  "build_session": "06b09345-b4ff-4c19-b06b-332e8dfa32fb",
+  "run_id": "e0d7489c-819f-47d9-8e2c-50c4acb48233",
+  "final": {
+    "status": "succeeded",
+    "verdict": "passed",
+    "gate": "passed",
+    "reasons": []
+  },
+  "execution": {
+    "logical_key": "check_duplicate",
+    "case_revision_id": "335550f6-6696-4173-a6d4-7e3e9d5abc5e",
+    "verdict": "passed",
+    "gate": "passed"
+  },
+  "taskboard": {
+    "login": 1,
+    "item_created": 1,
+    "namespace_prepared": 1
+  },
+  "completed": true
+}

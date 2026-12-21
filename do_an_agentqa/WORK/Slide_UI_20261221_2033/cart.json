@@ -1,0 +1,142 @@
+{
+  "workspace": "46fdfdea-f366-4bf5-a989-773603463cac",
+  "session": "aabcc533-0881-4e77-8229-3ed481bf50f3",
+  "source_revision": "None",
+  "model": "deepseek-v4.1-flash",
+  "policy": "jev_cascade",
+  "decision": "jev-1.16",
+  "environment": "2aed58f3-5747-48d5-a1af-248d3c17e685",
+  "website": "http://127.0.0.1:64144/",
+  "pages": [
+    {
+      "url": "http://127.0.0.1:64144/",
+      "title": "Cửa hàng Mộc",
+      "depth": 0,
+      "links_total": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Giao hàng"
+        },
+        {
+          "role": "button",
+          "name": "Thêm vào giỏ"
+        },
+        {
+          "role": "button",
+          "name": "Xóa sản phẩm"
+        }
+      ],
+      "forms": 0
+    },
+    {
+      "url": "http://127.0.0.1:64144/delivery.html",
+      "title": "Giao hàng tại Mộc",
+      "depth": 1,
+      "links_total": 1,
+      "controls": [
+        {
+          "role": "link",
+          "name": "Trở về cửa hàng"
+        }
+      ],
+      "forms": 0
+    }
+  ],
+  "job": "01e7091e-5a3d-48c0-960b-ce2b23cccf36",
+  "requirement": "7d285ad0-259f-44cd-b4bb-caddf59228b7",
+  "batch": {
+    "jobs": [
+      "84e48d94-1598-4950-b4d0-178764e67ebd",
+      "264cfac7-b1b9-40ad-b2fb-7907352598ec"
+    ],
+    "proposals": [
+      {
+        "proposal_id": "023e1482-a2ac-4042-a791-24e51b1411f1",
+        "title": "Thêm Sổ tay một lần và kiểm tra giỏ hàng",
+        "status": "proposed",
+        "logical_key": "add_one_notebook_verify_cart",
+        "rejection_reason": null,
+        "criterion": "Bấm Thêm vào giỏ một lần, danh sách có đúng một dòng Sổ tay."
+      },
+      {
+        "proposal_id": "291b7d55-e907-4083-b14a-0edb278f784b",
+        "title": "Thêm Sổ tay vào giỏ hai lần",
+        "status": "proposed",
+        "logical_key": "them_so_tay_hai_lan_vao_gio",
+        "rejection_reason": null,
+        "criterion": "Bấm Thêm vào giỏ hai lần, danh sách chỉ có một dòng Sổ tay × 2."
+      }
+    ],
+    "errors": [],
+    "reviewable": 2
+  },
+  "ids": [
+    [
+      "68f5f153-5a9c-443c-9b50-ce1f659aaf44",
+      "add_one_notebook_verify_cart"
+    ],
+    [
+      "f1ab4287-3f9c-4903-9138-9ef6f245f4aa",
+      "them_so_tay_hai_lan_vao_gio"
+    ]
+  ],
+  "results": [
+    {
+      "run": "d73abeee-be24-422f-b876-e08d9ba03c94",
+      "state": {
+        "status": "succeeded",
+        "verdict": "passed",
+        "gate": "passed",
+        "reasons": []
+      },
+      "execution": {
+        "logical_key": "add_one_notebook_verify_cart",
+        "case_revision_id": "3187d9e5-27be-4848-841f-c59d15a998b0",
+        "verdict": "passed",
+        "gate": "passed"
+      }
+    },
+    {
+      "run": "fb7393bd-ff33-435c-ba99-394892ed0fd5",
+      "state": {
+        "status": "succeeded",
+        "verdict": "passed",
+        "gate": "passed",
+        "reasons": []
+      },
+      "execution": {
+        "logical_key": "them_so_tay_hai_lan_vao_gio",
+        "case_revision_id": "f5860417-c131-4394-8956-3be4f30d2966",
+        "verdict": "passed",
+        "gate": "passed"
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "statement": "Bấm Thêm vào giỏ một lần, danh sách có đúng một dòng Sổ tay.",
+      "ready": [
+        "add_one_notebook_verify_cart"
+      ],
+      "drafts": [
+        "add_one_notebook_verify_cart"
+      ]
+    },
+    {
+      "statement": "Bấm Thêm vào giỏ hai lần, danh sách chỉ có một dòng Sổ tay × 2.",
+      "ready": [
+        "them_so_tay_hai_lan_vao_gio"
+      ],
+      "drafts": [
+        "them_so_tay_hai_lan_vao_gio"
+      ]
+    },
+    {
+      "statement": "Xóa sản phẩm cuối cùng, giỏ hàng trở về trạng thái trống.",
+      "ready": [],
+      "drafts": []
+    }
+  ],
+  "done": true
+}

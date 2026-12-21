@@ -1,0 +1,176 @@
+[
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 5385,
+      "completion_tokens": 169,
+      "total_tokens": 5554,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 112
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.00090915,
+        "allowance": 0.00054549,
+        "tokens": {
+          "input": 5385,
+          "output": 169,
+          "reasoning": 112,
+          "cache_read": 0,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 7075,
+      "completion_tokens": 244,
+      "total_tokens": 7319,
+      "prompt_tokens_details": {
+        "cached_tokens": 5376
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 141
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.00041738,
+        "allowance": 0.00025043,
+        "tokens": {
+          "input": 1699,
+          "output": 244,
+          "reasoning": 141,
+          "cache_read": 5376,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 7167,
+      "completion_tokens": 198,
+      "total_tokens": 7365,
+      "prompt_tokens_details": {
+        "cached_tokens": 3840
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 136
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.00062937,
+        "allowance": 0.00037762,
+        "tokens": {
+          "input": 3327,
+          "output": 198,
+          "reasoning": 136,
+          "cache_read": 3840,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 7417,
+      "completion_tokens": 126,
+      "total_tokens": 7543,
+      "prompt_tokens_details": {
+        "cached_tokens": 6912
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 64
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.00017209,
+        "allowance": 0.00010325,
+        "tokens": {
+          "input": 505,
+          "output": 126,
+          "reasoning": 64,
+          "cache_read": 6912,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 7667,
+      "completion_tokens": 132,
+      "total_tokens": 7799,
+      "prompt_tokens_details": {
+        "cached_tokens": 7168
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 70
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.00017555,
+        "allowance": 0.00010533,
+        "tokens": {
+          "input": 499,
+          "output": 132,
+          "reasoning": 70,
+          "cache_read": 7168,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 7953,
+      "completion_tokens": 269,
+      "total_tokens": 8222,
+      "prompt_tokens_details": {
+        "cached_tokens": 7424
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 22
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.00026302,
+        "allowance": 0.00015781,
+        "tokens": {
+          "input": 529,
+          "output": 269,
+          "reasoning": 22,
+          "cache_read": 7424,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  }
+]

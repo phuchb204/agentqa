@@ -1,0 +1,191 @@
+{
+  "deepseek": [
+    {
+      "model": "deepseek-v4.1-flash",
+      "http": 200,
+      "usage": {
+        "total_tokens": 2076,
+        "prompt_tokens": 2018,
+        "completion_tokens": 58,
+        "cost": 0
+      },
+      "list_cost": 0.0003375
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "http": 200,
+      "usage": {
+        "total_tokens": 2366,
+        "prompt_tokens": 2166,
+        "completion_tokens": 200,
+        "cost": 0
+      },
+      "list_cost": 0.00018148
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "http": 200,
+      "usage": {
+        "total_tokens": 6002,
+        "prompt_tokens": 3803,
+        "completion_tokens": 2199,
+        "cost": 0
+      },
+      "list_cost": 0.00158879
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "http": 200,
+      "usage": {
+        "total_tokens": 6891,
+        "prompt_tokens": 5591,
+        "completion_tokens": 1300,
+        "cost": 0
+      },
+      "list_cost": 0.0010918
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "http": 200,
+      "usage": {
+        "total_tokens": 4192,
+        "prompt_tokens": 4003,
+        "completion_tokens": 189,
+        "cost": 0
+      },
+      "list_cost": 0.00071385
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "http": 200,
+      "usage": {
+        "total_tokens": 5150,
+        "prompt_tokens": 5001,
+        "completion_tokens": 149,
+        "cost": 0
+      },
+      "list_cost": 0.00027507
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "http": 200,
+      "usage": {
+        "total_tokens": 7196,
+        "prompt_tokens": 7000,
+        "completion_tokens": 196,
+        "cost": 0
+      },
+      "list_cost": 0.00045259
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "http": 200,
+      "usage": {
+        "total_tokens": 8335,
+        "prompt_tokens": 7985,
+        "completion_tokens": 350,
+        "cost": 0
+      },
+      "list_cost": 0.00039169
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "http": 200,
+      "usage": {
+        "total_tokens": 9075,
+        "prompt_tokens": 8547,
+        "completion_tokens": 528,
+        "cost": 0
+      },
+      "list_cost": 0.00043226
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "http": 200,
+      "usage": {
+        "total_tokens": 9495,
+        "prompt_tokens": 9295,
+        "completion_tokens": 200,
+        "cost": 0
+      },
+      "list_cost": 0.00027239
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "http": 200,
+      "usage": {
+        "total_tokens": 10181,
+        "prompt_tokens": 10018,
+        "completion_tokens": 163,
+        "cost": 0
+      },
+      "list_cost": 0.00103602
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "http": 200,
+      "usage": {
+        "total_tokens": 10526,
+        "prompt_tokens": 10172,
+        "completion_tokens": 354,
+        "cost": 0
+      },
+      "list_cost": 0.00027055
+    }
+  ],
+  "jev": {
+    "calls": [
+      {
+        "purpose": "decide",
+        "requested_model": "jev-1.16",
+        "resolved_model": "jev-1.16",
+        "record_state": "settled",
+        "outcome": "succeeded",
+        "usage_input": 1144,
+        "usage_output": 67,
+        "error_code": null
+      },
+      {
+        "purpose": "decide",
+        "requested_model": "jev-1.16",
+        "resolved_model": "jev-1.16",
+        "record_state": "settled",
+        "outcome": "succeeded",
+        "usage_input": 1055,
+        "usage_output": 67,
+        "error_code": null
+      },
+      {
+        "purpose": "decide",
+        "requested_model": "jev-1.16",
+        "resolved_model": "jev-1.16",
+        "record_state": "settled",
+        "outcome": "succeeded",
+        "usage_input": 1099,
+        "usage_output": 67,
+        "error_code": null
+      },
+      {
+        "purpose": "decide",
+        "requested_model": "jev-1.16",
+        "resolved_model": "jev-1.16",
+        "record_state": "settled",
+        "outcome": "succeeded",
+        "usage_input": 1233,
+        "usage_output": 67,
+        "error_code": null
+      },
+      {
+        "purpose": "decide",
+        "requested_model": "jev-1.16",
+        "resolved_model": "jev-1.16",
+        "record_state": "settled",
+        "outcome": "succeeded",
+        "usage_input": 1188,
+        "usage_output": 67,
+        "error_code": null
+      }
+    ],
+    "costs": []
+  }
+}
