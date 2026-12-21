@@ -5,6 +5,8 @@ import base64
 import contextlib
 import hashlib
 import ipaddress
+import os
+import re
 import sys
 import threading
 import time
@@ -13,7 +15,8 @@ from collections.abc import Coroutine
 from dataclasses import dataclass, field
 from typing import Any, TypeVar
 
-from agentqa.platform.security.egress import system_resolver
+from agentqa.platform.security.egress import EgressPolicy, system_resolver
+from agentqa.platform.supervisor.entrypoint import parse_endpoint
 from agentqa.platform.supervisor.runtime import (
     SENSITIVE_REGION_JS,
     MaskRegion,
@@ -240,6 +243,76 @@ class WorkspaceBrowserEngine:
             self._playwright = None
             raise
         return self._browser
+
+    async def explore_page(self, url: str) -> dict:
+        return await self._submit(self._explore_page(url))
+
+    async def _explore_page(self, url: str) -> dict:
+        safe = normalize_browser_url(url, allow_local=self._allow_local)
+        policy = EgressPolicy(
+            parse_endpoint(item.strip()) for item in os.getenv("AGENTQA_TEST_ORIGINS", "").split(",") if item.strip()
+        )
+        base = urllib.parse.urlsplit(safe)
+
+        def permitted(target: str) -> bool:
+            parsed = urllib.parse.urlsplit(target)
+            return (
+                parsed.scheme in ("https", "http")
+                and parsed.scheme == base.scheme
+                and parsed.hostname == base.hostname
+                and (parsed.port or (443 if parsed.scheme == "https" else 80))
+                == (base.port or (443 if base.scheme == "https" else 80))
+                and parsed.username is None
+                and not parsed.query
+                and not parsed.fragment
+                and not re.search(
+                    r"(logout|sign[-_]?out|delete|destroy|remove|reset|unsubscribe|revoke|token|password)",
+                    urllib.parse.unquote(parsed.path),
+                    re.I,
+                )
+            )
+
+        if not permitted(safe):
+            raise ValueError("Đường dẫn không phù hợp để khảo sát")
+
+        async def inspect_request(route: Any) -> None:
+            request = route.request
+            if (
+                request.method not in ("GET", "HEAD")
+                or request.resource_type not in ("document", "stylesheet", "script", "font", "xhr", "fetch")
+                or not permitted(request.url)
+            ):
+                await route.abort()
+                return
+            policy.check_url(request.url)
+            result = await route.fetch(max_redirects=0, timeout=8000)
+            if 300 <= result.status < 400:
+                await route.abort()
+            else:
+                await route.fulfill(response=result)
+
+        browser = await self._ensure_browser()
+        context = await browser.new_context(service_workers="block", accept_downloads=False)
+        try:
+            await context.route("**/*", inspect_request)
+            await context.route_web_socket("**/*", lambda socket: socket.close())
+            page = await context.new_page()
+            response = await page.goto(safe, timeout=12000, wait_until="domcontentloaded")
+            if not response or not response.ok:
+                raise ValueError("Trang không truy cập được")
+            data = await page.evaluate("""() => ({
+                title:document.title.slice(0,140), forms:document.forms.length,
+                links:Array.from(document.links).slice(0,100).map(a=>a.href),
+                controls:Array.from(document.querySelectorAll('a[href],button,select,textarea,input:not([type=hidden]):not([type=password])'))
+                .filter(e=>e.getClientRects().length).slice(0,40).map(e=>({
+                    role:e.getAttribute('role')||({A:'link',BUTTON:'button',SELECT:'combobox'}[e.tagName]||e.type||'textbox'),
+                    name:(e.getAttribute('aria-label')||e.labels?.[0]?.innerText||e.innerText||e.placeholder||'').trim().slice(0,90)
+                }))
+            })""")
+            data["links"] = [link for link in data["links"] if permitted(link) and len(link) < 512]
+            return data
+        finally:
+            await context.close()
 
     async def _ensure_browser(self) -> Any:
         if self._closed:

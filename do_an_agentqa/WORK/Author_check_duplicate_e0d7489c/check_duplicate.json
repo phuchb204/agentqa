@@ -1,0 +1,209 @@
+{
+  "goal": "Tạo việc mới và xác nhận việc chỉ được lưu đúng một lần sau khi chờ 5 giây",
+  "nodes": [
+    {
+      "id": "open_login",
+      "kind": "action",
+      "value": {
+        "kind": "literal",
+        "value": "/login"
+      },
+      "operation": "navigate",
+      "side_effect": "read"
+    },
+    {
+      "id": "username",
+      "kind": "action",
+      "value": {
+        "kind": "secret",
+        "credential_ref": "taskboard.alice.username"
+      },
+      "target": {
+        "name": "Tài khoản",
+        "role": "textbox",
+        "intent": "login_username"
+      },
+      "operation": "fill",
+      "side_effect": "reversible"
+    },
+    {
+      "id": "password",
+      "kind": "action",
+      "value": {
+        "kind": "secret",
+        "credential_ref": "taskboard.alice.password"
+      },
+      "target": {
+        "intent": "login_password",
+        "locators": [
+          {
+            "kind": "label",
+            "value": "Mật khẩu"
+          }
+        ]
+      },
+      "operation": "fill",
+      "side_effect": "reversible"
+    },
+    {
+      "id": "sign_in",
+      "kind": "action",
+      "target": {
+        "name": "Đăng nhập",
+        "role": "button",
+        "intent": "login_submit"
+      },
+      "operation": "click",
+      "side_effect": "external_write",
+      "postconditions": [
+        "authenticated"
+      ]
+    },
+    {
+      "id": "item_name",
+      "kind": "action",
+      "value": {
+        "kind": "parameter",
+        "name": "item_name",
+        "type": "string"
+      },
+      "target": {
+        "name": "Việc mới",
+        "role": "textbox",
+        "intent": "new_item"
+      },
+      "operation": "fill",
+      "side_effect": "reversible"
+    },
+    {
+      "id": "add_item",
+      "kind": "action",
+      "target": {
+        "name": "Thêm việc",
+        "role": "button",
+        "intent": "create_item"
+      },
+      "operation": "click",
+      "side_effect": "external_write",
+      "postconditions": [
+        "item_created"
+      ]
+    },
+    {
+      "id": "settle_wait",
+      "kind": "action",
+      "value": {
+        "kind": "literal",
+        "value": 5
+      },
+      "operation": "wait",
+      "side_effect": "read"
+    },
+    {
+      "id": "result",
+      "kind": "checkpoint",
+      "assertions": [
+        {
+          "id": "item_exists_once",
+          "target": {
+            "role": "listitem",
+            "intent": "created_item_row",
+            "entity_scope": {
+              "field": "text",
+              "value": {
+                "kind": "parameter",
+                "name": "item_name",
+                "type": "string"
+              }
+            }
+          },
+          "expected": {
+            "kind": "literal",
+            "value": 1
+          },
+          "required": true,
+          "comparator": "count_equals",
+          "source_refs": [
+            "create_item"
+          ]
+        }
+      ]
+    }
+  ],
+  "title": "Kiểm tra lưu trùng khi tạo việc mới",
+  "completion": {
+    "required_nodes": [
+      "add_item",
+      "result"
+    ],
+    "required_assertions": [
+      "item_exists_once"
+    ]
+  },
+  "logical_key": "check_duplicate",
+  "source_defs": {
+    "create_item": {
+      "anchor": {
+        "type": "section",
+        "value": "create-item"
+      },
+      "provenance": "user",
+      "quote_digest": "99030afd9733cdd28fd467f6139c23619d4846791e829a44bb789867b2ee8aa3",
+      "source_content_digest": "1b37b1a900f62fb258ea067be0549ac1521129604f18dc316566c10fefe057d0"
+    }
+  },
+  "fixture_refs": [
+    "taskboard@1"
+  ],
+  "requirements": [
+    "create_item"
+  ],
+  "parameter_defs": {
+    "item_name": {
+      "type": "string",
+      "required": true
+    }
+  },
+  "schema_version": "case/1",
+  "postcondition_defs": {
+    "item_created": {
+      "condition": {
+        "kind": "comparison",
+        "target": {
+          "role": "listitem",
+          "intent": "created_item_row",
+          "entity_scope": {
+            "field": "text",
+            "value": {
+              "kind": "parameter",
+              "name": "item_name",
+              "type": "string"
+            }
+          }
+        },
+        "expected": {
+          "kind": "literal",
+          "value": 1
+        },
+        "comparator": "count_equals"
+      },
+      "classification": "process"
+    },
+    "authenticated": {
+      "condition": {
+        "kind": "comparison",
+        "target": {
+          "name": "Danh sách việc",
+          "role": "heading",
+          "intent": "task_page_heading"
+        },
+        "expected": {
+          "kind": "literal",
+          "value": true
+        },
+        "comparator": "visible"
+      },
+      "classification": "process"
+    }
+  }
+}

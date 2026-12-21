@@ -101,7 +101,7 @@ export function ToolStepCard({
         </span>
         {inlineArgs ? <span className="oc-basic-tool__subtitle mono">{inlineArgs}</span> : null}
         {outputLines > 0 && !expanded ? (
-          <span className="oc-basic-tool__meta">· Đầu ra {outputLines} dòng</span>
+          <span className="oc-basic-tool__meta">Kết quả gồm {outputLines} dòng</span>
         ) : null}
         {!ok ? <span className="oc-basic-tool__error-tag">Lỗi</span> : null}
         {hasDetails ? (

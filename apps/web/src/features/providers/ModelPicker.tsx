@@ -209,7 +209,7 @@ export function ModelPicker({
           className="modal__content modal__content--compact oc-model-dialog"
           aria-describedby={undefined}
         >
-          <Dialog.Title className="sr-only">Chọn model · {label}</Dialog.Title>
+          <Dialog.Title className="sr-only">Chọn mô hình cho {label}</Dialog.Title>
           <div className="oc-model-dialog__search-bar">
             <SearchIcon size={14} className="muted" />
             <input

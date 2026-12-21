@@ -22,7 +22,8 @@ export function formatUsage(usage: {
   if (usage.state === "unknown") {
     return "Không có dữ liệu usage";
   }
-  const suffix = usage.unknown_calls > 0 ? ` · ${usage.unknown_calls} call unknown` : "";
+  const suffix =
+    usage.unknown_calls > 0 ? ` (chưa rõ số token của ${usage.unknown_calls} lượt gọi)` : "";
   return `${usage.input_tokens} input / ${usage.output_tokens} output${suffix}`;
 }
 

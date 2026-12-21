@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from typing import Literal
+from urllib.parse import urlsplit
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from agentqa.contracts.case import RequirementContent
 from agentqa.contracts.values import StrictModel
@@ -17,6 +18,23 @@ class EnvironmentRevisionContent(StrictModel):
     role_binding: dict[str, str] = Field(default_factory=dict)
     allowed_origins: list[str] = Field(default_factory=list)
     allow_write_actions: bool = False
+
+    @field_validator("base_url")
+    @classmethod
+    def check_site_url(cls, value: str) -> str:
+        parts = urlsplit(value)
+        if (
+            parts.scheme not in ("http", "https")
+            or not parts.hostname
+            or parts.port == 0
+            or parts.username is not None
+            or parts.query
+            or parts.fragment
+            or "\\" in value
+            or any(char.isspace() for char in value)
+        ):
+            raise ValueError("URL website chỉ gồm HTTP(S), tên máy, cổng và đường dẫn công khai")
+        return value
 
 
 class SuiteCaseRef(StrictModel):

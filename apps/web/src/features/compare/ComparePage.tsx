@@ -72,7 +72,7 @@ export function ComparePage({ workspaceId }: { workspaceId: string }) {
               value={runA}
               options={items.map((item) => ({
                 value: item.run_id,
-                label: `${item.run_id.slice(0, 8)} · ${item.status} · ${item.verdict ?? "—"}`,
+                label: `${item.run_id.slice(0, 8)} (${item.status}, ${item.verdict ?? "chưa có kết luận"})`,
               }))}
               onChange={(next) => setRunA(next)}
             />
@@ -86,7 +86,7 @@ export function ComparePage({ workspaceId }: { workspaceId: string }) {
               value={runB}
               options={items.map((item) => ({
                 value: item.run_id,
-                label: `${item.run_id.slice(0, 8)} · ${item.status} · ${item.verdict ?? "—"}`,
+                label: `${item.run_id.slice(0, 8)} (${item.status}, ${item.verdict ?? "chưa có kết luận"})`,
               }))}
               onChange={(next) => setRunB(next)}
             />
@@ -94,7 +94,7 @@ export function ComparePage({ workspaceId }: { workspaceId: string }) {
         </div>
         {runA !== "" && runA === runB ? (
           <p role="alert" className="text-danger" style={{ marginTop: 8, marginBottom: 0 }}>
-            Run A và Run B đang trùng nhau — hãy chọn hai lượt chạy khác nhau để so sánh.
+            Hãy chọn hai lượt chạy khác nhau để so sánh.
           </p>
         ) : null}
       </section>
@@ -161,8 +161,8 @@ export function ComparePage({ workspaceId }: { workspaceId: string }) {
                         <td className="mono">
                           {side === "a" ? runA.slice(0, 8) : runB.slice(0, 8)}
                         </td>
-                        <td>{metric.verdict ?? "—"}</td>
-                        <td>{metric.gate ?? "—"}</td>
+                        <td>{metric.verdict ?? "Chưa có"}</td>
+                        <td>{metric.gate ?? "Chưa có"}</td>
                         <td>
                           {metric.usage_state === "unknown"
                             ? "Không có dữ liệu usage"
@@ -187,7 +187,7 @@ export function ComparePage({ workspaceId }: { workspaceId: string }) {
                   {entry.logical_key}{" "}
                   {entry.aligned ? (
                     <span className="badge">
-                      {entry.a_status ?? "—"} vs {entry.b_status ?? "—"}
+                      {entry.a_status ?? "Chưa có"} so với {entry.b_status ?? "Chưa có"}
                     </span>
                   ) : (
                     <span className="badge badge--danger">Không có bước tương ứng</span>
@@ -212,10 +212,10 @@ export function ComparePage({ workspaceId }: { workspaceId: string }) {
                             <td className="mono">{row.assertion_id}</td>
                             <td>{row.aligned ? "có" : "không"}</td>
                             <td className="break-cell">
-                              {row.a_expected ?? "—"} → {row.a_observed ?? "—"}
+                              {row.a_expected ?? "Chưa có"} → {row.a_observed ?? "Chưa có"}
                             </td>
                             <td className="break-cell">
-                              {row.b_expected ?? "—"} → {row.b_observed ?? "—"}
+                              {row.b_expected ?? "Chưa có"} → {row.b_observed ?? "Chưa có"}
                             </td>
                           </tr>
                         ))}

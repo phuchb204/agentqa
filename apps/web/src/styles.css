@@ -1114,7 +1114,9 @@ button.v2-sidebar__session-delete:disabled {
 
 .v2-sidebar__user-text {
   display: inline-flex;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.3;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1928,6 +1930,18 @@ button.v2-sidebar__session-delete:disabled {
   flex-wrap: wrap;
 }
 
+.site-environment-row > label {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.site-environment-row select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.site-environment-row select,
 .oc-form-row input:not([type="checkbox"]):not([type="radio"]),
 .oc-form-row button,
 .oc-form-row .oc-file-picker,

@@ -417,12 +417,12 @@ export function ProvidersPage({
                           conn.key_hint,
                           conn.capabilities_receipt
                             ? conn.capabilities_receipt.ok
-                              ? `OK · ${conn.capabilities_receipt.latency_ms ?? 0}ms`
+                              ? `Đã kết nối (${conn.capabilities_receipt.latency_ms ?? 0} ms)`
                               : `Lỗi: ${conn.capabilities_receipt.error ?? "không rõ"}`
                             : null,
                         ]
                           .filter(Boolean)
-                          .join(" · ")}
+                          .join(", ")}
                       </span>
                     ) : null}
                   </div>

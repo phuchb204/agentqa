@@ -3,6 +3,7 @@ from __future__ import annotations
 from uuid import UUID
 
 from fastapi import APIRouter, Request
+from pydantic import Field
 
 from agentqa.contracts.values import StrictModel
 from agentqa.platform.api.deps import authenticate, enforce_browser_guard, get_runtime, to_api_error
@@ -14,8 +15,8 @@ router = APIRouter(prefix="/api/v1", tags=["exploration"])
 class ExplorationJobRequest(StrictModel):
     environment_revision_id: UUID
     goal: str
-    max_pages: int = 20
-    max_depth: int = 2
+    max_pages: int = Field(default=20, ge=1, le=20)
+    max_depth: int = Field(default=2, ge=0, le=3)
 
 
 class ExplorationResponse(StrictModel):

@@ -43,7 +43,7 @@ describe("SuitesPage", () => {
 
     expect(await screen.findByText("missing_case_revision:pinned_case@2")).toBeTruthy();
     expect(screen.getByText("srev1:pinned_case:2:single")).toBeTruthy();
-    expect(screen.getByText(/fixture: taskboard@1/)).toBeTruthy();
+    expect(screen.getByText(/Dữ liệu chuẩn bị: taskboard@1/)).toBeTruthy();
   });
 
   it("schedule panel hiển thị occurrence DST/downtime với nhãn tiếng Việt", async () => {
@@ -111,8 +111,8 @@ describe("SuitesPage", () => {
     expect(await screen.findByText("nightly")).toBeTruthy();
     expect(await screen.findByText("Giờ DST không tồn tại")).toBeTruthy();
     expect(await screen.findByText("Lỡ lịch (không chạy bù)")).toBeTruthy();
-    expect(await screen.findByText(/Downtime — không catch-up/)).toBeTruthy();
-    expect(screen.getByText(/timezone America\/New_York/)).toBeTruthy();
+    expect(await screen.findByText(/Bỏ qua lịch bị lỡ khi hệ thống ngừng hoạt động/)).toBeTruthy();
+    expect(screen.getByText(/Múi giờ America\/New_York/)).toBeTruthy();
   });
 
   it("dataset revisions hiển thị provenance rows và digest", async () => {

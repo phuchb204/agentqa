@@ -87,7 +87,27 @@ export class ApiClientError extends Error {
 
 type ClientResult = { data?: unknown; error?: unknown; response: Response };
 
+export type SitePage = {
+  url: string;
+  title: string;
+  forms: number;
+  controls: { role: string; name: string }[];
+};
 export interface ApiClient {
+  createApplication(workspaceId: string, slug: string): Promise<Entity>;
+  addEnvironment(
+    workspaceId: string,
+    appId: string,
+    content: Record<string, unknown>,
+  ): Promise<{ revision_id: string }>;
+  exploreSite(
+    workspaceId: string,
+    envId: string,
+  ): Promise<{ job_id: string; pages: SitePage[]; coverage_gaps: unknown[] }>;
+  siteObservation(
+    workspaceId: string,
+    jobId: string,
+  ): Promise<{ environment_revision_id: string; pages: SitePage[] }>;
   session(): Promise<SessionInfo | null>;
   authMode?(): Promise<{ local_auto_login: boolean }>;
   ensureCsrf(): Promise<void>;
@@ -964,6 +984,45 @@ export function createApiClient(
         },
       );
       return unwrap<CredentialRevokeInfo>(result);
+    },
+    async createApplication(workspaceId, slug) {
+      return unwrap<Entity>(
+        await client.POST("/api/v1/workspaces/{workspace_id}/applications", {
+          params: { path: { workspace_id: workspaceId } },
+          body: { slug, name: slug },
+        }),
+      );
+    },
+    async addEnvironment(workspaceId, appId, content) {
+      return unwrap<{ revision_id: string }>(
+        await client.POST(
+          "/api/v1/workspaces/{workspace_id}/applications/{application_id}/environment-revisions",
+          {
+            params: { path: { workspace_id: workspaceId, application_id: appId } },
+            body: { content },
+          },
+        ),
+      );
+    },
+    async exploreSite(workspaceId, envId) {
+      return unwrap<{ job_id: string; pages: SitePage[]; coverage_gaps: unknown[] }>(
+        await client.POST("/api/v1/workspaces/{workspace_id}/exploration-jobs", {
+          params: { path: { workspace_id: workspaceId } },
+          body: {
+            environment_revision_id: envId,
+            goal: "Nhận diện trang và điều khiển công khai",
+            max_pages: 5,
+            max_depth: 1,
+          },
+        }),
+      );
+    },
+    async siteObservation(workspaceId, jobId) {
+      return unwrap<{ environment_revision_id: string; pages: SitePage[] }>(
+        await client.GET("/api/v1/workspaces/{workspace_id}/exploration-jobs/{job_id}", {
+          params: { path: { workspace_id: workspaceId, job_id: jobId } },
+        }),
+      );
     },
     async listApplications(workspaceId) {
       const result = await client.GET("/api/v1/workspaces/{workspace_id}/applications", {

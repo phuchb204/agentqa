@@ -200,6 +200,17 @@ class PlatformRuntime:
         spiller = ToolOutputSpiller(artifacts)
         decision_cache = DecisionCacheService(api_engine)
         browser_engine = WorkspaceBrowserEngine(allow_local=profile.kind == "local")
+        authoring_service = AuthoringService(
+            api_engine,
+            model=generative_model,
+            revisions=revisions,
+            usage=usage,
+            provider_resolver=provider_resolver,
+        )
+        exploration_service = ExplorationService(
+            api_engine,
+            port=exploration_port or _BrowserExplorationAdapter(browser_engine),
+        )
         chat_tools = ChatToolRuntime(
             api_engine,
             repository=agent_repo,
@@ -209,6 +220,8 @@ class PlatformRuntime:
             artifacts=artifacts,
             spiller=spiller,
             mcp=mcp_service,
+            authoring=authoring_service,
+            exploration=exploration_service,
             adhoc_verify_hook=adhoc_verify_hook,
             browser_engine=browser_engine,
             provider_resolver=provider_resolver,
@@ -274,17 +287,8 @@ class PlatformRuntime:
                 taint=registry,
             ),
             requirement_impact=RequirementImpactService(api_engine),
-            authoring=AuthoringService(
-                api_engine,
-                model=generative_model,
-                revisions=revisions,
-                usage=usage,
-                provider_resolver=provider_resolver,
-            ),
-            exploration=ExplorationService(
-                api_engine,
-                port=exploration_port or _BrowserExplorationAdapter(browser_engine),
-            ),
+            authoring=authoring_service,
+            exploration=exploration_service,
             bundles=BundleService(api_engine, revisions=revisions),
             suites=SuiteService(api_engine),
             datasets=DatasetService(api_engine),
@@ -323,28 +327,14 @@ class PlatformRuntime:
 class _BrowserExplorationAdapter:
     def __init__(self, engine: WorkspaceBrowserEngine) -> None:
         self._engine = engine
-        self._workspace_key = "exploration-shared"
+
+    read_only = True
 
     async def open(self, base_url: str) -> None:
-        await self._engine.navigate(self._workspace_key, "goto", url=base_url)
+        return None
 
     async def snapshot(self, url: str) -> dict:
-        await self._engine.navigate(self._workspace_key, "goto", url=url)
-        raw = await self._engine.agent_snapshot(self._workspace_key)
-        elements = raw.get("elements") or []
-        return {
-            "url": raw.get("url") or url,
-            "title": raw.get("title") or "",
-            "links": [],
-            "controls": [
-                {
-                    "role": item.get("role") or item.get("tag") or "element",
-                    "name": item.get("name") or item.get("selector") or "",
-                }
-                for item in elements
-                if isinstance(item, dict)
-            ],
-        }
+        return await self._engine.explore_page(url)
 
     async def attempt_write(self, url: str) -> bool:
         return False

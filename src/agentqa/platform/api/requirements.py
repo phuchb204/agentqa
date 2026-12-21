@@ -24,11 +24,18 @@ class ImpactLinkResponse(StrictModel):
     review_marked_at: datetime | None = None
 
 
+class CriterionLink(StrictModel):
+    statement: str
+    ready: list[str]
+    drafts: list[str]
+
+
 class ImpactResponse(StrictModel):
     requirement_id: UUID
     logical_key: str
     latest_revision_no: int | None = None
     links: list[ImpactLinkResponse]
+    coverage: list[CriterionLink]
 
 
 @router.get("/workspaces/{workspace_id}/requirements/{requirement_id}/impact", response_model=ImpactResponse)
@@ -51,6 +58,7 @@ async def requirement_impact(request: Request, workspace_id: UUID, requirement_i
         requirement_id=impact.requirement_id,
         logical_key=impact.logical_key,
         latest_revision_no=impact.latest_revision_no,
+        coverage=[CriterionLink(**row) for row in impact.coverage],
         links=[
             ImpactLinkResponse(
                 case_id=link.case_id,

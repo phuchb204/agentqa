@@ -139,7 +139,7 @@ export function InspectorPanel({
                         value={effectiveRunId}
                         options={runs.map((r) => ({
                           value: r.run_id,
-                          label: `${r.run_id.slice(0, 8)} · ${r.status}`,
+                          label: `${r.run_id.slice(0, 8)} (${r.status})`,
                         }))}
                         onChange={(next) => setManualRunId(next)}
                       />

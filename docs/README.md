@@ -24,6 +24,7 @@
 | [adr/0004-multi-provider-byok-chat-and-ui-v2.md](adr/0004-multi-provider-byok-chat-and-ui-v2.md) | Quyết định Multi-Provider BYOK, Agent Runtime, Skills/MCP/Permissions, Chat-First UI và In-App Live Browser Viewport |
 | [plans/rebuild-plan.md](plans/rebuild-plan.md) | Master implementation plan: 32 task (Gói 01–09), dependency DAG, G0–G8, commands và done/evidence rules |
 | [plans/acceptance-plan.md](plans/acceptance-plan.md) | Truy vết 51 FR, 12 NFR, 24 AC vào task và test boundaries |
+| [plans/agent-completion-authoring.md](plans/agent-completion-authoring.md) | Gắn nguồn cho đề xuất ca, xử lý bước chờ và xác định thời điểm kết thúc ca tuần tự |
 | [plans/10-workspace-v2-plan.md](plans/10-workspace-v2-plan.md) | Kế hoạch triển khai Gói 10 (Wave 10A–10D, P33–P46) và truy vết `V2-AC-01`..`V2-AC-21` |
 | [runbooks/model-conformance.md](runbooks/model-conformance.md) | Runbook conformance hai route model: offline validate và live probe/receipts |
 | [dependencies.md](dependencies.md) | Inventory dependency của gói 01, lý do chọn và phiên bản đã pin |
@@ -62,3 +63,5 @@ Tài liệu hoặc code-ready không thay bằng chứng behavior/capability đ�
 - Spec/thiết kế mới ghi ngày, trạng thái và phạm vi ảnh hưởng.
 - Ghi rõ nguồn của kết luận và số liệu; đánh dấu giả thuyết cần kiểm chứng.
 - Tài liệu nền này là nguồn yêu cầu cho lần thiết kế mới. Tài liệu phiên bản trước nằm trong bản sao lưu ngoài workspace.
+
+- [Từ website đến kết quả kiểm thử](plans/site-to-run.md)

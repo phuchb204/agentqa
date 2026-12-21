@@ -103,7 +103,7 @@ describe("CaseEditorPage", () => {
       getDraft: vi.fn(async () => draftState(caseContent)),
     });
     renderWithProviders(<CaseEditorPage workspaceId="w1" caseId="case-1" />, { client });
-    expect(await screen.findByText(/credential reference/)).toBeTruthy();
+    expect(await screen.findByText(/dùng tham chiếu bảo mật/)).toBeTruthy();
     expect(screen.getByText("demo_login.password")).toBeTruthy();
     expect(screen.queryByText(/password-value/)).toBeNull();
   });
@@ -187,6 +187,6 @@ describe("CaseEditorPage", () => {
     await userEvent.click(screen.getByRole("button", { name: "Chạy thử (provisional)" }));
     await waitFor(() => expect(runDraft).toHaveBeenCalledTimes(1));
     expect(await screen.findByText(/Thử nghiệm/)).toBeTruthy();
-    expect(screen.getByText(/provisional=true/)).toBeTruthy();
+    expect(screen.getByText(/Chạy thử \(1 lượt dự kiến\)/)).toBeTruthy();
   });
 });

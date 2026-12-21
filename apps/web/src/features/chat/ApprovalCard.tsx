@@ -19,7 +19,7 @@ export function ApprovalCard({
             Yêu cầu phê duyệt: <span className="mono">{approval.tool_name}</span>
           </strong>
           <span className="badge badge--warning">
-            {approval.tool_source.toUpperCase()} · {approval.risk_level}
+            {approval.tool_source.toUpperCase()} ({approval.risk_level})
           </span>
         </div>
         {Object.keys(approval.arguments_preview ?? {}).length > 0 ? (

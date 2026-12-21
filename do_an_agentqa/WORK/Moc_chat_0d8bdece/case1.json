@@ -1,0 +1,147 @@
+{
+  "goal": "Sau hai lần bấm “Thêm vào giỏ”, danh sách giỏ hàng có đúng một dòng “Sổ tay × 2”.",
+  "nodes": [
+    {
+      "id": "mo_trang_chu",
+      "kind": "action",
+      "wait": null,
+      "value": {
+        "kind": "literal",
+        "value": "/"
+      },
+      "target": null,
+      "context": null,
+      "operation": "navigate",
+      "side_effect": "read",
+      "postconditions": []
+    },
+    {
+      "id": "them_lan_mot",
+      "kind": "action",
+      "wait": null,
+      "value": null,
+      "target": {
+        "name": "Thêm vào giỏ",
+        "role": "button",
+        "intent": "them_so_tay_lan_mot",
+        "locators": [],
+        "attributes": {},
+        "visual_ref": null,
+        "entity_scope": null
+      },
+      "context": null,
+      "operation": "click",
+      "side_effect": "reversible",
+      "postconditions": []
+    },
+    {
+      "id": "them_lan_hai",
+      "kind": "action",
+      "wait": null,
+      "value": null,
+      "target": {
+        "name": "Thêm vào giỏ",
+        "role": "button",
+        "intent": "them_so_tay_lan_hai",
+        "locators": [],
+        "attributes": {},
+        "visual_ref": null,
+        "entity_scope": null
+      },
+      "context": null,
+      "operation": "click",
+      "side_effect": "reversible",
+      "postconditions": []
+    },
+    {
+      "id": "ket_qua_gio_hang",
+      "kind": "checkpoint",
+      "assertions": [
+        {
+          "id": "gio_hang_co_dung_mot_dong_so_tay_x2",
+          "wait": null,
+          "target": {
+            "name": null,
+            "role": "listitem",
+            "intent": "dong_gio_hang_so_tay_x2",
+            "locators": [],
+            "attributes": {},
+            "visual_ref": null,
+            "entity_scope": {
+              "field": "text",
+              "value": {
+                "kind": "literal",
+                "value": "Sổ tay × 2"
+              }
+            }
+          },
+          "visual": null,
+          "network": null,
+          "download": null,
+          "evidence": "required",
+          "expected": {
+            "kind": "literal",
+            "value": 1
+          },
+          "required": true,
+          "comparator": "count_equals",
+          "source_refs": [
+            "input_spec",
+            "doc_1_1"
+          ],
+          "checkpoint_id": null
+        }
+      ]
+    }
+  ],
+  "title": "Thêm Sổ tay hai lần và kiểm tra giỏ hàng chỉ có một dòng",
+  "completion": {
+    "required_nodes": [
+      "mo_trang_chu",
+      "them_lan_mot",
+      "them_lan_hai",
+      "ket_qua_gio_hang"
+    ],
+    "required_assertions": [
+      "gio_hang_co_dung_mot_dong_so_tay_x2"
+    ]
+  },
+  "logical_key": "them_so_tay_hai_lan_gio_hang_mot_dong",
+  "source_defs": {
+    "doc_1_1": {
+      "anchor": {
+        "row": null,
+        "type": "section",
+        "value": "Giỏ hàng của Mộc",
+        "column": null,
+        "table_index": null
+      },
+      "provenance": "document",
+      "quote_digest": "8fbf25b0008981904ac1132588f91d0dc0ffd86b89a09c28789c888cf46f4adc",
+      "confirmation_ref": null,
+      "source_content_digest": "cf8698551dc0006ce688757f57a081915534a1e3bd48570200fb80a55a29c7db"
+    },
+    "input_spec": {
+      "anchor": {
+        "row": null,
+        "type": "section",
+        "value": "criterion:8f4b76a1bb4997f456ab3aabeb634921acbda187b95fd7094070008ace37fe63",
+        "column": null,
+        "table_index": null
+      },
+      "provenance": "user",
+      "quote_digest": "a9102b6f9355a84a7a72b47404425df1491205188d6faaba2aac17acfde069ce",
+      "confirmation_ref": null,
+      "source_content_digest": "b1192900c8dd461acfc0d5fb5fe4441f4c512b3d5877dd5473a54336609cd7dd"
+    }
+  },
+  "fixture_refs": [],
+  "requirements": [
+    "gio_hang"
+  ],
+  "preconditions": [],
+  "parameter_defs": {},
+  "schema_version": "case/1",
+  "postcondition_defs": {},
+  "required_capabilities": []
+}

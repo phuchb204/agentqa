@@ -1,0 +1,53 @@
+{
+  "prompt": "Gọi start_case_run đúng một lần cho ca taskboard_create_item với policy jev_cascade trên môi trường duy nhất của dự án. Dùng dữ liệu mẫu đã cấu hình sẵn cho item_name và tài khoản. Để hệ thống hiện thẻ duyệt. Sau khi chạy, chỉ trả mã lượt chạy.",
+  "model": "deepseek-v4.1-flash",
+  "decision": "jev-1.16",
+  "revision": "ac068ca7-3d0d-49d3-b75f-192649222ae7",
+  "results": [
+    {
+      "session_id": "337dd2f5-b40c-4385-ab52-cfca6b5cabda",
+      "run_id": "aba7fae7-1260-4bb0-b30a-efb7cba8e7e1",
+      "state": {
+        "status": "succeeded",
+        "verdict": "passed",
+        "gate": "passed",
+        "reasons": []
+      },
+      "arguments": {
+        "policy": "jev_cascade",
+        "case_id": "taskboard_create_item",
+        "environment_revision_id": "07176242-fd10-47bc-8efc-f689e90a65b9"
+      }
+    },
+    {
+      "session_id": "5e3be794-6d1e-4014-b118-8e91bcf6f2cc",
+      "run_id": "7e8bac91-6dff-4420-a6c9-ad95f664c4da",
+      "state": {
+        "status": "succeeded",
+        "verdict": "passed",
+        "gate": "passed",
+        "reasons": []
+      },
+      "arguments": {
+        "policy": "jev_cascade",
+        "case_id": "taskboard_create_item",
+        "environment_revision_id": "07176242-fd10-47bc-8efc-f689e90a65b9"
+      }
+    },
+    {
+      "session_id": "ddbcdf76-ed1f-4117-92f5-0b415842668b",
+      "run_id": "a08638f2-6cea-4ca6-9400-cd669321ab8d",
+      "state": {
+        "status": "succeeded",
+        "verdict": "passed",
+        "gate": "passed",
+        "reasons": []
+      },
+      "arguments": {
+        "policy": "jev_cascade",
+        "case_id": "taskboard_create_item",
+        "environment_revision_id": "07176242-fd10-47bc-8efc-f689e90a65b9"
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { loadSites, chooseSite } from "../workspace/sites";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -80,24 +81,12 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
     }
     void (async () => {
       try {
-        const applications = await api.listApplications(workspaceId);
-        const options: { id: string; label: string }[] = [];
-        for (const application of applications) {
-          const revisions = await api.listEnvironmentRevisions(workspaceId, application.id);
-          const latest = revisions.filter((revision) => revision.lifecycle === "ready").at(-1);
-          if (latest) {
-            options.push({
-              id: latest.revision_id,
-              label: `${application.logical_key} · revision ${latest.revision_no}`,
-            });
-          }
-        }
+        const { options } = await loadSites(api, workspaceId);
         setEnvironments(options);
-        if (options.length > 0) {
-          setSelectedEnvironment((current) => current || options[0].id);
-        }
+        setSelectedEnvironment((current) => chooseSite(options, workspaceId, current));
       } catch {
         setEnvironments([]);
+        setSelectedEnvironment("");
       }
     })();
   }, [api, suiteId, workspaceId]);
@@ -262,8 +251,10 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
               <p className="muted">Bộ ca chưa có revision.</p>
             ) : (
               <p className="muted">
-                v{latestRevision.revision_no} · digest {latestRevision.content_digest.slice(0, 12)}…
-                · {JSON.stringify(latestRevision.content.case_refs ?? [])}
+                Phiên bản {latestRevision.revision_no} có mã kiểm tra{" "}
+                {latestRevision.content_digest.slice(0, 12)}…
+                <br />
+                {JSON.stringify(latestRevision.content.case_refs ?? [])}
               </p>
             )}
             <div className="oc-form-row" style={{ marginTop: 10 }}>
@@ -272,9 +263,9 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                 <SelectMenu
                   ariaLabel="Chọn environment cho bộ ca"
                   value={selectedEnvironment}
-                  placeholder="— Không chỉ định —"
+                  placeholder="Không chỉ định"
                   options={[
-                    { value: "", label: "— Không chỉ định —" },
+                    { value: "", label: "Không chỉ định" },
                     ...environments.map((environment) => ({
                       value: environment.id,
                       label: environment.label,
@@ -331,8 +322,9 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
             {bind ? (
               <div className="stack">
                 <p>
-                  {bind.executions.length} execution dự kiến · fixture:{" "}
-                  {bind.fixture_refs.join(", ") || "—"}
+                  {bind.executions.length} lượt chạy dự kiến
+                  <br />
+                  Dữ liệu chuẩn bị: {bind.fixture_refs.join(", ") || "Chưa có"}
                 </p>
                 {bind.facts.length > 0 ? (
                   <ul>
@@ -360,7 +352,7 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                         </td>
                         <td>{execution.case_logical_key}</td>
                         <td>{execution.case_revision_id ? "đã pin" : "thiếu"}</td>
-                        <td>{execution.dataset_row_index ?? "—"}</td>
+                        <td>{execution.dataset_row_index ?? "Chưa có"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -379,9 +371,9 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                     <SelectMenu
                       ariaLabel="Ca tham chiếu"
                       value={caseRefs.at(-1)?.logical_key ?? ""}
-                      placeholder="— Thêm ca —"
+                      placeholder="Thêm ca"
                       options={[
-                        { value: "", label: "— Thêm ca —" },
+                        { value: "", label: "Thêm ca" },
                         ...selectedCases.map((item) => ({
                           value: item.logical_key,
                           label: item.logical_key,
@@ -402,9 +394,9 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                     <SelectMenu
                       ariaLabel="Dataset ref"
                       value={datasetRef}
-                      placeholder="—"
+                      placeholder="Chọn bộ dữ liệu"
                       options={[
-                        { value: "", label: "—" },
+                        { value: "", label: "Chọn bộ dữ liệu" },
                         ...(datasetsQuery.data ?? []).map((item) => ({
                           value: item.logical_key,
                           label: item.logical_key,

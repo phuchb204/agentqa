@@ -95,6 +95,9 @@ class LocalSupervisor:
             command.extend(["--fixture-base-url", fixture_base_url])
         if fixture_control_token:
             command.extend(["--fixture-control-token", fixture_control_token])
+        for endpoint in os.getenv("AGENTQA_TEST_ORIGINS", "").split(","):
+            if endpoint.strip():
+                command.append(f"--allow-origin={endpoint.strip()}")
         if fixture_origin:
             command.append(f"--allow-origin={fixture_origin}")
         environment = {**os.environ, "AGENTQA_WORKSPACE_ROOT": workspace_root or os.getcwd()}

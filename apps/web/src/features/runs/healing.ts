@@ -12,7 +12,7 @@ export function summarizeTarget(
   target: Record<string, unknown> | null | undefined,
 ): HealingTargetSummary {
   if (!target) {
-    return { label: "—", role: null, name: null, locator: null, entityScope: null };
+    return { label: "Chưa có", role: null, name: null, locator: null, entityScope: null };
   }
   const locators = Array.isArray(target.locators)
     ? (target.locators as { kind?: string; value?: string }[])
@@ -21,7 +21,7 @@ export function summarizeTarget(
   const scope = target.entity_scope as { value?: { value?: unknown } } | undefined;
   const scopeValue = scope?.value?.value;
   return {
-    label: [target.intent, target.role, target.name].filter(Boolean).join(" · ") || "—",
+    label: [target.intent, target.role, target.name].filter(Boolean).join(", ") || "Chưa có",
     role: (target.role as string | null) ?? null,
     name: (target.name as string | null) ?? null,
     locator: first ? `${first.kind}:${first.value}` : null,

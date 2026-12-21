@@ -1,0 +1,25 @@
+{
+  "calls": [
+    {
+      "purpose": "authoring",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model": "deepseek-v4.1-flash",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1384,
+      "usage_output": 896,
+      "error_code": null
+    },
+    {
+      "purpose": "authoring",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model": "deepseek-v4.1-flash",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1382,
+      "usage_output": 930,
+      "error_code": null
+    }
+  ],
+  "costs": []
+}

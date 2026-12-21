@@ -147,7 +147,7 @@ describe("LiveBrowserViewport", () => {
           name: "Tạo việc",
           locators: [{ kind: "test_id", value: "create-task" }],
         },
-        preview_text: "button · Tạo việc",
+        preview_text: "button (Tạo việc)",
         box: { x: 300, y: 160, w: 90, h: 36 },
       });
     });
@@ -202,9 +202,7 @@ it.each(["prop", "closed"])("khóa browser khi terminal qua %s", (source) => {
     expect((button as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(button);
   }
-  expect(
-    screen.getByText(/Lượt chạy đã kết thúc — luồng trình duyệt trực tiếp đã đóng/),
-  ).toBeTruthy();
+  expect(screen.getByText(/Đã đóng trình duyệt trực tiếp khi lượt chạy kết thúc/)).toBeTruthy();
   if (source === "closed")
     expect(screen.getByTestId("browser-stream-status").textContent).toContain(
       "Browser stream đã đóng (succeeded)",

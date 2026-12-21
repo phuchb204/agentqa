@@ -15,7 +15,7 @@ describe("money và verdict formatting", () => {
     ).toBe("Không có dữ liệu usage");
     expect(
       formatUsage({ state: "partial", input_tokens: 10, output_tokens: 5, unknown_calls: 1 }),
-    ).toContain("1 call unknown");
+    ).toContain("chưa rõ số token của 1 lượt gọi");
   });
 
   it("verdict active là chưa có kết luận", () => {

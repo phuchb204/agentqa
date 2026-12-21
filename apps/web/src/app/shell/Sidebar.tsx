@@ -122,7 +122,7 @@ export function UserMenu({ role, collapsed }: { role: string | undefined; collap
           </span>
           <span className="v2-sidebar__label v2-sidebar__user-text">
             <span className="v2-sidebar__username">{user.username}</span>
-            <span className="v2-sidebar__role"> · {roleLabel(role as never)}</span>
+            <span className="v2-sidebar__role">{roleLabel(role as never)}</span>
           </span>
         </button>
       </DropdownMenu.Trigger>

@@ -89,7 +89,7 @@ class PermissionEvaluator:
                 reason=f"Chế độ Plan chỉ đọc: chặn cứng công cụ '{tool_name}' (nhóm {risk_level.value})",
             )
 
-        if profile_allowed_tools and tool_name not in profile_allowed_tools and tool_source is ToolSource.BUILTIN:
+        if profile_allowed_tools and "*" not in profile_allowed_tools and tool_name not in profile_allowed_tools:
             return PermissionDecision(
                 effect=PermissionEffect.DENY,
                 matched_rule="profile:allowed_tools",

@@ -106,7 +106,10 @@ async def drive_experiments_flow(harness: UiHarness) -> tuple[list[HarnessCheck]
             )
 
             confounds = await page.get_by_test_id("confound-flags").inner_text()
-            if "alias chưa xác minh" not in confounds or "cost basis" not in confounds:
+            if not all(
+                label in confounds
+                for label in ("alias chưa xác minh", "Bộ nhớ đệm của nhà cung cấp", "Cách tính chi phí")
+            ):
                 raise HarnessError("thiếu cờ nhiễu alias/cache/cost basis")
             checks.append(HarnessCheck("confound-flags", True, "cờ alias/cache/cost basis hiển thị"))
 

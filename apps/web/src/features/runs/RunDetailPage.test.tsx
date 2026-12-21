@@ -86,8 +86,8 @@ describe("RunDetailPage", () => {
     expect(screen.getAllByText("/done").length).toBeGreaterThan(0);
     expect(screen.getAllByText("/start").length).toBeGreaterThan(0);
     expect(screen.getByText(/Không có dữ liệu chi phí/)).toBeTruthy();
-    expect(screen.getByText(/1 call unknown/)).toBeTruthy();
+    expect(screen.getByText(/chưa rõ số token của 1 lượt gọi/)).toBeTruthy();
     expect(screen.getByText("retention_expired")).toBeTruthy();
-    expect(screen.getByText(/requested 00:00:00 · chưa effective/)).toBeTruthy();
+    expect(screen.getByText(/gửi lúc 00:00:00, chưa có hiệu lực/)).toBeTruthy();
   });
 });

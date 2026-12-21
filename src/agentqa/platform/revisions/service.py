@@ -8,7 +8,8 @@ from uuid import UUID
 import sqlalchemy as sa
 import yaml
 from pydantic import ValidationError
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from agentqa.contracts.canonical import digest_content
 from agentqa.contracts.case import CaseContent
@@ -214,61 +215,82 @@ class RevisionService:
             raise RevisionPreconditionRequired()
         async with self._factory() as session, session.begin():
             await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
-            entity = (
-                await session.execute(
-                    sa.select(tables.cases.c.id).where(
-                        tables.cases.c.workspace_id == workspace_id, tables.cases.c.id == case_id
-                    )
+            saved, _ = await self.save_draft_in_session(
+                session,
+                workspace_id=workspace_id,
+                actor=actor,
+                case_id=case_id,
+                content=content,
+                expected_edit_version=expected_edit_version,
+            )
+            return saved
+
+    async def save_draft_in_session(
+        self,
+        session: AsyncSession,
+        *,
+        workspace_id: UUID,
+        actor: str,
+        case_id: UUID,
+        content: dict,
+        expected_edit_version: int,
+    ) -> tuple[DraftState, dict]:
+        await session.execute(sa.select(sa.func.pg_advisory_xact_lock(sa.func.hashtext(str(case_id)))))
+        entity = (
+            await session.execute(
+                sa.select(tables.cases.c.id).where(
+                    tables.cases.c.workspace_id == workspace_id, tables.cases.c.id == case_id
                 )
-            ).one_or_none()
-            if entity is None:
-                raise IdentityError(ErrorCode.NOT_FOUND, "Không tìm thấy case trong scope")
-            draft = (
-                await session.execute(
-                    sa.select(tables.case_drafts).where(
-                        tables.case_drafts.c.workspace_id == workspace_id,
-                        tables.case_drafts.c.case_id == case_id,
-                    )
+            )
+        ).one_or_none()
+        if entity is None:
+            raise IdentityError(ErrorCode.NOT_FOUND, "Không tìm thấy case trong scope")
+        draft = (
+            await session.execute(
+                sa.select(tables.case_drafts).where(
+                    tables.case_drafts.c.workspace_id == workspace_id,
+                    tables.case_drafts.c.case_id == case_id,
                 )
-            ).one_or_none()
-            if draft is None:
-                if expected_edit_version not in (0,):
-                    raise RevisionConflict("Draft chưa tồn tại hoặc edit version không khớp")
-                new_version = 1
-                await session.execute(
-                    sa.insert(tables.case_drafts).values(
-                        workspace_id=workspace_id,
-                        case_id=case_id,
-                        edit_version=new_version,
-                        content=content,
-                        updated_by=actor,
-                        updated_at=datetime.now(UTC),
-                    )
+            )
+        ).one_or_none()
+        if draft is None:
+            if expected_edit_version not in (0,):
+                raise RevisionConflict("Draft chưa tồn tại hoặc edit version không khớp")
+            new_version = 1
+            await session.execute(
+                sa.insert(tables.case_drafts).values(
+                    workspace_id=workspace_id,
+                    case_id=case_id,
+                    edit_version=new_version,
+                    content=content,
+                    updated_by=actor,
+                    updated_at=datetime.now(UTC),
                 )
-            else:
-                if draft.edit_version != expected_edit_version:
-                    raise RevisionConflict("Edit version đã thay đổi")
-                new_version = draft.edit_version + 1
-                await session.execute(
-                    sa.update(tables.case_drafts)
-                    .where(
-                        tables.case_drafts.c.workspace_id == workspace_id,
-                        tables.case_drafts.c.case_id == case_id,
-                    )
-                    .values(
-                        edit_version=new_version,
-                        content=content,
-                        updated_by=actor,
-                        updated_at=datetime.now(UTC),
-                    )
+            )
+        else:
+            if draft.edit_version != expected_edit_version:
+                raise RevisionConflict("Edit version đã thay đổi")
+            new_version = draft.edit_version + 1
+            await session.execute(
+                sa.update(tables.case_drafts)
+                .where(
+                    tables.case_drafts.c.workspace_id == workspace_id,
+                    tables.case_drafts.c.case_id == case_id,
                 )
+                .values(
+                    edit_version=new_version,
+                    content=content,
+                    updated_by=actor,
+                    updated_at=datetime.now(UTC),
+                )
+            )
         return DraftState(
             entity_id=case_id,
             edit_version=new_version,
             content=content,
             updated_by=actor,
             updated_at=datetime.now(UTC),
-        )
+        ), draft.content if draft is not None else {}
 
     async def promote_draft(
         self,
@@ -326,88 +348,130 @@ class RevisionService:
         entity_id: UUID,
         content: dict,
     ) -> PromotionReceipt:
+        async with self._factory() as session, session.begin():
+            await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
+            return await self._insert_revision(session, workspace_id, actor, kind, entity_id, content)
+
+    async def register_environment(
+        self, *, workspace_id: UUID, principal_id: UUID, actor: str, website: str, name: str, content: dict
+    ) -> tuple[UUID, int]:
+        validate_content("environment", content)
+        app = tables.applications
+        rev = tables.environment_revisions
+        async with self._factory() as session, session.begin():
+            await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
+            await session.execute(
+                insert(app).values(workspace_id=workspace_id, slug=website, name=name).on_conflict_do_nothing()
+            )
+            app_id = (
+                await session.execute(
+                    sa.select(app.c.id)
+                    .where(app.c.workspace_id == workspace_id, app.c.slug == website)
+                    .with_for_update()
+                )
+            ).scalar_one()
+            existing = (
+                await session.execute(
+                    sa.select(rev.c.id, rev.c.revision_no)
+                    .where(
+                        rev.c.workspace_id == workspace_id,
+                        rev.c.application_id == app_id,
+                        rev.c.lifecycle == "ready",
+                        rev.c.content_digest == digest_content(content),
+                    )
+                    .order_by(rev.c.revision_no.desc())
+                    .limit(1)
+                )
+            ).first()
+            if existing:
+                return existing.id, existing.revision_no
+            saved = await self._insert_revision(session, workspace_id, actor, "environment", app_id, content)
+            return saved.revision_id, saved.revision_no
+
+    async def _insert_revision(
+        self, session: AsyncSession, workspace_id: UUID, actor: str, kind: str, entity_id: UUID, content: dict
+    ) -> PromotionReceipt:
         validate_kind(kind)
         entity_table, entity_column, revision_table = ENTITY_TABLES[kind]
         digest = digest_content(content)
-        async with self._factory() as session, session.begin():
-            await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
-            entity = (
-                await session.execute(
-                    sa.select(entity_table.c.id).where(
-                        entity_table.c.workspace_id == workspace_id, entity_table.c.id == entity_id
-                    )
+        await session.execute(sa.select(sa.func.pg_advisory_xact_lock(sa.func.hashtext(str(entity_id)))))
+        entity = (
+            await session.execute(
+                sa.select(entity_table.c.id).where(
+                    entity_table.c.workspace_id == workspace_id, entity_table.c.id == entity_id
                 )
-            ).one_or_none()
-            if entity is None:
-                raise IdentityError(ErrorCode.NOT_FOUND, "Không tìm thấy entity trong scope")
-            latest = (
-                await session.execute(
-                    sa.select(revision_table.c.revision_no, revision_table.c.id)
-                    .where(
-                        revision_table.c.workspace_id == workspace_id,
-                        revision_table.c[entity_column] == entity_id,
-                    )
-                    .order_by(revision_table.c.revision_no.desc())
-                    .limit(1)
+            )
+        ).one_or_none()
+        if entity is None:
+            raise IdentityError(ErrorCode.NOT_FOUND, "Không tìm thấy entity trong scope")
+        latest = (
+            await session.execute(
+                sa.select(revision_table.c.revision_no, revision_table.c.id)
+                .where(
+                    revision_table.c.workspace_id == workspace_id,
+                    revision_table.c[entity_column] == entity_id,
                 )
-            ).one_or_none()
-            revision_no = (latest[0] if latest else 0) + 1
-            supersedes = latest[1] if latest else None
-            now = datetime.now(UTC)
-            revision_id = (
-                await session.execute(
-                    sa.insert(revision_table)
-                    .values(
-                        workspace_id=workspace_id,
-                        **{entity_column: entity_id},
-                        revision_no=revision_no,
-                        content=content,
-                        content_digest=digest,
-                        lifecycle="ready",
-                        author=actor,
-                        promoted_by=actor,
-                        promoted_at=now,
-                        supersedes=supersedes,
-                    )
-                    .returning(revision_table.c.id)
+                .order_by(revision_table.c.revision_no.desc())
+                .limit(1)
+            )
+        ).one_or_none()
+        revision_no = (latest[0] if latest else 0) + 1
+        supersedes = latest[1] if latest else None
+        now = datetime.now(UTC)
+        revision_id = (
+            await session.execute(
+                sa.insert(revision_table)
+                .values(
+                    workspace_id=workspace_id,
+                    **{entity_column: entity_id},
+                    revision_no=revision_no,
+                    content=content,
+                    content_digest=digest,
+                    lifecycle="ready",
+                    author=actor,
+                    promoted_by=actor,
+                    promoted_at=now,
+                    supersedes=supersedes,
                 )
-            ).scalar_one()
-            if kind == "case":
-                requirement_keys = [key for key in content.get("requirements", []) if isinstance(key, str)]
-                if requirement_keys:
-                    requirement_rows = (
-                        await session.execute(
-                            sa.select(tables.requirements.c.id).where(
-                                tables.requirements.c.workspace_id == workspace_id,
-                                tables.requirements.c.logical_key.in_(requirement_keys),
-                            )
+                .returning(revision_table.c.id)
+            )
+        ).scalar_one()
+        if kind == "case":
+            requirement_keys = [key for key in content.get("requirements", []) if isinstance(key, str)]
+            if requirement_keys:
+                requirement_rows = (
+                    await session.execute(
+                        sa.select(tables.requirements.c.id).where(
+                            tables.requirements.c.workspace_id == workspace_id,
+                            tables.requirements.c.logical_key.in_(requirement_keys),
                         )
-                    ).all()
-                    source_names = sorted(str(key) for key in content.get("source_defs", {}))
-                    for requirement_row in requirement_rows:
-                        await session.execute(
-                            sa.insert(tables.case_source_links).values(
-                                workspace_id=workspace_id,
-                                case_id=entity_id,
-                                case_revision_id=revision_id,
-                                requirement_id=requirement_row.id,
-                                source_names=source_names,
-                                needs_review=False,
-                            )
+                    )
+                ).all()
+                source_names = sorted(str(key) for key in content.get("source_defs", {}))
+                for requirement_row in requirement_rows:
+                    await session.execute(
+                        sa.insert(tables.case_source_links).values(
+                            workspace_id=workspace_id,
+                            case_id=entity_id,
+                            case_revision_id=revision_id,
+                            requirement_id=requirement_row.id,
+                            source_names=source_names,
+                            needs_review=False,
                         )
-            elif kind == "requirement":
-                await session.execute(
-                    sa.update(tables.case_source_links)
-                    .where(
-                        tables.case_source_links.c.workspace_id == workspace_id,
-                        tables.case_source_links.c.requirement_id == entity_id,
                     )
-                    .values(
-                        needs_review=True,
-                        marked_by_requirement_revision=revision_id,
-                        review_marked_at=now,
-                    )
+        elif kind == "requirement":
+            await session.execute(
+                sa.update(tables.case_source_links)
+                .where(
+                    tables.case_source_links.c.workspace_id == workspace_id,
+                    tables.case_source_links.c.requirement_id == entity_id,
                 )
+                .values(
+                    needs_review=True,
+                    marked_by_requirement_revision=revision_id,
+                    review_marked_at=now,
+                )
+            )
         return PromotionReceipt(
             revision_id=revision_id,
             entity_id=entity_id,

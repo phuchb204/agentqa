@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
+import { SiteSetup } from "./SiteSetup";
 import { useApi } from "../../api/context";
 import { LoadingView } from "../../components/States";
 
@@ -59,6 +60,7 @@ export function OverviewPage({ workspaceId }: { workspaceId: string }) {
 
   return (
     <div className="stack" style={{ gap: 16 }}>
+      <SiteSetup key={workspaceId} workspaceId={workspaceId} />
       <section className="panel">
         <div className="page-header">
           <div>
@@ -129,10 +131,10 @@ export function OverviewPage({ workspaceId }: { workspaceId: string }) {
                           {run.verdict}
                         </span>
                       ) : (
-                        "—"
+                        "Chưa có"
                       )}
                     </td>
-                    <td className="mono">{run.policy ?? "—"}</td>
+                    <td className="mono">{run.policy ?? "Chưa có"}</td>
                     <td style={{ textAlign: "right" }}>
                       <div className="oc-table-actions">
                         <Link

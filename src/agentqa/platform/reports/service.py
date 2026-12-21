@@ -353,7 +353,7 @@ def _html_document(detail: dict[str, Any]) -> bytes:
     document = (
         "<!doctype html><html lang='vi'><head><meta charset='utf-8'><title>Báo cáo lượt chạy</title></head><body>"
         f"<h1>Báo cáo lượt chạy {html.escape(str(provenance['run_id']))}</h1>"
-        f"<p>Verdict: {html.escape(str(provenance['verdict']))} · Gate: {html.escape(str(provenance['gate']))}</p>"
+        f"<p>Verdict: {html.escape(str(provenance['verdict']))}</p><p>Gate: {html.escape(str(provenance['gate']))}</p>"
         "<table><thead><tr><th>Ca</th><th>Checkpoint</th><th>Assertion</th><th>Kết quả</th>"
         "<th>Expected</th><th>Observed</th><th>Evidence</th></tr></thead><tbody>"
         + "".join(rows)

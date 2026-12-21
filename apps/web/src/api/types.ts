@@ -70,6 +70,7 @@ export interface Impact {
   logical_key: string;
   latest_revision_no: number | null;
   links: ImpactLink[];
+  coverage?: { statement: string; ready: string[]; drafts: string[] }[];
 }
 
 export interface SourceRevision {

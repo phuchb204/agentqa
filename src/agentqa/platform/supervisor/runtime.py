@@ -187,7 +187,7 @@ def build_target_descriptor_from_dom(raw: dict[str, Any]) -> tuple[TargetDescrip
         "w": float(box_raw.get("w", 0.0)),
         "h": float(box_raw.get("h", 0.0)),
     }
-    preview_text = f"{role or tag} · {name}" if name else (role or tag)
+    preview_text = f"{role or tag} ({name})" if name else (role or tag)
     return descriptor, preview_text, box
 
 

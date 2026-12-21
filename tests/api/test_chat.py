@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import asyncio
 import json
 from collections.abc import Sequence
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import httpx
@@ -494,3 +497,183 @@ async def test_chat_read_requirement_serializes_revision_id(chat_api_env):
         **scope, actor=username, tool_name="get_requirement", arguments={"requirement_id": str(entity.id)}
     )
     assert result["revisions"][0]["revision_id"] == str(revision.revision_id)
+
+
+@pytest.mark.asyncio
+async def test_chat_site_tools_resolve_only_unambiguous_workspace_environment(chat_api_env):
+    from uuid import UUID
+
+    from agentqa.platform.identity.models import IdentityError
+
+    runtime, client, _ = chat_api_env
+    uid, name = await create_user(runtime, "site-tools", "pw-123456")
+    csrf = await login(client, name, "pw-123456")
+    workspace_id = await create_workspace(client, csrf, f"site-{uuid4().hex[:8]}")
+    scope = {"workspace_id": UUID(workspace_id), "principal_id": uid}
+    app = await runtime.revisions.create_entity(**scope, kind="environment", logical_key="shop", name="Shop")
+    for profile in ("dev", "staging"):
+        revision = await runtime.revisions.promote_content(
+            **scope,
+            actor=name,
+            kind="environment",
+            entity_id=app.id,
+            content={
+                "schema_version": "environment/1",
+                "network_profile": profile,
+                "base_url": f"https://{profile}.example.org/",
+            },
+        )
+    tools = runtime.chat_tools
+    rows, _, _ = await tools._execute_builtin(**scope, actor=name, tool_name="list_test_environments", arguments={})
+    assert len(rows["environments"]) == 2
+    assert await tools._environment_id(**scope, raw="staging") == revision.revision_id
+    for raw in ("shop", None, str(uuid4())):
+        with pytest.raises(IdentityError):
+            await tools._environment_id(**scope, raw=raw)
+    sources, _, _ = await tools._execute_builtin(**scope, actor=name, tool_name="list_sources", arguments={})
+    assert sources["sources"] == []
+
+
+@pytest.mark.asyncio
+async def test_runner_cannot_use_site_authoring_tools(chat_api_env):
+    from uuid import UUID
+
+    from agentqa.platform.identity.models import ErrorCode, IdentityError
+
+    runtime, client, _ = chat_api_env
+    _, owner = await create_user(runtime, "site-owner", "pw-123456")
+    runner_id, runner = await create_user(runtime, "site-runner", "pw-123456")
+    csrf = await login(client, owner, "pw-123456")
+    workspace = await create_workspace(client, csrf, f"site-rbac-{uuid4().hex[:8]}")
+    member = await client.post(
+        f"/api/v1/workspaces/{workspace}/memberships",
+        headers={"x-csrf-token": csrf},
+        json={"user_id": str(runner_id), "role": "runner"},
+    )
+    assert member.is_success
+    for tool, arguments in (
+        ("register_test_environment", {"website": "moc_shop", "base_url": "http://127.0.0.1:8765/"}),
+        ("explore_site", {"environment_revision_id": "moc_shop"}),
+        ("propose_test_cases", {"goal": "Thêm Sổ tay vào giỏ hàng"}),
+    ):
+        with pytest.raises(IdentityError) as error:
+            await runtime.chat_tools._execute_builtin(
+                workspace_id=UUID(workspace),
+                principal_id=runner_id,
+                actor=runner,
+                tool_name=tool,
+                arguments=arguments,
+            )
+        assert error.value.code == ErrorCode.PERMISSION_DENIED
+
+
+@pytest.mark.asyncio
+async def test_chat_can_register_environment_and_delegate_exploration(chat_api_env, monkeypatch):
+    from uuid import UUID
+
+    runtime, client, _ = chat_api_env
+    uid, name = await create_user(runtime, "site-register", "pw-123456")
+    csrf = await login(client, name, "pw-123456")
+    workspace_id = await create_workspace(client, csrf, f"site-register-{uuid4().hex[:8]}")
+    scope = {"workspace_id": UUID(workspace_id), "principal_id": uid}
+    registered, _, _ = await runtime.chat_tools._execute_builtin(
+        **scope,
+        actor=name,
+        tool_name="register_test_environment",
+        arguments={"website": "moc_store", "name": "Mộc store", "base_url": "http://127.0.0.1:8765/"},
+    )
+    assert registered["status"] == "ready"
+    assert registered["network_profile"] == "dev"
+    listed, _, _ = await runtime.chat_tools._execute_builtin(
+        **scope, actor=name, tool_name="list_test_environments", arguments={}
+    )
+    assert listed["environments"][0]["website"] == "moc_store"
+
+    async def register_again():
+        result, _, _ = await runtime.chat_tools._execute_builtin(
+            **scope,
+            actor=name,
+            tool_name="register_test_environment",
+            arguments={"website": "moc_store", "base_url": "http://127.0.0.1:8765/shop/"},
+        )
+        return result
+
+    first, second = await asyncio.gather(register_again(), register_again())
+    assert first == second
+    assert first["revision"] == 2
+    assert first["base_url"] == "http://127.0.0.1:8765/shop/"
+
+    fake_explore = AsyncMock(
+        return_value=SimpleNamespace(
+            job_id=uuid4(),
+            state="succeeded",
+            pages=[{"url": "http://127.0.0.1:8765/", "controls": [{"name": "Thêm vào giỏ"}]}],
+            coverage_gaps=[],
+            proposals=[{"title": "Kiểm tra giỏ hàng"}],
+            write_allowed=False,
+        )
+    )
+    monkeypatch.setattr(runtime.chat_tools._exploration, "create_job", fake_explore)
+    explored, _, _ = await runtime.chat_tools._execute_builtin(
+        **scope,
+        actor=name,
+        tool_name="explore_site",
+        arguments={
+            "environment_revision_id": registered["environment_revision_id"],
+            "goal": "Khám phá giỏ hàng",
+            "max_depth": 0,
+        },
+    )
+    assert explored["state"] == "succeeded"
+    assert explored["write_allowed"] is False
+    fake_explore.assert_awaited_once()
+    assert fake_explore.await_args.kwargs["max_depth"] == 0
+
+
+@pytest.mark.asyncio
+async def test_chat_can_request_multiple_case_proposals(chat_api_env, monkeypatch):
+    from uuid import UUID
+
+    runtime, client, _ = chat_api_env
+    uid, name = await create_user(runtime, "multi-author", "pw-123456")
+    csrf = await login(client, name, "pw-123456")
+    workspace_id = await create_workspace(client, csrf, f"multi-author-{uuid4().hex[:8]}")
+    scope = {"workspace_id": UUID(workspace_id), "principal_id": uid}
+    fake_job = SimpleNamespace(
+        job_id=uuid4(),
+        state="succeeded",
+        model_requested="fake-chat-1",
+        proposals=[
+            SimpleNamespace(
+                proposal_id=uuid4(),
+                title="Thêm sản phẩm",
+                case_kind="positive",
+                requirement_keys=["cart"],
+                content={"logical_key": "cart_add"},
+                provenance=[],
+                status="pending",
+                rejection_reason=None,
+            ),
+            SimpleNamespace(
+                proposal_id=uuid4(),
+                title="Xóa sản phẩm",
+                case_kind="negative",
+                requirement_keys=["cart"],
+                content={"logical_key": "cart_clear"},
+                provenance=[],
+                status="pending",
+                rejection_reason=None,
+            ),
+        ],
+    )
+    fake_authoring = AsyncMock(return_value=fake_job)
+    monkeypatch.setattr(runtime.chat_tools._authoring, "create_job", fake_authoring)
+    result, _, _ = await runtime.chat_tools._execute_builtin(
+        **scope,
+        actor=name,
+        tool_name="propose_test_cases",
+        arguments={"goal": "Đề xuất ca cho giỏ hàng", "requirement_keys": ["cart"]},
+    )
+    assert len(result["proposals"]) == 2
+    assert result["proposals"][0]["status"] == "pending"
+    fake_authoring.assert_awaited_once()

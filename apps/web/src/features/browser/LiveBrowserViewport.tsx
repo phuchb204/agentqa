@@ -282,7 +282,7 @@ export function LiveBrowserViewport({
               }}
             >
               {terminal || streamClosed
-                ? "Lượt chạy đã kết thúc — luồng trình duyệt trực tiếp đã đóng. Xem chi tiết lượt chạy và artifact để kiểm tra bằng chứng."
+                ? "Đã đóng trình duyệt trực tiếp khi lượt chạy kết thúc. Xem bằng chứng trong chi tiết lượt chạy."
                 : "Đang chờ luồng CDP Screencast từ Browser Supervisor…"}
             </div>
           )}

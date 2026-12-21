@@ -117,8 +117,9 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
           }
           detail={
             <>
-              Vật chứng: {detail.artifacts.length} · Thiếu, đã che hoặc hết hạn:{" "}
-              {evidenceIssues.length}
+              Số bằng chứng: {detail.artifacts.length}
+              <br />
+              Thiếu, đã che hoặc hết hạn: {evidenceIssues.length}
             </>
           }
         >
@@ -147,19 +148,19 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
             <tbody>
               <tr>
                 <th>Expected</th>
-                <td>{String(firstProblem.proof.expected ?? "—")}</td>
+                <td>{String(firstProblem.proof.expected ?? "Chưa có")}</td>
               </tr>
               <tr>
                 <th>Observed</th>
-                <td>{String(firstProblem.proof.observed ?? "—")}</td>
+                <td>{String(firstProblem.proof.observed ?? "Chưa có")}</td>
               </tr>
               <tr>
                 <th>Evidence</th>
                 <td>
-                  {String(firstProblem.proof.evidence ?? "—")}
+                  {String(firstProblem.proof.evidence ?? "Chưa có")}
                   {detail.artifacts.length > 0 ? (
                     <>
-                      {" · "}
+                      {" "}
                       <a
                         href={api.artifactContentUrl(workspaceId, detail.artifacts[0].artifact_id)}
                         target="_blank"
@@ -169,13 +170,13 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
                       </a>
                     </>
                   ) : (
-                    " · Không có artifact"
+                    " (không có tệp bằng chứng)"
                   )}
                 </td>
               </tr>
               <tr>
                 <th>Reason</th>
-                <td>{String(firstProblem.proof.reason ?? "—")}</td>
+                <td>{String(firstProblem.proof.reason ?? "Chưa có")}</td>
               </tr>
             </tbody>
           </table>
@@ -220,26 +221,26 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
                       <th>Target gốc</th>
                       <td>
                         {original.label}
-                        {original.entityScope ? ` · scope: ${original.entityScope}` : ""}
+                        {original.entityScope ? ` trong ${original.entityScope}` : ""}
                       </td>
                     </tr>
                     <tr>
                       <th>Target thực tế</th>
                       <td>
                         {record.actual_target
-                          ? `${actual.label}${actual.entityScope ? ` · scope: ${actual.entityScope}` : ""}`
-                          : "—"}
+                          ? `${actual.label}${actual.entityScope ? ` trong ${actual.entityScope}` : ""}`
+                          : "Chưa có"}
                       </td>
                     </tr>
                     <tr>
                       <th>Guard checks</th>
-                      <td>{record.guard_checks.join(", ") || "—"}</td>
+                      <td>{record.guard_checks.join(", ") || "Chưa có"}</td>
                     </tr>
                     <tr>
                       <th>Postcondition</th>
                       <td>
                         {record.postconditions_ok === null
-                          ? "—"
+                          ? "Chưa có"
                           : record.postconditions_ok
                             ? "đạt"
                             : "không đạt"}
@@ -315,9 +316,9 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
                       {assertion.result}
                     </span>
                   </td>
-                  <td>{String(assertion.proof.expected ?? "—")}</td>
-                  <td>{String(assertion.proof.observed ?? "—")}</td>
-                  <td>{String(assertion.proof.evidence ?? "—")}</td>
+                  <td>{String(assertion.proof.expected ?? "Chưa có")}</td>
+                  <td>{String(assertion.proof.observed ?? "Chưa có")}</td>
+                  <td>{String(assertion.proof.evidence ?? "Chưa có")}</td>
                 </tr>
               ))}
             </tbody>
@@ -346,9 +347,9 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
                 <tr key={artifact.artifact_id}>
                   <td>{artifact.kind}</td>
                   <td>{artifact.state}</td>
-                  <td>{artifact.media_type ?? "—"}</td>
+                  <td>{artifact.media_type ?? "Chưa có"}</td>
                   <td>{artifact.redacted ? "có" : "không"}</td>
-                  <td>{artifact.unavailable_reason ?? "—"}</td>
+                  <td>{artifact.unavailable_reason ?? "Chưa có"}</td>
                   <td>
                     {artifact.state === "available" ? (
                       <a
@@ -392,10 +393,10 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
         <ul>
           {detail.controls.map((control) => (
             <li key={control.control_id}>
-              {control.action} · requested {control.requested_at.slice(11, 19)} ·{" "}
+              {control.action} gửi lúc {control.requested_at.slice(11, 19)},{" "}
               {control.effective_at
-                ? `effective ${control.effective_at.slice(11, 19)}`
-                : "chưa effective"}
+                ? `có hiệu lực lúc ${control.effective_at.slice(11, 19)}`
+                : "chưa có hiệu lực"}
             </li>
           ))}
           {detail.controls.length === 0 ? <li className="muted">Không có control nào.</li> : null}
@@ -453,7 +454,8 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
                   rel="noreferrer"
                   className="oc-table-link mono"
                 >
-                  {report.format.toUpperCase()} · checksum {report.digest?.slice(0, 12) ?? "—"}
+                  {report.format.toUpperCase()} có mã kiểm tra{" "}
+                  {report.digest?.slice(0, 12) ?? "Chưa có"}
                 </a>
               </li>
             ))}
@@ -485,9 +487,9 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
               <div key={diagnostic.diagnostic_id}>
                 <span className="badge badge--warning">{diagnostic.label}</span>{" "}
                 <span className="muted">
-                  confidence {diagnostic.confidence ?? "—"} · {diagnostic.state}
+                  {diagnostic.state} (độ tin cậy {diagnostic.confidence ?? "chưa rõ"})
                 </span>
-                <p>{diagnostic.explanation ?? "—"}</p>
+                <p>{diagnostic.explanation ?? "Chưa có"}</p>
                 <p className="muted">
                   Không thay kết luận cuối; đây là đề xuất có bằng chứng tham chiếu.
                 </p>
