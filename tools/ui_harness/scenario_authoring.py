@@ -77,7 +77,7 @@ async def drive_authoring_flow(harness: UiHarness) -> tuple[list[HarnessCheck], 
 
             await page.get_by_role("button", name="Promote…").click()
             await page.get_by_role("button", name="Promote revision").click()
-            await page.get_by_text(re.compile("Đã promote revision 1")).wait_for()
+            await page.get_by_text(re.compile("Đã chốt phiên bản 1")).wait_for()
             checks.append(HarnessCheck("promote-ready", True, "promote tạo revision ready với digest từ server"))
 
             await page.get_by_role("button", name="Chạy thử (provisional)").click()

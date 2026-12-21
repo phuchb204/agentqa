@@ -58,7 +58,7 @@ async def drive_reporting_flow(harness: UiHarness) -> tuple[list[HarnessCheck], 
             await page.goto(f"{harness.web_base_url}/w/{workspace_id}/runs/{run_ok}")
             await page.get_by_test_id("reports-section").wait_for()
             await page.get_by_role("button", name="Tạo báo cáo JSON", exact=True).click()
-            await page.get_by_text(re.compile(r"JSON · checksum")).wait_for()
+            await page.get_by_text(re.compile(r"JSON có mã kiểm tra [a-f0-9]{12}")).wait_for()
             checks.append(HarnessCheck("report-created", True, "báo cáo JSON có checksum và link tải"))
 
             await page.get_by_role("button", name="Tạo gói lỗi").click()

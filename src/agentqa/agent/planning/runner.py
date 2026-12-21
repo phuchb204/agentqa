@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from typing import Protocol
+from uuid import uuid4
 
 from agentqa.agent.history import ActionHistory, HistoryEntry
 from agentqa.agent.planning.observation import AgentObservation
@@ -13,8 +14,8 @@ from agentqa.contracts.actions import Operation, SideEffectClass
 from agentqa.contracts.canonical import digest_content
 from agentqa.contracts.case import ActionNode, CaseContent, CheckpointNode
 from agentqa.contracts.identity import TargetDescriptor
-from agentqa.contracts.policies import PolicyOutcome, PolicyProfile, ProposalKind
-from agentqa.contracts.verification import AssertionResult, AssertionStatus
+from agentqa.contracts.policies import AgentProposal, PolicyOutcome, PolicyProfile, ProposalKind
+from agentqa.contracts.verification import AssertionResult, AssertionStatus, EvidenceStatus
 
 READ_OPERATIONS = frozenset(
     {
@@ -96,6 +97,8 @@ class AgentRunner:
     async def run(self) -> AgentRunOutcome:
         plan = build_plan(self._case)
         outcome = AgentRunOutcome(status="succeeded")
+        actions = _linear_actions(self._case)
+        cursor = 0
         evaluated_any = False
         need_context_next = False
         for step in range(1, self._profile.max_steps + 1):
@@ -105,11 +108,31 @@ class AgentRunner:
                 hint_fn(target=next_target, need_more_context=need_context_next)
             observation = await self._hooks.observe()
             need_context_next = False
-            policy_result = await self._policy.propose(
-                observation=observation,
-                plan=plan,
-                history=self._history,
-            )
+            pending = actions[cursor] if cursor < len(actions) else None
+            if (
+                pending is not None
+                and pending.operation is Operation.WAIT
+                and pending.target is None
+                and pending.side_effect is SideEffectClass.READ
+            ):
+                policy_result = PolicyOutcome(
+                    kind=ProposalKind.ACTION,
+                    proposal=AgentProposal(
+                        proposal_id=uuid4(),
+                        policy=self._profile.policy,
+                        policy_version=self._profile.version,
+                        plan_version=plan.version,
+                        operation=Operation.WAIT,
+                        value=pending.value,
+                        rationale="Chờ theo bước đã khai báo trong ca kiểm thử.",
+                    ),
+                )
+            else:
+                policy_result = await self._policy.propose(
+                    observation=observation,
+                    plan=plan,
+                    history=self._history,
+                )
             if policy_result.policy_version:
                 outcome.policy_versions.append(policy_result.policy_version)
             if policy_result.degraded:
@@ -224,8 +247,10 @@ class AgentRunner:
                     scene_version=observation.scene_version,
                 )
             )
-            if node is not None:
+            if node is not None and view.succeeded:
                 outcome.visited_nodes.append(node.id)
+                if node is pending:
+                    cursor += 1
             if not view.succeeded:
                 reason = view.reason or view.outcome
                 if (
@@ -241,7 +266,10 @@ class AgentRunner:
                     return await self._finalize(outcome, evaluated_any)
             else:
                 outcome.rejections = 0
-            evaluated_any = await self._collect_checkpoints(outcome)
+            fresh = await self._collect_checkpoints(outcome)
+            evaluated_any = bool(fresh)
+            if actions and cursor == len(actions) and view.succeeded and self._completed(outcome, fresh):
+                return outcome
         outcome.aborted_reason = "step_budget_exhausted"
         return await self._finalize(outcome, evaluated_any)
 
@@ -305,13 +333,43 @@ class AgentRunner:
                 return (value, "node" if node_value is not None else "proposal")
         return (node_value, "node" if node_value is not None else "none")
 
-    async def _collect_checkpoints(self, outcome: AgentRunOutcome) -> bool:
-        evaluations = await self._hooks.evaluate_checkpoints()
-        if not evaluations:
+    def _completed(self, outcome: AgentRunOutcome, fresh: list[AssertionResult]) -> bool:
+        required = set(self._case.completion.required_assertions)
+        if not required or not set(self._case.completion.required_nodes).issubset(outcome.visited_nodes):
             return False
+        required.update(
+            assertion.id
+            for node in self._case.nodes
+            if isinstance(node, CheckpointNode)
+            for assertion in node.assertions
+            if assertion.required
+        )
+        return required.issubset(
+            result.assertion_id
+            for result in fresh
+            if result.applicable
+            and result.status is AssertionStatus.PASSED
+            and result.evidence_status is EvidenceStatus.PRESENT
+        )
+
+    async def _collect_checkpoints(self, outcome: AgentRunOutcome) -> list[AssertionResult]:
+        evaluations = await self._hooks.evaluate_checkpoints()
         terminal_ids = _terminal_checkpoint_ids(self._case)
-        latest: dict[str, AssertionResult] = {result.assertion_id: result for result in outcome.assertion_results}
+        terminal_assertions = {
+            assertion.id
+            for node in self._case.nodes
+            if isinstance(node, CheckpointNode) and node.id in terminal_ids
+            for assertion in node.assertions
+        }
+        outcome.checkpoint_receipts.difference_update(terminal_ids)
+        latest = {
+            result.assertion_id: result
+            for result in outcome.assertion_results
+            if result.assertion_id not in terminal_assertions
+        }
         for node_id, results in evaluations:
+            if not results:
+                continue
             outcome.checkpoint_receipts.add(node_id)
             if node_id not in outcome.visited_nodes:
                 outcome.visited_nodes.append(node_id)
@@ -327,7 +385,7 @@ class AgentRunner:
                     continue
                 latest[result.assertion_id] = result
         outcome.assertion_results = list(latest.values())
-        return True
+        return [result for _, results in evaluations for result in results]
 
     async def _finalize(self, outcome: AgentRunOutcome, evaluated_any: bool) -> AgentRunOutcome:
         if not evaluated_any:
@@ -348,6 +406,14 @@ class AgentRunner:
         if outcome.aborted_reason is not None:
             outcome.status = "error"
         return outcome
+
+
+def _linear_actions(case: CaseContent) -> list[ActionNode]:
+    if not case.nodes or not isinstance(case.nodes[-1], CheckpointNode):
+        return []
+    if not all(isinstance(node, (ActionNode, CheckpointNode)) for node in case.nodes):
+        return []
+    return [node for node in case.nodes if isinstance(node, ActionNode)]
 
 
 def _terminal_checkpoint_ids(case: CaseContent) -> set[str]:

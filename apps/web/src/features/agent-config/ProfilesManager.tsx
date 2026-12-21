@@ -105,7 +105,7 @@ export function ProfilesManager({
                 </div>
               </td>
               <td>{profile.base_mode}</td>
-              <td className="mono">{profile.default_skills.join(", ") || "—"}</td>
+              <td className="mono">{profile.default_skills.join(", ") || "Chưa chọn"}</td>
               <td>
                 {canManage && !profile.is_builtin && profile.profile_id ? (
                   <button

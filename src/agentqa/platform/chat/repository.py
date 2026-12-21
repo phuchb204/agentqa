@@ -1136,6 +1136,7 @@ class AgentRuntimeRepository:
                         tables.chat_tool_approvals.c.workspace_id == workspace_id,
                         tables.chat_tool_approvals.c.session_id == session_id,
                         tables.chat_tool_approvals.c.id == approval_id,
+                        tables.chat_tool_approvals.c.status == ApprovalStatus.PENDING.value,
                     )
                     .values(
                         status=status.value,

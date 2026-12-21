@@ -176,7 +176,7 @@ export function McpServersManager({
                         <span className="mono">
                           mcp.{server.name}.{tool.name}
                         </span>
-                        {tool.description ? ` — ${tool.description}` : ""}
+                        {tool.description ? ` (${tool.description})` : ""}
                       </li>
                     ))}
                   </ul>

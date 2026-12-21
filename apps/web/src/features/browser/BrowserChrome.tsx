@@ -219,7 +219,7 @@ export function BrowserChrome({
 
         {readOnlyReason === "research_run" ? (
           <span className="badge" data-testid="research-readonly-badge">
-            Chỉ đọc (Research RQ1–RQ3)
+            Chỉ đọc (nghiên cứu RQ1 đến RQ3)
           </span>
         ) : null}
       </div>

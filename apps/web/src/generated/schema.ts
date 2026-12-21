@@ -2162,6 +2162,11 @@ export interface components {
             status: string;
             version: number;
         };
+        CriterionLink: {
+            drafts: string[];
+            ready: string[];
+            statement: string;
+        };
         CsrfResponse: {
             csrf_token: string;
         };
@@ -2355,6 +2360,7 @@ export interface components {
             source_names: string[];
         };
         ImpactResponse: {
+            coverage: components["schemas"]["CriterionLink"][];
             latest_revision_no?: number | null;
             links: components["schemas"]["ImpactLinkResponse"][];
             logical_key: string;

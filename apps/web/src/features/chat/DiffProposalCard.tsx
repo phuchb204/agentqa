@@ -36,7 +36,11 @@ export function DiffProposalCard({
     try {
       await onApply(kind, data, expectedVersion);
       setApplied(true);
-      setStatusMessage("Đã áp dụng thay đổi thành công.");
+      setStatusMessage(
+        kind === "authoring_create"
+          ? "Mở Ca kiểm thử để xem và chốt phiên bản."
+          : "Đã áp dụng thay đổi thành công.",
+      );
     } catch (error) {
       if (error instanceof ApiClientError && error.status === 412) {
         setStatusMessage("Xung đột phiên bản (If-Match 412): bản nháp đã bị thay đổi trước đó.");
@@ -56,10 +60,14 @@ export function DiffProposalCard({
       <div className="stack">
         <div className="oc-card__head">
           <div className="row" style={{ gap: 6 }}>
-            <strong className="oc-card__title">Đề xuất thay đổi ({kind})</strong>
-            {logicalKey ? <span className="mono muted">· {logicalKey}</span> : null}
+            <strong className="oc-card__title">
+              {kind === "authoring_create"
+                ? "Đề xuất ca kiểm thử mới"
+                : `Đề xuất thay đổi (${kind})`}
+            </strong>
+            {logicalKey ? <span className="mono muted">Mã {logicalKey}</span> : null}
           </div>
-          {expectedVersion !== null ? (
+          {kind !== "authoring_create" && expectedVersion !== null ? (
             <span className="badge mono">If-Match: v{expectedVersion}</span>
           ) : null}
         </div>
@@ -73,7 +81,17 @@ export function DiffProposalCard({
             disabled={applying || applied}
             onClick={() => void handleApply()}
           >
-            {applied ? "Đã áp dụng" : applying ? "Đang áp dụng…" : "Áp dụng thay đổi"}
+            {kind === "authoring_create"
+              ? applied
+                ? "Đã lưu bản nháp"
+                : applying
+                  ? "Đang lưu…"
+                  : "Lưu bản nháp"
+              : applied
+                ? "Đã áp dụng"
+                : applying
+                  ? "Đang áp dụng…"
+                  : "Áp dụng thay đổi"}
           </button>
           {statusMessage ? (
             <span role="status" className="muted" style={{ fontSize: "12.5px" }}>

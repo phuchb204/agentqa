@@ -777,8 +777,9 @@ function RetentionSection({ workspaceId, canManage }: { workspaceId: string; can
                 <div className="oc-settings-row__meta">
                   <span className="oc-settings-row__label">Lớp {cls}</span>
                   <span className="oc-settings-row__desc">
-                    Thời hạn lưu giữ: {days} ngày · Hiện có {data.counts_by_class[cls] ?? 0}{" "}
-                    artifact
+                    Thời hạn lưu giữ: {days} ngày
+                    <br />
+                    Hiện có {data.counts_by_class[cls] ?? 0} tệp
                   </span>
                 </div>
               </div>
@@ -804,8 +805,10 @@ function RetentionSection({ workspaceId, canManage }: { workspaceId: string; can
             {sweepMutation.data ? (
               <div className="oc-settings-row">
                 <span className="oc-settings-row__desc" role="status">
-                  Đã hết hạn: {sweepMutation.data.expired} · Đã xoá tệp: {sweepMutation.data.swept}{" "}
-                  · Còn lại mồ côi: {sweepMutation.data.orphan_count}
+                  Đã hết hạn: {sweepMutation.data.expired}
+                  <br />
+                  Đã xoá tệp: {sweepMutation.data.swept} <br />
+                  Tệp không còn liên kết: {sweepMutation.data.orphan_count}
                 </span>
               </div>
             ) : null}

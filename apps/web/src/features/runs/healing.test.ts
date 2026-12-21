@@ -115,6 +115,6 @@ describe("summarizeTarget", () => {
   });
 
   it("handles missing target", () => {
-    expect(summarizeTarget(null).label).toBe("—");
+    expect(summarizeTarget(null).label).toBe("Chưa có");
   });
 });

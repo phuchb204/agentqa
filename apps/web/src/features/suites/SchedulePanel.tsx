@@ -20,9 +20,9 @@ const STATE_LABELS: Record<string, string> = {
 
 const REASON_LABELS: Record<string, string> = {
   dst_gap: "Giờ DST không tồn tại",
-  downtime: "Downtime — không catch-up",
-  overlap_skip: "Trùng lượt đang chạy — bỏ qua",
-  overlap_queue: "Trùng lượt đang chạy — xếp hàng",
+  downtime: "Bỏ qua lịch bị lỡ khi hệ thống ngừng hoạt động",
+  overlap_skip: "Bỏ qua vì lượt trước vẫn đang chạy",
+  overlap_queue: "Chờ lượt trước chạy xong",
 };
 
 function stateLabel(state: string): string {
@@ -31,7 +31,7 @@ function stateLabel(state: string): string {
 
 function reasonLabel(reason: string | null): string {
   if (!reason) {
-    return "—";
+    return "Chưa có";
   }
   if (reason.startsWith("dispatch_failed:")) {
     return `Tạo lượt chạy thất bại (${reason.split(":")[1] ?? "error"})`;
@@ -149,11 +149,14 @@ export function SchedulePanel({
                       </span>
                     </div>
                     <span className="oc-settings-row__desc">
-                      timezone {String(schedule.latest_revision?.content.timezone ?? "—")} · giờ{" "}
-                      {String(schedule.latest_revision?.content.hour ?? "?")}:
-                      {String(schedule.latest_revision?.content.minute ?? "00").padStart(2, "0")} ·
-                      overlap {String(schedule.latest_revision?.content.overlap ?? "skip")} ·
-                      revision v{schedule.latest_revision?.revision_no ?? "—"} (digest{" "}
+                      Múi giờ {String(schedule.latest_revision?.content.timezone ?? "chưa rõ")},
+                      chạy lúc {String(schedule.latest_revision?.content.hour ?? "?")}:
+                      {String(schedule.latest_revision?.content.minute ?? "00").padStart(2, "0")}
+                      <br />
+                      Khi trùng lịch: {String(schedule.latest_revision?.content.overlap ?? "skip")}
+                      <br />
+                      Phiên bản {schedule.latest_revision?.revision_no ?? "Chưa có"} (mã phiên bản
+                      bộ ca{" "}
                       {String(schedule.latest_revision?.content.suite_revision_id ?? "").slice(
                         0,
                         8,
@@ -200,7 +203,7 @@ export function SchedulePanel({
                               {occurrence.local_wall_time}
                               {occurrence.fold === 1 ? " (fold 1)" : ""}
                             </td>
-                            <td>{occurrence.scheduled_at ?? "—"}</td>
+                            <td>{occurrence.scheduled_at ?? "Chưa có"}</td>
                             <td data-state={occurrence.state}>{stateLabel(occurrence.state)}</td>
                             <td>{reasonLabel(occurrence.reason)}</td>
                             <td>
@@ -212,7 +215,7 @@ export function SchedulePanel({
                                   {occurrence.run_id.slice(0, 8)}…
                                 </a>
                               ) : (
-                                "—"
+                                "Chưa có"
                               )}
                             </td>
                           </tr>

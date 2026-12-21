@@ -30,7 +30,7 @@ from agentqa.contracts.chat import (
     MentionKind,
     ToolApprovalSpec,
 )
-from agentqa.contracts.errors import ErrorCode
+from agentqa.contracts.errors import AgentQAValidationError, ErrorCode
 from agentqa.contracts.models import (
     GenerationRequest,
     MessagePurpose,
@@ -456,6 +456,34 @@ class ChatOrchestrator:
         if approval.status is not ApprovalStatus.PENDING:
             raise IdentityError(ErrorCode.INPUT_INVALID, "Yêu cầu phê duyệt đã được xử lý trước đó")
 
+        session = await self._repo.get_session(
+            workspace_id=workspace_id, principal_id=principal_id, session_id=session_id
+        )
+        if decision is not ApprovalDecision.REJECTED:
+            if session.status is not ChatSessionStatus.WAITING_APPROVAL:
+                raise IdentityError(ErrorCode.PERMISSION_DENIED, "Phiên không còn chờ duyệt công cụ")
+            settings = await self._repo.get_settings(workspace_id=workspace_id, principal_id=principal_id)
+            profiles = await self._repo.list_profiles(workspace_id=workspace_id, principal_id=principal_id)
+            profile = resolve_profile(
+                merge_workspace_profiles(profiles), profile_id=session.profile_id, profile_slug=session.profile_slug
+            )
+            risk, source = self._tools.resolve_tool_meta(approval.tool_name)
+            permission = self._permissions.evaluate(
+                tool_name=approval.tool_name,
+                risk_level=risk,
+                tool_source=source,
+                base_mode=session.mode,
+                session_overrides=session.permission_overrides,
+                profile_overrides=profile.permission_overrides,
+                workspace_rules=settings.permission_rules,
+                profile_allowed_tools=profile.allowed_tools,
+            )
+            if (
+                permission.effect is PermissionEffect.DENY
+                or risk != approval.risk_level
+                or source != approval.tool_source
+            ):
+                raise IdentityError(ErrorCode.PERMISSION_DENIED, "Quyền công cụ đã thay đổi. Hãy từ chối yêu cầu cũ.")
         new_status = ApprovalStatus(decision.value)
         decided = await self._repo.decide_approval(
             workspace_id=workspace_id,
@@ -525,15 +553,38 @@ class ChatOrchestrator:
                 "arguments": dict(decided.arguments_preview),
             },
         )
-        outcome = await self._tools.execute(
-            workspace_id=workspace_id,
-            principal_id=principal_id,
-            actor=actor,
-            tool_name=decided.tool_name,
-            arguments=dict(decided.arguments_preview),
-            decision_connection_id=session.decision_connection_id,
-            decision_model_id=session.decision_model_id,
-        )
+        try:
+            outcome = await self._tools.execute(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                actor=actor,
+                tool_name=decided.tool_name,
+                arguments=dict(decided.arguments_preview),
+                decision_connection_id=session.decision_connection_id,
+                decision_model_id=session.decision_model_id,
+            )
+        except (
+            IdentityError,
+            ModelTransportError,
+            AgentQAValidationError,
+            TypeError,
+            ValueError,
+            RuntimeError,
+            KeyError,
+        ) as exc:
+            message = (
+                exc.message
+                if isinstance(exc, IdentityError)
+                else "Công cụ không hoàn thành. Kiểm tra trạng thái trước khi thử lại."
+            )
+            outcome = ToolExecutionOutcome(
+                tool_name=decided.tool_name,
+                tool_source=decided.tool_source,
+                risk_level=decided.risk_level,
+                ok=False,
+                preview_text=message,
+                raw_result={"ok": False, "error": message},
+            )
         tool_parts = self._build_tool_result_parts(decided.tool_call_id, outcome)
         tool_msg = await self._repo.append_message(
             workspace_id=workspace_id,
@@ -648,10 +699,41 @@ class ChatOrchestrator:
                 continue
             if session.mode is AgentBaseMode.PLAN:
                 risk, _ = self._tools.resolve_tool_meta(tool_schema.name)
-                if risk is not ToolRiskLevel.READ and not tool_schema.name.startswith("propose_"):
+                if risk is not ToolRiskLevel.READ:
                     continue
             available_tools.append(tool_schema)
-        hydrated = await self._hydrate_mentions(workspace_id=workspace_id, principal_id=principal_id, mentions=mentions)
+        readable = set()
+        for schema in available_tools:
+            risk, source = self._tools.resolve_tool_meta(schema.name)
+            if (
+                risk == ToolRiskLevel.READ
+                and self._permissions.evaluate(
+                    tool_name=schema.name,
+                    risk_level=risk,
+                    tool_source=source,
+                    base_mode=session.mode,
+                    session_overrides=session.permission_overrides,
+                    profile_overrides=profile.permission_overrides,
+                    workspace_rules=settings.permission_rules,
+                    profile_allowed_tools=profile.allowed_tools,
+                ).effect
+                == PermissionEffect.ALLOW
+            ):
+                readable.add(schema.name)
+        hydrated = await self._hydrate_mentions(
+            workspace_id=workspace_id, principal_id=principal_id, mentions=mentions, readable=readable
+        )
+        submitted = {
+            part.data.get("tool_name")
+            for message in produced
+            for part in message.parts
+            if part.type == "tool_result"
+            and part.data.get("ok")
+            and (
+                str(part.data.get("tool_name")).startswith("start_")
+                or part.data.get("tool_name") == "propose_test_cases"
+            )
+        }
         model = await self._resolve_model_required(
             workspace_id=workspace_id, principal_id=principal_id, session=session
         )
@@ -734,7 +816,7 @@ class ChatOrchestrator:
                 prompt_ref=f"chat:{session.session_id}",
                 output_format=OutputFormat.TEXT,
                 reasoning_variant=reasoning_variant,
-                tools=available_tools,
+                tools=[tool for tool in available_tools if tool.name not in submitted],
                 messages=assembled.messages,
             )
             stream_fn = getattr(model, "generate_stream", None)
@@ -839,6 +921,9 @@ class ChatOrchestrator:
                 )
 
             for call_idx, (tool_call_id, tool_name, tool_args) in enumerate(pending_tool_calls):
+                if tool_name in submitted:
+                    warnings.append("Đã xử lý, bỏ qua yêu cầu lặp trong cùng lượt Chat.")
+                    continue
                 turn_reasoning_parts = reasoning_parts if call_idx == 0 else []
                 try:
                     risk_level, tool_source = self._tools.resolve_tool_meta(tool_name)
@@ -981,8 +1066,20 @@ class ChatOrchestrator:
                         decision_connection_id=session.decision_connection_id,
                         decision_model_id=session.decision_model_id,
                     )
-                except (IdentityError, ModelTransportError, ValueError, RuntimeError, KeyError) as exc:
-                    err_text = exc.message if isinstance(exc, IdentityError) else str(exc)
+                except (
+                    IdentityError,
+                    ModelTransportError,
+                    AgentQAValidationError,
+                    TypeError,
+                    ValueError,
+                    RuntimeError,
+                    KeyError,
+                ) as exc:
+                    err_text = (
+                        exc.message
+                        if isinstance(exc, IdentityError)
+                        else "Kiểm tra tham số công cụ và trạng thái trước khi thử lại."
+                    )
                     outcome = ToolExecutionOutcome(
                         tool_name=tool_name,
                         tool_source=tool_source,
@@ -1005,6 +1102,8 @@ class ChatOrchestrator:
                     model_call_id=call_id,
                     usage_snapshot=usage_snapshot,
                 )
+                if outcome.ok and (tool_name.startswith("start_") or tool_name == "propose_test_cases"):
+                    submitted.add(tool_name)
                 produced.append(tool_msg)
                 self._events.publish(
                     session.session_id,
@@ -1087,6 +1186,7 @@ class ChatOrchestrator:
         workspace_id: UUID,
         principal_id: UUID,
         mentions: list[tuple[MentionKind, str]],
+        readable: set[str],
     ) -> list[HydratedResource]:
         hydrated: list[HydratedResource] = []
         tool_map: dict[MentionKind, tuple[str, str]] = {
@@ -1101,7 +1201,7 @@ class ChatOrchestrator:
                 continue
             summary = f"Người dùng đã tham chiếu trực tiếp @{kind.value}:{ref_id}."
             lookup = tool_map.get(kind)
-            if lookup is not None:
+            if lookup is not None and lookup[0] in readable:
                 tool_name, arg_key = lookup
                 try:
                     outcome = await self._tools.execute(

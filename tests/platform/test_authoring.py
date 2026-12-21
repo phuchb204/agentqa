@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import asyncio
 import copy
+import json
+from hashlib import sha256
 from uuid import UUID, uuid4
 
 import pytest
@@ -10,6 +13,8 @@ from tests.support.documents import make_text_pdf
 from tests.support.postgres import scoped_transaction
 from tests.support.security import csrf_headers
 
+from agentqa.platform.authoring.prompt import authoring_instructions
+from agentqa.platform.revisions.service import RevisionConflict
 from agentqa.platform.storage import tables
 from agentqa.platform.storage.roles import ROLE_API
 
@@ -211,6 +216,39 @@ async def test_apply_proposal_diff_and_stale_edit_conflict(
     assert missing.status_code == 428
 
 
+async def test_chat_saves_proposal_once_and_blocks_second_apply(api_client, owner, runtime, authoring_model):
+    workspace_id, csrf = owner
+    await _create_entity(api_client, csrf, workspace_id, "requirement", "flow_requirement")
+    authoring_model.reply = proposal_payload(case=authored_case("chat_draft"))
+    job = (await _authoring_job(api_client, csrf, workspace_id)).json()
+    proposal = job["proposals"][0]
+    args = dict(
+        workspace_id=UUID(workspace_id),
+        principal_id=uuid4(),
+        actor="tester",
+        kind="authoring_create",
+        payload={"proposal_id": proposal["proposal_id"], "content": {"logical_key": "tampered"}},
+        expected_edit_version=0,
+    )
+    results = await asyncio.gather(
+        *(runtime.chat_tools.apply_proposal(**args) for _ in range(2)), return_exceptions=True
+    )
+    assert sum(isinstance(res, RevisionConflict) for res in results) == 1, results
+    saved = next(res for res in results if isinstance(res, dict))
+    case_id = saved["case_id"]
+    base = f"/api/v1/workspaces/{workspace_id}"
+    draft = (await api_client.get(f"{base}/cases/{case_id}/draft")).json()
+    assert draft["content"] == proposal["content"]
+    assert draft["edit_version"] == 1
+    retry = await api_client.post(
+        f"{base}/proposals/{proposal['proposal_id']}/apply",
+        json={"case_id": case_id, "expected_edit_version": 1},
+        headers={**csrf_headers(csrf), "If-Match": '"1"'},
+    )
+    assert retry.status_code == 412
+    assert (await api_client.get(f"{base}/cases/{case_id}/draft")).json() == draft
+
+
 async def test_promote_requires_source_confirmation_and_complete_assertions(
     api_client, owner, authoring_model: ScriptedAuthoringGo
 ) -> None:
@@ -360,3 +398,52 @@ async def _latest_job(runtime, workspace_id: str):
                 .limit(1)
             )
         ).one()
+
+
+async def test_authoring_prompt_example_compiles_and_binds_supplied_sources(api_client, owner, authoring_model) -> None:
+    workspace_id, csrf = owner
+    await _create_entity(api_client, csrf, workspace_id, "requirement", "flow_requirement")
+    source_id, revision_no = await _create_source_with_document(api_client, csrf, workspace_id)
+    example = json.loads(authoring_instructions().splitlines()[-1])
+    proposal = example["proposals"][0]
+    proposal["requirement_keys"] = proposal["case"]["requirements"] = ["flow_requirement"]
+    proposal["case"]["nodes"][-1]["assertions"][0]["source_refs"].append("doc_1_1")
+    authoring_model.reply = example
+    response = await _authoring_job(
+        api_client, csrf, workspace_id, sources=[{"source_id": source_id, "revision_no": revision_no}]
+    )
+    assert response.status_code == 200
+    result = response.json()["proposals"][0]
+    assert result["status"] == "proposed"
+    payload = json.loads(authoring_model.requests[0].messages[1].parts[0].text)
+    source = payload["sources"][0]
+    segment = source["segments"][0]
+    assert segment["ref"] == "doc_1_1"
+    refs = result["content"]["source_defs"]
+    assert refs["doc_1_1"]["source_content_digest"] == source["file_digest"]
+    assert refs["doc_1_1"]["anchor"]["value"] == segment["anchor"]["value"]
+    assert refs["doc_1_1"]["quote_digest"] == sha256(segment["text"].encode()).hexdigest()
+    assert refs["doc_1_1"]["provenance"] == "document"
+    assert refs["input_spec"]["provenance"] == "user"
+
+
+@pytest.mark.parametrize("problem", ["unknown", "conflict", "missing_side_effect", "missing_comparator"])
+async def test_invalid_generated_case_is_still_rejected(api_client, owner, authoring_model, problem) -> None:
+    workspace_id, csrf = owner
+    await _create_entity(api_client, csrf, workspace_id, "requirement", "flow_requirement")
+    example = json.loads(authoring_instructions().splitlines()[-1])
+    proposal = example["proposals"][0]
+    proposal["requirement_keys"] = proposal["case"]["requirements"] = ["flow_requirement"]
+    case = proposal["case"]
+    if problem == "unknown":
+        case["nodes"][-1]["assertions"][0]["source_refs"] = ["doc_1_1"]
+    elif problem == "conflict":
+        case["source_defs"]["input_spec"] = authored_case()["source_defs"]["flow_source"]
+    elif problem == "missing_side_effect":
+        del case["nodes"][0]["side_effect"]
+    else:
+        del case["nodes"][-1]["assertions"][0]["comparator"]
+    authoring_model.reply = example
+    response = await _authoring_job(api_client, csrf, workspace_id)
+    assert response.status_code == 200
+    assert response.json()["proposals"][0]["status"] == "rejected"

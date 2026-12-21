@@ -485,7 +485,7 @@ export function EmbeddedBrowserPane({
                   <div className="oc-devtools-tooltip__section">ACCESSIBILITY</div>
                   <div className="oc-devtools-tooltip__row">
                     <span>Name</span>
-                    <span className="mono">{hoverElement.name || "—"}</span>
+                    <span className="mono">{hoverElement.name || "Không có tên"}</span>
                   </div>
                   <div className="oc-devtools-tooltip__row">
                     <span>Role</span>

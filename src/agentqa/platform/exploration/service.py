@@ -60,6 +60,12 @@ class ExplorationService:
     ) -> ExplorationOutcome:
         if self._port is None:
             raise IdentityError(ErrorCode.CAPABILITY_UNAVAILABLE, "Exploration port chưa được cấu hình")
+        if not str(goal).strip():
+            raise IdentityError(ErrorCode.INPUT_INVALID, "Mục tiêu khảo sát không được để trống")
+        if not 1 <= max_pages <= 20:
+            raise IdentityError(ErrorCode.INPUT_INVALID, "max_pages phải trong khoảng 1 đến 20")
+        if not 0 <= max_depth <= 3:
+            raise IdentityError(ErrorCode.INPUT_INVALID, "max_depth phải trong khoảng 0 đến 3")
         async with self._factory() as session, session.begin():
             await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
             environment = (
@@ -77,8 +83,9 @@ class ExplorationService:
         base_url = str(content.get("base_url", ""))
         if not base_url:
             raise IdentityError(ErrorCode.INPUT_INVALID, "Environment thiếu base_url")
-        allowed_origins = frozenset([*content.get("allowed_origins", []), _origin(base_url)])
-        write_allowed = bool(content.get("allow_write_actions", False))
+        extra = [] if getattr(self._port, "read_only", False) else content.get("allowed_origins", [])
+        allowed_origins = frozenset([*extra, _origin(base_url)])
+        write_allowed = bool(content.get("allow_write_actions", False)) and not getattr(self._port, "read_only", False)
         job_id = uuid4()
         async with self._factory() as session, session.begin():
             await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
@@ -100,7 +107,7 @@ class ExplorationService:
                     started_at=datetime.now(UTC),
                 )
             )
-        await self._port.open(base_url)
+
         visited: dict[str, int] = {}
         queue: list[tuple[str, int]] = [(base_url, 0)]
         pages: list[dict] = []
@@ -119,7 +126,25 @@ class ExplorationService:
             if url in visited:
                 continue
             visited[url] = depth
-            snapshot = await self._port.snapshot(url)
+            try:
+                if depth == 0:
+                    await self._port.open(base_url)
+                snapshot = await self._port.snapshot(url)
+            except Exception as exc:
+                if depth > 0:
+                    add_gap("unavailable", url, "page_unavailable")
+                    continue
+                message = "Không đọc được website. Kiểm tra URL, kết nối và danh sách AGENTQA_TEST_ORIGINS."
+                async with self._factory() as session, session.begin():
+                    await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
+                    await session.execute(
+                        sa.update(tables.authoring_jobs)
+                        .where(
+                            tables.authoring_jobs.c.workspace_id == workspace_id, tables.authoring_jobs.c.id == job_id
+                        )
+                        .values(state="failed", error_reason=message, finished_at=datetime.now(UTC))
+                    )
+                raise IdentityError(ErrorCode.CAPABILITY_UNAVAILABLE, message) from exc
             links = [str(link) for link in snapshot.get("links", [])]
             pages.append(
                 {
@@ -127,6 +152,8 @@ class ExplorationService:
                     "title": str(snapshot.get("title", "")),
                     "depth": depth,
                     "links_total": len(links),
+                    "controls": snapshot.get("controls", [])[:40],
+                    "forms": int(snapshot.get("forms", 0)),
                 }
             )
             if int(snapshot.get("forms", 0)) > 0:

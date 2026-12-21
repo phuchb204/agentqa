@@ -177,8 +177,8 @@ export function StructuredView({
           <ul>
             {secrets.map((secret) => (
               <li key={`${secret.nodeId}:${secret.credentialRef}`}>
-                {secret.nodeId}: credential reference <code>{secret.credentialRef}</code> — giá trị
-                chỉ được resolve ở executor khi target đã xác minh.
+                {secret.nodeId}: dùng tham chiếu bảo mật <code>{secret.credentialRef}</code> sau khi
+                xác minh phần tử đích.
               </li>
             ))}
           </ul>

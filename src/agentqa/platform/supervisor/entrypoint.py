@@ -158,6 +158,21 @@ class LazyContextExecutor:
 
 
 def parse_endpoint(value: str) -> AllowedEndpoint:
+    if "://" in value:
+        from urllib.parse import urlsplit
+
+        parsed = urlsplit(value)
+        if (
+            parsed.scheme not in ("http", "https")
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.path not in ("", "/")
+            or parsed.query
+            or parsed.fragment
+            or parsed.port == 0
+        ):
+            raise argparse.ArgumentTypeError("Origin HTTP(S) không được chứa thông tin đăng nhập hoặc đường dẫn")
+        value = f"{parsed.hostname}:{parsed.port or (443 if parsed.scheme == 'https' else 80)}"
     parts = value.split(":")
     if len(parts) < 2:
         raise argparse.ArgumentTypeError(f"endpoint phải là host:port: {value!r}")

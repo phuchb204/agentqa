@@ -141,7 +141,9 @@ export function LiveRunPage({
                       ? "Đang kết nối lại…"
                       : "Chưa kết nối"}
               </span>
-              {" · "}Requested: {requested.length} · Effective: {effective.length}
+              <span style={{ marginInlineStart: 12 }}>
+                Đã gửi {requested.length} lệnh, đã thực hiện {effective.length}
+              </span>
             </>
           }
         >
@@ -155,12 +157,13 @@ export function LiveRunPage({
           {snapshot.reasons.includes("tainted_by_human") ||
           state.events.some((event) => event.type === "human_intervention") ? (
             <span className="badge badge--warning" data-testid="run-human-intervention-badge">
-              human_intervention · tainted_by_human
+              Có người can thiệp vào lượt chạy
             </span>
           ) : null}
           {state.cursorExpired ? (
             <span className="badge badge--warning">
-              Cursor hết hạn: thiếu {state.cursorExpired.cursor}–{state.cursorExpired.availableFrom}
+              Thiếu sự kiện từ {state.cursorExpired.cursor} đến {state.cursorExpired.availableFrom}{" "}
+              do hết hạn truy cập
             </span>
           ) : null}
         </SummaryHeader>
@@ -387,11 +390,11 @@ export function RunsListPage({ workspaceId }: { workspaceId: string }) {
                         {item.verdict ? (
                           <span className={`badge ${verdictBadgeClass}`}>{item.verdict}</span>
                         ) : (
-                          "—"
+                          "Chưa có"
                         )}
                       </td>
-                      <td>{item.annotations.join(", ") || "—"}</td>
-                      <td className="mono">{item.policy ?? "—"}</td>
+                      <td>{item.annotations.join(", ") || "Chưa có"}</td>
+                      <td className="mono">{item.policy ?? "Chưa có"}</td>
                       <td style={{ textAlign: "right" }}>
                         <div className="oc-table-actions">
                           <Link

@@ -10,7 +10,7 @@ import { SelectMenu } from "../../components/SelectMenu";
 import { SummaryHeader } from "../../components/SummaryHeader";
 
 function formatRatio(value: number | null): string {
-  return value === null ? "—" : value.toFixed(3);
+  return value === null ? "Chưa có" : value.toFixed(3);
 }
 
 const formatPercent = new Intl.NumberFormat("vi", {
@@ -68,7 +68,7 @@ export function ExperimentsListPage({ workspaceId }: { workspaceId: string }) {
   const presetImporter = (
     <section className="panel" data-testid="experiment-preset-importer">
       <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-        <strong>Nạp manifest RQ1–RQ3:</strong>
+        <strong>Nạp manifest RQ1 đến RQ3:</strong>
         <div style={{ minWidth: 260 }}>
           <SelectMenu
             ariaLabel="Chọn preset thực nghiệm"
@@ -76,7 +76,7 @@ export function ExperimentsListPage({ workspaceId }: { workspaceId: string }) {
             value={activePreset}
             options={presets.map((preset) => ({
               value: preset.preset_id,
-              label: `${preset.research_question.toUpperCase()} · ${preset.experiment_id} (${preset.arms} arms, ${preset.cases} ca)`,
+              label: `${preset.research_question.toUpperCase()} ${preset.experiment_id} (${preset.arms} nhóm, ${preset.cases} ca)`,
             }))}
             onChange={(next) => setSelectedPreset(next)}
           />
@@ -106,7 +106,7 @@ export function ExperimentsListPage({ workspaceId }: { workspaceId: string }) {
         {presetImporter}
         <EmptyView
           title="Chưa có experiment revision"
-          hint="Chọn một preset RQ1–RQ3 ở trên hoặc tạo manifest qua API/CLI."
+          hint="Chọn một preset RQ1 đến RQ3 ở trên hoặc tạo manifest qua API/CLI."
         />
       </div>
     );
@@ -265,11 +265,14 @@ export function ExperimentDetailPage({
               {armId}: alias chưa xác minh{" "}
               {arm.confounds.unverified_model_alias.length
                 ? arm.confounds.unverified_model_alias.join(", ")
-                : "—"}{" "}
-              · provider cache {arm.confounds.provider_cache_observed ? "có" : "không"} · cost basis{" "}
+                : "Chưa có"}
+              <br />
+              Bộ nhớ đệm của nhà cung cấp: {arm.confounds.provider_cache_observed ? "có" : "không"}
+              <br />
+              Cách tính chi phí:{" "}
               {arm.confounds.cost_basis_mixed
                 ? `trộn (${arm.confounds.cost_bases.join(", ")})`
-                : (arm.confounds.cost_bases[0] ?? "—")}
+                : (arm.confounds.cost_bases[0] ?? "Chưa có")}
             </li>
           ))}
         </ul>
@@ -298,7 +301,7 @@ export function ExperimentDetailPage({
                   <td>{comparison.sufficient_support ? "có" : "insufficient_support"}</td>
                   <td>
                     {comparison.non_inferiority_margin === undefined
-                      ? "—"
+                      ? "Chưa có"
                       : comparison.non_inferior === null
                         ? "chưa kết luận"
                         : comparison.non_inferior
@@ -339,8 +342,8 @@ export function ExperimentDetailPage({
                         </span>
                         <strong>
                           {lower === null || upper === null
-                            ? "—"
-                            : `${formatPercent.format(lower)} – ${formatPercent.format(upper)}`}
+                            ? "Chưa có"
+                            : `${formatPercent.format(lower)} đến ${formatPercent.format(upper)}`}
                         </strong>
                       </dd>
                       <dd>
@@ -353,7 +356,9 @@ export function ExperimentDetailPage({
                             />
                           ) : null}
                         </span>
-                        <strong>{product === null ? "—" : formatPercent.format(product)}</strong>
+                        <strong>
+                          {product === null ? "Chưa có" : formatPercent.format(product)}
+                        </strong>
                       </dd>
                       {unscorable > 0 ? (
                         <dd className="muted">{unscorable} lượt không chấm được bằng oracle</dd>
@@ -471,11 +476,11 @@ export function ExperimentDetailPage({
                 <td>{slot.slot_key.slice(-12)}</td>
                 <td>{slot.arm_id}</td>
                 <td>{slot.case_key}</td>
-                <td>{slot.variant_token ?? "—"}</td>
+                <td>{slot.variant_token ?? "Chưa có"}</td>
                 <td>{slot.repetition}</td>
                 <td>{slot.attempt_no}</td>
                 <td>{slot.status}</td>
-                <td>{slot.blocked_reason ?? "—"}</td>
+                <td>{slot.blocked_reason ?? "Chưa có"}</td>
               </tr>
             ))}
           </tbody>
@@ -486,16 +491,19 @@ export function ExperimentDetailPage({
             <p>
               Sản phẩm:{" "}
               {String(
-                (selectedSlot.payload.product as { verdict?: string } | undefined)?.verdict ?? "—",
+                (selectedSlot.payload.product as { verdict?: string } | undefined)?.verdict ??
+                  "Chưa có",
               )}{" "}
-              · Oracle:{" "}
+              <br />
+              Oracle:{" "}
               {String(
                 (selectedSlot.payload.oracle as { task_outcome?: string } | undefined)
-                  ?.task_outcome ?? "—",
+                  ?.task_outcome ?? "Chưa có",
               )}{" "}
-              · Gate:{" "}
+              <br />
+              Gate:{" "}
               {String(
-                (selectedSlot.payload.gate as { result?: string } | undefined)?.result ?? "—",
+                (selectedSlot.payload.gate as { result?: string } | undefined)?.result ?? "Chưa có",
               )}
             </p>
             <p className="muted">

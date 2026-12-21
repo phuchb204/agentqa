@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from hashlib import sha256
 from uuid import UUID
 
 import sqlalchemy as sa
@@ -33,6 +34,7 @@ class RequirementImpactView:
     logical_key: str
     latest_revision_no: int | None
     links: list[ImpactLinkView]
+    coverage: list[dict]
 
 
 def _checkpoint_assertions(nodes: list[dict]) -> list[tuple[str, dict]]:
@@ -59,6 +61,27 @@ def affected_by_sources(content: dict, source_names: set[str]) -> tuple[list[str
             assertions.append(assertion.get("id", ""))
             nodes.append(node_id)
     return sorted(set(assertions)), sorted(set(nodes))
+
+
+def criterion_coverage(logical_key: str, statements: list[str], ready: list, drafts: list) -> list[dict]:
+    results = []
+    for statement in dict.fromkeys(item.strip() for item in statements if item.strip()):
+        anchor = "criterion:" + sha256(statement.encode()).hexdigest()
+        row = {"statement": statement, "ready": [], "drafts": []}
+        for label, cases in (("ready", ready), ("drafts", drafts)):
+            for case in cases:
+                content = case.content
+                if logical_key not in content.get("requirements", []):
+                    continue
+                sources = {
+                    key
+                    for key, ref in content.get("source_defs", {}).items()
+                    if isinstance(ref, dict) and (ref.get("anchor") or {}).get("value") == anchor
+                }
+                if sources and affected_by_sources(content, sources)[0]:
+                    row[label].append(case.logical_key)
+        results.append(row)
+    return results
 
 
 class RequirementImpactService:
@@ -118,6 +141,42 @@ class RequirementImpactService:
                     .order_by(tables.cases.c.logical_key, tables.case_revisions.c.revision_no)
                 )
             ).all()
+            versions = tables.case_revisions
+            drafts = tables.case_drafts
+            cases = tables.cases
+            current = (
+                sa.select(versions.c.case_id, sa.func.max(versions.c.revision_no).label("rev"))
+                .where(versions.c.workspace_id == workspace_id, versions.c.lifecycle == "ready")
+                .group_by(versions.c.case_id)
+                .subquery()
+            )
+            ready_rows = (
+                await session.execute(
+                    sa.select(cases.c.logical_key, versions.c.content)
+                    .join(versions, versions.c.case_id == cases.c.id)
+                    .join(
+                        current, (current.c.case_id == versions.c.case_id) & (current.c.rev == versions.c.revision_no)
+                    )
+                    .where(
+                        cases.c.workspace_id == workspace_id,
+                        versions.c.workspace_id == workspace_id,
+                        versions.c.content["requirements"].contains([requirement.logical_key]),
+                    )
+                    .order_by(cases.c.logical_key)
+                )
+            ).all()
+            draft_rows = (
+                await session.execute(
+                    sa.select(cases.c.logical_key, drafts.c.content)
+                    .join(drafts, drafts.c.case_id == cases.c.id)
+                    .where(
+                        cases.c.workspace_id == workspace_id,
+                        drafts.c.workspace_id == workspace_id,
+                        drafts.c.content["requirements"].contains([requirement.logical_key]),
+                    )
+                    .order_by(cases.c.logical_key)
+                )
+            ).all()
         source_names = set(latest_revision.content.get("source_refs", [])) if latest_revision else set()
         link_views: list[ImpactLinkView] = []
         for row in links:
@@ -139,5 +198,11 @@ class RequirementImpactService:
             requirement_id=requirement.id,
             logical_key=requirement.logical_key,
             latest_revision_no=latest_revision.revision_no if latest_revision else None,
+            coverage=criterion_coverage(
+                requirement.logical_key,
+                latest_revision.content.get("acceptance_statements", []) if latest_revision else [],
+                ready_rows,
+                draft_rows,
+            ),
             links=link_views,
         )

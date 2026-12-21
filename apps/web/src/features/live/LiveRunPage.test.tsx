@@ -43,7 +43,7 @@ describe("LiveRunPage", () => {
     );
 
     expect(await screen.findByText("Chưa có kết luận")).toBeTruthy();
-    expect(await screen.findByText(/Requested: 0 · Effective: 0/)).toBeTruthy();
+    expect(await screen.findByText(/Đã gửi 0 lệnh, đã thực hiện 0/)).toBeTruthy();
 
     await userEvent.click(screen.getByRole("button", { name: "Tạm dừng" }));
     await waitFor(() => expect(client.requestControl).toHaveBeenCalledWith("w1", "run-1", "pause"));
@@ -100,7 +100,7 @@ describe("LiveRunPage", () => {
     );
     await screen.findByText("Chưa có kết luận");
     handlersRef.current?.onCursorExpired({ cursor: 1, availableFrom: 40 });
-    expect(await screen.findByText(/Cursor hết hạn: thiếu 1–40/)).toBeTruthy();
+    expect(await screen.findByText(/Thiếu sự kiện từ 1 đến 40 do hết hạn truy cập/)).toBeTruthy();
   });
 });
 
@@ -144,8 +144,8 @@ it("nạp snapshot cuối sau closed trước khi dừng polling", async () => {
     <LiveRunPage workspaceId="w1" runId="run-1" streamFactory={fakeStreamFactory(handlersRef)} />,
     { client },
   );
-  await screen.findByText(/Requested: 0 · Effective: 0/);
+  await screen.findByText(/Đã gửi 0 lệnh, đã thực hiện 0/);
   handlersRef.current?.onClosed("cancelled");
-  expect(await screen.findByText(/Requested: 0 · Effective: 1/)).toBeTruthy();
+  expect(await screen.findByText(/Đã gửi 0 lệnh, đã thực hiện 1/)).toBeTruthy();
   expect(getRunState).toHaveBeenCalledTimes(2);
 });

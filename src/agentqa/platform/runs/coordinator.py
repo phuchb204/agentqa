@@ -793,30 +793,31 @@ class RunCoordinator:
                 [],
                 [],
             )
-        fixture_receipt = self.fixtures.prepare(spec.fixture_ref, spec.namespace, spec.fixture_seed)
-        if self.fixture_runs is not None:
-            await self.fixture_runs.record_lifecycle(
-                workspace_id=spec.workspace_id,
-                principal_id=spec.principal_id,
-                run_id=spec.run_id,
-                execution_id=spec.execution_id,
-                attempt_id=spec.attempt_id,
-                receipt=fixture_receipt,
-            )
-        if not fixture_receipt.ok:
-            completion = CompletionOutcome(complete=False, proof_valid=False, reasons=("fixture_failed",))
-            return self._terminal(
-                spec,
-                ExecutionStatus.ERROR,
-                "inconclusive",
-                None,
-                ["fixture_failed"],
-                capability.as_dict(),
-                [],
-                completion,
-                [],
-                [],
-            )
+        if spec.fixture_ref != "none":
+            fixture_receipt = self.fixtures.prepare(spec.fixture_ref, spec.namespace, spec.fixture_seed)
+            if self.fixture_runs is not None:
+                await self.fixture_runs.record_lifecycle(
+                    workspace_id=spec.workspace_id,
+                    principal_id=spec.principal_id,
+                    run_id=spec.run_id,
+                    execution_id=spec.execution_id,
+                    attempt_id=spec.attempt_id,
+                    receipt=fixture_receipt,
+                )
+            if not fixture_receipt.ok:
+                completion = CompletionOutcome(complete=False, proof_valid=False, reasons=("fixture_failed",))
+                return self._terminal(
+                    spec,
+                    ExecutionStatus.ERROR,
+                    "inconclusive",
+                    None,
+                    ["fixture_failed"],
+                    capability.as_dict(),
+                    [],
+                    completion,
+                    [],
+                    [],
+                )
         exec_started = time.perf_counter()
         await self.runtime.open_session(
             run_id=spec.run_id,
@@ -937,47 +938,48 @@ class RunCoordinator:
             ),
         )
         outcome_probe: dict[str, Any] | None = None
-        try:
-            outcome_probe = self.fixtures.probe(spec.fixture_ref, spec.namespace)
-        except Exception:
-            outcome_probe = None
-        await self.recorder.record(
-            workspace_id=spec.workspace_id,
-            principal_id=spec.principal_id,
-            run_id=spec.run_id,
-            execution_id=spec.execution_id,
-            event_type="fixture.probed",
-            actor=spec.actor,
-            payload={"probe": outcome_probe or {}, "namespace": spec.namespace, "fixture_ref": spec.fixture_ref},
-        )
         cleanup_failed = False
-        if self.fixture_runs is not None:
-            record_id = await self.fixture_runs.enqueue_cleanup(
+        if spec.fixture_ref != "none":
+            try:
+                outcome_probe = self.fixtures.probe(spec.fixture_ref, spec.namespace)
+            except Exception:
+                outcome_probe = None
+            await self.recorder.record(
                 workspace_id=spec.workspace_id,
                 principal_id=spec.principal_id,
                 run_id=spec.run_id,
                 execution_id=spec.execution_id,
-                attempt_id=spec.attempt_id,
-                fixture_ref=spec.fixture_ref,
-                namespace=spec.namespace,
+                event_type="fixture.probed",
+                actor=spec.actor,
+                payload={"probe": outcome_probe or {}, "namespace": spec.namespace, "fixture_ref": spec.fixture_ref},
             )
-            try:
-                results = await self.fixture_runs.process_due(
+            if self.fixture_runs is not None:
+                record_id = await self.fixture_runs.enqueue_cleanup(
                     workspace_id=spec.workspace_id,
                     principal_id=spec.principal_id,
-                    worker_id=f"coordinator:{spec.execution_id}",
-                    limit=1,
+                    run_id=spec.run_id,
+                    execution_id=spec.execution_id,
+                    attempt_id=spec.attempt_id,
+                    fixture_ref=spec.fixture_ref,
+                    namespace=spec.namespace,
                 )
-            except Exception:
-                results = []
-            state = next((item["state"] for item in results if item["record_id"] == record_id), None)
-            cleanup_failed = state != "succeeded"
-        else:
-            try:
-                cleanup = self.fixtures.cleanup(spec.fixture_ref, spec.namespace)
-                cleanup_failed = not cleanup.ok
-            except Exception:
-                cleanup_failed = True
+                try:
+                    results = await self.fixture_runs.process_due(
+                        workspace_id=spec.workspace_id,
+                        principal_id=spec.principal_id,
+                        worker_id=f"coordinator:{spec.execution_id}",
+                        limit=1,
+                    )
+                except Exception:
+                    results = []
+                state = next((item["state"] for item in results if item["record_id"] == record_id), None)
+                cleanup_failed = state != "succeeded"
+            else:
+                try:
+                    cleanup = self.fixtures.cleanup(spec.fixture_ref, spec.namespace)
+                    cleanup_failed = not cleanup.ok
+                except Exception:
+                    cleanup_failed = True
         with contextlib.suppress(Exception):
             await self.contexts.close(context_key)
         with contextlib.suppress(Exception):

@@ -399,7 +399,7 @@ export function ConnectProviderDialog({
                   </strong>
                   <p className="muted" style={{ margin: "4px 0 0", fontSize: "12px" }}>
                     {receipt.ok
-                      ? `Độ trễ ${receipt.latency_ms ?? 0}ms · ${receipt.discovered_models.length} model được phát hiện`
+                      ? `Tìm thấy ${receipt.discovered_models.length} mô hình sau ${receipt.latency_ms ?? 0} ms`
                       : (receipt.error ?? "Không kiểm tra được endpoint")}
                   </p>
                 </div>

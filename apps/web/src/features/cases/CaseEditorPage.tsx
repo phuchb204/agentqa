@@ -1,3 +1,4 @@
+import { loadSites, chooseSite } from "../workspace/sites";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -63,14 +64,20 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
     if (dirtyRef.current) {
       return;
     }
-    if (draftQuery.data) {
+    const latest =
+      revisionsQuery.data?.filter((revision) => revision.lifecycle === "ready").at(-1) ?? null;
+    if (
+      draftQuery.data &&
+      (!latest?.promoted_at ||
+        promoteReceipt?.revision_id === latest.revision_id ||
+        Date.parse(draftQuery.data.updated_at) > Date.parse(latest.promoted_at) ||
+        JSON.stringify(draftQuery.data.content) !== JSON.stringify(latest.content))
+    ) {
       dispatch({ type: "load_draft", draft: draftQuery.data });
     } else if (revisionsQuery.data) {
-      const latest =
-        revisionsQuery.data.filter((revision) => revision.lifecycle === "ready").at(-1) ?? null;
       dispatch({ type: "load_ready", revision: latest });
     }
-  }, [draftQuery.data, revisionsQuery.data]);
+  }, [draftQuery.data, revisionsQuery.data, promoteReceipt]);
 
   useEffect(() => {
     if (state.mode !== "draft" || state.content === null) {
@@ -133,24 +140,12 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
     }
     void (async () => {
       try {
-        const applications = await api.listApplications(workspaceId);
-        const options: { id: string; label: string }[] = [];
-        for (const application of applications) {
-          const revisions = await api.listEnvironmentRevisions(workspaceId, application.id);
-          const latest = revisions.filter((revision) => revision.lifecycle === "ready").at(-1);
-          if (latest) {
-            options.push({
-              id: latest.revision_id,
-              label: `${application.logical_key} · revision ${latest.revision_no}`,
-            });
-          }
-        }
+        const { options } = await loadSites(api, workspaceId);
         setEnvironments(options);
-        if (options.length > 0) {
-          setSelectedEnvironment((current) => current || options[0].id);
-        }
+        setSelectedEnvironment((current) => chooseSite(options, workspaceId, current));
       } catch {
         setEnvironments([]);
+        setSelectedEnvironment("");
       }
     })();
   }, [api, state.mode, workspaceId]);
@@ -363,7 +358,33 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
           }
           actions={
             <>
-              {state.mode === "ready" && canEdit ? (
+              {state.mode === "draft" &&
+              revisionsQuery.data?.some((r) => r.lifecycle === "ready") ? (
+                <button
+                  type="button"
+                  disabled={state.dirty || savingRef.current}
+                  onClick={() =>
+                    dispatch({
+                      type: "load_ready",
+                      revision:
+                        revisionsQuery.data?.filter((r) => r.lifecycle === "ready").at(-1) ?? null,
+                    })
+                  }
+                >
+                  Xem bản sẵn sàng
+                </button>
+              ) : null}
+              {state.mode === "ready" && draftQuery.data ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (draftQuery.data) dispatch({ type: "load_draft", draft: draftQuery.data });
+                  }}
+                >
+                  Mở lại bản nháp
+                </button>
+              ) : null}
+              {state.mode === "ready" && canEdit && !draftQuery.data ? (
                 <button type="button" data-variant="primary" onClick={() => void createDraft()}>
                   Tạo bản chỉnh sửa
                 </button>
@@ -411,7 +432,7 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
         </SummaryHeader>
         {promoteReceipt ? (
           <p role="status" className="badge badge--passed">
-            Đã promote revision {promoteReceipt.revision_no} · digest{" "}
+            Đã chốt phiên bản {promoteReceipt.revision_no} với mã kiểm tra{" "}
             {promoteReceipt.content_digest.slice(0, 12)}…
           </p>
         ) : null}
@@ -483,7 +504,7 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
               <ul>
                 {state.validation.map((issue) => (
                   <li key={`${issue.path}:${issue.message}`}>
-                    <code>{issue.path}</code> — {issue.message}
+                    <code>{issue.path}</code> {issue.message}
                   </li>
                 ))}
               </ul>
@@ -521,9 +542,9 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
                 <SelectMenu
                   ariaLabel="Chọn environment"
                   value={selectedEnvironment}
-                  placeholder="— Không chỉ định —"
+                  placeholder="Không chỉ định"
                   options={[
-                    { value: "", label: "— Không chỉ định —" },
+                    { value: "", label: "Không chỉ định" },
                     ...environments.map((environment) => ({
                       value: environment.id,
                       label: environment.label,
@@ -579,8 +600,8 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
                     run {draftRun.run_id.slice(0, 8)} →
                   </Link>
                   <span className="muted mono" style={{ fontSize: 12 }}>
-                    provisional={String(draftRun.provisional)} · {draftRun.planned_executions}{" "}
-                    execution
+                    {draftRun.provisional ? "Chạy thử" : "Chạy chính thức"} (
+                    {draftRun.planned_executions} lượt dự kiến)
                   </span>
                 </p>
               ) : null}
@@ -654,8 +675,9 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
       >
         <div className="stack">
           <p>
-            Assertion bắt buộc: {required.length > 0 ? required.join(", ") : "chưa có"} · Nguồn chờ
-            xác nhận: {unconfirmed.length}
+            Điều kiện bắt buộc: {required.length > 0 ? required.join(", ") : "chưa có"}
+            <br />
+            Nguồn chờ xác nhận: {unconfirmed.length}
           </p>
           {unconfirmed.length > 0 ? (
             <button type="button" onClick={() => void confirmSources()}>

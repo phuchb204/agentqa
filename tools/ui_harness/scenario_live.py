@@ -61,7 +61,7 @@ async def drive_live_flow(harness: UiHarness) -> tuple[list[HarnessCheck], dict]
             checks.append(HarnessCheck("keyboard-focus-live", True, "Tab đầu tiên vào skip-link"))
 
             await page.get_by_role("button", name="Tạm dừng").click()
-            await page.get_by_text(re.compile(r"Requested: 1")).wait_for()
+            await page.get_by_text(re.compile(r"Đã gửi 1 lệnh")).wait_for()
             checks.append(HarnessCheck("control-requested", True, "control requested hiển thị trước effective"))
 
             await asyncio.to_thread(harness.resume_worker)
@@ -88,7 +88,7 @@ async def drive_live_flow(harness: UiHarness) -> tuple[list[HarnessCheck], dict]
             state_c = await asyncio.to_thread(harness.wait_for_run, run_c)
             if state_c["verdict"] == "passed":
                 raise HarnessError(f"run C bị pause nhưng passed: {state_c}")
-            await page.get_by_text(re.compile(r"Effective: [1-9]")).wait_for()
+            await page.get_by_text(re.compile(r"đã thực hiện [1-9]")).wait_for()
             checks.append(
                 HarnessCheck("control-effective", True, f"effective xuất hiện sau khi supervisor áp dụng: {state_c}")
             )

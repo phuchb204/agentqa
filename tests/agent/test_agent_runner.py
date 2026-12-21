@@ -7,8 +7,9 @@ import pytest
 from agentqa.agent.planning.runner import AgentRunner
 from agentqa.agent.policies.profiles import LLM_PROFILE
 from agentqa.agent.policies.values import ValueResolver
-from agentqa.contracts.actions import Operation
+from agentqa.contracts.actions import Operation, SideEffectClass
 from agentqa.contracts.canonical import digest_content
+from agentqa.contracts.case import ActionNode
 from agentqa.contracts.errors import AgentQAValidationError
 from agentqa.contracts.observation import Actionability, Modality
 from agentqa.contracts.policies import (
@@ -20,7 +21,7 @@ from agentqa.contracts.policies import (
     validate_mode_policy_modality,
 )
 from agentqa.contracts.values import LiteralValue, ParameterValue, SecretValue
-from agentqa.contracts.verification import AssertionStatus
+from agentqa.contracts.verification import AssertionStatus, EvidenceStatus
 from tests.support.agent_harness import (
     FakeHooks,
     ScriptedPolicy,
@@ -296,3 +297,68 @@ async def test_disabled_candidate_is_rejected() -> None:
     outcome = await runner.run()
     assert outcome.aborted_reason == "proposal_rejected:candidate_not_actionable"
     assert hooks.dispatched == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("degraded", [False, True])
+async def test_planned_wait_rechecks_without_requesting_another_decision(degraded: bool) -> None:
+    wait = ActionNode(
+        kind="action",
+        id="settle",
+        operation=Operation.WAIT,
+        side_effect=SideEffectClass.READ,
+        value=LiteralValue(kind="literal", value=2),
+    )
+    case = make_case(
+        nodes=[action_node(), wait, checkpoint_node()],
+        required_nodes=["login_submit", "result"],
+        required_assertions=["item_exists_once"],
+    )
+    hooks = FakeHooks(
+        [make_observation(candidates())],
+        checkpoint_results=[[("result", [assertion_result("item_exists_once")])]] * 2,
+    )
+    policy = ScriptedPolicy([proposal().model_copy(update={"degraded": degraded}), proposal(kind=ProposalKind.STOP)])
+    outcome = await AgentRunner(case, hooks=hooks, policy=policy, profile=LLM_PROFILE).run()
+    assert policy.calls == 1
+    assert hooks.dispatched[-1] == wait
+    assert hooks.checkpoint_calls == 2
+    assert outcome.degraded is degraded
+    assert outcome.status == "succeeded"
+    assert outcome.aborted_reason is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["failed", "missing", "stale", "inapplicable", "action_failed"])
+async def test_previous_success_cannot_replace_current_evidence(mode: str) -> None:
+    wait = ActionNode(kind="action", id="settle", operation=Operation.WAIT, side_effect=SideEffectClass.READ)
+    case = make_case(
+        nodes=[action_node(), wait, checkpoint_node()],
+        required_nodes=["login_submit", "result"],
+        required_assertions=["item_exists_once"],
+    )
+    result = assertion_result("item_exists_once")
+    current = result.model_copy(
+        update={
+            "applicable": mode != "inapplicable",
+            "status": AssertionStatus.FAILED if mode == "failed" else AssertionStatus.PASSED,
+            "evidence_status": EvidenceStatus.MISSING if mode == "missing" else EvidenceStatus.PRESENT,
+        }
+    )
+    hooks = FakeHooks(
+        [make_observation(candidates())],
+        dispatch_results=[action_view(succeeded=mode != "action_failed"), action_view()],
+        checkpoint_results=[[("result", [result])], [] if mode == "stale" else [("result", [current])]],
+    )
+    policy = ScriptedPolicy([proposal(), proposal(kind=ProposalKind.STOP)])
+    outcome = await AgentRunner(case, hooks=hooks, policy=policy, profile=LLM_PROFILE).run()
+    assert policy.calls == 2
+    assert outcome.aborted_reason == "policy_stop:test"
+    if mode == "action_failed":
+        assert "login_submit" not in outcome.visited_nodes
+        assert len(hooks.dispatched) == 1
+    if mode == "failed":
+        assert outcome.assertion_results[0].status is AssertionStatus.FAILED
+    if mode == "stale":
+        assert not outcome.assertion_results
+        assert "result" not in outcome.checkpoint_receipts
