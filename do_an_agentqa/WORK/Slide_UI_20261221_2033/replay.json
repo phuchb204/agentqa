@@ -1,0 +1,9 @@
+{
+  "replay_id": "68f0775f-8f2a-4f69-a857-60155b2e2098",
+  "replay": {
+    "status": "succeeded",
+    "verdict": "passed",
+    "gate": "passed",
+    "reasons": []
+  }
+}

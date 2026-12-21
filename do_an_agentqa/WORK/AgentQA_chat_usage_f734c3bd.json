@@ -1,0 +1,77 @@
+{
+  "run": "f734c3bd",
+  "mode": "replay",
+  "chat_model": "deepseek-v4.1-flash",
+  "chat_usage": [
+    {
+      "tokens": 4181,
+      "cost": 0,
+      "list_cost": 0.0014343
+    },
+    {
+      "tokens": 5679,
+      "cost": 0,
+      "list_cost": 0.00069011
+    },
+    {
+      "tokens": 5810,
+      "cost": 0,
+      "list_cost": 0.00023996
+    },
+    {
+      "tokens": 5956,
+      "cost": 0,
+      "list_cost": 0.00023171
+    },
+    {
+      "tokens": 6097,
+      "cost": 0,
+      "list_cost": 0.00023247
+    },
+    {
+      "tokens": 6701,
+      "cost": 0,
+      "list_cost": 0.00072508
+    },
+    {
+      "tokens": 1881,
+      "cost": 0,
+      "list_cost": 0.0005994
+    },
+    {
+      "tokens": 2188,
+      "cost": 0,
+      "list_cost": 0.00028414
+    },
+    {
+      "tokens": 4117,
+      "cost": 0,
+      "list_cost": 0.00110622
+    }
+  ],
+  "local_env_checks": [
+    {
+      "model": "deepseek-v4.1-flash",
+      "status": 200,
+      "cost": 0,
+      "list_cost": 6.84e-05,
+      "tokens": 87
+    },
+    {
+      "model": "jev-1.16",
+      "status": 200,
+      "cost": 0,
+      "list_cost": 6.8e-06,
+      "tokens": null
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "status": 200,
+      "cost": 0,
+      "list_cost": 7.56e-05,
+      "tokens": 93
+    }
+  ],
+  "other_chat_sessions_cost": "unknown",
+  "included_in_RQ": false
+}

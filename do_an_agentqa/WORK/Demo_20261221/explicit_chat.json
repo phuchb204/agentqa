@@ -1,0 +1,292 @@
+[
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 5398,
+      "completion_tokens": 168,
+      "total_tokens": 5566,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 111
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.0009105,
+        "allowance": 0.0005463,
+        "tokens": {
+          "input": 5398,
+          "output": 168,
+          "reasoning": 111,
+          "cache_read": 0,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 7095,
+      "completion_tokens": 402,
+      "total_tokens": 7497,
+      "prompt_tokens_details": {
+        "cached_tokens": 5376
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 376
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.00051518,
+        "allowance": 0.00030911,
+        "tokens": {
+          "input": 1719,
+          "output": 402,
+          "reasoning": 376,
+          "cache_read": 5376,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 7417,
+      "completion_tokens": 536,
+      "total_tokens": 7953,
+      "prompt_tokens_details": {
+        "cached_tokens": 6899
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 436
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.00042,
+        "allowance": 0.000252,
+        "tokens": {
+          "input": 518,
+          "output": 536,
+          "reasoning": 436,
+          "cache_read": 6899,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 7513,
+      "completion_tokens": 72,
+      "total_tokens": 7585,
+      "prompt_tokens_details": {
+        "cached_tokens": 3968
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 45
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.00058685,
+        "allowance": 0.00035211,
+        "tokens": {
+          "input": 3545,
+          "output": 72,
+          "reasoning": 45,
+          "cache_read": 3968,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 5398,
+      "completion_tokens": 159,
+      "total_tokens": 5557,
+      "prompt_tokens_details": {
+        "cached_tokens": 5120
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 119
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.00015246,
+        "allowance": 9.148e-05,
+        "tokens": {
+          "input": 278,
+          "output": 159,
+          "reasoning": 119,
+          "cache_read": 5120,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 5603,
+      "completion_tokens": 305,
+      "total_tokens": 5908,
+      "prompt_tokens_details": {
+        "cached_tokens": 5376
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 205
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.00023318,
+        "allowance": 0.00013991,
+        "tokens": {
+          "input": 227,
+          "output": 305,
+          "reasoning": 205,
+          "cache_read": 5376,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 5693,
+      "completion_tokens": 111,
+      "total_tokens": 5804,
+      "prompt_tokens_details": {
+        "cached_tokens": 3840
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 87
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.00035607,
+        "allowance": 0.00021364,
+        "tokens": {
+          "input": 1853,
+          "output": 111,
+          "reasoning": 87,
+          "cache_read": 3840,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 5398,
+      "completion_tokens": 151,
+      "total_tokens": 5549,
+      "prompt_tokens_details": {
+        "cached_tokens": 5120
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 94
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.00014766,
+        "allowance": 8.86e-05,
+        "tokens": {
+          "input": 278,
+          "output": 151,
+          "reasoning": 94,
+          "cache_read": 5120,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 7095,
+      "completion_tokens": 253,
+      "total_tokens": 7348,
+      "prompt_tokens_details": {
+        "cached_tokens": 5376
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 153
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.00042578,
+        "allowance": 0.00025547,
+        "tokens": {
+          "input": 1719,
+          "output": 253,
+          "reasoning": 153,
+          "cache_read": 5376,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 7182,
+      "completion_tokens": 24,
+      "total_tokens": 7206,
+      "prompt_tokens_details": {
+        "cached_tokens": 3840
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.00052722,
+        "allowance": 0.00031633,
+        "tokens": {
+          "input": 3342,
+          "output": 24,
+          "reasoning": 1,
+          "cache_read": 3840,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  }
+]

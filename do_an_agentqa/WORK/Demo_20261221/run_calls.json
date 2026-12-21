@@ -1,0 +1,269 @@
+{
+  "calls": [
+    {
+      "run_id": "bbe85050-d2db-4c35-b2c8-ba5bf8e7c185",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1125,
+      "usage_output": 67,
+      "error_code": null
+    },
+    {
+      "run_id": "03d3883a-dfc6-4cc6-98bd-d9bc411dec74",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1489,
+      "usage_output": 75,
+      "error_code": null
+    },
+    {
+      "run_id": "1aff6029-0498-439d-b720-e4db6b96f5e7",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1080,
+      "usage_output": 67,
+      "error_code": null
+    },
+    {
+      "run_id": "bbe85050-d2db-4c35-b2c8-ba5bf8e7c185",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1169,
+      "usage_output": 67,
+      "error_code": null
+    },
+    {
+      "run_id": "9778728d-adea-452a-8c8b-0e5b2304ce26",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1271,
+      "usage_output": 59,
+      "error_code": null
+    },
+    {
+      "run_id": "35bea576-0353-44f5-b03a-84201a29cc96",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1036,
+      "usage_output": 67,
+      "error_code": null
+    },
+    {
+      "run_id": "bbe85050-d2db-4c35-b2c8-ba5bf8e7c185",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1036,
+      "usage_output": 67,
+      "error_code": null
+    },
+    {
+      "run_id": "bbe85050-d2db-4c35-b2c8-ba5bf8e7c185",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1080,
+      "usage_output": 67,
+      "error_code": null
+    },
+    {
+      "run_id": "1aff6029-0498-439d-b720-e4db6b96f5e7",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1125,
+      "usage_output": 67,
+      "error_code": null
+    },
+    {
+      "run_id": "1aff6029-0498-439d-b720-e4db6b96f5e7",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1036,
+      "usage_output": 67,
+      "error_code": null
+    },
+    {
+      "run_id": "35bea576-0353-44f5-b03a-84201a29cc96",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1214,
+      "usage_output": 67,
+      "error_code": null
+    },
+    {
+      "run_id": "03d3883a-dfc6-4cc6-98bd-d9bc411dec74",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1271,
+      "usage_output": 59,
+      "error_code": null
+    },
+    {
+      "run_id": "757ad4bf-941c-4820-89b4-2dcefaa31d58",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1271,
+      "usage_output": 59,
+      "error_code": null
+    },
+    {
+      "run_id": "1aff6029-0498-439d-b720-e4db6b96f5e7",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1214,
+      "usage_output": 67,
+      "error_code": null
+    },
+    {
+      "run_id": "757ad4bf-941c-4820-89b4-2dcefaa31d58",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1489,
+      "usage_output": 75,
+      "error_code": null
+    },
+    {
+      "run_id": "f5bda59b-c38b-4014-a90b-de655c08b111",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1246,
+      "usage_output": 59,
+      "error_code": null
+    },
+    {
+      "run_id": "bf90a780-c525-46d5-a693-fb5c881a4e74",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1246,
+      "usage_output": 59,
+      "error_code": null
+    },
+    {
+      "run_id": "9778728d-adea-452a-8c8b-0e5b2304ce26",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1489,
+      "usage_output": 75,
+      "error_code": null
+    },
+    {
+      "run_id": "65c3e4c0-4741-4247-9932-988acd353239",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1246,
+      "usage_output": 59,
+      "error_code": null
+    },
+    {
+      "run_id": "35bea576-0353-44f5-b03a-84201a29cc96",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1169,
+      "usage_output": 67,
+      "error_code": null
+    },
+    {
+      "run_id": "35bea576-0353-44f5-b03a-84201a29cc96",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1080,
+      "usage_output": 67,
+      "error_code": null
+    },
+    {
+      "run_id": "35bea576-0353-44f5-b03a-84201a29cc96",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1125,
+      "usage_output": 67,
+      "error_code": null
+    },
+    {
+      "run_id": "bbe85050-d2db-4c35-b2c8-ba5bf8e7c185",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1214,
+      "usage_output": 67,
+      "error_code": null
+    },
+    {
+      "run_id": "1aff6029-0498-439d-b720-e4db6b96f5e7",
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1169,
+      "usage_output": 67,
+      "error_code": null
+    }
+  ],
+  "costs": []
+}

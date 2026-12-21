@@ -1,0 +1,172 @@
+[
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 5359,
+      "completion_tokens": 1,
+      "total_tokens": 5360,
+      "prompt_tokens_details": {},
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "audio_tokens": 0,
+        "reasoning_tokens": 1,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 5600,
+      "completion_tokens": 1,
+      "total_tokens": 5601,
+      "prompt_tokens_details": {},
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "audio_tokens": 0,
+        "reasoning_tokens": 1,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 5958,
+      "completion_tokens": 1,
+      "total_tokens": 5959,
+      "prompt_tokens_details": {},
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "audio_tokens": 0,
+        "reasoning_tokens": 1,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 6492,
+      "completion_tokens": 1,
+      "total_tokens": 6493,
+      "prompt_tokens_details": {},
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "audio_tokens": 0,
+        "reasoning_tokens": 1,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 7192,
+      "completion_tokens": 1,
+      "total_tokens": 7193,
+      "prompt_tokens_details": {},
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "audio_tokens": 0,
+        "reasoning_tokens": 1,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 7650,
+      "completion_tokens": 1,
+      "total_tokens": 7651,
+      "prompt_tokens_details": {},
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "audio_tokens": 0,
+        "reasoning_tokens": 1,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 1382,
+      "completion_tokens": 930,
+      "total_tokens": 2312,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 554
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.0007653,
+        "allowance": 0.00045918,
+        "tokens": {
+          "input": 1382,
+          "output": 930,
+          "reasoning": 554,
+          "cache_read": 0,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 1384,
+      "completion_tokens": 896,
+      "total_tokens": 2280,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 444
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 0.0007452,
+        "allowance": 0.00044712,
+        "tokens": {
+          "input": 1384,
+          "output": 896,
+          "reasoning": 444,
+          "cache_read": 0,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "status": 200
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "prompt_tokens": 8225,
+      "completion_tokens": 1,
+      "total_tokens": 8226,
+      "prompt_tokens_details": {},
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "audio_tokens": 0,
+        "reasoning_tokens": 1,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "status": 200
+  }
+]

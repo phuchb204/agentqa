@@ -1,0 +1,55 @@
+{
+  "calls": [
+    {
+      "purpose": "authoring",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model": "deepseek-v4.1-flash",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1370,
+      "usage_output": 486,
+      "error_code": null
+    },
+    {
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1489,
+      "usage_output": 75,
+      "error_code": null
+    },
+    {
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1271,
+      "usage_output": 59,
+      "error_code": null
+    },
+    {
+      "purpose": "decide",
+      "requested_model": "jev-1.16",
+      "resolved_model": "jev-1.16",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1246,
+      "usage_output": 59,
+      "error_code": null
+    },
+    {
+      "purpose": "authoring",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model": "deepseek-v4.1-flash",
+      "record_state": "settled",
+      "outcome": "succeeded",
+      "usage_input": 1350,
+      "usage_output": 1426,
+      "error_code": null
+    }
+  ],
+  "costs": []
+}
