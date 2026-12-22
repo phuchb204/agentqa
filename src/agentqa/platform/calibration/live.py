@@ -565,6 +565,7 @@ class LiveResearchHarness:
                         )
                     )
                 ).all()
+            cost = aggregate.complete_usd
             totals = {"calls": 0, "input_tokens": 0, "output_tokens": 0, "cached_tokens": 0}
             for bucket in phases.values():
                 totals["calls"] += bucket["calls"]
@@ -600,9 +601,9 @@ class LiveResearchHarness:
                 "model_requested": requested,
                 "model_resolved": resolved,
                 "provider_cache_observed": totals["cached_tokens"] > 0,
-                "cost_bases": sorted({entry.basis for entry in aggregate.entries}),
-                "cost_state": aggregate.state,
-                "cost_total": [str(entry.total) for entry in aggregate.entries if entry.total is not None],
+                "cost_bases": [cost.basis] if cost else [],
+                "cost_state": "complete" if cost else ("partial" if aggregate.entries else "unknown"),
+                "cost_total": [str(cost.total)] if cost else [],
             }
 
         return _run_db(fetch())

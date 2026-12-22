@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from hashlib import sha256
@@ -60,8 +61,14 @@ class CacheOutcome:
 
 
 class DecisionCacheService:
-    def __init__(self, engine: AsyncEngine) -> None:
+    def __init__(self, engine: AsyncEngine, *, dispatch: Callable[..., Awaitable[Any]] | None = None) -> None:
         self._engine = engine
+        self._dispatch = dispatch
+
+    async def run_db[T](self, operation: Callable[[], Awaitable[T]]) -> T:
+        if self._dispatch is not None:
+            return await self._dispatch(operation)
+        return await operation()
 
     @property
     def engine(self) -> AsyncEngine:

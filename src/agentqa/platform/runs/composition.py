@@ -38,7 +38,7 @@ from agentqa.contracts.policies import PolicyKind, RunMode, validate_mode_policy
 from agentqa.contracts.ports import DecisionModelPort, GenerativeModelPort
 from agentqa.contracts.verification import AssertionResult
 from agentqa.models.usage import CallLedger
-from agentqa.platform.cache.service import CacheState, DecisionCacheService, parts_from_decision
+from agentqa.platform.cache.service import CacheOutcome, CacheState, DecisionCacheService, parts_from_decision
 from agentqa.platform.providers.resolver import ProviderResolver
 from agentqa.platform.security.taint import TaintRegistry
 from agentqa.platform.storage.database import create_session_factory
@@ -206,22 +206,30 @@ class CachedDecision:
             profile_version=self._profile_version,
             settings={"decision_mode": mode_str},
         )
-        async with self._factory() as session, session.begin():
-            await set_scope(session, principal_id=self._principal_id, workspace_id=self._workspace_id)
-            outcome = await self._cache.lookup(
-                session,
-                parts,
-                bypass=self._bypass,
-                run_id=self._run_id,
-                reason="cache_bypass" if self._bypass else None,
-            )
+
+        async def lookup() -> CacheOutcome:
+            async with self._factory() as session, session.begin():
+                await set_scope(session, principal_id=self._principal_id, workspace_id=self._workspace_id)
+                return await self._cache.lookup(
+                    session,
+                    parts,
+                    bypass=self._bypass,
+                    run_id=self._run_id,
+                    reason="cache_bypass" if self._bypass else None,
+                )
+
+        outcome = await self._cache.run_db(lookup)
         if outcome.state is CacheState.HIT and outcome.payload is not None:
             return DecisionResult.model_validate(outcome.payload)
         result = await self._inner.decide(request)
-        if not self._bypass:
+
+        async def store() -> None:
             async with self._factory() as session, session.begin():
                 await set_scope(session, principal_id=self._principal_id, workspace_id=self._workspace_id)
                 await self._cache.store(session, parts, result.model_dump(mode="json"))
+
+        if not self._bypass:
+            await self._cache.run_db(store)
         return result
 
 

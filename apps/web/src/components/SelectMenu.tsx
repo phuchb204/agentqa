@@ -53,7 +53,7 @@ export function SelectMenu({
             {selected?.dotColor ? (
               <span className="oc-select-dot" data-tone={selected.dotColor} aria-hidden="true" />
             ) : null}
-            <span className="oc-select-trigger__label">
+            <span className="oc-select-trigger__label" title={selected?.label ?? placeholder}>
               {selected ? selected.label : placeholder}
             </span>
           </span>

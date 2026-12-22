@@ -105,10 +105,17 @@ async def test_usage_start_call_accepts_byok_route_none(runtime) -> None:
         assert row.record_state == "settled"
 
 
-async def test_cached_decision_hits_on_second_identical_request(runtime) -> None:
+@pytest.mark.parametrize("dispatch_db", [False, True])
+async def test_cached_decision_hits_on_second_identical_request(runtime, dispatch_db) -> None:
     user_id, _username, workspace_id = await service_workspace(runtime)
     inner = CountingDecisionModel(choice="pair-1")
-    cache = DecisionCacheService(runtime.engines[ROLE_API])
+    operations = []
+
+    async def dispatch(operation):
+        operations.append(operation.__name__)
+        return await operation()
+
+    cache = DecisionCacheService(runtime.engines[ROLE_API], dispatch=dispatch if dispatch_db else None)
     wrapped = CachedDecision(
         inner,
         cache,
@@ -131,6 +138,7 @@ async def test_cached_decision_hits_on_second_identical_request(runtime) -> None
     assert first.answers["next_action"].choice == "pair-1"
     assert second.answers["next_action"].choice == "pair-1"
     assert inner.calls == 1
+    assert operations == (["lookup", "store", "lookup"] if dispatch_db else [])
 
 
 async def test_browser_decide_action_uses_decision_cache(runtime) -> None:
@@ -411,6 +419,15 @@ async def test_dynamic_frame_client_and_remote_coordinator_serialization() -> No
     dumped = profile.model_dump(mode="json")
     assert dumped["ranker"] == "cascade"
     assert RemoteCoordinator is not None
+
+
+async def test_embedded_worker_discovers_workspaces_under_principal_scope(runtime) -> None:
+    first, _, first_workspace = await service_workspace(runtime, label="first")
+    second, _, second_workspace = await service_workspace(runtime, label="second")
+    worker = EmbeddedLocalWorker(dsn_by_role={}, api_engine=runtime.engines[ROLE_API])
+    pairs = dict(await worker._workspace_principals())
+    assert pairs[first_workspace] == first
+    assert pairs[second_workspace] == second
 
 
 async def test_embedded_local_worker_poll_once_with_no_jobs(runtime) -> None:

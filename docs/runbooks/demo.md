@@ -1,5 +1,35 @@
 # Runbook — Demo AgentQA end-to-end (P32.2)
 
+## Mở ứng dụng trên Windows
+
+Mở Docker Desktop rồi nhấp đúp `start-demo.cmd` ở thư mục gốc. Cần uv, Node 24 và pnpm 10. Lần đầu có thể cần mạng để cài thư viện, PostgreSQL và Chromium. Lần sau chương trình dùng lại bản web đã build nếu nguồn chưa đổi.
+
+- Mặc định mở ca `taskboard_create_item` đã chốt trên Taskboard cục bộ. Bấm **Chạy revision sẵn sàng**, mở mã lượt rồi chọn **Xem chi tiết**. Kiểm tra `item_exists_once`, Expected 1, Observed count=1, verdict và gate thực tế. Trong Chat có thể chọn Build và yêu cầu chạy ca này với chính sách `jev_cascade`. Kiểm tra thẻ duyệt trước khi đồng ý.
+- `start-demo.cmd --offline` chọn Replay và bỏ qua khóa. `start-demo.cmd --check` tự chạy Replay qua UI ẩn, kiểm tra kết luận rồi thoát. Hai chế độ này không nạp khóa từ tệp. Không nhập khóa vào phiên offline.
+- `start-demo.cmd --app` mở ứng dụng local ở cổng 8000 với database `agentqa` của profile test. Chế độ này dùng cấu hình riêng của workspace, không tự thêm ca hoặc thay kết nối. Dừng bằng Ctrl+C. PostgreSQL test dùng tmpfs, dữ liệu có thể mất khi dừng container.
+
+Phiên demo mặc định và offline dùng database mới cho mỗi lần mở, tự đăng nhập trên loopback và tự dọn database khi đóng cửa sổ Chromium bình thường. Giữ cửa sổ lệnh mở. Nếu cần lưu bằng chứng, tải báo cáo trước khi thoát. Không dừng container để đóng demo.
+
+Nếu mất mạng, hết hạn mức hoặc khóa bị từ chối, lưu báo cáo hiện tại, đóng Chromium rồi chạy `.\start-demo.cmd --offline` trong PowerShell tại thư mục gốc. Giới thiệu rõ đây là Replay theo kịch bản cố định. Nên chạy trước `.\start-demo.cmd --check` khi còn mạng để chuẩn bị các phụ thuộc.
+
+Thiết kế khởi động dùng lại migration, API, worker nhúng, supervisor, fixture Taskboard và ca mẫu của UI E2E. Chế độ mặc định lấy riêng khóa Go từ `AGENTQA_LLM_API_KEY` trong `.env` cục bộ, chỉ dùng các đích OpenCode Go đã định trước. Hai kết nối của workspace tạm dùng mã hóa envelope với khóa chủ ngẫu nhiên riêng cho phiên. Không đưa khóa vào tham số lệnh. Khi thiếu khóa, chương trình báo và mở Replay. Khởi động không gọi mô hình. Gửi Chat hoặc chạy ca dùng AI có thể tiêu hao hạn mức.
+
+Worker nhúng tìm workspace theo quyền của từng người dùng đang hoạt động. Khi nhận việc chạy trình duyệt, hàng đợi ghi nhận lần thực thi theo số phiên cấp việc. Khi chạy lại, worker tạo lần thực thi mới để phân biệt với lần trước. Trên Windows, supervisor chuyển truy vấn kết nối mô hình và bộ nhớ đệm sang vòng lặp Selector để psycopg truy cập PostgreSQL trong khi Playwright chạy trên Proactor.
+
+Nghiệm thu bằng cách mở từ thư mục khác, kiểm tra đúng ca, môi trường, chính sách, chạy Replay qua UI, đối chiếu báo cáo và kiểm tra dọn tài nguyên. Kiểm tra kết nối mô hình thật riêng với kiểm thử tự động.
+
+## Chi phí trong báo cáo lượt chạy
+
+Trong **Xem chi tiết → Usage và chi phí**, hiển thị riêng phí API báo và giá trị theo bảng giá. Đơn vị USD, không cộng hai số. Với Go, phí API có thể bằng 0 khi còn hạn mức thuê bao. Giá trị theo bảng giá cho biết giá tương đương của lượng token sử dụng. Số tiền quyết toán cần đối chiếu tại Console. Phí thuê bao tháng nằm ngoài báo cáo từng lượt.
+
+Để so sánh hai chính sách, chạy **Jev Cascade (Decision + LLM)** trước và ghi lại mã lượt. Trở về ca Taskboard, chọn **LLM Agent** ở mục **Policy thực thi**, chạy cùng revision và mở báo cáo thứ hai. Đối chiếu kết luận, token và giá trị theo bảng giá trên từng báo cáo. Nếu các bên chỉ cung cấp số liệu cho một phần lượt gọi thì giao diện ghi “một phần”. Hai lần demo riêng lẻ chưa đủ để kết luận chính sách nào tiết kiệm hơn trong thực nghiệm.
+
+Theo [Inference API](https://opencode.ai/docs/console/api/inference/#cost), lấy `usage.cost` làm phí OpenCode báo, trừ khi API đánh dấu `estimated`. Ưu tiên `usage.opencode.list_cost` cho giá trị theo bảng giá. Nếu thiếu, tra đơn giá đã chốt trong CSDL rồi đến [bảng giá Go](https://opencode.ai/inference/go/v1/models) ngày 22/12/2026. Ước tính văn bản tính riêng đầu vào thường, đọc cache và đầu ra, có xét ngưỡng ngữ cảnh và giờ UTC. Chi phí ghi cache, phương tiện và điều chỉnh ngoài bảng cần số nhà cung cấp trả về. Rà lại đơn giá khi nhà cung cấp thay đổi. [Ưu đãi Jev 1.16](https://opencode.ai/docs/console/go/#decision-models) hết ngày 31/12/2026.
+
+Triển khai theo thứ tự giữ số tiền trong Usage, ghi từng căn cứ theo lượt gọi vào cost_entries, tổng hợp riêng từng loại tiền và căn cứ, sau đó hiển thị ở báo cáo. Kiểm tra trường hợp miễn phí, trả phí, thiếu giá, thiếu lượt gọi, cache và ranh giới khuyến mại. Thiếu dữ liệu phải hiện chưa rõ hoặc một phần. Không tính lại dữ liệu nghiên cứu cũ.
+
+## Demo tự động với mô hình giả lập
+
 - Ngày: 2026-10-11
 - Trạng thái: Đã chạy thành công (10/10 bước, mode fake, live_calls=0)
 - Liên quan: [spec product](../specs/product-spec.md), [plan gói 09](../plans/09-release.md)

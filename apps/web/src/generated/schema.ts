@@ -2041,6 +2041,7 @@ export interface components {
             checkpoint_id: string;
         };
         ComparisonMetricResponse: {
+            cost_breakdown: components["schemas"]["RunCostResponse"][];
             cost_currency?: string | null;
             cost_state: string;
             cost_total?: string | null;
@@ -2729,6 +2730,12 @@ export interface components {
             items: components["schemas"]["agentqa__platform__api__experiments__RevisionResponse"][];
         };
         Role: "owner" | "editor" | "runner" | "viewer";
+        RunCostResponse: {
+            basis: string;
+            currency: string;
+            state: string;
+            total: string;
+        };
         RunDetailResponse: {
             annotations: string[];
             artifacts: components["schemas"]["ArtifactSummaryResponse"][];
@@ -2976,6 +2983,7 @@ export interface components {
         ToolRiskLevel: "read" | "write" | "execute" | "external";
         ToolSource: "builtin" | "mcp";
         UsageSummaryResponse: {
+            cost_breakdown: components["schemas"]["RunCostResponse"][];
             cost_currency?: string | null;
             cost_state: string;
             cost_total?: string | null;

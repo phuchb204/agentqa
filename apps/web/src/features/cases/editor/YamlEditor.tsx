@@ -107,7 +107,7 @@ export function YamlEditor({
     return (
       <textarea
         aria-label="YAML"
-        className="yaml-editor"
+        className="yaml-editor yaml-editor--fallback"
         readOnly={readOnly}
         value={buffer}
         onChange={(event) => {

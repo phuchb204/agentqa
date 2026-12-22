@@ -327,6 +327,7 @@ export interface RunDetail {
     cost_state: string;
     cost_total: string | null;
     cost_currency: string | null;
+    cost_breakdown?: RunCost[];
   };
 }
 
@@ -369,6 +370,7 @@ export interface RunComparison {
       cost_state: string;
       cost_total: string | null;
       cost_currency: string | null;
+      cost_breakdown?: RunCost[];
     }
   >;
   alignment: Alignment[];
@@ -1042,3 +1044,10 @@ export interface RetentionSweepResult {
   swept: number;
   orphan_count: number;
 }
+
+export type RunCost = {
+  basis: string;
+  state: string;
+  total: string;
+  currency: string;
+};

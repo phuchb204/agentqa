@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 import sqlalchemy as sa
 from tests.support.platform import (
@@ -68,15 +70,16 @@ async def _suite_setup(runtime, *, fail_fast: bool):
 
 
 def _worker(runtime, *, workspace_id, user_id) -> RunWorker:
+    engine = runtime.engines[ROLE_WORKER]
     return RunWorker(
         queue=JobQueue(
-            create_session_factory(runtime.engines[ROLE_WORKER]),
+            create_session_factory(engine),
             workspace_id=workspace_id,
             principal_id=user_id,
         ),
         coordinator=None,
-        recorder=RunEventRecorder(runtime.engines[ROLE_API]),
-        engine=runtime.engines[ROLE_API],
+        recorder=RunEventRecorder(engine),
+        engine=engine,
         principal_id=user_id,
         workspace_id=workspace_id,
         worker_id="fail-fast-worker",
@@ -113,6 +116,38 @@ def _failed_outcome(execution_id) -> ExecutionOutcome:
         trace_refs=[],
         unknown_commands=[],
     )
+
+
+async def test_fail_fast_finishes_claimed_attempt_before_lease_release(runtime) -> None:
+    user_id, _, workspace_id, outcome = await _suite_setup(runtime, fail_fast=True)
+    worker = _worker(runtime, workspace_id=workspace_id, user_id=user_id)
+    claim = await worker.queue.claim(worker.worker_id)
+    assert claim is not None and claim.execution_id is not None
+    assert claim.run_id == outcome.run_id
+    [attempt] = await _rows(
+        runtime,
+        workspace_id,
+        user_id,
+        sa.select(tables.attempts.c.id, tables.attempts.c.status, tables.executions.c.logical_key)
+        .join(tables.executions, tables.executions.c.id == tables.attempts.c.execution_id)
+        .where(tables.attempts.c.execution_id == claim.execution_id, tables.attempts.c.fence_epoch == claim.epoch),
+    )
+    assert attempt.status == "running"
+    spec = replace(
+        _spec(user_id, workspace_id, outcome.run_id, claim.execution_id, attempt.logical_key),
+        attempt_id=attempt.id,
+        fence_epoch=claim.epoch,
+    )
+    await worker._finalize(spec, _failed_outcome(claim.execution_id))
+    [finished] = await _rows(
+        runtime,
+        workspace_id,
+        user_id,
+        sa.select(tables.attempts.c.status, tables.attempts.c.ended_at).where(tables.attempts.c.id == attempt.id),
+    )
+    assert finished.status == "failed"
+    assert finished.ended_at is not None
+    await worker.queue.release(claim.lease_id, job_state="failed")
 
 
 async def test_fail_fast_marks_pending_executions_skipped(runtime) -> None:

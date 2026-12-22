@@ -136,6 +136,7 @@ describe("CaseEditorPage", () => {
 
     await userEvent.click(screen.getByRole("tab", { name: "YAML" }));
     const textarea = (await screen.findByRole("textbox", { name: "YAML" })) as HTMLTextAreaElement;
+    expect(textarea.className).toContain("yaml-editor--fallback");
     fireEvent.change(textarea, { target: { value: "key: [unclosed" } });
 
     expect(await screen.findByText(/buffer được giữ nguyên/)).toBeTruthy();

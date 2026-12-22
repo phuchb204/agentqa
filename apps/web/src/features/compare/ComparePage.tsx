@@ -5,7 +5,7 @@ import { useSearch } from "@tanstack/react-router";
 import { useApi } from "../../api/context";
 import { EmptyView, ErrorView, LoadingView } from "../../components/States";
 import { SelectMenu } from "../../components/SelectMenu";
-import { formatCost } from "../live/money";
+import { RunCosts } from "../live/RunCosts";
 
 export function ComparePage({ workspaceId }: { workspaceId: string }) {
   const api = useApi();
@@ -169,7 +169,7 @@ export function ComparePage({ workspaceId }: { workspaceId: string }) {
                             : `${metric.usage_input_tokens} / ${metric.usage_output_tokens}`}
                         </td>
                         <td>
-                          {formatCost(metric.cost_state, metric.cost_total, metric.cost_currency)}
+                          <RunCosts usage={metric} />
                         </td>
                       </tr>
                     );

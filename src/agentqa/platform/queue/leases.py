@@ -18,7 +18,7 @@ from agentqa.platform.queue.admission import (
     parse_resource_keys,
 )
 from agentqa.platform.storage.scope import set_scope
-from agentqa.platform.storage.tables import executions, jobs, resource_slots, runs, worker_leases
+from agentqa.platform.storage.tables import attempts, executions, jobs, resource_slots, runs, worker_leases
 
 DEFAULT_SLOT_SCOPE = "browser"
 DEFAULT_SLOT_CAPACITY = 1
@@ -152,6 +152,18 @@ class JobQueue:
                         return None
                     slot_id = reserved[0].id if reserved else None
                 epoch = job.claim_epoch + 1
+                if job_kind == "browser_run" and job.execution_id is not None:
+                    await session.execute(
+                        pg_insert(attempts)
+                        .values(
+                            workspace_id=self._workspace_id,
+                            execution_id=job.execution_id,
+                            attempt_no=epoch,
+                            fence_epoch=epoch,
+                            status="running",
+                        )
+                        .on_conflict_do_nothing(index_elements=["execution_id", "attempt_no"])
+                    )
                 await session.execute(
                     sa.update(jobs)
                     .where(jobs.c.id == job.id)
@@ -326,6 +338,17 @@ class JobQueue:
                 job = (
                     await session.execute(sa.select(jobs).where(jobs.c.id == lease.job_id).with_for_update())
                 ).first()
+                if job is not None and job.kind == "browser_run" and job.execution_id is not None:
+                    terminal_status = {"queued": "cancelled", "quarantined": "error"}.get(job_state, job_state)
+                    await session.execute(
+                        sa.update(attempts)
+                        .where(
+                            attempts.c.execution_id == job.execution_id,
+                            attempts.c.fence_epoch == lease.epoch,
+                            attempts.c.ended_at.is_(None),
+                        )
+                        .values(status=terminal_status, ended_at=sa.func.now())
+                    )
                 await session.execute(
                     sa.update(worker_leases)
                     .where(worker_leases.c.id == lease_id, worker_leases.c.released_at.is_(None))
