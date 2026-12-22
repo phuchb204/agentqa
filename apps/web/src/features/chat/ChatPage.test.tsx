@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { QueryClient } from "@tanstack/react-query";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -104,6 +105,32 @@ describe("ChatPage", () => {
         pins: [expect.objectContaining({ kind: "req", ref_id: "req_login" })],
       }),
     );
+  });
+
+  it("xóa ô nhập sau mỗi lượt gửi thành công", async () => {
+    const client = makeFakeClient();
+    const invalidateQueries = vi
+      .spyOn(QueryClient.prototype, "invalidateQueries")
+      .mockImplementation(() => new Promise<never>(() => undefined));
+    try {
+      renderWithProviders(<ChatPage workspaceId="w1" />, { client });
+
+      await screen.findByTestId("chat-empty-state");
+      await userEvent.type(screen.getByTestId("chat-input"), "lượt đầu");
+      await userEvent.click(screen.getByTestId("chat-send-button"));
+      await waitFor(() =>
+        expect((screen.getByTestId("chat-input") as HTMLTextAreaElement).value).toBe(""),
+      );
+
+      await userEvent.type(screen.getByTestId("chat-input"), "lượt thứ hai");
+      await userEvent.click(screen.getByTestId("chat-send-button"));
+      await waitFor(() =>
+        expect((screen.getByTestId("chat-input") as HTMLTextAreaElement).value).toBe(""),
+      );
+      expect(client.sendChatMessage).toHaveBeenCalledTimes(2);
+    } finally {
+      invalidateQueries.mockRestore();
+    }
   });
 
   it("hiển thị Rich Cards, Markdown và không crash khi message không có trường attachments", async () => {

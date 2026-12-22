@@ -595,7 +595,7 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
       });
       return { sid, turn, createdNewSession };
     },
-    onSuccess: async ({ sid, turn, createdNewSession }) => {
+    onSuccess: ({ sid, turn, createdNewSession }) => {
       sendingRef.current = false;
       const prevMessages = createdNewSession ? [] : localMessagesRef.current;
       const seen = new Set(prevMessages.map((m) => m.message_id));
@@ -644,7 +644,9 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
           replace: true,
         });
       }
-      await queryClient.invalidateQueries({ queryKey: ["chat-sessions", workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ["chat-sessions", workspaceId] }).catch(() => {
+        return;
+      });
     },
     onError: (error) => {
       sendingRef.current = false;

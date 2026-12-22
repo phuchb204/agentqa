@@ -471,6 +471,9 @@ tbody tr:hover {
 
 .oc-select-trigger {
   display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -2259,6 +2262,14 @@ button.v2-sidebar__session-delete:disabled {
   border: 1px solid var(--border-subtle);
   overflow: hidden;
   background: var(--bg-deep);
+}
+
+.yaml-editor--fallback {
+  box-sizing: border-box;
+  display: block;
+  overflow: auto;
+  resize: vertical;
+  white-space: pre;
 }
 
 .diff-list {
