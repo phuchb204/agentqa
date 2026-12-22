@@ -119,3 +119,14 @@ Các test trên chưa được tạo/chạy. Ưu tiên fixtures chứng minh ext
 - Tất cả quyết định về ngưỡng/calibration là mục tiêu/protocol, không kết quả đã đo.
 
 Kế hoạch triển khai tiếp theo sẽ tham chiếu các mã này và thêm test files/commands khi có scaffold. Bước thiết kế không tạo test giả, môi trường runtime hoặc commit đầu tiên.
+
+## Session 1 — bổ sung ánh xạ nghiệm thu G0–G2
+
+| Mã | Tiêu chí quan sát | Bằng chứng bắt buộc |
+|---|---|---|
+| S1-AC-01 | Registry, worker, Chat và demo cùng pin `opencode_go:deepseek-v4.1-flash` và `opencode_go_decision:gemini-decision-2` | model conformance receipt, model ledger và log gọi thực tế |
+| S1-AC-02 | `jev_cascade` đọc được dữ liệu lịch sử và không đổi nghĩa khi migrate | fixture/receipt cũ và kiểm thử tương thích |
+| S1-AC-03 | Tin Chat đã ghi biến mất khỏi composer, draft mới không mất, không gửi trùng và stream có kết thúc | regression test fake/stub và UI smoke |
+| S1-AC-04 | Tool, context, approval, Verify, healing và refusal fail-closed theo policy | test hồi quy từng lỗi và action/evidence receipt |
+| S1-AC-05 | Gọi thật có budget, usage, cost hoặc missingness, model, session, threshold, claim và command | `artifacts/session-1/model-check/`, `budget/`, `tests/` |
+| S1-AC-06 | RQ1–RQ3 giữ Research lock và không làm trục báo cáo/slide mới | docs diff, lock test và slide review |

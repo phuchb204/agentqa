@@ -5,6 +5,7 @@ import io
 import json
 import os
 import sys
+import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
@@ -66,7 +67,7 @@ ROUTE_MODELS: dict[ProviderRoute, str] = {
 
 PROVIDER_PINNED_MODELS: dict[str, tuple[str, ...]] = {
     ProviderRoute.OPENCODE_ZEN.value: ("jev-1.13-free", "jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"),
-    "opencode_go_decision": ("jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"),
+    "opencode_go_decision": tuple(m.model_id for m in PROVIDER_CATALOG["opencode_go_decision"].curated_models),
     ProviderRoute.OPENCODE_GO.value: ("deepseek-v4.1-flash", "deepseek-v4.1-flash-1017"),
     ProviderRoute.COMMANDCODE_CHAT.value: ("deepseek/deepseek-v4.1-flash",),
     ProviderRoute.COMMANDCODE_SYSTEMONE.value: ("typesafe/jev",),
@@ -84,7 +85,7 @@ PROVIDER_ADAPTER_SCHEMA: dict[str, str] = {
 
 ROUTE_BASE_URLS: dict[ProviderRoute, str] = {
     ProviderRoute.OPENCODE_ZEN: "https://opencode.ai/zen/v1",
-    ProviderRoute.OPENCODE_GO: "https://opencode.ai/zen/go/v1",
+    ProviderRoute.OPENCODE_GO: "https://opencode.ai/inference/go/openai/v1",
     ProviderRoute.COMMANDCODE_CHAT: "https://api.commandcode.ai/provider/v1",
     ProviderRoute.COMMANDCODE_SYSTEMONE: "https://api.commandcode.ai/provider/v1",
 }
@@ -168,16 +169,79 @@ class CallBudget:
             raise BudgetError(f"call_budget_exceeded:{label}")
 
 
+def _usage_numbers(value):
+    if not isinstance(value, dict):
+        return None
+    keys = [
+        "input_tokens",
+        "output_tokens",
+        "prompt_tokens",
+        "completion_tokens",
+        "total_tokens",
+        "cached_tokens",
+        "reasoning_tokens",
+        "prompt_tokens_details",
+        "input_tokens_details",
+        "completion_tokens_details",
+        "cost",
+        "estimated",
+        "opencode",
+        "list_cost",
+        "cache_read_input_tokens",
+        "cache_creation_input_tokens",
+        "input",
+        "output",
+        "total",
+        "cache_read",
+        "cache_write",
+    ]
+    return {
+        k: _usage_numbers(v) if isinstance(v, dict) else v
+        for k, v in value.items()
+        if k in keys and isinstance(v, (dict, int, float))
+    }
+
+
 class RecordingTransport(httpx.AsyncBaseTransport):
     def __init__(self, inner: httpx.AsyncBaseTransport | None = None) -> None:
         self._inner = inner or httpx.AsyncHTTPTransport()
         self.headers: list[dict[str, str]] = []
         self.request_bytes: list[int] = []
+        self.audit_dir: Path | None = None
+        self.session = f"conformance-{uuid4().hex[:12]}"
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         self.headers.append({key.lower(): value for key, value in request.headers.items()})
         self.request_bytes.append(len(request.content))
-        return await self._inner.handle_async_request(request)
+        start = time.monotonic()
+        response = await self._inner.handle_async_request(request)
+        if self.audit_dir is None:
+            return response
+        await response.aread()
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = {}
+        if not isinstance(payload, dict):
+            payload = {}
+        requested = json.loads(request.content)["model"]
+        resolved = payload.get("model")
+        row = dict(
+            session=self.session,
+            call=len(self.headers),
+            at=datetime.now(UTC).isoformat(),
+            status=response.status_code,
+            requested=requested,
+            resolved=resolved if resolved == requested else None,
+            latency_ms=round((time.monotonic() - start) * 1000),
+            usage=_usage_numbers(payload.get("usage")),
+        )
+        self.audit_dir.mkdir(parents=True, exist_ok=True)
+        with (self.audit_dir / f"{self.session}.jsonl").open("a", encoding="utf-8") as stream:
+            print(json.dumps(row), file=stream)
+        if response.is_success and resolved != requested:
+            raise BudgetError("model_mismatch")
+        return response
 
     async def aclose(self) -> None:
         await self._inner.aclose()
@@ -376,6 +440,11 @@ async def run_live(
     sink = SanitizingSink([key])
     budget = CallBudget(args.max_calls)
     recording = RecordingTransport(transport)
+    if provider in ("opencode_go", "opencode_go_decision") and args.model in (
+        "deepseek-v4.1-flash",
+        "gemini-decision-2",
+    ):
+        recording.audit_dir = Path(args.receipts_dir) / "usage"
     client = httpx.AsyncClient(transport=recording, follow_redirects=False, timeout=60.0)
     store = CapabilityReceiptStore(Path(args.receipts_dir))
     if not key:
@@ -459,7 +528,7 @@ async def _probe_go(
     recording: RecordingTransport,
 ) -> ProbeOutcome:
     outcome = ProbeOutcome()
-    session_id = f"conformance-{uuid4().hex[:12]}"
+    session_id = recording.session
     image = marker_image_bytes()
     loader_ref = "conformance-marker"
     image_part = {
@@ -698,6 +767,10 @@ async def _probe_zen(
     outcome.reasons[CapabilityKind.IMAGE] = "zen_systemone_text_only"
     outcome.capabilities[CapabilityKind.SESSION] = CapabilityStatus.UNSUPPORTED
     outcome.reasons[CapabilityKind.SESSION] = "zen_khong_dung_go_session"
+    if args.provider == "opencode_go_decision":
+        for kind in (CapabilityKind.CACHE, CapabilityKind.IMAGE, CapabilityKind.SESSION):
+            outcome.capabilities[kind] = CapabilityStatus.UNVERIFIED
+            outcome.reasons[kind] = "Chưa kiểm tra trong yêu cầu System One dạng văn bản"
     return outcome
 
 
@@ -848,7 +921,9 @@ def _build_receipt(
     now = datetime.now(UTC)
     blocked_reason = None
     for kind, status in outcome.capabilities.items():
-        if status in (CapabilityStatus.BLOCKED, CapabilityStatus.UNSUPPORTED):
+        if status is CapabilityStatus.BLOCKED or (
+            status is CapabilityStatus.UNSUPPORTED and provider_id != "opencode_go_decision"
+        ):
             blocked_reason = outcome.reasons.get(kind, f"{kind.value}_{status.value}")
             break
     decision_mode = (

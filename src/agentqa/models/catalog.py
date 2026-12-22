@@ -35,13 +35,13 @@ BUILTIN_PROVIDERS: tuple[ProviderDefinition, ...] = (
         roles=[ProviderRole.LLM],
         default_driver=WireProtocol.OPENAI_CHAT,
         supported_drivers=[WireProtocol.OPENAI_CHAT],
-        default_base_url="https://opencode.ai/zen/go/v1",
+        default_base_url="https://opencode.ai/inference/go/openai/v1",
         auth_scheme=AuthScheme.BEARER,
         auth_header="authorization",
         curated_models=[
             ProviderModelInfo(
                 model_id="deepseek-v4.1-flash",
-                display_name="DeepSeek v4.1 Flash",
+                display_name="DeepSeek V4.1 Flash",
                 roles=[ProviderRole.LLM],
                 context_window=1000000,
                 supports_vision=True,
@@ -51,7 +51,7 @@ BUILTIN_PROVIDERS: tuple[ProviderDefinition, ...] = (
             ),
             ProviderModelInfo(
                 model_id="deepseek-v4.1-flash-free",
-                display_name="DeepSeek v4.1 Flash Free",
+                display_name="DeepSeek V4.1 Flash Free",
                 roles=[ProviderRole.LLM],
                 context_window=200000,
                 supports_vision=True,
@@ -403,7 +403,7 @@ BUILTIN_PROVIDERS: tuple[ProviderDefinition, ...] = (
         curated_models=[
             ProviderModelInfo(
                 model_id="deepseek/deepseek-v4.1-flash",
-                display_name="DeepSeek v4.1 Flash (Command Code)",
+                display_name="DeepSeek V4.1 Flash (Command Code)",
                 roles=[ProviderRole.LLM],
                 context_window=128000,
                 supports_vision=True,
@@ -482,6 +482,15 @@ BUILTIN_PROVIDERS: tuple[ProviderDefinition, ...] = (
         auth_header="authorization",
         decision_mode=DecisionMode.NATIVE_SYSTEMONE,
         curated_models=[
+            ProviderModelInfo(
+                model_id="gemini-decision-2",
+                display_name="Gemini Decision 2",
+                roles=[ProviderRole.DECISION],
+                context_window=1048576,
+                supports_vision=True,
+                supports_structured_output=True,
+                decision_mode=DecisionMode.NATIVE_SYSTEMONE,
+            ),
             ProviderModelInfo(
                 model_id="jev-1.14",
                 display_name="Jev 1.14",

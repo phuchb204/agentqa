@@ -82,3 +82,9 @@ Nâng cấp kênh xem trình duyệt hiện có thành một **Live Browser View
 - Cần 2 migration DB mới (`0015_provider_connections.py`, `0016_agent_runtime_and_chat.py`) với RLS đầy đủ theo `workspace_id`.
 - Cần regen JSON Schemas + OpenAPI + TypeScript typed client (`export_schemas.py` và `generate:client`).
 - Bộ UI E2E và Vitest hiện có được cập nhật selector/layout đồng bộ để CI luôn xanh, bổ sung E2E cho Provider Connect, BYOK, Skills/Context/Permissions, Chat Live Run và In-App Live Browser Viewport.
+
+## Phụ lục quyết định Session 1 — model pin và provenance
+
+Từ Session 1, cấu hình mới chính thức dùng OpenCode Go cho cả hai tuyến `deepseek-v4.1-flash` (DeepSeek V4.1 Flash, LLM Agent) và `gemini-decision-2` (Gemini Decision 2, Decision–LLM Cascade). ADR này không thay đổi các receipt và manifest lịch sử. `jev_cascade` vẫn là alias tương thích khi đọc dữ liệu cũ.
+
+Mọi route phải ghi provider, model thực dùng, decision mode, session, usage/token, số gọi, cache, latency, chi phí hoặc missingness, budget, threshold và claim. Model không đúng pin bị từ chối bằng lỗi có cấu trúc. Research lock của RQ1–RQ3 vẫn khóa human intervention. Đây là quyết định cho G0–G2, chưa phải kết luận conformance live hay kết quả đánh giá độc lập.

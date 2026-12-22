@@ -280,7 +280,7 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                   ariaLabel="Chọn policy cho bộ ca"
                   value={selectedPolicy}
                   options={[
-                    { value: "jev_cascade", label: "Jev Cascade (Decision + LLM)" },
+                    { value: "jev_cascade", label: "Decision–LLM Cascade" },
                     { value: "replay_healing", label: "Replay + Self-Healing (Decision)" },
                     { value: "replay", label: "Replay (Kịch bản cố định)" },
                     { value: "llm", label: "LLM Agent" },

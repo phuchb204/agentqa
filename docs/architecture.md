@@ -184,3 +184,15 @@ Backup gồm database nhất quán, artifacts manifest/digests và keyring mã h
 ## 10. Kiểm tra thiết kế và bước tiếp theo
 
 Truy vết toàn bộ 51 FR, 12 NFR và 24 AC ở [acceptance mapping](design/acceptance-mapping.md). [Implementation plan](plans/rebuild-plan.md) đã cụ thể hoá thành 32 task/dependencies, gates và [mapping yêu cầu vào task](plans/acceptance-plan.md). Thiết kế/plan chưa có test code hoặc live model result; các đường dẫn/code/commands là đầu ra phải tạo khi thực thi. Không tự commit hoặc gắn remote trong bước viết tài liệu.
+
+## Session 1 — quyết định kiến trúc G0–G2
+
+Năm lớp Contracts, Models, Agent, Verify và Platform không thay đổi. Models/ProviderRegistry chịu trách nhiệm binding OpenCode Go và conformance của `deepseek-v4.1-flash` cùng `gemini-decision-2`; Agent Runtime truyền provenance qua Chat, worker, tool, healing và replay; Verify vẫn độc lập với quyết định; Platform lưu budget, usage, cost/missingness, session và evidence. `jev_cascade` được giữ trong adapter đọc dữ liệu cũ nhưng không được dùng làm tên chiến lược mới.
+
+Research lock tiếp tục chặn human takeover trên RQ1–RQ3. Luồng mới phải fail-closed khi model không đúng pin hoặc thiếu bằng chứng. Báo cáo và slide nằm ngoài runtime, giữ form v3 và trình bày luồng kiến trúc/xử lý trước kết quả.
+
+### Đối chiếu tin nhắn và chi phí
+
+PostgreSQL khóa hàng phiên khi cấp số thứ tự cho tin mới và từ chối UUID tin trùng. Khi nối lại SSE, giao diện lấy lịch sử từ cơ sở dữ liệu và đối chiếu số thứ tự sự kiện trong bộ đệm. Quy tắc gửi, duyệt và hủy được mô tả trong [đặc tả Workspace v2](specs/workspace-v2-spec.md#quản-lý-từng-lượt-chat).
+
+Khi có sổ theo dõi, `ChatUsage` chuyển từng lần gọi của driver vào sổ, kể cả các lần thử lại. Chat và bộ nén dùng lại mã của lần thành công. Chỉ tạo bản ghi ở lớp Chat khi model không tự ghi. Tính phí theo mã lần gọi, tránh cộng lại cùng một usage trên nhiều tin hoặc thẻ công cụ.

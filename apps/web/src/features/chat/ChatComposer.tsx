@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -57,6 +58,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
 
 export function ChatComposer({
   workspaceId,
+  draftSessionId,
   profiles,
   activeProfileSlug,
   onSelectProfile,
@@ -82,6 +84,7 @@ export function ChatComposer({
   onOpenProviders,
 }: {
   workspaceId?: string;
+  draftSessionId?: string;
   profiles: AgentProfileSpec[];
   activeProfileSlug: string;
   onSelectProfile: (slug: string) => void;
@@ -106,14 +109,34 @@ export function ChatComposer({
   onCompact: () => void;
   onOpenProviders?: () => void;
 }) {
-  const [text, setText] = useState("");
-  const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
-  const [pins, setPins] = useState<ContextPin[]>([]);
+  const cache = useQueryClient();
+  const draftKey = useMemo(
+    () => ["composer", workspaceId, draftSessionId],
+    [workspaceId, draftSessionId],
+  );
+  const [initial] = useState(() =>
+    cache.getQueryData<{ text: string; attachments: ChatAttachment[]; pins: ContextPin[] }>(
+      draftKey,
+    ),
+  );
+  const [text, setText] = useState(initial?.text ?? "");
+  const [attachments, setAttachments] = useState<ChatAttachment[]>(initial?.attachments ?? []);
+  const [pins, setPins] = useState<ContextPin[]>(initial?.pins ?? []);
+  useEffect(() => {
+    if (draftSessionId) cache.setQueryData(draftKey, { text, attachments, pins });
+  }, [draftKey, draftSessionId, cache, text, attachments, pins]);
   const [showMentions, setShowMentions] = useState(false);
   const [showCommands, setShowCommands] = useState(false);
   const [popoverIndex, setPopoverIndex] = useState(0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const submitInFlightRef = useRef(false);
+  const newDraftRef = useRef(false);
+  useEffect(() => {
+    if (submitInFlightRef.current && (text || attachments.length || pins.length)) {
+      newDraftRef.current = true;
+    }
+  }, [text, attachments, pins]);
   const { pendingInsertion, consumeInsertion } = useInspectorState();
 
   useEffect(() => {
@@ -264,24 +287,32 @@ export function ChatComposer({
 
   async function handleSubmit() {
     const trimmed = text.trim();
-    if (!trimmed || sending) {
+    if (!trimmed || sending || submitInFlightRef.current) {
       return;
     }
     const currentAttachments = attachments;
     const currentPins = pins;
+    submitInFlightRef.current = true;
+    newDraftRef.current = false;
     setShowMentions(false);
     setShowCommands(false);
+    setText("");
+    setAttachments([]);
+    setPins([]);
     try {
       await onSend(trimmed, currentAttachments, currentPins);
-      setText("");
-      setAttachments([]);
-      setPins([]);
     } catch {
-      return;
+      if (newDraftRef.current) return;
+      setText((current) => current || text);
+      setAttachments((current) => (current.length > 0 ? current : currentAttachments));
+      setPins((current) => (current.length > 0 ? current : currentPins));
+    } finally {
+      submitInFlightRef.current = false;
     }
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.nativeEvent.isComposing) return;
     if (showMentions && filteredMentions.length > 0) {
       if (event.key === "ArrowDown") {
         event.preventDefault();

@@ -168,7 +168,9 @@ BUILTIN_TOOLS: tuple[ToolDefinition, ...] = (
         ToolRiskLevel.READ,
         parameters={
             "type": "object",
-            "properties": {"case_id": {"type": "string", "description": "UUID hoặc logical_key của ca kiểm thử"}},
+            "properties": {
+                "case_id": {"type": "string", "pattern": r"\S", "description": "UUID hoặc logical_key của ca kiểm thử"}
+            },
             "required": ["case_id"],
         },
     ),
@@ -178,7 +180,9 @@ BUILTIN_TOOLS: tuple[ToolDefinition, ...] = (
         ToolRiskLevel.READ,
         parameters={
             "type": "object",
-            "properties": {"suite_id": {"type": "string", "description": "UUID hoặc logical_key của bộ ca"}},
+            "properties": {
+                "suite_id": {"type": "string", "pattern": r"\S", "description": "UUID hoặc logical_key của bộ ca"}
+            },
             "required": ["suite_id"],
         },
     ),
@@ -291,9 +295,16 @@ BUILTIN_TOOLS: tuple[ToolDefinition, ...] = (
         ToolRiskLevel.EXECUTE,
         parameters={
             "type": "object",
+            "oneOf": [{"required": ["case_id"]}, {"required": ["case_revision_id"]}, {"required": ["logical_key"]}],
+            "additionalProperties": False,
             "properties": {
-                "case_id": {"type": "string", "description": "UUID hoặc logical_key của ca kiểm thử"},
-                "case_revision_id": {"type": "string", "description": "UUID revision cụ thể (tuỳ chọn)"},
+                "logical_key": {"type": "string", "minLength": 1},
+                "case_id": {"type": "string", "pattern": r"\S", "description": "UUID hoặc logical_key của ca kiểm thử"},
+                "case_revision_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "UUID revision cụ thể (tuỳ chọn)",
+                },
                 "environment_revision_id": {"type": "string"},
                 "policy": {
                     "type": "string",
@@ -309,9 +320,16 @@ BUILTIN_TOOLS: tuple[ToolDefinition, ...] = (
         ToolRiskLevel.EXECUTE,
         parameters={
             "type": "object",
+            "oneOf": [{"required": ["suite_id"]}, {"required": ["suite_revision_id"]}, {"required": ["logical_key"]}],
+            "additionalProperties": False,
             "properties": {
-                "suite_id": {"type": "string", "description": "UUID hoặc logical_key của bộ ca"},
-                "suite_revision_id": {"type": "string", "description": "UUID revision cụ thể (tuỳ chọn)"},
+                "logical_key": {"type": "string", "minLength": 1},
+                "suite_id": {"type": "string", "pattern": r"\S", "description": "UUID hoặc logical_key của bộ ca"},
+                "suite_revision_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "UUID revision cụ thể (tuỳ chọn)",
+                },
                 "environment_revision_id": {"type": "string"},
                 "policy": {
                     "type": "string",
@@ -328,13 +346,14 @@ BUILTIN_TOOLS: tuple[ToolDefinition, ...] = (
             "type": "object",
             "properties": {
                 "content": {"type": "object"},
+                "case_document": {"type": "object"},
                 "environment_revision_id": {"type": "string"},
                 "policy": {
                     "type": "string",
                     "enum": ["jev_cascade", "replay_healing", "replay", "llm"],
                 },
             },
-            "required": ["content"],
+            "oneOf": [{"required": ["content"]}, {"required": ["case_document"]}],
         },
     ),
     ToolDefinition(
@@ -760,7 +779,7 @@ class ChatToolRuntime:
             entity_id=entity_id,
         )
         ready = [rev for rev in revs if getattr(rev, "lifecycle", "") == "ready"]
-        chosen = ready[-1] if ready else (revs[-1] if revs else None)
+        chosen = ready[-1] if ready else None
         if chosen is None:
             raise IdentityError(
                 ErrorCode.NOT_FOUND,

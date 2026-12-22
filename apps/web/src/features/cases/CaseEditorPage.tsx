@@ -559,7 +559,7 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
                   ariaLabel="Chọn policy thực thi"
                   value={selectedPolicy}
                   options={[
-                    { value: "jev_cascade", label: "Jev Cascade (Decision + LLM)" },
+                    { value: "jev_cascade", label: "Decision–LLM Cascade" },
                     { value: "replay_healing", label: "Replay + Self-Healing (Decision)" },
                     { value: "replay", label: "Replay (Kịch bản cố định)" },
                     { value: "llm", label: "LLM Agent" },

@@ -686,3 +686,24 @@ async def test_openai_stream_emits_reasoning_text_and_native_tool_calls() -> Non
     assert res.tool_calls[0].arguments == {"url": "https://example.com"}
     assert res.usage is not None and res.usage.input_tokens == 20
     await driver.aclose()
+
+
+@pytest.mark.asyncio
+async def test_incomplete_chat_stream_must_not_commit_partial_answer():
+    def handler(request):
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/event-stream"},
+            text='data: {"choices":[{"delta":{"content":"partial"}}]}\n\n',
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        driver = OpenAIChatDriver(
+            base_url="https://example.test/v1",
+            model="stub",
+            api_key=SensitiveValue("fake"),
+            client=client,
+            retry=RetryController(RetryPolicy(max_attempts=1)),
+        )
+        with pytest.raises(ModelTransportError, match="kết thúc"):
+            await driver.generate_stream(_text_request(), on_delta=lambda *_: None)

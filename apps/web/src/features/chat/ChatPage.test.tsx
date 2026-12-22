@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiClientError } from "../../api/client";
 import { makeFakeClient } from "../../test-utils/fake-client";
 import { renderWithProviders } from "../../test-utils/render";
+import { useChatStream } from "./useChatStream";
 import { ChatPage } from "./ChatPage";
 
 const navigateMock = vi.fn(async () => undefined);
@@ -131,6 +132,33 @@ describe("ChatPage", () => {
     } finally {
       invalidateQueries.mockRestore();
     }
+  });
+
+  it("xóa tin đã gửi ngay và giữ bản nháp mới khi lượt gửi lỗi", async () => {
+    let rejectSend: ((reason?: unknown) => void) | undefined;
+    const client = makeFakeClient({
+      listRequirements: vi.fn(async () => [{ id: "req-uuid-1", logical_key: "req_login" }]),
+      sendChatMessage: vi.fn(
+        () =>
+          new Promise<never>((_, reject) => {
+            rejectSend = reject;
+          }),
+      ),
+    });
+    renderWithProviders(<ChatPage workspaceId="w1" />, { client });
+    await screen.findByTestId("chat-empty-state");
+    const input = screen.getByTestId("chat-input") as HTMLTextAreaElement;
+    await userEvent.click(screen.getByTestId("composer-plus-menu"));
+    await userEvent.click(await screen.findByTestId("open-mentions-button"));
+    await userEvent.click(await screen.findByRole("option", { name: /@req:req_login/ }));
+    await userEvent.type(input, "tin đã gửi");
+    await userEvent.click(screen.getByTestId("chat-send-button"));
+    await waitFor(() => expect(input.value).toBe(""));
+    await userEvent.type(input, "bản nháp mới");
+    rejectSend?.(new Error("provider unavailable"));
+    await screen.findByRole("alert");
+    expect(input.value).toBe("bản nháp mới");
+    expect(screen.getByTestId("chat-composer").textContent).not.toContain("@req:req_login");
   });
 
   it("hiển thị Rich Cards, Markdown và không crash khi message không có trường attachments", async () => {
@@ -265,4 +293,97 @@ describe("ChatPage", () => {
       ),
     );
   });
+});
+
+it("đối chiếu tin đã ghi khi mất phản hồi và giữ nháp khi gửi trùng nội dung", async () => {
+  const client = makeFakeClient();
+  const send = client.sendChatMessage;
+  client.sendChatMessage = vi.fn(async (w, s, body) => {
+    const turn = await send(w, s, body);
+    if (turn.messages[0].seq > 1) throw new Error("Mất mạng");
+    return turn;
+  });
+  renderWithProviders(<ChatPage workspaceId="w1" />, { client });
+  for (let i = 0; i < 2; i++) {
+    await userEvent.type(await screen.findByTestId("chat-input"), "Trùng{Enter}");
+    await waitFor(() => expect(client.sendChatMessage).toHaveBeenCalledTimes(i + 1));
+    await waitFor(() => expect(screen.queryByTestId("chat-stop-button")).toBeNull());
+  }
+  expect((await screen.findByRole("alert")).textContent).toContain("đã được lưu");
+  expect((screen.getByTestId("chat-input") as HTMLTextAreaElement).value).toBe("");
+  expect(screen.getAllByText("Trùng")).toHaveLength(2);
+});
+
+it("đồng bộ khi nối lại SSE, bỏ khung trùng và bỏ sự kiện của phiên trước", () => {
+  const sources: Source[] = [];
+  class Source extends EventTarget {
+    onopen = () => {};
+    onerror = () => {};
+    close = vi.fn();
+    constructor() {
+      super();
+      sources.push(this);
+    }
+    frame(seq: number, session_id: string) {
+      this.dispatchEvent(
+        new MessageEvent("message.delta", { data: JSON.stringify({ seq, session_id }) }),
+      );
+    }
+  }
+  const events: string[] = [];
+  function Stream({ id }: { id: string }) {
+    const { connected } = useChatStream({
+      workspaceId: "w",
+      sessionId: id,
+      onEvent: (e) => events.push(e.eventType),
+    });
+    return <div>{connected ? "online" : "offline"}</div>;
+  }
+  vi.stubGlobal("EventSource", Source);
+  try {
+    const view = renderWithProviders(<Stream id="a" />, { client: makeFakeClient({}) });
+    const first = sources[0];
+    act(() => {
+      first.onopen();
+      first.frame(1, "a");
+      first.frame(1, "a");
+      first.frame(2, "b");
+      first.frame(3, "a");
+      first.onerror();
+      first.onopen();
+    });
+    expect(events).toEqual(["message.delta", "stream.resync", "message.delta", "stream.resync"]);
+    view.rerender(<Stream id="b" />);
+    expect(first.close).toHaveBeenCalledOnce();
+    act(() => {
+      sources[1].onopen();
+      first.onerror();
+      first.frame(4, "a");
+      sources[1].frame(1, "b");
+    });
+    expect(screen.getByText("online")).toBeTruthy();
+    expect(events).toHaveLength(5);
+    const snapshot = (seq: number) =>
+      sources[1].dispatchEvent(
+        new MessageEvent("snapshot", {
+          data: JSON.stringify({ session_id: "b", latest_seq: seq, completed_seq: seq }),
+        }),
+      );
+    act(() => {
+      snapshot(99);
+      sources[1].frame(80, "b");
+      sources[1].frame(100, "b");
+      snapshot(0);
+      sources[1].frame(1, "b");
+    });
+    expect(events.slice(5)).toEqual([
+      "stream.resync",
+      "message.delta",
+      "stream.resync",
+      "message.delta",
+    ]);
+    view.unmount();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

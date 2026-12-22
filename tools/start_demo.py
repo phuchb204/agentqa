@@ -106,7 +106,7 @@ async def seed_demo(runtime: PlatformRuntime, board: TaskboardServer, key: str) 
         connections = []
         for provider, label, url, model in (
             ("opencode_go", "OpenCode Go", GO_URL, "deepseek-v4.1-flash"),
-            ("opencode_go_decision", "OpenCode Go Decision", DECISION_URL, "jev-1.16"),
+            ("opencode_go_decision", "OpenCode Go Decision", DECISION_URL, "gemini-decision-2"),
         ):
             connection = await runtime.providers.create_connection(
                 **scope,
@@ -122,7 +122,7 @@ async def seed_demo(runtime: PlatformRuntime, board: TaskboardServer, key: str) 
         await runtime.providers.set_bindings(
             **scope, llm_connection_id=connections[0], decision_connection_id=connections[1]
         )
-        print("Đã cấu hình OpenCode Go · DeepSeek V4.1 Flash + Jev 1.16. Chat và chạy AI có thể tính phí.")
+        print("Đã cấu hình OpenCode Go · DeepSeek V4.1 Flash + Gemini Decision 2. Chat và chạy AI có thể tính phí.")
     return f"/w/{workspace.id}/cases/{entity.id}"
 
 
@@ -142,7 +142,7 @@ async def open_case(url: str, *, live: bool, check: bool) -> None:
         await page.get_by_role("button", name="Chọn environment").click()
         await page.get_by_role("menuitem").filter(has_text="127.0.0.1").click()
         await page.get_by_role("button", name="Chọn policy thực thi").click()
-        policy = "Jev Cascade (Decision + LLM)" if live else "Replay (Kịch bản cố định)"
+        policy = "Decision\u2013LLM Cascade" if live else "Replay (Kịch bản cố định)"
         await page.get_by_role("menuitem", name=policy, exact=True).click()
         run = page.get_by_role("button", name="Chạy revision sẵn sàng")
         await expect(run).to_be_enabled()

@@ -15,7 +15,7 @@ from collections.abc import Coroutine
 from dataclasses import dataclass, field
 from typing import Any, TypeVar
 
-from agentqa.platform.security.egress import EgressPolicy, system_resolver
+from agentqa.platform.security.egress import EgressDenied, EgressPolicy, system_resolver
 from agentqa.platform.supervisor.entrypoint import parse_endpoint
 from agentqa.platform.supervisor.runtime import (
     SENSITIVE_REGION_JS,
@@ -284,8 +284,12 @@ class WorkspaceBrowserEngine:
             ):
                 await route.abort()
                 return
-            policy.check_url(request.url)
-            result = await route.fetch(max_redirects=0, timeout=8000)
+            try:
+                await asyncio.to_thread(policy.check_url, request.url)
+                result = await route.fetch(max_redirects=0, timeout=8000)
+            except EgressDenied:
+                await route.abort()
+                return
             if 300 <= result.status < 400:
                 await route.abort()
             else:

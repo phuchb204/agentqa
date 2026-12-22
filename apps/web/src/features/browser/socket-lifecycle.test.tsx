@@ -38,3 +38,23 @@ describe("vòng đời socket browser", () => {
     });
   }
 });
+
+it("không giữ lớp đánh dấu hoặc nhận khung của lượt cũ", () => {
+  const socket = makeSocket(1);
+  const next = makeSocket(1);
+  const socketFactory = vi.fn().mockReturnValueOnce(socket).mockReturnValue(next);
+  const hook = renderHook(
+    (runId: string) => useBrowserStream({ workspaceId: "w1", runId, socketFactory }),
+    { initialProps: "r1" },
+  );
+  const old = socket.onmessage!;
+  const event = new MessageEvent("message", {
+    data: JSON.stringify({ type: "action_overlay", label: "A" }),
+  });
+  act(() => old(event));
+  expect(hook.result.current.overlay?.label).toBe("A");
+  hook.rerender("r2");
+  act(() => old(event));
+  expect(hook.result.current.overlay).toBeNull();
+  hook.unmount();
+});

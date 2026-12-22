@@ -396,8 +396,8 @@ async def test_live_zen_missing_answer_is_blocked(tmp_path: Path, capsys) -> Non
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("model_id", ["jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"])
-async def test_live_opencode_go_decision_conformance_verifies_three_models(
+@pytest.mark.parametrize("model_id", ["gemini-decision-2", "jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"])
+async def test_live_opencode_go_decision_conformance_verifies_pinned_models(
     tmp_path: Path, capsys, model_id: str
 ) -> None:
     payload = zen_success_payload()
@@ -444,3 +444,21 @@ def test_marker_image_is_visual_not_text() -> None:
     assert red_pixels > 1000
     assert mc.MARKER_SQUARES == 3
     assert len(mc.marker_image_digest()) == 64
+
+
+@pytest.mark.asyncio
+async def test_go_current_endpoint_mismatched_model_stops(tmp_path, capsys):
+    args = mc.build_parser().parse_args(go_args(tmp_path))
+    payload = go_response("OK", 10, 2)
+    payload["model"] = "different"
+    assert (
+        await mc.run_live(
+            args,
+            env={"AGENTQA_LLM_API_KEY": "fake", "AGENTQA_LLM_BASE_URL": "https://opencode.ai/inference/go/openai/v1"},
+            transport=marker_transport([{"json": payload}]),
+        )
+        == 2
+    )
+    assert "model_mismatch" in capsys.readouterr().out
+    row = json.loads(next((tmp_path / "usage").glob("*.jsonl")).read_text())
+    assert row["usage"]["prompt_tokens"] == 10 and row["resolved"] is None

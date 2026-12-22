@@ -109,9 +109,7 @@ async def test_model_ranker_uses_scripted_answer_within_candidate_set() -> None:
     profile = synthetic_profile(ranker="llm")
     jev = FakeJev(
         ScriptedJevReply(
-            answers={
-                "heal:delete_item": ChoiceAnswer(choice="c1", confidence=0.9, probabilities={"c0": 0.1, "c1": 0.9})
-            }
+            answers={"heal_target": ChoiceAnswer(choice="c1", confidence=0.9, probabilities={"c0": 0.1, "c1": 0.9})}
         )
     )
     healer = build_healer(CalibrationProfile.model_validate(profile), decision=jev)
@@ -125,13 +123,13 @@ async def test_model_ranker_uses_scripted_answer_within_candidate_set() -> None:
     assert decision.record.ranking is not None
     assert decision.record.ranking.ranker == RankerKind.LLM
     assert decision.record.ranking.scores[0].candidate_id == "c1"
-    assert jev.requests[0].questions[0].question_id == "heal:delete_item"
+    assert jev.requests[0].questions[0].question_id == "heal_target"
 
 
 @pytest.mark.asyncio
 async def test_model_ranker_none_sentinel_refuses_without_guessing() -> None:
     profile = synthetic_profile(ranker="llm")
-    jev = FakeJev(ScriptedJevReply(answers={"heal:delete_item": ChoiceAnswer(choice="none", confidence=0.99)}))
+    jev = FakeJev(ScriptedJevReply(answers={"heal_target": ChoiceAnswer(choice="none", confidence=0.99)}))
     healer = build_healer(CalibrationProfile.model_validate(profile), decision=jev)
     decision = await healer.recover(delete_descriptor("Việc A"), [delete_scene("Việc A")], context())
     assert decision.recovered is False
@@ -141,7 +139,7 @@ async def test_model_ranker_none_sentinel_refuses_without_guessing() -> None:
 @pytest.mark.asyncio
 async def test_model_ranker_rejects_answer_outside_candidate_set() -> None:
     profile = synthetic_profile(ranker="llm")
-    jev = FakeJev(ScriptedJevReply(answers={"heal:delete_item": ChoiceAnswer(choice="c99", confidence=0.99)}))
+    jev = FakeJev(ScriptedJevReply(answers={"heal_target": ChoiceAnswer(choice="c99", confidence=0.99)}))
     healer = build_healer(CalibrationProfile.model_validate(profile), decision=jev)
     decision = await healer.recover(delete_descriptor("Việc A"), [delete_scene("Việc A")], context())
     assert decision.recovered is False
@@ -161,7 +159,7 @@ async def test_model_ranker_missing_answer_is_refused() -> None:
 @pytest.mark.asyncio
 async def test_cascade_escalates_only_when_heuristic_is_insufficient() -> None:
     profile = CalibrationProfile.model_validate(synthetic_profile(ranker="cascade", margin_min=0.9))
-    jev = FakeJev(ScriptedJevReply(answers={"heal:delete_item": ChoiceAnswer(choice="c0", confidence=0.95)}))
+    jev = FakeJev(ScriptedJevReply(answers={"heal_target": ChoiceAnswer(choice="c0", confidence=0.95)}))
     healer = build_healer(profile, decision=jev)
     twins = [
         delete_scene("Việc A", button_name="Xoá việc", candidate_id="c0"),
@@ -202,3 +200,18 @@ def test_build_runtime_target_uses_current_candidate_attributes() -> None:
     assert target.locators[0].value == "#row-3-delete"
     assert target.name == "Xoá việc"
     assert target.attributes == {}
+
+
+@pytest.mark.asyncio
+async def test_healing_rejects_mismatched_distribution():
+    model = FakeJev(
+        ScriptedJevReply(
+            answers={
+                "heal_target": ChoiceAnswer(choice="c0", confidence=0.98, probabilities={"none": 0.98, "c0": 0.02})
+            }
+        )
+    )
+    healer = build_healer(CalibrationProfile.model_validate(synthetic_profile(ranker="llm")), decision=model)
+    decision = await healer.recover(delete_descriptor("Việc A"), [delete_scene("Việc A", candidate_id="c0")], context())
+    assert not decision.recovered
+    assert decision.record.refusal_reason.startswith("invalid_distribution")

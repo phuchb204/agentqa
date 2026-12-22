@@ -369,6 +369,7 @@ export interface ApiClient {
     workspaceId: string,
     sessionId: string,
     body: {
+      messageId?: string;
       content: string;
       attachments?: ChatAttachment[];
       pins?: ContextPin[];
@@ -1492,6 +1493,7 @@ export function createApiClient(
     async createChatSession(workspaceId, body = {}) {
       return withCsrfRetry(async () => {
         const result = await client.POST("/api/v1/workspaces/{workspace_id}/chat/sessions", {
+          signal: AbortSignal.timeout(15000),
           params: { path: { workspace_id: workspaceId } },
           body: {
             title: body.title ?? "Phiên chat mới",
@@ -1509,12 +1511,15 @@ export function createApiClient(
     async getChatSession(workspaceId, sessionId) {
       const [sessionResult, messagesResult, approvalsResult] = await Promise.all([
         client.GET("/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}", {
+          signal: AbortSignal.timeout(12000),
           params: { path: { workspace_id: workspaceId, session_id: sessionId } },
         }),
         client.GET("/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/messages", {
+          signal: AbortSignal.timeout(12000),
           params: { path: { workspace_id: workspaceId, session_id: sessionId } },
         }),
         client.GET("/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/approvals", {
+          signal: AbortSignal.timeout(12000),
           params: { path: { workspace_id: workspaceId, session_id: sessionId } },
         }),
       ]);
@@ -1575,6 +1580,8 @@ export function createApiClient(
         const result = await client.POST(
           "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/messages",
           {
+            signal: AbortSignal.timeout(150000),
+            headers: body.messageId ? { "X-Chat-Message-Id": body.messageId } : {},
             params: { path: { workspace_id: workspaceId, session_id: sessionId } },
             body: {
               content: body.content,
@@ -1636,6 +1643,7 @@ export function createApiClient(
         const result = await client.POST(
           "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/approvals/{approval_id}",
           {
+            signal: AbortSignal.timeout(150000),
             params: {
               path: {
                 workspace_id: workspaceId,
@@ -1653,7 +1661,10 @@ export function createApiClient(
       return withCsrfRetry(async () => {
         const result = await client.POST(
           "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/compact",
-          { params: { path: { workspace_id: workspaceId, session_id: sessionId } } },
+          {
+            signal: AbortSignal.timeout(150000),
+            params: { path: { workspace_id: workspaceId, session_id: sessionId } },
+          },
         );
         return unwrap<ChatCompactResponse>(result);
       });
@@ -1663,6 +1674,7 @@ export function createApiClient(
         const result = await client.POST(
           "/api/v1/workspaces/{workspace_id}/chat/sessions/{session_id}/cancel",
           {
+            signal: AbortSignal.timeout(15000),
             params: { path: { workspace_id: workspaceId, session_id: sessionId } },
             body: activeRunId ? { active_run_id: activeRunId } : undefined,
           },

@@ -173,12 +173,20 @@ def parse_endpoint(value: str) -> AllowedEndpoint:
         ):
             raise argparse.ArgumentTypeError("Origin HTTP(S) không được chứa thông tin đăng nhập hoặc đường dẫn")
         value = f"{parsed.hostname}:{parsed.port or (443 if parsed.scheme == 'https' else 80)}"
-    parts = value.split(":")
+    parts = value.split(":", 2)
     if len(parts) < 2:
         raise argparse.ArgumentTypeError(f"endpoint phải là host:port: {value!r}")
     host = parts[0]
     port = int(parts[1])
-    addresses = (parts[2],) if len(parts) > 2 else ((host,) if _is_literal(host) else ("127.0.0.1",))
+    if len(parts) > 2:
+        from ipaddress import ip_address
+
+        try:
+            addresses = tuple(str(ip_address(addr)) for addr in parts[2].split("|"))
+        except ValueError as exc:
+            raise argparse.ArgumentTypeError("Danh sách địa chỉ IP không hợp lệ") from exc
+    else:
+        addresses = (host,) if _is_literal(host) else ("127.0.0.1",)
     return AllowedEndpoint(host=host, port=port, addresses=addresses)
 
 

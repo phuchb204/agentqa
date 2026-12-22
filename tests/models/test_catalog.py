@@ -68,6 +68,7 @@ def test_opencode_decision_providers_expose_all_go_systemone_models() -> None:
     assert go_decision.default_base_url == "https://opencode.ai/inference/go/systemone/v1"
     assert go_decision.supports_model_discovery is False
     assert [m.model_id for m in go_decision.curated_models] == [
+        "gemini-decision-2",
         "jev-1.14",
         "gemini-decision-1",
         "gpt-6-luna-decision",
@@ -76,6 +77,7 @@ def test_opencode_decision_providers_expose_all_go_systemone_models() -> None:
     assert vision_by_model == {
         "jev-1.14": False,
         "gemini-decision-1": True,
+        "gemini-decision-2": True,
         "gpt-6-luna-decision": True,
     }
     zen = get_provider("opencode_zen")

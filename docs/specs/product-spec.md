@@ -521,3 +521,11 @@ Spec này là bản tổng thể của sản phẩm. Thiết kế tiếp theo gi
 | Thực nghiệm | Benchmark/variant/oracle interfaces, protocol RQ, sample rationale, thống kê và reproducible exports |
 
 Các quyết định về framework, database, schema wire, exact thresholds và size của thí nghiệm không được suy ra từ bản repo cũ. Chúng cần được lựa chọn và giải thích trong phần thiết kế tương ứng; đây là ranh giới giữa product spec và system design, không phải placeholder trong yêu cầu sản phẩm.
+
+## Phụ lục Session 1 — G0–G2
+
+RQ1–RQ3 vẫn được duy trì trong hạ tầng lịch sử, manifest và Research lock để bảo toàn khả năng tái hiện. Research lock khóa mọi can thiệp tay trên các lần chạy RQ1–RQ3. Báo cáo và slide mới không tổ chức theo RQ. Tên hiển thị thống nhất là **LLM Agent** và **Decision–LLM Cascade**; `jev_cascade` chỉ còn là định danh tương thích cho dữ liệu cũ.
+
+Tuyến mới pin DeepSeek V4.1 Flash (`deepseek-v4.1-flash`) và Gemini Decision 2 (`gemini-decision-2`) qua OpenCode Go. Registry, adapter, worker, Chat, phục hồi và demo phải giữ đúng model binding này hoặc trả lỗi `model_not_pinned`. Mỗi lần gọi thật phải lưu ngân sách, session, model, usage/token, số gọi, cache, latency, phí hoặc missingness, threshold, claim và lệnh tái hiện. Test thường dùng fake/stub và không gọi provider thật.
+
+Bản báo cáo giữ form v3, được biên tập lại tiếng Việt, kiểm tra nguồn tham khảo và format PTIT trước khi xuất bản. Slide trình bày mỗi chức năng theo cặp luồng kiến trúc/xử lý rồi mới đến màn hình hoặc kết quả, với claim truy ngược được.

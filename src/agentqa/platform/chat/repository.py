@@ -913,6 +913,17 @@ class AgentRuntimeRepository:
                 values["context_tokens_limit"] = context_tokens_limit
             if status is not None:
                 values["status"] = status.value
+            if status is ChatSessionStatus.CANCELLED:
+                approvals = tables.chat_tool_approvals
+                await session.execute(
+                    sa.update(approvals)
+                    .where(
+                        approvals.c.workspace_id == workspace_id,
+                        approvals.c.session_id == session_id,
+                        approvals.c.status == ApprovalStatus.PENDING.value,
+                    )
+                    .values(status=ApprovalStatus.REJECTED.value, decided_at=datetime.now(UTC))
+                )
             row = (
                 await session.execute(
                     sa.update(tables.chat_sessions)
@@ -973,10 +984,16 @@ class AgentRuntimeRepository:
         parts: list[ChatMessagePart],
         model_call_id: UUID | None = None,
         usage_snapshot: dict[str, Any] | None = None,
+        message_id: UUID | None = None,
     ) -> ChatMessageSpec:
         now = datetime.now(UTC)
         async with self._factory() as session, session.begin():
             await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
+            await session.execute(
+                sa.select(tables.chat_sessions.c.id)
+                .where(tables.chat_sessions.c.id == session_id, tables.chat_sessions.c.workspace_id == workspace_id)
+                .with_for_update()
+            )
             max_seq = (
                 await session.execute(
                     sa.select(sa.func.coalesce(sa.func.max(tables.chat_messages.c.seq), 0)).where(
@@ -988,9 +1005,10 @@ class AgentRuntimeRepository:
             next_seq = int(max_seq) + 1
             row = (
                 await session.execute(
-                    sa.insert(tables.chat_messages)
+                    pg_insert(tables.chat_messages)
+                    .on_conflict_do_nothing(index_elements=["id"])
                     .values(
-                        id=uuid4(),
+                        id=message_id or uuid4(),
                         workspace_id=workspace_id,
                         session_id=session_id,
                         seq=next_seq,
@@ -1002,7 +1020,9 @@ class AgentRuntimeRepository:
                     )
                     .returning(tables.chat_messages)
                 )
-            ).one()
+            ).one_or_none()
+            if row is None:
+                raise IdentityError(ErrorCode.INPUT_INVALID, "Mã tin đã được sử dụng. Tải lại hội thoại để đối chiếu.")
             await session.execute(
                 sa.update(tables.chat_sessions)
                 .where(
