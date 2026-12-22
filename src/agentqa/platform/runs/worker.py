@@ -412,33 +412,14 @@ class RunWorker:
                         error_code=record.error_code.value if record.error_code else None,
                         ended_at=record.ended_at,
                     )
-                    route_key = record.route.value if record.route is not None else (record.provider_id or "byok")
-                    price = await usage.price_at(
+                    await usage.record_call_costs(
                         session,
-                        route=route_key,
-                        model=record.requested_model,
-                        at=record.started_at or datetime.now(UTC),
+                        workspace_id=spec.workspace_id,
+                        run_id=spec.run_id,
+                        execution_id=spec.execution_id,
+                        call_id=call_id,
+                        record=record,
                     )
-                    if price is not None and record.usage is not None:
-                        in_tok = record.usage.input_tokens or 0
-                        out_tok = record.usage.output_tokens or 0
-                        in_rate = price.get("input_per_million")
-                        out_rate = price.get("output_per_million")
-                        if in_rate is not None and out_rate is not None:
-                            from decimal import Decimal
-
-                            amount = (
-                                Decimal(in_tok) * Decimal(str(in_rate)) + Decimal(out_tok) * Decimal(str(out_rate))
-                            ) / Decimal("1000000")
-                            await usage.record_cost(
-                                session,
-                                workspace_id=spec.workspace_id,
-                                call_id=call_id,
-                                basis=str(price["basis"]),
-                                currency=str(price["currency"]),
-                                amount=amount,
-                                price_snapshot_id=price["snapshot_id"],
-                            )
             skipped: list[tuple[UUID, str]] = []
             if outcome.status == ExecutionStatus.FAILED.value:
                 skipped = await self._skip_pending_executions(session, spec)

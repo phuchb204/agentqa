@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
 from uuid import UUID, uuid4
 
 from agentqa.contracts.models import (
@@ -150,9 +151,32 @@ def parse_provider_usage(payload: object) -> Usage | None:
         cached_tokens = _as_token(payload.get("cache_read_input_tokens"))
     if cached_tokens is None:
         cached_tokens = _as_token(payload.get("cachedContentTokenCount"))
-    if input_tokens is None and output_tokens is None and cached_tokens is None:
+    return _usage_with_cost(payload, input_tokens, output_tokens, cached_tokens)
+
+
+def _usd(value: object) -> Decimal | None:
+    if not isinstance(value, (int, float, str)) or isinstance(value, bool):
         return None
-    return Usage(input_tokens=input_tokens, output_tokens=output_tokens, cached_tokens=cached_tokens)
+    try:
+        amount = Decimal(str(value))
+    except InvalidOperation:
+        return None
+    return amount if amount.is_finite() and 0 <= amount < Decimal("1e20") else None
+
+
+def _usage_with_cost(payload: dict, inputs: int | None, outputs: int | None, cached: int | None) -> Usage | None:
+    meta = payload.get("opencode")
+    meta = meta if isinstance(meta, dict) else {}
+    cost = _usd(payload.get("cost"))
+    listed = _usd(meta.get("list_cost"))
+    if meta.get("estimated") is True:
+        listed = cost if listed is None else listed
+        cost = None
+    if all(value is None for value in (inputs, outputs, cached, cost, listed)):
+        return None
+    return Usage(
+        input_tokens=inputs, output_tokens=outputs, cached_tokens=cached, provider_cost_usd=cost, list_cost_usd=listed
+    )
 
 
 def _as_token(value: object) -> int | None:
@@ -175,9 +199,7 @@ def parse_zen_usage(payload: object) -> Usage | None:
         details = payload.get("input_tokens_details")
         if isinstance(details, dict):
             cached_tokens = _as_token(details.get("cached_tokens"))
-    if input_tokens is None and output_tokens is None and cached_tokens is None:
-        return None
-    return Usage(input_tokens=input_tokens, output_tokens=output_tokens, cached_tokens=cached_tokens)
+    return _usage_with_cost(payload, input_tokens, output_tokens, cached_tokens)
 
 
 def utc_now() -> datetime:

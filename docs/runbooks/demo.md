@@ -18,6 +18,16 @@ Worker nhúng tìm workspace theo quyền của từng người dùng đang ho�
 
 Nghiệm thu bằng cách mở từ thư mục khác, kiểm tra đúng ca, môi trường, chính sách, chạy Replay qua UI, đối chiếu báo cáo và kiểm tra dọn tài nguyên. Kiểm tra kết nối mô hình thật riêng với kiểm thử tự động.
 
+## Chi phí trong báo cáo lượt chạy
+
+Trong **Xem chi tiết → Usage và chi phí**, hiển thị riêng phí API báo và giá trị theo bảng giá. Đơn vị USD, không cộng hai số. Với Go, phí API có thể bằng 0 khi còn hạn mức thuê bao. Giá trị theo bảng giá cho biết giá tương đương của lượng token sử dụng. Số tiền quyết toán cần đối chiếu tại Console. Phí thuê bao tháng nằm ngoài báo cáo từng lượt.
+
+Để so sánh hai chính sách, chạy **Jev Cascade (Decision + LLM)** trước và ghi lại mã lượt. Trở về ca Taskboard, chọn **LLM Agent** ở mục **Policy thực thi**, chạy cùng revision và mở báo cáo thứ hai. Đối chiếu kết luận, token và giá trị theo bảng giá trên từng báo cáo. Nếu các bên chỉ cung cấp số liệu cho một phần lượt gọi thì giao diện ghi “một phần”. Hai lần demo riêng lẻ chưa đủ để kết luận chính sách nào tiết kiệm hơn trong thực nghiệm.
+
+Theo [Inference API](https://opencode.ai/docs/console/api/inference/#cost), lấy `usage.cost` làm phí OpenCode báo, trừ khi API đánh dấu `estimated`. Ưu tiên `usage.opencode.list_cost` cho giá trị theo bảng giá. Nếu thiếu, tra đơn giá đã chốt trong CSDL rồi đến [bảng giá Go](https://opencode.ai/inference/go/v1/models) ngày 22/12/2026. Ước tính văn bản tính riêng đầu vào thường, đọc cache và đầu ra, có xét ngưỡng ngữ cảnh và giờ UTC. Chi phí ghi cache, phương tiện và điều chỉnh ngoài bảng cần số nhà cung cấp trả về. Rà lại đơn giá khi nhà cung cấp thay đổi. [Ưu đãi Jev 1.16](https://opencode.ai/docs/console/go/#decision-models) hết ngày 31/12/2026.
+
+Triển khai theo thứ tự giữ số tiền trong Usage, ghi từng căn cứ theo lượt gọi vào cost_entries, tổng hợp riêng từng loại tiền và căn cứ, sau đó hiển thị ở báo cáo. Kiểm tra trường hợp miễn phí, trả phí, thiếu giá, thiếu lượt gọi, cache và ranh giới khuyến mại. Thiếu dữ liệu phải hiện chưa rõ hoặc một phần. Không tính lại dữ liệu nghiên cứu cũ.
+
 ## Demo tự động với mô hình giả lập
 
 - Ngày: 2026-10-11

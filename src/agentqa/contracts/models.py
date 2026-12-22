@@ -44,6 +44,8 @@ class Usage(StrictModel):
     input_tokens: int | None = None
     output_tokens: int | None = None
     cached_tokens: int | None = None
+    provider_cost_usd: Decimal | None = Field(default=None, ge=0, exclude_if=lambda value: value is None)
+    list_cost_usd: Decimal | None = Field(default=None, ge=0, exclude_if=lambda value: value is None)
 
 
 class PriceSnapshot(StrictModel):

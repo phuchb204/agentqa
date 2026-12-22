@@ -7,7 +7,8 @@ import type { HealingRecord } from "../../api/types";
 import { ErrorView, LoadingView } from "../../components/States";
 import { SummaryHeader } from "../../components/SummaryHeader";
 import { applyHealingPatch, summarizeTarget } from "./healing";
-import { formatCost, formatUsage, verdictLabel } from "../live/money";
+import { formatUsage, verdictLabel } from "../live/money";
+import { RunCosts } from "../live/RunCosts";
 
 export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; runId: string }) {
   const api = useApi();
@@ -373,19 +374,12 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
       <section className="panel">
         <h3 className="panel__title">Usage và chi phí</h3>
         <p>{formatUsage(detail.usage)}</p>
-        <p>
-          Chi phí:{" "}
-          <strong>
-            {formatCost(
-              detail.usage.cost_state,
-              detail.usage.cost_total,
-              detail.usage.cost_currency,
-            )}
-          </strong>
-        </p>
-        <p className="muted">
-          Unknown khác zero: thiếu dữ liệu chi phí được hiển thị rõ, không mặc định bằng 0.
-        </p>
+        <RunCosts usage={detail.usage} />
+        {detail.usage.cost_breakdown?.some((item) => item.basis === "price_estimate") && (
+          <p className="muted">
+            Giá trị theo bảng giá là mức tham chiếu. Khi còn hạn mức Go, phí API có thể bằng 0 USD.
+          </p>
+        )}
       </section>
 
       <section className="panel">

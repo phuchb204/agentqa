@@ -8,8 +8,9 @@ from uuid import UUID, uuid4
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from agentqa.contracts.models import MessagePurpose, ModelCallOutcome, ProviderRoute, Usage
+from agentqa.contracts.models import MessagePurpose, ModelCallOutcome, ModelCallRecord, ProviderRoute, Usage
 from agentqa.platform.storage import tables
+from agentqa.platform.usage.pricing import OPENCODE_ROUTES, go_list_cost, token_cost
 
 USAGE_SEMANTICS_VERSION = "usage/1"
 
@@ -23,6 +24,7 @@ class CostAggregateEntry:
     total: Decimal | None
     settled_count: int
     unknown_count: int
+    complete: bool
 
 
 @dataclass(frozen=True)
@@ -31,6 +33,63 @@ class CostAggregate:
     state: str
     missing_settled_calls: int
     unknown_calls: int
+
+    @property
+    def complete_usd(self) -> CostAggregateEntry | None:
+        return next((row for row in self.entries if row.currency == "USD" and row.complete), None)
+
+    @classmethod
+    def from_rows(cls, calls, entries) -> CostAggregate:
+        settled_calls = {row.id for row in calls if row.record_state == "settled"}
+        unknown_calls = sum(1 for row in calls if row.record_state != "settled")
+        grouped: dict[tuple[str, str], dict] = {}
+        covered_calls: set = set()
+        for row in entries:
+            key = (row.basis, row.currency or "")
+            bucket = grouped.setdefault(
+                key,
+                {"total": Decimal("0"), "any": False, "settled": 0, "unknown": 0, "covered": set(), "partial": False},
+            )
+            if row.record_state == "settled":
+                bucket["settled"] += 1
+                if row.amount is not None:
+                    bucket["total"] += row.amount
+                    bucket["any"] = True
+                if row.call_id is not None and row.amount is not None and row.coverage == "complete":
+                    covered_calls.add(row.call_id)
+                    bucket["covered"].add(row.call_id)
+                else:
+                    bucket["partial"] = True
+            else:
+                bucket["unknown"] += 1
+
+        missing_settled = len(settled_calls - covered_calls)
+        aggregate_entries = tuple(
+            CostAggregateEntry(
+                basis=basis,
+                currency=currency,
+                total=bucket["total"] if bucket["any"] else None,
+                settled_count=bucket["settled"],
+                unknown_count=bucket["unknown"],
+                complete=not (unknown_calls or bucket["unknown"] or bucket["partial"])
+                and settled_calls <= bucket["covered"],
+            )
+            for (basis, currency), bucket in sorted(
+                grouped.items(), key=lambda item: (COST_BASES.index(item[0][0]), item[0][1])
+            )
+        )
+        if (missing_settled or unknown_calls) and not aggregate_entries:
+            state = "unknown"
+        elif missing_settled or unknown_calls or any(entry.total is None for entry in aggregate_entries):
+            state = "partial"
+        else:
+            state = "complete"
+        return cls(
+            entries=aggregate_entries,
+            state=state,
+            missing_settled_calls=missing_settled,
+            unknown_calls=unknown_calls,
+        )
 
 
 class UsageLedgerService:
@@ -143,6 +202,54 @@ class UsageLedgerService:
             )
         )
 
+    async def record_call_costs(
+        self,
+        session: AsyncSession,
+        *,
+        workspace_id: UUID,
+        run_id: UUID,
+        execution_id: UUID,
+        call_id: UUID,
+        record: ModelCallRecord,
+    ) -> None:
+        usage = record.usage
+        if usage is None:
+            return
+        route = record.route.value if record.route else (record.provider_id or "byok")
+        model = record.resolved_model or record.requested_model
+
+        async def save(basis: str, amount: Decimal, currency: str = "USD", snapshot_id: UUID | None = None) -> None:
+            await self.record_cost(
+                session,
+                workspace_id=workspace_id,
+                run_id=run_id,
+                execution_id=execution_id,
+                call_id=call_id,
+                basis=basis,
+                amount=amount,
+                currency=currency,
+                price_snapshot_id=snapshot_id,
+                coverage="complete",
+                record_state="settled",
+            )
+
+        if route in OPENCODE_ROUTES:
+            if usage.provider_cost_usd is not None:
+                await save("provider_report", usage.provider_cost_usd)
+            if usage.list_cost_usd is not None:
+                await save("price_estimate", usage.list_cost_usd)
+                return
+        price = await self.price_at(session, route=route, model=model, at=record.started_at)
+        if price is not None and price["input_per_million"] is not None and price["output_per_million"] is not None:
+            amount = token_cost(usage, price["input_per_million"], price["output_per_million"])
+            if amount is not None:
+                await save("price_estimate", amount, price["currency"], price["snapshot_id"])
+                return
+        if route in {"opencode_go", "opencode_go_decision"}:
+            amount = go_list_cost(model, usage, record.started_at)
+            if amount is not None:
+                await save("price_estimate", amount)
+
     async def record_cost(
         self,
         session: AsyncSession,
@@ -188,8 +295,6 @@ class UsageLedgerService:
                 )
             )
         ).all()
-        settled_calls = {row.id for row in calls if row.record_state == "settled"}
-        unknown_calls = sum(1 for row in calls if row.record_state == "unknown")
 
         entries = (
             await session.execute(
@@ -199,6 +304,7 @@ class UsageLedgerService:
                     tables.cost_entries.c.amount,
                     tables.cost_entries.c.record_state,
                     tables.cost_entries.c.call_id,
+                    tables.cost_entries.c.coverage,
                 ).where(
                     tables.cost_entries.c.workspace_id == workspace_id,
                     tables.cost_entries.c.run_id == run_id,
@@ -206,44 +312,7 @@ class UsageLedgerService:
             )
         ).all()
 
-        grouped: dict[tuple[str, str], dict] = {}
-        covered_calls: set = set()
-        for row in entries:
-            key = (row.basis, row.currency or "")
-            bucket = grouped.setdefault(key, {"total": Decimal("0"), "any": False, "settled": 0, "unknown": 0})
-            if row.record_state == "settled":
-                bucket["settled"] += 1
-                if row.amount is not None:
-                    bucket["total"] += row.amount
-                    bucket["any"] = True
-                if row.call_id is not None:
-                    covered_calls.add(row.call_id)
-            elif row.record_state == "unknown":
-                bucket["unknown"] += 1
-
-        missing_settled = len(settled_calls - covered_calls)
-        aggregate_entries = tuple(
-            CostAggregateEntry(
-                basis=basis,
-                currency=currency,
-                total=bucket["total"] if bucket["any"] else None,
-                settled_count=bucket["settled"],
-                unknown_count=bucket["unknown"],
-            )
-            for (basis, currency), bucket in sorted(grouped.items())
-        )
-        if (missing_settled or unknown_calls) and not aggregate_entries:
-            state = "unknown"
-        elif missing_settled or unknown_calls or any(entry.total is None for entry in aggregate_entries):
-            state = "partial"
-        else:
-            state = "complete"
-        return CostAggregate(
-            entries=aggregate_entries,
-            state=state,
-            missing_settled_calls=missing_settled,
-            unknown_calls=unknown_calls,
-        )
+        return CostAggregate.from_rows(calls, entries)
 
     async def record_price_snapshot(
         self,

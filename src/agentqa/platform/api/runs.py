@@ -124,6 +124,13 @@ class ArtifactSummaryResponse(StrictModel):
     unavailable_reason: str | None = None
 
 
+class RunCostResponse(StrictModel):
+    basis: str
+    currency: str
+    total: str
+    state: str
+
+
 class UsageSummaryResponse(StrictModel):
     state: str
     input_tokens: int
@@ -133,6 +140,7 @@ class UsageSummaryResponse(StrictModel):
     cost_state: str
     cost_total: str | None = None
     cost_currency: str | None = None
+    cost_breakdown: list[RunCostResponse] = []
 
 
 class HealingRecordResponse(StrictModel):
@@ -233,6 +241,7 @@ class ComparisonMetricResponse(StrictModel):
     cost_state: str
     cost_total: str | None = None
     cost_currency: str | None = None
+    cost_breakdown: list[RunCostResponse] = []
 
 
 class ComparisonResponse(StrictModel):

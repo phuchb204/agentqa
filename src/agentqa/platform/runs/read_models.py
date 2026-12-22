@@ -12,6 +12,7 @@ from agentqa.contracts.runs import TERMINAL_STATUSES
 from agentqa.platform.storage import tables
 from agentqa.platform.storage.database import create_session_factory
 from agentqa.platform.storage.scope import set_scope
+from agentqa.platform.usage.service import CostAggregate
 
 TERMINAL_VALUES = {item.value for item in TERMINAL_STATUSES}
 ANNOTATION_KEYS = ("provisional", "healed", "retried", "degraded", "evidence_partial", "tainted_by_human")
@@ -27,6 +28,30 @@ def _usage_state(settled: int, unknown: int) -> str:
     if unknown > 0:
         return "partial"
     return "complete"
+
+
+def _cost_summary(calls, rows) -> dict[str, Any]:
+    breakdown = []
+    for item in CostAggregate.from_rows(calls, rows).entries:
+        if item.total is None or not item.currency:
+            continue
+        total = format(item.total, "f")
+        breakdown.append(
+            {
+                "basis": item.basis,
+                "currency": item.currency,
+                "total": total.rstrip("0").rstrip(".") if "." in total else total,
+                "state": "complete" if item.complete else "partial",
+            }
+        )
+    primary = breakdown[0] if breakdown else {}
+    mixed = sum(item["basis"] == primary.get("basis") for item in breakdown) > 1
+    return {
+        "cost_state": "partial" if mixed else primary.get("state", "unknown"),
+        "cost_total": None if mixed else primary.get("total"),
+        "cost_currency": None if mixed else primary.get("currency"),
+        "cost_breakdown": breakdown,
+    }
 
 
 def _proof_payload(proof_ref: str | None) -> dict[str, Any]:
@@ -337,6 +362,7 @@ class RunReadModel:
             calls = (
                 await session.execute(
                     sa.select(
+                        tables.model_calls.c.id,
                         tables.model_calls.c.record_state,
                         tables.model_calls.c.usage_input,
                         tables.model_calls.c.usage_output,
@@ -347,6 +373,8 @@ class RunReadModel:
             cost_rows = (
                 await session.execute(
                     sa.select(
+                        tables.cost_entries.c.call_id,
+                        tables.cost_entries.c.basis,
                         tables.cost_entries.c.amount,
                         tables.cost_entries.c.currency,
                         tables.cost_entries.c.record_state,
@@ -359,24 +387,6 @@ class RunReadModel:
         unknown = [call for call in calls if call.record_state != "settled"]
         input_tokens = sum(call.usage_input or 0 for call in settled)
         output_tokens = sum(call.usage_output or 0 for call in settled)
-        cost_settled = [row for row in cost_rows if row.record_state == "settled" and row.amount is not None]
-        cost_unknown = [row for row in cost_rows if row.record_state != "settled"]
-        cost_incomplete = [row for row in cost_settled if row.coverage != "complete"]
-        if not cost_rows:
-            cost_state = "unknown"
-        elif cost_unknown or cost_incomplete:
-            cost_state = "partial"
-        else:
-            cost_state = "complete"
-        currencies = {row.currency for row in cost_settled}
-        cost_total = None
-        cost_currency = None
-        if len(currencies) == 1:
-            cost_currency = next(iter(currencies))
-            total = sum(row.amount for row in cost_settled)
-            cost_total = format(total, "f")
-        elif len(currencies) > 1:
-            cost_state = "partial"
         executions = []
         for execution in state["executions"]:
             executions.append(
@@ -433,9 +443,7 @@ class RunReadModel:
                 "output_tokens": output_tokens,
                 "settled_calls": len(settled),
                 "unknown_calls": len(unknown),
-                "cost_state": cost_state,
-                "cost_total": cost_total,
-                "cost_currency": cost_currency,
+                **_cost_summary(calls, cost_rows),
             },
         }
 
@@ -541,6 +549,7 @@ class RunReadModel:
                     "cost_state": detail_a["usage"]["cost_state"],
                     "cost_total": detail_a["usage"].get("cost_total"),
                     "cost_currency": detail_a["usage"].get("cost_currency"),
+                    "cost_breakdown": detail_a["usage"]["cost_breakdown"],
                 },
                 "b": {
                     "verdict": detail_b["verdict"],
@@ -552,6 +561,7 @@ class RunReadModel:
                     "cost_state": detail_b["usage"]["cost_state"],
                     "cost_total": detail_b["usage"].get("cost_total"),
                     "cost_currency": detail_b["usage"].get("cost_currency"),
+                    "cost_breakdown": detail_b["usage"]["cost_breakdown"],
                 },
             },
             "alignment": alignment,
