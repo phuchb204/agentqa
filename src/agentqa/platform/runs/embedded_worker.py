@@ -19,7 +19,7 @@ from agentqa.platform.runs.worker_daemon import LocalSupervisor, RemoteCoordinat
 from agentqa.platform.storage import tables
 from agentqa.platform.storage.database import create_engine, create_session_factory
 from agentqa.platform.storage.roles import ROLE_API, ROLE_SUPERVISOR, ROLE_WORKER
-from agentqa.platform.storage.scope import set_scope
+from agentqa.platform.storage.scope import set_principal, set_scope
 
 logger = logging.getLogger(__name__)
 
@@ -75,22 +75,24 @@ class EmbeddedLocalWorker:
         return self._worker_engine
 
     async def _workspace_principals(self) -> list[tuple[UUID, UUID]]:
-        async with self._api_factory() as session:
-            rows = (
-                await session.execute(
-                    sa.select(tables.memberships.c.workspace_id, tables.memberships.c.user_id)
-                    .where(tables.memberships.c.role.in_(("owner", "editor", "runner")))
-                    .order_by(tables.memberships.c.created_at)
+        memberships = tables.memberships.c
+        pairs: dict[UUID, UUID] = {}
+        async with self._api_factory() as session, session.begin():
+            users = await session.scalars(
+                sa.select(tables.users.c.id)
+                .where(tables.users.c.status == "active")
+                .order_by(tables.users.c.created_at, tables.users.c.id)
+            )
+            for user_id in users:
+                await set_principal(session, principal_id=user_id)
+                workspaces = await session.scalars(
+                    sa.select(memberships.workspace_id)
+                    .where(memberships.user_id == user_id, memberships.role.in_(("owner", "editor", "runner")))
+                    .order_by(memberships.created_at)
                 )
-            ).all()
-        seen: set[UUID] = set()
-        pairs: list[tuple[UUID, UUID]] = []
-        for row in rows:
-            if row.workspace_id in seen:
-                continue
-            seen.add(row.workspace_id)
-            pairs.append((row.workspace_id, row.user_id))
-        return pairs
+                for workspace_id in workspaces:
+                    pairs.setdefault(workspace_id, user_id)
+        return list(pairs.items())
 
     async def _next_queued_run_id(self, engine: AsyncEngine, workspace_id: UUID, principal_id: UUID) -> UUID | None:
         factory = create_session_factory(engine)

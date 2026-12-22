@@ -65,6 +65,33 @@ async def _reserved(engines, *, workspace_id, user_id, scope: str, key: str) -> 
         return int(value or 0)
 
 
+async def test_browser_claim_creates_attempt_for_each_epoch(role_engines) -> None:
+    user_id, workspace_id, _ = await _seed_race_env(role_engines, count=1, keys=[])
+    queue = _queue(role_engines, workspace_id=workspace_id, user_id=user_id, capacities={})
+    for epoch in (1, 2):
+        claim = await queue.claim("local-worker")
+        assert claim is not None
+        async with scoped_transaction(
+            role_engines[ROLE_WORKER], principal_id=user_id, workspace_id=workspace_id
+        ) as session:
+            attempts = await session.execute(
+                sa.select(tables.attempts.c.attempt_no, tables.attempts.c.fence_epoch)
+                .where(tables.attempts.c.execution_id == claim.execution_id)
+                .order_by(tables.attempts.c.attempt_no)
+            )
+            assert attempts.all() == [(i, i) for i in range(1, epoch + 1)]
+        await queue.release(claim.lease_id, job_state="queued" if epoch == 1 else "succeeded")
+    async with scoped_transaction(
+        role_engines[ROLE_WORKER], principal_id=user_id, workspace_id=workspace_id
+    ) as session:
+        finished = await session.scalars(
+            sa.select(tables.attempts.c.status)
+            .where(tables.attempts.c.execution_id == claim.execution_id, tables.attempts.c.ended_at.is_not(None))
+            .order_by(tables.attempts.c.attempt_no)
+        )
+        assert finished.all() == ["cancelled", "succeeded"]
+
+
 async def test_duplicate_claims_do_not_exceed_global_limit(role_engines) -> None:
     engines = role_engines
     user_id, workspace_id, _job_ids = await _seed_race_env(engines, count=3, keys=[("provider", "opencode_go")])

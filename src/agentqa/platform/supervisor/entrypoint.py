@@ -287,11 +287,15 @@ async def run(args: argparse.Namespace) -> None:
     if args.agent_models == "pinned":
         agent_models = await _build_pinned_models(args, sink)
     if args.agent_models == "byok":
-        byok_engine, agent_models_provider = _build_byok_models_provider(
+        byok_engine, resolve_models = _build_byok_models_provider(
             dsn=args.provider_dsn or args.dsn,
             taint=taint,
             sink=sink,
         )
+
+        async def agent_models_provider(spec: Any) -> AgentModels:
+            return await bridge.call_factory(lambda: resolve_models(spec))
+
     fixture_runs = BridgedFixtureRuns(bridge, args.dsn, fixture_registry)
     coordinator = RunCoordinator(
         runtime=runtime,
@@ -306,7 +310,7 @@ async def run(args: argparse.Namespace) -> None:
         taint=taint,
         fixture_runs=fixture_runs,
         baseline_resolver=baseline_resolver,
-        cache=DecisionCacheService(byok_engine) if byok_engine is not None else None,
+        cache=DecisionCacheService(byok_engine, dispatch=bridge.call_factory) if byok_engine is not None else None,
     )
     screencast = CdpScreencastController(image_format="jpeg", quality=75, max_fps=12)
 
@@ -388,9 +392,9 @@ async def run(args: argparse.Namespace) -> None:
         await server.stop()
         await session.close()
         await proxy.stop()
-        bridge.stop()
         if byok_engine is not None:
-            await byok_engine.dispose()
+            await bridge.call_factory(byok_engine.dispose)
+        bridge.stop()
 
 
 LIVE_ROUTE_DEFAULTS = {
@@ -642,7 +646,9 @@ def _build_byok_models_provider(*, dsn: str, taint: TaintRegistry, sink: MemoryS
     from agentqa.platform.storage.database import create_engine
 
     engine = create_engine(dsn)
-    envelope = EnvelopeService(MasterKeyring.synthetic())
+    session_key = os.environ.pop("AGENTQA_DEMO_MASTER_KEY", None)
+    keyring = MasterKeyring({1: bytes.fromhex(session_key)}, 1) if session_key else MasterKeyring.synthetic()
+    envelope = EnvelopeService(keyring)
     credentials = CredentialService(envelope)
     service = ProviderService(engine, credentials=credentials, taint=taint)
     resolver = ProviderResolver(service)

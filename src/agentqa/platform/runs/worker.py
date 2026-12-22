@@ -304,6 +304,11 @@ class RunWorker:
         async with self._factory() as session, session.begin():
             await set_scope(session, principal_id=spec.principal_id, workspace_id=spec.workspace_id)
             await session.execute(
+                sa.update(tables.attempts)
+                .where(tables.attempts.c.id == spec.attempt_id, tables.attempts.c.fence_epoch == spec.fence_epoch)
+                .values(status=outcome.status, ended_at=datetime.now(UTC))
+            )
+            await session.execute(
                 sa.update(tables.executions)
                 .where(tables.executions.c.id == spec.execution_id)
                 .values(
