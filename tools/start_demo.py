@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import os
 import secrets
 import shutil
@@ -9,18 +10,21 @@ import subprocess
 import sys
 import webbrowser
 from contextlib import nullcontext
+from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 
 import httpx
 import uvicorn
-from playwright.async_api import async_playwright, expect
+from playwright.async_api import Page, async_playwright, expect
 from tests.support.replay import seed_environment_revision
 from tests.support.taskboard import TaskboardServer, start_taskboard_server
+from tools.demo import wikipedia
 from tools.run_ui_e2e import _web_dist_stale
 from tools.ui_harness.authoring_model import authored_taskboard_case
 from tools.ui_harness.supervisor import sanitized_environment
 
+from agentqa.contracts.canonical import digest_content
 from agentqa.platform.api.application import create_application
 from agentqa.platform.api.runtime import PlatformRuntime, RuntimeProfile
 from agentqa.platform.artifacts.store import FileSystemBlobStore
@@ -75,9 +79,13 @@ def go_key() -> str:
     return fields.get("AGENTQA_LLM_API_KEY", "")
 
 
-async def seed_demo(runtime: PlatformRuntime, board: TaskboardServer, key: str) -> str:
+async def seed_demo(runtime: PlatformRuntime, board: TaskboardServer, key: str, *, wiki: bool) -> dict[str, str]:
     user = await runtime.users.create(username="demo", password=secrets.token_urlsafe(24))
-    workspace = await runtime.authorization.create_workspace(actor_id=user.id, slug="taskboard", name="Taskboard")
+    workspace = await runtime.authorization.create_workspace(
+        actor_id=user.id,
+        slug=wikipedia.SITE if wiki else "taskboard",
+        name="Wikipedia tiếng Việt" if wiki else "Taskboard",
+    )
     scope = {"workspace_id": workspace.id, "principal_id": user.id}
     namespace = f"demo-{uuid4().hex[:10]}"
     await seed_environment_revision(
@@ -99,14 +107,39 @@ async def seed_demo(runtime: PlatformRuntime, board: TaskboardServer, key: str) 
     }
     case = authored_taskboard_case({"settle_seconds": 2})
     case["logical_key"] = CASE
-    for kind, content in (("requirement", requirement), ("case", case)):
+    paths = {}
+    entries = [("requirement", requirement), ("case", case)]
+    if wiki:
+        await runtime.revisions.register_environment(
+            **scope,
+            actor="demo",
+            website=wikipedia.SITE,
+            name="Wikipedia tiếng Việt",
+            content={
+                "schema_version": "environment/1",
+                "base_url": wikipedia.URL,
+                "network_profile": "staging",
+                "allow_write_actions": False,
+            },
+        )
+        print(f"Đã thêm Wikipedia tiếng Việt · {wikipedia.URL}")
+        entries.extend(
+            [
+                ("requirement", wikipedia.requirement()),
+                ("case", wikipedia.faq_case(stale=False)),
+                ("case", wikipedia.faq_case(stale=True)),
+            ]
+        )
+    for kind, content in entries:
         entity = await runtime.revisions.create_entity(**scope, kind=kind, logical_key=content["logical_key"])
         await runtime.revisions.promote_content(**scope, actor="demo", kind=kind, entity_id=entity.id, content=content)
+        if kind == "case":
+            paths[entity.logical_key] = f"/w/{workspace.id}/cases/{entity.id}"
     if key:
         connections = []
         for provider, label, url, model in (
             ("opencode_go", "OpenCode Go", GO_URL, "deepseek-v4.1-flash"),
-            ("opencode_go_decision", "OpenCode Go Decision", DECISION_URL, "jev-1.16"),
+            ("opencode_go_decision", "OpenCode Go Decision", DECISION_URL, "gemini-decision-2"),
         ):
             connection = await runtime.providers.create_connection(
                 **scope,
@@ -122,11 +155,94 @@ async def seed_demo(runtime: PlatformRuntime, board: TaskboardServer, key: str) 
         await runtime.providers.set_bindings(
             **scope, llm_connection_id=connections[0], decision_connection_id=connections[1]
         )
-        print("Đã cấu hình OpenCode Go · DeepSeek V4.1 Flash + Jev 1.16. Chat và chạy AI có thể tính phí.")
-    return f"/w/{workspace.id}/cases/{entity.id}"
+        print("Đã cấu hình OpenCode Go · DeepSeek V4.1 Flash + Gemini Decision 2. Chat và chạy AI có thể tính phí.")
+    return paths
 
 
-async def open_case(url: str, *, live: bool, check: bool) -> None:
+REPLAY = "Replay (Kịch bản cố định)"
+HEALING = "Replay + Self-Healing (Decision)"
+
+
+async def select_demo(page: Page, url: str, *, wiki: bool, policy: str) -> None:
+    await page.goto(url)
+    await page.get_by_role("link", name="Lượt chạy").wait_for()
+    if page.url != url:
+        await page.goto(url)
+    await page.get_by_role("button", name="Chọn environment").click()
+    await page.get_by_role("menuitem").filter(has_text=wikipedia.SITE if wiki else "127.0.0.1").click()
+    await page.get_by_role("button", name="Chọn policy thực thi").click()
+    await page.get_by_role("menuitem", name=policy, exact=True).click()
+    run = page.get_by_role("button", name="Chạy revision sẵn sàng")
+    await expect(run).to_be_enabled()
+    print(f"Sẵn sàng · {policy} · {url}")
+
+
+async def run_selected(page: Page) -> str:
+    run = page.get_by_role("button", name="Chạy revision sẵn sàng")
+    async with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/runs")) as pending:
+        await run.click()
+    response = await pending.value
+    receipt = await response.json()
+    if response.status != 202 or receipt.get("blocked"):
+        raise StartupError(f"Không tiếp nhận được ca mẫu, HTTP {response.status}.")
+    run_id = receipt["run_id"]
+    await page.get_by_role("link", name="run " + run_id[:8]).click()
+    print(f"Đã tiếp nhận {run_id[:8]} · Đang chờ kết quả...")
+    await page.get_by_text("Lượt chạy đã kết thúc", exact=True).first.wait_for(timeout=120000)
+    print("Đang kiểm tra báo cáo...")
+    await page.get_by_role("link", name="Xem chi tiết").first.click()
+    await page.get_by_role("heading", name=f"Kết luận lượt chạy {run_id[:8]}").wait_for()
+    return run_id
+
+
+async def check_wikipedia(page: Page, base: str, paths: dict[str, str]) -> None:
+    folder = ROOT / "artifacts" / "wikipedia-demo" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    folder.mkdir(parents=True)
+    print(f"Bằng chứng · {folder}")
+    for label, case, policy in (
+        ("01-control", wikipedia.CONTROL, REPLAY),
+        ("02-stale", wikipedia.RECOVERY, REPLAY),
+        ("03-healed", wikipedia.RECOVERY, HEALING),
+    ):
+        await select_demo(page, base + paths[case], wiki=True, policy=policy)
+        run_id = await run_selected(page)
+        workspace = paths[case].split("/")[2]
+        api = f"{base}/api/v1/workspaces/{workspace}/runs/{run_id}"
+        detail = await (await page.request.get(api + "/detail", fail_on_status_code=True)).json()
+        records = (await (await page.request.get(api + "/healing", fail_on_status_code=True)).json())["items"]
+        evidence = {
+            "url": wikipedia.URL,
+            "case": wikipedia.faq_case(stale=case == wikipedia.RECOVERY),
+            "detail": detail,
+            "healing": records,
+        }
+        (folder / f"{label}.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(label, detail["status"], detail["verdict"], detail["gate"], detail["reasons"])
+        if policy == HEALING:
+            await expect(page.get_by_test_id("healing-record").filter(has_text="open_faq")).to_contain_text(
+                "Đã phục hồi"
+            )
+            await expect(page.get_by_test_id("healing-record")).to_contain_text("#faq-old")
+        await page.screenshot(path=folder / f"{label}.png", full_page=True)
+        snapshot = detail["snapshot"]
+        if snapshot["content_digests"] != [digest_content(evidence["case"])] or snapshot["policy"] != (
+            "replay_healing" if policy == HEALING else "replay"
+        ):
+            raise StartupError("Lượt chạy dùng sai phiên bản ca hoặc chế độ thực thi.")
+        await expect(page.get_by_role("row").filter(has_text="faq_link_visible")).to_contain_text("passed")
+        if case == wikipedia.RECOVERY and policy == REPLAY:
+            if detail["verdict"] != "inconclusive" or records or len(detail["executions"][0]["assertions"]) != 1:
+                raise StartupError("Ca sai định vị phải dừng khi chưa cho phép phục hồi.")
+        else:
+            await expect(page.get_by_role("row").filter(has_text="faq_heading")).to_contain_text("passed")
+            if detail["verdict"] != "passed" or bool(records) != (policy == HEALING):
+                raise StartupError("Kết quả Wikipedia không khớp với chế độ đã chọn.")
+        if detail["gate"] != ("passed" if case == wikipedia.CONTROL else "refused"):
+            raise StartupError("Cổng kiểm tra nghiêm ngặt trả về kết quả ngoài dự kiến.")
+    print("OK · Đã kiểm tra ca đúng, ca sai và ca phục hồi trên Wikipedia.")
+
+
+async def open_case(url: str, paths: dict[str, str], *, live: bool, check: bool) -> None:
     async with async_playwright() as playwright:
         if not Path(playwright.chromium.executable_path).is_file():
             print("Đang cài Chromium lần đầu...")
@@ -135,36 +251,19 @@ async def open_case(url: str, *, live: bool, check: bool) -> None:
             )
         browser = await playwright.chromium.launch(headless=check, channel="chromium", env=sanitized_environment())
         page = await browser.new_page(no_viewport=True)
-        await page.goto(url)
-        await page.get_by_role("link", name="Lượt chạy").wait_for()
-        if page.url != url:
-            await page.goto(url)
-        await page.get_by_role("button", name="Chọn environment").click()
-        await page.get_by_role("menuitem").filter(has_text="127.0.0.1").click()
-        await page.get_by_role("button", name="Chọn policy thực thi").click()
-        policy = "Jev Cascade (Decision + LLM)" if live else "Replay (Kịch bản cố định)"
-        await page.get_by_role("menuitem", name=policy, exact=True).click()
-        run = page.get_by_role("button", name="Chạy revision sẵn sàng")
-        await expect(run).to_be_enabled()
-        print(f"Sẵn sàng · {policy} · {url}")
+        wiki = wikipedia.RECOVERY in paths
+        if wiki and check:
+            await page.set_viewport_size({"width": 1440, "height": 1500})
+            await check_wikipedia(page, url, paths)
+            await browser.close()
+            return
+        policy = HEALING if wiki else ("Decision\u2013LLM Cascade" if live else REPLAY)
+        await select_demo(page, url + paths[wikipedia.RECOVERY if wiki else CASE], wiki=wiki, policy=policy)
         if check:
-            async with page.expect_response(
-                lambda r: r.request.method == "POST" and r.url.endswith("/runs")
-            ) as pending:
-                await run.click()
-            response = await pending.value
-            receipt = await response.json()
-            if response.status != 202 or receipt.get("blocked"):
-                raise StartupError(f"Không tiếp nhận được ca mẫu, HTTP {response.status}.")
-            run_id = receipt["run_id"]
-            await page.get_by_role("link", name="run " + run_id[:8]).click()
-            print(f"Đã tiếp nhận {run_id[:8]} · Đang chờ kết quả...")
-            await page.get_by_text("Lượt chạy đã kết thúc", exact=True).first.wait_for(timeout=120000)
-            print("Đang kiểm tra báo cáo...")
-            await page.get_by_role("link", name="Xem chi tiết").first.click()
-            await expect(page.get_by_text("Gate: passed", exact=True)).to_be_visible()
+            run_id = await run_selected(page)
+            await expect(page.get_by_text("Cổng kiểm tra: passed")).to_be_visible()
             await expect(page.get_by_role("row").filter(has_text="item_exists_once")).to_contain_text("count=1")
-            print(f"OK · {run_id[:8]} · HTTP 202 · item_exists_once count=1 · Gate passed")
+            print(f"OK · {run_id[:8]} · item_exists_once count=1 · Cổng kiểm tra đạt")
             await browser.close()
         else:
             print("Giữ cửa sổ này mở. Đóng Chromium khi kết thúc để dọn phiên demo.")
@@ -172,9 +271,9 @@ async def open_case(url: str, *, live: bool, check: bool) -> None:
                 await asyncio.sleep(0.5)
 
 
-async def serve(runtime: PlatformRuntime, path: str, *, live: bool, check: bool) -> None:
+async def serve(runtime: PlatformRuntime, paths: dict[str, str], *, live: bool, check: bool) -> None:
     config = uvicorn.Config(
-        create_application(runtime), host="127.0.0.1", port=0 if path else 8000, log_level="warning"
+        create_application(runtime), host="127.0.0.1", port=0 if paths else 8000, log_level="warning"
     )
     server = uvicorn.Server(config)
     task = asyncio.create_task(server.serve())
@@ -190,9 +289,9 @@ async def serve(runtime: PlatformRuntime, path: str, *, live: bool, check: bool)
             if (await client.get(url + "/health/ready")).status_code != 200:
                 raise StartupError("API chưa sẵn sàng. Kiểm tra PostgreSQL và thư mục artifacts.")
         print(f"3/3 · AgentQA {url}")
-        if path:
+        if paths:
             factory = asyncio.ProactorEventLoop if sys.platform == "win32" else asyncio.new_event_loop
-            await asyncio.to_thread(asyncio.run, open_case(url + path, live=live, check=check), loop_factory=factory)
+            await asyncio.to_thread(asyncio.run, open_case(url, paths, live=live, check=check), loop_factory=factory)
         else:
             print("Workspace local · Dừng bằng Ctrl+C.")
             webbrowser.open(url)
@@ -204,6 +303,16 @@ async def serve(runtime: PlatformRuntime, path: str, *, live: bool, check: bool)
 
 async def start(args: argparse.Namespace) -> None:
     print("2/3 · Khởi tạo dữ liệu và worker...")
+    wiki = not (args.app or args.offline or args.check or args.taskboard)
+    if wiki:
+        endpoint = await asyncio.to_thread(wikipedia.public_endpoint)
+        if endpoint:
+            os.environ["AGENTQA_TEST_ORIGINS"] = endpoint
+        elif args.check_wikipedia:
+            raise StartupError("Không phân giải được địa chỉ công khai của Wikipedia.")
+        else:
+            print("Không kết nối được Wikipedia. Mở Taskboard cục bộ.")
+            wiki = False
     database = "agentqa" if args.app else "agentqa_demo_" + uuid4().hex
     admin = roles.admin_dsn()
     await roles.bootstrap_profile(admin)
@@ -217,10 +326,10 @@ async def start(args: argparse.Namespace) -> None:
                 os.environ["AGENTQA_FIXTURE_BASE_URL"] = board.base_url
                 os.environ["AGENTQA_FIXTURE_ORIGIN"] = board.base_url.removeprefix("http://")
                 os.environ["AGENTQA_FIXTURE_CONTROL_TOKEN"] = board.control_token
-                if not args.offline and not args.check:
+                if not (args.offline or args.check or args.check_wikipedia):
                     key = go_key()
                     if not key:
-                        print("Không tìm thấy khóa OpenCode Go trong .env. Dùng Replay.")
+                        print("Không tìm thấy khóa OpenCode Go. Chạy theo kịch bản, không gọi mô hình.")
                 master = secrets.token_bytes(DATA_KEY_BYTES)
                 keyring = MasterKeyring({1: master}, 1)
                 os.environ["AGENTQA_DEMO_MASTER_KEY"] = master.hex()
@@ -235,11 +344,11 @@ async def start(args: argparse.Namespace) -> None:
                 artifact_store=FileSystemBlobStore(ROOT / "artifacts" / "local" / database),
             )
             try:
-                path = await seed_demo(runtime, board, key) if board else ""
+                paths = await seed_demo(runtime, board, key, wiki=wiki) if board else {}
             except BaseException:
                 await runtime.aclose()
                 raise
-            await serve(runtime, path, live=bool(key), check=args.check)
+            await serve(runtime, paths, live=bool(key), check=args.check or args.check_wikipedia)
     finally:
         if not args.app:
             await roles.drop_database(admin, database)
@@ -247,11 +356,15 @@ async def start(args: argparse.Namespace) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Mở AgentQA với ca mẫu Taskboard và OpenCode Go.")
+    parser = argparse.ArgumentParser(description="Mở AgentQA với Wikipedia tiếng Việt và Taskboard.")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--app", action="store_true", help="Mở workspace local trên cổng 8000")
+    modes.add_argument("--taskboard", action="store_true", help="Mở ca Taskboard với cấu hình mô hình hiện có")
     modes.add_argument("--offline", action="store_true", help="Dùng Replay, bỏ qua khóa")
     modes.add_argument("--check", action="store_true", help="Tự kiểm tra Replay bằng Chromium ẩn")
+    modes.add_argument(
+        "--check-wikipedia", action="store_true", help="Kiểm tra phục hồi trên Wikipedia, không nạp khóa"
+    )
     args = parser.parse_args()
     os.chdir(ROOT)
     sys.path.insert(0, str(ROOT / "benchmarks/apps/taskboard"))

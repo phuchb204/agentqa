@@ -10,6 +10,8 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
+from jsonschema import Draft202012Validator, FormatChecker
+
 from agentqa.contracts.agent_runtime import (
     AgentBaseMode,
     PermissionEffect,
@@ -34,8 +36,6 @@ from agentqa.contracts.errors import AgentQAValidationError, ErrorCode
 from agentqa.contracts.models import (
     GenerationRequest,
     MessagePurpose,
-    ModelCallOutcome,
-    ModelCallRecord,
     OutputFormat,
 )
 from agentqa.contracts.ports import CallLedgerPort, GenerativeModelPort
@@ -49,6 +49,7 @@ from agentqa.platform.chat.profiles import merge_workspace_profiles, resolve_pro
 from agentqa.platform.chat.repository import AgentRuntimeRepository
 from agentqa.platform.chat.skills import merge_workspace_skills
 from agentqa.platform.chat.tools import ChatToolRuntime, ToolExecutionOutcome
+from agentqa.platform.chat.usage import ChatUsage
 from agentqa.platform.identity.models import IdentityError
 from agentqa.platform.providers.resolver import ProviderResolver
 from agentqa.platform.runs.service import RunService
@@ -127,7 +128,6 @@ class ChatOrchestrator:
         provider_resolver: ProviderResolver,
         default_model: GenerativeModelPort | None = None,
         ledger: CallLedgerPort | None = None,
-        max_turns: int = 6,
     ) -> None:
         self._repo = repository
         self._tools = tools
@@ -135,13 +135,15 @@ class ChatOrchestrator:
         self._provider_resolver = provider_resolver
         self._default_model = default_model
         self._ledger = ledger
-        self._max_turns = max_turns
         self._permissions = PermissionEvaluator()
         self._assembler = ContextAssembler()
         self._compactor = CompactionService()
         self._expander = CommandExpander()
         self._events = ChatEventBus()
         self._cancelled: set[UUID] = set()
+        self._pending_models: dict[UUID, asyncio.Task] = {}
+        self._model_timeout = 120.0
+        self._active_turns: set[UUID] = set()
 
     @property
     def events(self) -> ChatEventBus:
@@ -209,7 +211,10 @@ class ChatOrchestrator:
         session_id: UUID,
         active_run_id: UUID | None = None,
     ) -> ChatSessionSpec:
+        await self._repo.get_session(workspace_id=workspace_id, principal_id=principal_id, session_id=session_id)
         self._cancelled.add(session_id)
+        if task := self._pending_models.get(session_id):
+            task.cancel()
         if active_run_id is not None:
             await self._runs.request_control(
                 workspace_id=workspace_id,
@@ -246,18 +251,26 @@ class ChatOrchestrator:
         messages = await self._repo.list_messages(
             workspace_id=workspace_id, principal_id=principal_id, session_id=session_id
         )
+        usage = ChatUsage(self._ledger)
         model = await self._resolve_model_optional(
+            usage=usage,
             workspace_id=workspace_id,
             principal_id=principal_id,
             session=session,
         )
-        result = await self._compactor.compact(
-            session=session,
-            messages=messages,
-            model=model,
-            ledger=self._ledger,
-            keep_recent=keep_recent,
-        )
+        try:
+            async with asyncio.timeout(self._model_timeout):
+                result = await self._compactor.compact(
+                    session=session,
+                    messages=messages,
+                    model=model,
+                    ledger=usage,
+                    keep_recent=keep_recent,
+                )
+        except TimeoutError:
+            raise ModelTransportError(
+                ErrorCode.PROVIDER_TIMEOUT, "Nén hội thoại quá thời hạn. Lịch sử vẫn được giữ nguyên."
+            ) from None
         updated = await self._repo.update_session(
             workspace_id=workspace_id,
             principal_id=principal_id,
@@ -307,14 +320,48 @@ class ChatOrchestrator:
         actor: str,
         session_id: UUID,
         content: str,
+        message_id: UUID | None = None,
         attachments: list[ChatAttachment] | None = None,
         pins: list[ContextPin] | None = None,
         reasoning_variant: str | None = None,
     ) -> TurnOutcome:
-        self._cancelled.discard(session_id)
+        if session_id in self._active_turns:
+            raise IdentityError(ErrorCode.INPUT_INVALID, "Phiên đang xử lý một lượt khác.")
+        self._active_turns.add(session_id)
+        try:
+            return await self._send_message(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                actor=actor,
+                session_id=session_id,
+                content=content,
+                message_id=message_id,
+                attachments=attachments,
+                pins=pins,
+                reasoning_variant=reasoning_variant,
+            )
+        finally:
+            self._active_turns.discard(session_id)
+
+    async def _send_message(
+        self,
+        *,
+        workspace_id: UUID,
+        principal_id: UUID,
+        actor: str,
+        session_id: UUID,
+        content: str,
+        message_id: UUID | None = None,
+        attachments: list[ChatAttachment] | None = None,
+        pins: list[ContextPin] | None = None,
+        reasoning_variant: str | None = None,
+    ) -> TurnOutcome:
         session = await self._repo.get_session(
             workspace_id=workspace_id, principal_id=principal_id, session_id=session_id
         )
+        if session.status is ChatSessionStatus.WAITING_APPROVAL:
+            raise IdentityError(ErrorCode.INPUT_INVALID, "Hãy duyệt hoặc từ chối công cụ trước khi gửi tin mới.")
+        self._cancelled.discard(session_id)
         custom_commands = await self._repo.list_commands(workspace_id=workspace_id, principal_id=principal_id)
         expansion = self._expander.expand(content, custom_commands=custom_commands)
 
@@ -401,6 +448,7 @@ class ChatOrchestrator:
             session_id=session_id,
             role=ChatMessageRole.USER,
             parts=user_parts,
+            message_id=message_id,
         )
         self._events.publish(
             session_id,
@@ -438,6 +486,31 @@ class ChatOrchestrator:
         )
 
     async def decide_approval(
+        self,
+        *,
+        workspace_id: UUID,
+        principal_id: UUID,
+        actor: str,
+        session_id: UUID,
+        approval_id: UUID,
+        decision: ApprovalDecision,
+    ) -> TurnOutcome:
+        if session_id in self._active_turns:
+            raise IdentityError(ErrorCode.INPUT_INVALID, "Phiên đang xử lý một lượt khác.")
+        self._active_turns.add(session_id)
+        try:
+            return await self._decide_approval(
+                workspace_id=workspace_id,
+                principal_id=principal_id,
+                actor=actor,
+                session_id=session_id,
+                approval_id=approval_id,
+                decision=decision,
+            )
+        finally:
+            self._active_turns.discard(session_id)
+
+    async def _decide_approval(
         self,
         *,
         workspace_id: UUID,
@@ -734,15 +807,19 @@ class ChatOrchestrator:
                 or part.data.get("tool_name") == "propose_test_cases"
             )
         }
+        usage = ChatUsage(self._ledger)
         model = await self._resolve_model_required(
-            workspace_id=workspace_id, principal_id=principal_id, session=session
+            usage=usage, workspace_id=workspace_id, principal_id=principal_id, session=session
         )
 
         compaction_result: CompactionResult | None = None
         last_meter: ContextWindowMeter | None = None
         warnings: list[str] = []
 
-        for _turn in range(self._max_turns):
+        schemas = {t.name: t.parameters for t in raw_tools}
+        attempted = set()
+        turn_index = 0
+        while True:
             if session.session_id in self._cancelled:
                 session = await self._repo.update_session(
                     workspace_id=workspace_id,
@@ -798,7 +875,8 @@ class ChatOrchestrator:
                 context_tokens_limit=assembled.meter.tokens_limit,
             )
 
-            turn_no = _turn + 1
+            turn_index += 1
+            turn_no = turn_index
             self._events.publish(
                 session.session_id,
                 "agent.thinking",
@@ -832,9 +910,32 @@ class ChatOrchestrator:
                     ev_type = "agent.reasoning_delta" if kind == "reasoning" else "agent.text_delta"
                     self._events.publish(sid, ev_type, {"turn": turn_index, "delta": delta})
 
-                result = await stream_fn(request, on_delta=_on_delta)
+                call = stream_fn(request, on_delta=_on_delta)
             else:
-                result = await model.generate(request)
+                call = model.generate(request)
+            sid = session.session_id
+            task = asyncio.create_task(call)
+            self._pending_models[sid] = task
+            if sid in self._cancelled:
+                task.cancel()
+            try:
+                result = await asyncio.wait_for(task, timeout=self._model_timeout)
+            except TimeoutError:
+                raise ModelTransportError(
+                    ErrorCode.PROVIDER_TIMEOUT, "Mô hình không phản hồi đúng hạn. Tin đã được lưu."
+                ) from None
+            except asyncio.CancelledError:
+                if sid not in self._cancelled:
+                    raise
+            finally:
+                self._pending_models.pop(sid, None)
+            if sid in self._cancelled:
+                return TurnOutcome(
+                    session=session.model_copy(update={"status": ChatSessionStatus.CANCELLED}),
+                    messages=produced,
+                    meter=last_meter,
+                )
+
             ended_at = datetime.now(UTC)
             duration_ms = max(0, int((ended_at - started_at).total_seconds() * 1000))
             reasoning_parts: list[ChatMessagePart] = []
@@ -857,26 +958,7 @@ class ChatOrchestrator:
                     },
                 )
 
-            call_id: UUID | None = None
-            if self._ledger is not None:
-                call_id = uuid4()
-                self._ledger.record(
-                    ModelCallRecord(
-                        call_id=call_id,
-                        purpose=MessagePurpose.CHAT,
-                        requested_model=result.model,
-                        resolved_model=result.model_resolved or result.model,
-                        route=result.route,
-                        provider_id=result.provider_id,
-                        connection_id=result.connection_id,
-                        driver=result.driver,
-                        session_id=str(session.session_id),
-                        usage=result.usage,
-                        outcome=ModelCallOutcome.SUCCEEDED,
-                        started_at=started_at,
-                        ended_at=ended_at,
-                    )
-                )
+            call_id = usage.finish(result, MessagePurpose.CHAT, session.session_id, started_at, ended_at)
 
             usage_snapshot = result.usage.model_dump(mode="json") if result.usage is not None else None
             pending_tool_calls: list[tuple[str, str, dict[str, Any]]] = (
@@ -920,10 +1002,18 @@ class ChatOrchestrator:
                     warnings=warnings,
                 )
 
+            repeated_only = True
             for call_idx, (tool_call_id, tool_name, tool_args) in enumerate(pending_tool_calls):
-                if tool_name in submitted:
+                if session.session_id in self._cancelled:
+                    return TurnOutcome(
+                        session=session.model_copy(update={"status": ChatSessionStatus.CANCELLED}), messages=produced
+                    )
+                key = (tool_name, json.dumps(tool_args, sort_keys=True))
+                if tool_name in submitted or key in attempted:
                     warnings.append("Đã xử lý, bỏ qua yêu cầu lặp trong cùng lượt Chat.")
                     continue
+                attempted.add(key)
+                repeated_only = False
                 turn_reasoning_parts = reasoning_parts if call_idx == 0 else []
                 try:
                     risk_level, tool_source = self._tools.resolve_tool_meta(tool_name)
@@ -999,6 +1089,30 @@ class ChatOrchestrator:
                     )
                     continue
 
+                schema = schemas.get(tool_name)
+                if schema is None or (
+                    tool_source.value == "builtin"
+                    and not Draft202012Validator(schema, format_checker=FormatChecker()).is_valid(tool_args)
+                ):
+                    msg = await self._repo.append_message(
+                        workspace_id=workspace_id,
+                        principal_id=principal_id,
+                        session_id=session.session_id,
+                        role=ChatMessageRole.ASSISTANT,
+                        parts=[
+                            ChatMessagePart(
+                                type="error",
+                                text=f"Không thực thi {tool_name}. Kiểm tra tham số và mã đối tượng.",
+                            )
+                        ],
+                    )
+                    produced.append(msg)
+                    self._events.publish(
+                        session.session_id,
+                        "tool.denied",
+                        {"tool_name": tool_name, "tool_call_id": tool_call_id, "reason": "invalid_arguments"},
+                    )
+                    continue
                 if decision.effect is PermissionEffect.ASK:
                     ask_msg = await self._repo.append_message(
                         workspace_id=workspace_id,
@@ -1132,7 +1246,9 @@ class ChatOrchestrator:
                         active_skills=[*session.active_skills, outcome.loaded_skill_slug],
                     )
 
-        limit_msg = await self._repo.append_message(
+            if repeated_only:
+                break
+        repeated_msg = await self._repo.append_message(
             workspace_id=workspace_id,
             principal_id=principal_id,
             session_id=session.session_id,
@@ -1140,14 +1256,11 @@ class ChatOrchestrator:
             parts=[
                 ChatMessagePart(
                     type="text",
-                    text=(
-                        f"Đã đạt giới hạn {self._max_turns} vòng gọi công cụ trong một lượt. "
-                        "Bạn có thể gửi tiếp yêu cầu để tiếp tục từ bước hiện tại."
-                    ),
+                    text=("Đã dừng vì công cụ lặp lại. Bạn có thể gửi tiếp yêu cầu để tiếp tục từ bước hiện tại."),
                 )
             ],
         )
-        produced.append(limit_msg)
+        produced.append(repeated_msg)
         session = await self._repo.update_session(
             workspace_id=workspace_id,
             principal_id=principal_id,
@@ -1227,13 +1340,14 @@ class ChatOrchestrator:
     async def _resolve_model_optional(
         self,
         *,
+        usage: ChatUsage,
         workspace_id: UUID,
         principal_id: UUID,
         session: ChatSessionSpec,
     ) -> GenerativeModelPort | None:
         try:
             return await self._resolve_model_required(
-                workspace_id=workspace_id, principal_id=principal_id, session=session
+                usage=usage, workspace_id=workspace_id, principal_id=principal_id, session=session
             )
         except IdentityError:
             return None
@@ -1241,6 +1355,7 @@ class ChatOrchestrator:
     async def _resolve_model_required(
         self,
         *,
+        usage: ChatUsage,
         workspace_id: UUID,
         principal_id: UUID,
         session: ChatSessionSpec,
@@ -1252,7 +1367,7 @@ class ChatOrchestrator:
                 connection_id=session.llm_connection_id,
                 model_id=session.llm_model_id,
                 session_id=str(session.session_id),
-                ledger=self._ledger,
+                ledger=usage,
             )
             return resolved.model
         except IdentityError:

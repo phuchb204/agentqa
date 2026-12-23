@@ -219,7 +219,7 @@ describe("ProvidersPage", () => {
     );
   });
 
-  it("chọn được 3 model System One trong gói OpenCode Go qua ModelPicker", async () => {
+  it("chọn được model System One trong gói OpenCode Go qua ModelPicker", async () => {
     const connections: ProviderConnectionSpec[] = [
       {
         connection_id: "conn-go-dec",
@@ -234,8 +234,13 @@ describe("ProvidersPage", () => {
         credential_ref: "provider:opencode_go_decision:1",
         key_hint: "••••3333",
         custom_headers_meta: [],
-        enabled_models: ["jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"],
-        default_model: "jev-1.14",
+        enabled_models: [
+          "gemini-decision-2",
+          "jev-1.14",
+          "gemini-decision-1",
+          "gpt-6-luna-decision",
+        ],
+        default_model: "gemini-decision-2",
         decision_mode: "native_systemone",
         status: "active",
         capabilities_receipt: null,
@@ -273,6 +278,7 @@ describe("ProvidersPage", () => {
     const searchInput = await screen.findByLabelText("Tìm model Decision");
     expect(screen.getByText("Jev 1.14")).toBeTruthy();
     expect(screen.getByText("Gemini Decision 1")).toBeTruthy();
+    expect(screen.getByText("Gemini Decision 2")).toBeTruthy();
     expect(screen.getByText("GPT-6 Luna Decision")).toBeTruthy();
 
     await userEvent.type(searchInput, "gpt-6-luna");

@@ -1,4 +1,4 @@
-import { loadSites, chooseSite } from "../workspace/sites";
+import { chooseSite, loadRunPolicy, loadSites, saveRunPolicy, siteKey } from "../workspace/sites";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -45,7 +45,7 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
   const [runError, setRunError] = useState<string | null>(null);
   const [environments, setEnvironments] = useState<{ id: string; label: string }[]>([]);
   const [selectedEnvironment, setSelectedEnvironment] = useState("");
-  const [selectedPolicy, setSelectedPolicy] = useState("jev_cascade");
+  const [selectedPolicy, setSelectedPolicy] = useState(() => loadRunPolicy(workspaceId, caseId));
   const savingRef = useRef(false);
 
   const revisionsQuery = useQuery({
@@ -149,6 +149,10 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
       }
     })();
   }, [api, state.mode, workspaceId]);
+
+  useEffect(() => {
+    setSelectedPolicy(loadRunPolicy(workspaceId, caseId));
+  }, [caseId, workspaceId]);
 
   const sources = useMemo(() => (state.content ? listSources(state.content) : []), [state.content]);
   const unconfirmed = sources.filter(
@@ -497,7 +501,7 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
 
         <aside className="stack">
           <section className="panel">
-            <h3 className="panel__title">Validation</h3>
+            <h3 className="panel__title">Kiểm tra nội dung</h3>
             {state.validation.length === 0 ? (
               <p className="badge badge--passed">Nội dung hợp lệ theo case/1</p>
             ) : (
@@ -512,7 +516,7 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
           </section>
 
           <section className="panel">
-            <h3 className="panel__title">Assertion bắt buộc</h3>
+            <h3 className="panel__title">Kiểm chứng bắt buộc</h3>
             {required.length === 0 ? (
               <p className="muted">Chưa khai báo assertion bắt buộc.</p>
             ) : (
@@ -538,7 +542,7 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
             </h3>
             <div className="stack">
               <div className="stack">
-                <span>Environment</span>
+                <span>Môi trường</span>
                 <SelectMenu
                   ariaLabel="Chọn environment"
                   value={selectedEnvironment}
@@ -550,7 +554,14 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
                       label: environment.label,
                     })),
                   ]}
-                  onChange={(next) => setSelectedEnvironment(next)}
+                  onChange={(next) => {
+                    setSelectedEnvironment(next);
+                    if (next) {
+                      localStorage.setItem(siteKey(workspaceId), next);
+                    } else {
+                      localStorage.removeItem(siteKey(workspaceId));
+                    }
+                  }}
                 />
               </div>
               <div className="stack">
@@ -559,12 +570,15 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
                   ariaLabel="Chọn policy thực thi"
                   value={selectedPolicy}
                   options={[
-                    { value: "jev_cascade", label: "Jev Cascade (Decision + LLM)" },
+                    { value: "jev_cascade", label: "Decision–LLM Cascade" },
                     { value: "replay_healing", label: "Replay + Self-Healing (Decision)" },
                     { value: "replay", label: "Replay (Kịch bản cố định)" },
                     { value: "llm", label: "LLM Agent" },
                   ]}
-                  onChange={(next) => setSelectedPolicy(next)}
+                  onChange={(next) => {
+                    setSelectedPolicy(next);
+                    saveRunPolicy(workspaceId, caseId, next);
+                  }}
                 />
               </div>
               {state.mode === "draft" ? (
@@ -616,7 +630,7 @@ export function CaseEditorPage({ workspaceId, caseId }: { workspaceId: string; c
                     run {submittedRun.run_id.slice(0, 8)} →
                   </Link>
                   <span className="muted" style={{ fontSize: 12 }}>
-                    {submittedRun.planned_executions} execution
+                    {submittedRun.planned_executions} lượt thực thi
                   </span>
                 </p>
               ) : null}

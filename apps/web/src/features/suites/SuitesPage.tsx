@@ -1,4 +1,4 @@
-import { loadSites, chooseSite } from "../workspace/sites";
+import { chooseSite, loadRunPolicy, loadSites, saveRunPolicy, siteKey } from "../workspace/sites";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -59,7 +59,9 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
   const [bind, setBind] = useState<BindResult | null>(null);
   const [environments, setEnvironments] = useState<{ id: string; label: string }[]>([]);
   const [selectedEnvironment, setSelectedEnvironment] = useState("");
-  const [selectedPolicy, setSelectedPolicy] = useState("jev_cascade");
+  const [selectedPolicy, setSelectedPolicy] = useState(() =>
+    loadRunPolicy(workspaceId, suiteId ?? "suite"),
+  );
   const [suiteRun, setSuiteRun] = useState<SubmitRunResult | null>(null);
   const [datasetKey, setDatasetKey] = useState("");
   const [datasetRows, setDatasetRows] = useState('[\n  {"item_name": "Việc A"}\n]');
@@ -90,6 +92,10 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
       }
     })();
   }, [api, suiteId, workspaceId]);
+
+  useEffect(() => {
+    setSelectedPolicy(loadRunPolicy(workspaceId, suiteId ?? "suite"));
+  }, [suiteId, workspaceId]);
 
   async function startSuiteRun() {
     if (!latestRevision) {
@@ -259,7 +265,7 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
             )}
             <div className="oc-form-row" style={{ marginTop: 10 }}>
               <div className="oc-inline-create__field" style={{ flex: "0 1 220px" }}>
-                <span className="oc-inline-create__label">Environment</span>
+                <span className="oc-inline-create__label">Môi trường</span>
                 <SelectMenu
                   ariaLabel="Chọn environment cho bộ ca"
                   value={selectedEnvironment}
@@ -271,7 +277,14 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                       label: environment.label,
                     })),
                   ]}
-                  onChange={(next) => setSelectedEnvironment(next)}
+                  onChange={(next) => {
+                    setSelectedEnvironment(next);
+                    if (next) {
+                      localStorage.setItem(siteKey(workspaceId), next);
+                    } else {
+                      localStorage.removeItem(siteKey(workspaceId));
+                    }
+                  }}
                 />
               </div>
               <div className="oc-inline-create__field" style={{ flex: "0 1 250px" }}>
@@ -280,12 +293,15 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                   ariaLabel="Chọn policy cho bộ ca"
                   value={selectedPolicy}
                   options={[
-                    { value: "jev_cascade", label: "Jev Cascade (Decision + LLM)" },
+                    { value: "jev_cascade", label: "Decision–LLM Cascade" },
                     { value: "replay_healing", label: "Replay + Self-Healing (Decision)" },
                     { value: "replay", label: "Replay (Kịch bản cố định)" },
                     { value: "llm", label: "LLM Agent" },
                   ]}
-                  onChange={(next) => setSelectedPolicy(next)}
+                  onChange={(next) => {
+                    setSelectedPolicy(next);
+                    saveRunPolicy(workspaceId, suiteId ?? "suite", next);
+                  }}
                 />
               </div>
               <button
@@ -293,7 +309,7 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                 disabled={latestRevision === null}
                 onClick={() => void previewBind()}
               >
-                Bind preview
+                Xem trước liên kết
               </button>
               <button
                 type="button"
@@ -315,7 +331,7 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                   run {suiteRun.run_id.slice(0, 8)} →
                 </Link>
                 <span className="muted" style={{ fontSize: 12 }}>
-                  {suiteRun.planned_executions} execution
+                  {suiteRun.planned_executions} lượt thực thi
                 </span>
               </p>
             ) : null}
@@ -367,7 +383,7 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
               <div className="stack">
                 <div className="row">
                   <div className="stack" style={{ flex: 1 }}>
-                    <span>Ca (logical key)</span>
+                    <span>Ca (khóa logic)</span>
                     <SelectMenu
                       ariaLabel="Ca tham chiếu"
                       value={caseRefs.at(-1)?.logical_key ?? ""}
@@ -390,9 +406,9 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                     />
                   </div>
                   <div className="stack" style={{ minWidth: 160 }}>
-                    <span>Dataset ref</span>
+                    <span>Tham chiếu bộ dữ liệu</span>
                     <SelectMenu
-                      ariaLabel="Dataset ref"
+                      ariaLabel="Tham chiếu bộ dữ liệu"
                       value={datasetRef}
                       placeholder="Chọn bộ dữ liệu"
                       options={[
@@ -406,7 +422,7 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                     />
                   </div>
                   <label className="stack">
-                    Fixture refs (phẩy)
+                    Tham chiếu fixture (phẩy)
                     <input
                       value={fixtureRefs}
                       list="fixture-options"
@@ -424,7 +440,7 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                     <thead>
                       <tr>
                         <th>Ca</th>
-                        <th>Revision</th>
+                        <th>Bản sửa đổi</th>
                         <th />
                       </tr>
                     </thead>
@@ -474,16 +490,16 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
           ) : null}
 
           <section className="panel">
-            <h3 className="panel__title">Dataset rows</h3>
+            <h3 className="panel__title">Dòng bộ dữ liệu</h3>
             <div className="stack">
               <label className="stack">
-                Logical key dataset
+                Khóa logic bộ dữ liệu
                 <input value={datasetKey} onChange={(event) => setDatasetKey(event.target.value)} />
               </label>
               <label className="stack">
-                Rows (JSON array)
+                Các dòng (mảng JSON)
                 <textarea
-                  aria-label="Dataset rows"
+                  aria-label="Các dòng bộ dữ liệu"
                   value={datasetRows}
                   onChange={(event) => setDatasetRows(event.target.value)}
                 />
@@ -500,10 +516,10 @@ export function SuitesPage({ workspaceId, suiteId }: { workspaceId: string; suit
                 <table>
                   <thead>
                     <tr>
-                      <th>Dataset revision</th>
-                      <th>Lifecycle</th>
-                      <th>Rows</th>
-                      <th>Digest</th>
+                      <th>Bản sửa đổi bộ dữ liệu</th>
+                      <th>Vòng đời</th>
+                      <th>Số dòng</th>
+                      <th>Mã băm</th>
                     </tr>
                   </thead>
                   <tbody>

@@ -39,7 +39,7 @@ describe("SuitesPage", () => {
     });
 
     renderWithProviders(<SuitesPage workspaceId="w1" suiteId="suite1" />, { client });
-    await userEvent.click(await screen.findByRole("button", { name: "Bind preview" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Xem trước liên kết" }));
 
     expect(await screen.findByText("missing_case_revision:pinned_case@2")).toBeTruthy();
     expect(screen.getByText("srev1:pinned_case:2:single")).toBeTruthy();
@@ -134,7 +134,7 @@ describe("SuitesPage", () => {
     });
     renderWithProviders(<SuitesPage workspaceId="w1" suiteId="suite1" />, { client });
 
-    const datasetSelect = await screen.findByLabelText("Dataset ref");
+    const datasetSelect = await screen.findByLabelText("Tham chiếu bộ dữ liệu");
     await userEvent.click(datasetSelect);
     await userEvent.click(await screen.findByRole("menuitem", { name: "rows" }));
     expect(await screen.findByText("v1")).toBeTruthy();
@@ -150,13 +150,15 @@ describe("SuitesPage", () => {
     });
     renderWithProviders(<SuitesPage workspaceId="w1" suiteId="suite1" />, { client });
 
-    const keyInput = await screen.findByLabelText("Logical key dataset");
+    const keyInput = await screen.findByLabelText("Khóa logic bộ dữ liệu");
     await userEvent.type(keyInput, "rows_dataset");
-    const rows = screen.getByLabelText("Dataset rows") as HTMLTextAreaElement;
+    const rows = screen.getByLabelText("Các dòng bộ dữ liệu") as HTMLTextAreaElement;
     fireEvent.change(rows, { target: { value: '{"a": 1' } });
     await userEvent.click(screen.getByRole("button", { name: "Lưu dataset revision" }));
 
     expect(await screen.findByText(/Rows phải là mảng object|Unexpected|JSON/)).toBeTruthy();
-    expect((screen.getByLabelText("Dataset rows") as HTMLTextAreaElement).value).toBe('{"a": 1');
+    expect((screen.getByLabelText("Các dòng bộ dữ liệu") as HTMLTextAreaElement).value).toBe(
+      '{"a": 1',
+    );
   });
 });

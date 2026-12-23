@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from agentqa.contracts.chat import ChatMessageSpec, ChatSessionSpec, ContextWindowMeter
 from agentqa.contracts.models import (
@@ -12,12 +12,11 @@ from agentqa.contracts.models import (
     GenerationRequest,
     GenerationTextPart,
     MessagePurpose,
-    ModelCallOutcome,
-    ModelCallRecord,
     OutputFormat,
 )
 from agentqa.contracts.ports import CallLedgerPort, GenerativeModelPort
 from agentqa.platform.chat.context import estimate_tokens
+from agentqa.platform.chat.usage import ChatUsage
 
 UUID_RE = re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b")
 
@@ -58,6 +57,8 @@ def extract_preserved_facts(
                 verdict = str(part.data.get("verdict") or "").strip()
                 if verdict:
                     entry = f"{rid or 'run'}: {verdict}"
+                    if part.data.get("gate") is not None:
+                        entry += f" (gate={part.data['gate']})"
                     if entry not in verdicts:
                         verdicts.append(entry)
             elif part.type == "diff_proposal":
@@ -96,7 +97,9 @@ class CompactionService:
 
         to_compact = eligible[:-keep_recent] if len(eligible) > keep_recent and keep_recent > 0 else eligible
 
-        run_ids, verdicts, diffs, pins = extract_preserved_facts(session, to_compact)
+        run_ids, verdicts, diffs, pins = extract_preserved_facts(
+            session, [m for m in messages if m.seq <= to_compact[-1].seq]
+        )
         transcript_lines: list[str] = []
         if session.compacted_summary:
             transcript_lines.append(f"[Tóm tắt trước đó]\n{session.compacted_summary}")
@@ -137,26 +140,8 @@ class CompactionService:
             result = await model.generate(request)
             ended_at = datetime.now(UTC)
             narrative_summary = (result.raw_text or "").strip()
-            if ledger is not None:
-                call_id = uuid4()
-                ledger.record(
-                    ModelCallRecord(
-                        call_id=call_id,
-                        purpose=MessagePurpose.COMPACTION,
-                        requested_model=result.model,
-                        resolved_model=result.model_resolved or result.model,
-                        route=result.route,
-                        provider_id=result.provider_id,
-                        connection_id=result.connection_id,
-                        driver=result.driver,
-                        session_id=str(session.session_id),
-                        usage=result.usage,
-                        outcome=ModelCallOutcome.SUCCEEDED,
-                        started_at=started_at,
-                        ended_at=ended_at,
-                    )
-                )
-                model_call_id = call_id
+            usage = ledger if isinstance(ledger, ChatUsage) else ChatUsage(ledger)
+            model_call_id = usage.finish(result, MessagePurpose.COMPACTION, session.session_id, started_at, ended_at)
         else:
             condensed = [line[:200] for line in transcript_lines[-6:]]
             narrative_summary = "Tóm tắt tự động:\n" + "\n".join(f"- {line}" for line in condensed)

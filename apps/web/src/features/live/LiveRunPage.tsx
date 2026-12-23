@@ -172,7 +172,7 @@ export function LiveRunPage({
 
       <div className="live-grid">
         <section className="panel live-grid__viewport">
-          <h3 className="panel__title">Live Browser Viewport (ảnh đã mask)</h3>
+          <h3 className="panel__title">Khung trình duyệt trực tiếp (ảnh đã che)</h3>
           <LiveBrowserViewport
             workspaceId={workspaceId}
             runId={runId}
@@ -219,7 +219,7 @@ export function LiveRunPage({
           </section>
 
           <section className="panel">
-            <h3 className="panel__title">Execution</h3>
+            <h3 className="panel__title">Lượt thực thi</h3>
             <ul className="oc-execution-list">
               {snapshot.executions.map((execution) => (
                 <li key={execution.execution_id} className="oc-execution-row">
@@ -230,7 +230,11 @@ export function LiveRunPage({
                     <span className="oc-subtle-tag">{execution.status}</span>
                   </span>
                   <span className="muted" style={{ fontSize: 12 }}>
-                    {execution.verdict ?? "chưa có verdict"}
+                    {execution.verdict === "passed"
+                      ? "Đạt"
+                      : execution.verdict === "failed"
+                        ? "Không đạt"
+                        : (execution.verdict ?? "Chưa có kết quả riêng")}
                   </span>
                 </li>
               ))}

@@ -286,7 +286,13 @@ async def send_chat_message(
 ) -> ChatTurnResponse:
     principal, runtime = await _require(request, workspace_id, permission=Permission.RUN_SUBMIT, mutating=True)
     try:
+        raw_id = request.headers.get("x-chat-message-id")
+        try:
+            message_id = UUID(raw_id) if raw_id is not None else None
+        except ValueError:
+            raise IdentityError(ErrorCode.INPUT_INVALID, "Mã tin không hợp lệ") from None
         outcome = await runtime.chat.send_message(
+            message_id=message_id,
             workspace_id=workspace_id,
             principal_id=principal.user_id,
             actor=principal.username,
@@ -325,8 +331,23 @@ async def stream_chat_session(
     except IdentityError as error:
         raise to_api_error(error) from error
 
+    cursor = request.headers.get("last-event-id", "")
+    if cursor.isascii() and cursor.isdecimal() and len(cursor) <= 18:
+        after_seq = max(after_seq, int(cursor))
     queue = runtime.chat.events.subscribe(session_id) if follow else None
-    events = runtime.chat.events.list_after(session_id, after_seq=after_seq)
+    history = runtime.chat.events.list_after(session_id)
+    latest_seq = history[-1].seq if history else 0
+    completed_seq = next(
+        (
+            item.seq
+            for item in reversed(history)
+            if item.event_type in {"turn.completed", "turn.failed", "session.cancelled", "session.cleared"}
+        ),
+        0,
+    )
+    if follow and after_seq > latest_seq:
+        after_seq = 0
+    events = [item for item in history if item.seq > after_seq]
 
     async def generate():
         try:
@@ -336,6 +357,8 @@ async def stream_chat_session(
                     "session_id": str(session.session_id),
                     "status": session.status.value,
                     "after_seq": after_seq,
+                    "latest_seq": latest_seq,
+                    "completed_seq": completed_seq,
                 },
             )
             last_seq = after_seq

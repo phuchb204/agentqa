@@ -82,8 +82,7 @@ class LocalSupervisor:
             str(principal_id),
             "--supervisor-id",
             "daemon-supervisor",
-            "--control-token",
-            self._token,
+            f"--control-token={self._token}",
             "--port",
             "0",
             "--agent-models",
@@ -94,7 +93,7 @@ class LocalSupervisor:
         if fixture_base_url:
             command.extend(["--fixture-base-url", fixture_base_url])
         if fixture_control_token:
-            command.extend(["--fixture-control-token", fixture_control_token])
+            command.append(f"--fixture-control-token={fixture_control_token}")
         for endpoint in os.getenv("AGENTQA_TEST_ORIGINS", "").split(","):
             if endpoint.strip():
                 command.append(f"--allow-origin={endpoint.strip()}")

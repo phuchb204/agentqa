@@ -92,6 +92,10 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
   const assertions = detail.executions.flatMap((execution) =>
     execution.assertions.map((assertion) => ({ ...assertion, execution })),
   );
+  const evidenceAssertions = assertions.filter((assertion) => {
+    const evidence = assertion.proof.evidence;
+    return evidence !== undefined && evidence !== null && evidence !== "" && evidence !== "Chưa có";
+  });
   const firstProblem = assertions.find(
     (assertion) => assertion.result === "failed" || assertion.result === "error",
   );
@@ -113,12 +117,12 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
               params={{ workspaceId, runId }}
               className="oc-action-link"
             >
-              Mở Live Browser →
+              Mở trình duyệt trực tiếp →
             </Link>
           }
           detail={
             <>
-              Số bằng chứng: {detail.artifacts.length}
+              Số kiểm chứng có bằng chứng: {evidenceAssertions.length}
               <br />
               Thiếu, đã che hoặc hết hạn: {evidenceIssues.length}
             </>
@@ -129,8 +133,10 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
           >
             {verdictLabel(detail.verdict, detail.terminal)}
           </span>
-          <span className="badge">{detail.status}</span>
-          <span className="badge">Gate: {detail.gate ?? "chưa có"}</span>
+          <span className="badge">
+            {detail.status === "succeeded" ? "Đã hoàn tất" : detail.status}
+          </span>
+          <span className="badge">Cổng kiểm tra: {detail.gate ?? "chưa có"}</span>
           {detail.annotations.map((annotation) => (
             <span key={annotation} className="badge badge--warning">
               {annotation}
@@ -148,15 +154,15 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
           <table>
             <tbody>
               <tr>
-                <th>Expected</th>
+                <th>Kỳ vọng</th>
                 <td>{String(firstProblem.proof.expected ?? "Chưa có")}</td>
               </tr>
               <tr>
-                <th>Observed</th>
+                <th>Quan sát</th>
                 <td>{String(firstProblem.proof.observed ?? "Chưa có")}</td>
               </tr>
               <tr>
-                <th>Evidence</th>
+                <th>Bằng chứng</th>
                 <td>
                   {String(firstProblem.proof.evidence ?? "Chưa có")}
                   {detail.artifacts.length > 0 ? (
@@ -167,7 +173,7 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Mở artifact của run
+                        Mở tệp bằng chứng của lượt chạy
                       </a>
                     </>
                   ) : (
@@ -176,7 +182,7 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
                 </td>
               </tr>
               <tr>
-                <th>Reason</th>
+                <th>Lý do</th>
                 <td>{String(firstProblem.proof.reason ?? "Chưa có")}</td>
               </tr>
             </tbody>
@@ -188,8 +194,8 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
         <section className="panel" data-testid="healing-section">
           <h3 className="panel__title">Phục hồi ({healingQuery.data?.length})</h3>
           <p className="muted">
-            Target gốc và candidate thực tế kèm guard/proof. Đề xuất locator chỉ tạo bản chỉnh sửa;
-            promote vẫn là thao tác riêng trong editor.
+            So sánh cách định vị trong ca kiểm thử với phần tử hệ thống tìm được. Bạn có thể tạo bản
+            nháp từ đề xuất và xem lại trước khi chốt phiên bản mới.
           </p>
           {(healingQuery.data ?? []).map((record) => {
             const original = summarizeTarget(record.original_target);
@@ -212,21 +218,21 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
                       params={{ workspaceId, runId: record.source_run_id }}
                       className="oc-table-action"
                     >
-                      Source run
+                      Lượt chạy nguồn
                     </Link>
                   ) : null}
                 </div>
                 <table>
                   <tbody>
                     <tr>
-                      <th>Target gốc</th>
+                      <th>Mục tiêu ban đầu</th>
                       <td>
                         {original.label}
                         {original.entityScope ? ` trong ${original.entityScope}` : ""}
                       </td>
                     </tr>
                     <tr>
-                      <th>Target thực tế</th>
+                      <th>Phần tử tìm được</th>
                       <td>
                         {record.actual_target
                           ? `${actual.label}${actual.entityScope ? ` trong ${actual.entityScope}` : ""}`
@@ -234,11 +240,11 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
                       </td>
                     </tr>
                     <tr>
-                      <th>Guard checks</th>
+                      <th>Kiểm tra bảo vệ</th>
                       <td>{record.guard_checks.join(", ") || "Chưa có"}</td>
                     </tr>
                     <tr>
-                      <th>Postcondition</th>
+                      <th>Điều kiện sau cùng</th>
                       <td>
                         {record.postconditions_ok === null
                           ? "Chưa có"
@@ -286,7 +292,7 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
       ) : null}
 
       <section className="panel">
-        <h3 className="panel__title">Assertions</h3>
+        <h3 className="panel__title">Kiểm chứng</h3>
         {assertions.length === 0 ? (
           <p className="muted">Chưa có assertion result được lưu.</p>
         ) : (
@@ -294,12 +300,12 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
             <thead>
               <tr>
                 <th>Ca</th>
-                <th>Checkpoint</th>
-                <th>Assertion</th>
+                <th>Điểm kiểm tra</th>
+                <th>Kiểm chứng</th>
                 <th>Kết quả</th>
-                <th>Expected</th>
-                <th>Observed</th>
-                <th>Evidence</th>
+                <th>Kỳ vọng</th>
+                <th>Quan sát</th>
+                <th>Bằng chứng</th>
               </tr>
             </thead>
             <tbody>
@@ -328,17 +334,17 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
       </section>
 
       <section className="panel">
-        <h3 className="panel__title">Artifacts</h3>
+        <h3 className="panel__title">Bằng chứng và tệp</h3>
         {detail.artifacts.length === 0 ? (
           <p className="muted">Không có artifact cho lượt chạy này.</p>
         ) : (
           <table>
             <thead>
               <tr>
-                <th>Kind</th>
+                <th>Loại</th>
                 <th>Trạng thái</th>
-                <th>Media</th>
-                <th>Redacted</th>
+                <th>Định dạng</th>
+                <th>Đã che</th>
                 <th>Ghi chú</th>
                 <th />
               </tr>
@@ -372,7 +378,7 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
       </section>
 
       <section className="panel">
-        <h3 className="panel__title">Usage và chi phí</h3>
+        <h3 className="panel__title">Mức dùng và chi phí</h3>
         <p>{formatUsage(detail.usage)}</p>
         <RunCosts usage={detail.usage} />
         {detail.usage.cost_breakdown?.some((item) => item.basis === "price_estimate") && (
@@ -383,7 +389,7 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
       </section>
 
       <section className="panel">
-        <h3 className="panel__title">Controls</h3>
+        <h3 className="panel__title">Điều khiển</h3>
         <ul>
           {detail.controls.map((control) => (
             <li key={control.control_id}>

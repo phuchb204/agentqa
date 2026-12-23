@@ -28,8 +28,10 @@ class ModelRanker:
         candidates = filter_candidates(descriptor, scene, context)
         truncated = len(candidates) > self._profile.max_candidates
         kept = candidates[: self._profile.max_candidates]
-        question_id = f"heal:{context.node_id}"
+        question_id = "heal_target"
         criteria = {candidate.candidate_id: candidate.name or candidate.role or "" for candidate in kept}
+        if len(criteria) != len(kept) or set(criteria).intersection(SENTINEL_CHOICES):
+            return self._refuse("ambiguous_id", "Mã ứng viên không duy nhất", context, len(kept), truncated)
         criteria[NONE_CHOICE] = "none"
         criteria[NEED_CONTEXT_CHOICE] = "need_more_context"
         question = ChoiceQuestion(
@@ -80,6 +82,11 @@ class ModelRanker:
         if answer.confidence < self._profile.min_score:
             return self._refuse("low_confidence", str(answer.confidence), context, len(kept), truncated)
         probabilities = dict(answer.probabilities)
+        if probabilities and (
+            not probabilities.keys() <= criteria.keys()
+            or probabilities.get(answer.choice, -1) != max(probabilities.values())
+        ):
+            return self._refuse("invalid_distribution", "Lựa chọn không khớp phân phối", context, len(kept), truncated)
         margin = None
         if len(probabilities) >= 2:
             ranked = sorted(probabilities.values(), reverse=True)

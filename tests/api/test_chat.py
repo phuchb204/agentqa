@@ -126,11 +126,60 @@ async def test_chat_multi_turn_tool_call_and_sse_reconnect(chat_api_env) -> None
     assert seqs == sorted(seqs)
     assert len(seqs) == len(set(seqs))
 
+    assert events_all[0]["data"]["completed_seq"] == seqs[-1]
+    assert events_all[0]["data"]["latest_seq"] == seqs[-1]
     mid_seq = seqs[1]
     stream_resumed = await client.get(f"/api/v1/workspaces/{ws_id}/chat/sessions/{sid}/stream?after_seq={mid_seq}")
     assert stream_resumed.status_code == 200
     resumed_events = _parse_sse(stream_resumed.text)
     assert [e["seq"] for e in resumed_events if e["seq"] is not None] == [s for s in seqs if s > mid_seq]
+
+
+@pytest.mark.asyncio
+async def test_chat_agent_loop_has_no_fixed_turn_limit(chat_api_env) -> None:
+    runtime, client, model = chat_api_env
+    _, username = await create_user(runtime, "chat-unbounded", "pw-123456")
+    csrf = await login(client, username, "pw-123456")
+    ws_id = await create_workspace(client, csrf, f"ws-unbounded-{uuid4().hex[:8]}")
+    headers = {"x-csrf-token": csrf}
+
+    created = await client.post(
+        f"/api/v1/workspaces/{ws_id}/chat/sessions",
+        headers=headers,
+        json={"title": "Không giới hạn vòng Chat", "profile_slug": "build"},
+    )
+    assert created.status_code == 201
+    sid = created.json()["session_id"]
+
+    model.enqueue(
+        *[
+            "```json\n"
+            + json.dumps(
+                {
+                    "tool_call": {
+                        "name": "list_sources",
+                        "arguments": {"query": f"step-{idx}"},
+                    }
+                }
+            )
+            + "\n```"
+            for idx in range(7)
+        ],
+        "Đã hoàn tất sau bảy vòng công cụ.",
+    )
+    result = await client.post(
+        f"/api/v1/workspaces/{ws_id}/chat/sessions/{sid}/messages",
+        headers=headers,
+        json={"content": "Thực hiện chuỗi tra cứu"},
+    )
+
+    assert result.status_code == 200
+    assert len(model.calls) == 8
+    parts = [part for message in result.json()["messages"] for part in message["parts"]]
+    assert sum(part.get("type") == "tool_result" for part in parts) == 7
+    texts = [part.get("text", "") for part in parts]
+    assert not any("hết số vòng cho phép" in text for text in texts)
+    assert any("Đã hoàn tất sau bảy vòng công cụ." in text for text in texts)
 
 
 @pytest.mark.asyncio
@@ -289,7 +338,7 @@ async def test_plan_mode_blocks_write_and_approval_flow_with_if_match(chat_api_e
 
 
 @pytest.mark.asyncio
-async def test_chat_compact_and_cancel(chat_api_env) -> None:
+async def test_chat_compact_and_cancel(chat_api_env, monkeypatch) -> None:
     runtime, client, model = chat_api_env
     _, username = await create_user(runtime, "compact-user", "pw-123456")
     csrf = await login(client, username, "pw-123456")
@@ -311,6 +360,16 @@ async def test_chat_compact_and_cancel(chat_api_env) -> None:
             json={"content": f"Câu hỏi kiểm thử số {idx}"},
         )
         assert r.status_code == 200
+
+    async def stalled(request):
+        await asyncio.sleep(1)
+        return GenerationResult(model="stub", raw_text="Trễ")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(runtime.chat, "_model_timeout", 0.03)
+        patch.setattr(model, "generate", stalled)
+        timeout = await client.post(f"/api/v1/workspaces/{ws_id}/chat/sessions/{sid}/compact", headers=headers)
+        assert timeout.status_code == 504
 
     model.enqueue("Tóm tắt nén phiên: giữ nguyên các bước kiểm thử đã trao đổi.")
     compacted = await client.post(
@@ -411,7 +470,7 @@ async def test_chat_viewer_blocked_and_patch_profile_syncs_plan_mode(chat_api_en
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("kind", ["case", "suite"])
-@pytest.mark.parametrize("decision", ["approved_once", "approved_session"])
+@pytest.mark.parametrize("decision", ["approved_once", "approved_session", "cancel"])
 async def test_chat_run_resolves_entity_revision_through_approval(chat_api_env, monkeypatch, kind, decision):
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
@@ -450,10 +509,26 @@ async def test_chat_run_resolves_entity_revision_through_approval(chat_api_env, 
     assert pending.status_code == 200, pending.text
     approval = pending.json()["pending_approval"]
     assert approval is not None
+    intervening = await client.post(base + "/messages", headers=headers, json={"content": "Tin xen ngang"})
+    assert intervening.status_code == 422
+    assert submit.await_count == 0
+    if decision == "cancel":
+        assert (await client.post(base + "/cancel", headers=headers, json={})).status_code == 200
+        stale = await client.post(
+            base + f"/approvals/{approval['approval_id']}", headers=headers, json={"decision": "approved_once"}
+        )
+        assert stale.status_code == 422
+        assert submit.await_count == 0
+        return
     result = await client.post(
         base + f"/approvals/{approval['approval_id']}", headers=headers, json={"decision": decision}
     )
     assert result.status_code == 200, result.text
+    duplicate = await client.post(
+        base + f"/approvals/{approval['approval_id']}", headers=headers, json={"decision": decision}
+    )
+    assert duplicate.status_code == 422
+    assert submit.await_count == 1
     cards = [part for msg in result.json()["messages"] for part in msg["parts"] if part["type"] == "run_card"]
     assert cards[-1]["data"]["run_id"] == str(outcome.run_id)
     request = submit.call_args.args[0]
@@ -677,3 +752,127 @@ async def test_chat_can_request_multiple_case_proposals(chat_api_env, monkeypatc
     assert len(result["proposals"]) == 2
     assert result["proposals"][0]["status"] == "pending"
     fake_authoring.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_chat_committed_id_resume_cancel_and_provider_timeout(chat_api_env, monkeypatch):
+    import asyncio
+
+    runtime, client, model = chat_api_env
+    _, name = await create_user(runtime, "chat-stop", "pw-123456")
+    csrf = await login(client, name, "pw-123456")
+    wid = await create_workspace(client, csrf, f"stop-{uuid4().hex[:6]}")
+    base = f"/api/v1/workspaces/{wid}/chat/sessions"
+    headers = {"x-csrf-token": csrf}
+    sid = (await client.post(base, headers=headers, json={"title": "Stop", "profile_slug": "build"})).json()[
+        "session_id"
+    ]
+    base += f"/{sid}"
+    started = asyncio.Event()
+
+    async def slow(request):
+        started.set()
+        await asyncio.sleep(5)
+        return GenerationResult(model="stub", raw_text="Trễ")
+
+    monkeypatch.setattr(model, "generate", slow)
+    mid = str(uuid4())
+
+    async def send(key):
+        return await client.post(
+            base + "/messages", headers={**headers, "X-Chat-Message-Id": key}, json={"content": "Lặp"}
+        )
+
+    task = asyncio.create_task(send(mid))
+    await asyncio.wait_for(started.wait(), 3)
+    assert (await client.post(base + "/cancel", headers=headers, json={})).status_code == 200
+    done = await asyncio.wait_for(task, 1.5)
+    assert done.json()["session"]["status"] == "cancelled"
+    assert [m["message_id"] for m in done.json()["messages"]] == [mid]
+    assert (await send(mid)).status_code >= 400
+    monkeypatch.setattr(runtime.chat, "_model_timeout", 0.05)
+    assert (await send(str(uuid4()))).status_code >= 400
+    messages = (await client.get(base + "/messages")).json()["items"]
+    assert [m["role"] for m in messages] == ["user", "user"]
+    frames = _parse_sse((await client.get(base + "/stream", headers={"Last-Event-ID": "2"})).text)
+    assert all(item["seq"] > 2 for item in frames if item["seq"])
+    assert frames[-2]["event"] == "turn.failed"
+
+
+@pytest.mark.asyncio
+async def test_repeated_tools_and_missing_target_never_prompt_for_approval(chat_api_env, monkeypatch):
+    from agentqa.contracts.models import ToolCallSpec
+
+    runtime, client, model = chat_api_env
+    _, name = await create_user(runtime, "chat-tools", "pw-123456")
+    csrf = await login(client, name, "pw-123456")
+    wid = await create_workspace(client, csrf, f"tools-{uuid4().hex[:6]}")
+    base = f"/api/v1/workspaces/{wid}/chat/sessions"
+    headers = {"x-csrf-token": csrf}
+    sid = (await client.post(base, headers=headers, json={"title": "Tools", "profile_slug": "build"})).json()[
+        "session_id"
+    ]
+
+    async def generate(request):
+        model.calls.append(request)
+        if len(model.calls) == 1:
+            return GenerationResult(
+                model="fake",
+                tool_calls=[
+                    ToolCallSpec(call_id=str(i), name=t, arguments={})
+                    for i, t in enumerate(["list_workspace_resources", "list_workspace_resources", "start_case_run"])
+                ],
+            )
+        return GenerationResult(model="fake", raw_text="Cần mã ca.")
+
+    monkeypatch.setattr(model, "generate", generate)
+    result = await client.post(base + f"/{sid}/messages", headers=headers, json={"content": "Xem workspace"})
+    assert result.status_code == 200
+    assert result.json()["pending_approval"] is None
+    parts = [p for msg in result.json()["messages"] for p in msg["parts"]]
+    assert sum(p["type"] == "tool_result" for p in parts) == 1
+    assert any(p["type"] == "error" and "start_case_run" in p["text"] for p in parts)
+    assert "list_workspace_resources" in str(model.calls[-1].messages)
+
+
+@pytest.mark.asyncio
+async def test_driver_usage_counted_once_per_generation_and_compaction(chat_api_env, monkeypatch):
+    from datetime import UTC, datetime
+
+    from agentqa.contracts.models import ModelCallRecord
+    from agentqa.models.usage import CallLedger
+
+    runtime, client, model = chat_api_env
+    ledger = CallLedger()
+    monkeypatch.setattr(runtime.chat, "_ledger", ledger)
+
+    async def resolve(*, ledger, **kwargs):
+        async def generate(request):
+            result = await model.generate(request)
+            ledger.record(
+                ModelCallRecord(
+                    call_id=uuid4(),
+                    group_id=uuid4(),
+                    requested_model=result.model,
+                    started_at=datetime.now(UTC),
+                    usage=result.usage,
+                    purpose=request.purpose,
+                )
+            )
+            return result
+
+        return SimpleNamespace(model=SimpleNamespace(generate=generate))
+
+    monkeypatch.setattr(runtime.provider_resolver, "resolve_llm", resolve)
+    _, name = await create_user(runtime, "usage", "pw-123456")
+    csrf = await login(client, name, "pw-123456")
+    wid = await create_workspace(client, csrf, f"usage-{uuid4().hex[:6]}")
+    base = f"/api/v1/workspaces/{wid}/chat/sessions"
+    headers = {"x-csrf-token": csrf}
+    sid = (await client.post(base, headers=headers, json={"title": "Usage"})).json()["session_id"]
+    for path, data in [("messages", {"content": "Chào"}), ("compact", {})]:
+        response = await client.post(f"{base}/{sid}/{path}", headers=headers, json=data)
+        assert response.status_code == 200, response.text
+    assert len(model.calls) == 2
+    assert len(ledger.records) == 2
+    assert all(record.group_id for record in ledger.records)

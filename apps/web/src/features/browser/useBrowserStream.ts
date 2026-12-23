@@ -146,6 +146,11 @@ export function useBrowserStream({
     const protocol = window.location.protocol === "https:" ? "wss" : "ws";
     const url = `${protocol}://${window.location.host}/api/v1/workspaces/${workspaceId}/runs/${runId}/browser-stream`;
     setStreamClosed(false);
+    setConnected(false);
+    setOverlay(null);
+    setPickedElement(null);
+    setLastRejection(null);
+    setStatusMessage("Đang kết nối trình duyệt");
     setFrame(null);
     setControlState(INITIAL_CONTROL_STATE);
     let disposed = false;
@@ -166,6 +171,7 @@ export function useBrowserStream({
         setLastRejection(null);
       };
       socket.onmessage = (event) => {
+        if (disposed || terminalClosed || socketRef.current !== socket) return;
         let payload: Record<string, unknown>;
         try {
           payload = JSON.parse(String(event.data)) as Record<string, unknown>;
@@ -244,6 +250,9 @@ export function useBrowserStream({
         setStatusMessage("Browser view không kết nối được");
       };
       socket.onclose = (event) => {
+        if (disposed || socketRef.current !== socket) return;
+        socketRef.current = null;
+        setControlState(INITIAL_CONTROL_STATE);
         setConnected(false);
         setStatusMessage((current) =>
           current.startsWith("Frame") || current.startsWith("Browser stream đã đóng")
@@ -253,6 +262,7 @@ export function useBrowserStream({
         if (
           !disposed &&
           !terminalClosed &&
+          ![4401, 4403, 4404].includes(event.code) &&
           retryAttempt < 3 &&
           socketFactory === defaultSocketFactory
         ) {

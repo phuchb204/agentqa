@@ -90,13 +90,13 @@ export function InspectorPanel({
         <div className="v2-inspector__topbar">
           <TabsPrimitive.List className="v2-inspector__tablist" aria-label="Tab Inspector">
             <TabsPrimitive.Trigger className="v2-inspector__tab" value="browser">
-              Live Browser
+              Trình duyệt trực tiếp
             </TabsPrimitive.Trigger>
             <TabsPrimitive.Trigger className="v2-inspector__tab" value="context">
-              Context & Skills
+              Ngữ cảnh & Skill
             </TabsPrimitive.Trigger>
             <TabsPrimitive.Trigger className="v2-inspector__tab" value="evidence">
-              Evidence / Diff
+              Bằng chứng / Thay đổi
             </TabsPrimitive.Trigger>
           </TabsPrimitive.List>
           <button
@@ -180,7 +180,7 @@ export function InspectorPanel({
 
         <TabsPrimitive.Content className="v2-inspector__body" value="context">
           <div className="v2-inspector__card" data-testid="inspector-tab-context">
-            <strong>Context & Skills</strong>
+            <strong>Ngữ cảnh & Skill</strong>
             <div className="stack" style={{ gap: 10, marginTop: 6 }}>
               {state.meter ? (
                 <p className="muted" style={{ margin: 0 }}>
@@ -190,7 +190,7 @@ export function InspectorPanel({
                 </p>
               ) : null}
               <div>
-                <span className="v2-inspector__section-label">Workspace Instructions</span>
+                <span className="v2-inspector__section-label">Hướng dẫn workspace</span>
                 {state.instructionsMarkdown ? (
                   <pre className="mono oc-card__pre" style={{ marginTop: 4 }}>
                     {state.instructionsMarkdown.slice(0, 300)}
@@ -239,7 +239,7 @@ export function InspectorPanel({
 
         <TabsPrimitive.Content className="v2-inspector__body" value="evidence">
           <div className="v2-inspector__card" data-testid="inspector-tab-evidence">
-            <strong>Evidence / Diff</strong>
+            <strong>Bằng chứng / Thay đổi</strong>
             <div className="stack" style={{ gap: 10, marginTop: 6 }}>
               {state.verdictCards.length > 0 ? (
                 <div>

@@ -69,10 +69,10 @@ async def drive_healing_flow(harness: UiHarness) -> tuple[list[HarnessCheck], di
             section_text = await page.get_by_test_id("healing-section").inner_text()
             if "Xoá việc" not in section_text or "Xoá" not in section_text:
                 raise HarnessError(f"healing diff thiếu target gốc/candidate thực tế: {section_text!r}")
-            if "Guard checks" not in section_text:
-                raise HarnessError(f"healing diff thiếu guard checks: {section_text!r}")
-            if "Source run" not in section_text:
-                raise HarnessError(f"healing diff thiếu source run: {section_text!r}")
+            if "Kiểm tra bảo vệ" not in section_text:
+                raise HarnessError(f"healing diff thiếu kiểm tra bảo vệ: {section_text!r}")
+            if "Lượt chạy nguồn" not in section_text:
+                raise HarnessError(f"healing diff thiếu lượt chạy nguồn: {section_text!r}")
             checks.append(HarnessCheck("healing-diff-visible", True, "target gốc/candidate/guard/source hiển thị"))
 
             apply_button = page.get_by_role("button", name="Tạo bản chỉnh sửa với locator đề xuất")

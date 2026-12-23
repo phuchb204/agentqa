@@ -45,6 +45,12 @@ Dependency và lý do chọn nằm trong [docs/dependencies.md](docs/dependencie
 - Giao diện web, CLI, API và tích hợp CI dùng chung bộ thực thi.
 - Ưu tiên chất lượng, mức hoàn thiện, trải nghiệm và độ tin cậy của sản phẩm.
 
-Provider thực nghiệm đã chốt và xác minh conformance live: LLM & Vision `deepseek-v4.1-flash` qua `opencode_go` (`text`, `usage`, `cache`, `session`, `structured_output`, `image` đều `verified`) và Decision model `gemini-decision-1` qua `google_gemini_decision` (`native_systemone`, `text`, `structured_output`, `usage` đều `verified`). Ngoài ra nền tảng hỗ trợ đa provider BYOK (`openai_compatible`, `anthropic`, `google_gemini`, `opencode_go`, `opencode_zen`, `ollama`) qua `ProviderRegistry` và `SecretService` mã hóa envelope. Cấu hình mẫu nằm trong [.env.example](.env.example), không chứa API key.
+Cấu hình lịch sử RQ1–RQ3 đã chốt và xác minh conformance live: LLM & Vision `deepseek-v4.1-flash` qua `opencode_go` (`text`, `usage`, `cache`, `session`, `structured_output`, `image` đều `verified`) và Decision model `gemini-decision-1` qua `google_gemini_decision` (`native_systemone`, `text`, `structured_output`, `usage` đều `verified`). Ngoài ra nền tảng hỗ trợ đa provider BYOK (`openai_compatible`, `anthropic`, `google_gemini`, `opencode_go`, `opencode_zen`, `ollama`) qua `ProviderRegistry` và `SecretService` mã hóa envelope. Cấu hình mẫu nằm trong [.env.example](.env.example), không chứa API key.
 
 MIT — xem [LICENSE](LICENSE).
+
+## Session 1 — trạng thái cấu hình và bằng chứng
+
+Bản triển khai mới dùng hai chiến lược **LLM Agent** và **Decision–LLM Cascade**. Tuyến mới pin `deepseek-v4.1-flash` (DeepSeek V4.1 Flash) và `gemini-decision-2` (Gemini Decision 2), đều qua OpenCode Go. Định danh `jev_cascade` vẫn được đọc và bảo toàn trong dữ liệu, manifest, receipt và ledger lịch sử. RQ1–RQ3 và Research lock vẫn là hạ tầng lịch sử, Research lock chặn can thiệp tay trên mọi lần chạy RQ1–RQ3. Bản báo cáo và slide mới dùng trục giá trị sử dụng.
+
+Mọi lần gọi API thật trong G1/G2 phải có ngân sách, model thực dùng, token, usage, số gọi, cache, latency, chi phí nhà cung cấp hoặc trạng thái thiếu dữ liệu, mã session, threshold, claim và lệnh tái hiện. Không ghi secret và không suy chi phí thiếu thành zero. Báo cáo giữ form v3 nhưng phải biên tập văn phong, kiểm tra nguồn tham khảo và đối chiếu format PTIT. Slide dùng cặp luồng kiến trúc/xử lý rồi mới đến kết quả.

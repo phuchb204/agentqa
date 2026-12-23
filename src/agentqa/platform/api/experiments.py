@@ -10,7 +10,8 @@ from fastapi import APIRouter, Request
 from agentqa.contracts.errors import ErrorCode, FieldError
 from agentqa.contracts.values import StrictModel
 from agentqa.platform.api.deps import authenticate, enforce_browser_guard, get_runtime, to_api_error
-from agentqa.platform.api.error_models import ApiError
+from agentqa.platform.api.error_models import ApiError, FieldErrorModel
+from agentqa.platform.experiments.manifests import ExperimentManifest, validate_manifest
 from agentqa.platform.experiments.runner import ExperimentService, ExperimentValidationError
 from agentqa.platform.identity.models import IdentityError, Permission
 from agentqa.platform.storage.roles import ROLE_API
@@ -101,25 +102,25 @@ class _WorkspaceSlotRunner:
         }
 
 
-def _field_errors_from_validation(error: ExperimentValidationError) -> list[FieldError]:
+def _field_errors_from_validation(error: ExperimentValidationError) -> list[FieldErrorModel]:
     raw_errors = getattr(error, "errors", None) or []
-    result: list[FieldError] = []
+    result: list[FieldErrorModel] = []
     for item in raw_errors:
         if isinstance(item, FieldError):
-            result.append(item)
+            result.append(FieldErrorModel.model_validate(item.model_dump(mode="json")))
         elif isinstance(item, dict):
             path = tuple(str(part) for part in (item.get("path") or ()))
             result.append(
-                FieldError(
+                FieldErrorModel(
                     path=path,
                     code=ErrorCode.INPUT_INVALID,
                     message=str(item.get("message") or str(item)),
                 )
             )
         else:
-            result.append(FieldError(path=(), code=ErrorCode.INPUT_INVALID, message=str(item)))
+            result.append(FieldErrorModel(path=(), code=ErrorCode.INPUT_INVALID, message=str(item)))
     if not result:
-        result.append(FieldError(path=(), code=ErrorCode.INPUT_INVALID, message=str(error)))
+        result.append(FieldErrorModel(path=(), code=ErrorCode.INPUT_INVALID, message=str(error)))
     return result
 
 
@@ -134,6 +135,12 @@ async def list_presets(request: Request, workspace_id: UUID) -> PresetListRespon
             except Exception:
                 continue
             if not isinstance(doc, dict) or doc.get("schema_version") != "experiment-manifest/1":
+                continue
+            try:
+                manifest = ExperimentManifest.model_validate(doc)
+            except Exception:
+                continue
+            if any(item.blocking for item in validate_manifest(manifest)):
                 continue
             corpus = doc.get("corpus") or {}
             case_count = sum(len(v) for v in corpus.values() if isinstance(v, list))

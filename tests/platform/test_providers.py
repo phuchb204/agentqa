@@ -286,7 +286,7 @@ async def test_opencode_go_decision_probe_routing_and_env_fallback(provider_env)
     assert conn.base_url == "https://opencode.ai/inference/go/systemone/v1"
     assert conn.driver is WireProtocol.SYSTEMONE
     assert conn.decision_mode is DecisionMode.NATIVE_SYSTEMONE
-    assert conn.enabled_models == ["jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"]
+    assert conn.enabled_models == ["gemini-decision-2", "jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"]
 
     probe_requests: list[httpx.Request] = []
 
@@ -348,7 +348,7 @@ async def test_opencode_go_decision_probe_routing_and_env_fallback(provider_env)
         assert failed_receipt.ok is False
         assert failed_receipt.error == "HTTP 403"
 
-    for model_id in ("jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"):
+    for model_id in ("gemini-decision-2", "jev-1.14", "gemini-decision-1", "gpt-6-luna-decision"):
         await service.set_bindings(
             workspace_id=ws_id,
             principal_id=user_id,
@@ -390,7 +390,7 @@ async def test_opencode_go_decision_probe_routing_and_env_fallback(provider_env)
         )
         assert resolved_go_dec.source == "env_fallback"
         assert resolved_go_dec.provider_id == "opencode_go_decision"
-        assert resolved_go_dec.model_id == "jev-1.14"
+        assert resolved_go_dec.model_id == "gemini-decision-2"
         assert resolved_go_dec.decision_mode is DecisionMode.NATIVE_SYSTEMONE
 
 

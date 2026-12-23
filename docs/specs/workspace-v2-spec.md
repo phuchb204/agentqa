@@ -34,7 +34,7 @@
 
 | Provider ID | Tên hiển thị | Wire Driver | Base URL mặc định | Auth Header | Ghi chú |
 |---|---|---|---|---|---|
-| `opencode_go` | OpenCode Go | `openai_chat` | `https://opencode.ai/zen/go/v1` | `Authorization: Bearer` + `x-opencode-session` | Giữ tương thích route cũ |
+| `opencode_go` | OpenCode Go | `openai_chat` | `https://opencode.ai/inference/go/openai/v1` | `Authorization: Bearer` + `x-opencode-session` | Giữ tương thích route cũ |
 | `google_gemini` | Google Gemini | `google_gemini` | `https://generativelanguage.googleapis.com/v1beta` | `x-goog-api-key` | Hỗ trợ multimodal (text + image) & JSON schema native |
 | `openai` | OpenAI | `openai_chat` | `https://api.openai.com/v1` | `Authorization: Bearer` | Hỗ trợ vision, JSON mode, discovery `/models` |
 | `deepseek` | DeepSeek | `openai_chat` | `https://api.deepseek.com/v1` | `Authorization: Bearer` | Hỗ trợ `deepseek-chat`, `deepseek-reasoner` |
@@ -47,7 +47,7 @@
 | Provider ID | Tên hiển thị | Wire Driver | `decision_mode` | Base URL mặc định | Ghi chú |
 |---|---|---|---|---|---|
 | `opencode_zen` | OpenCode Zen (Jev) | `systemone` | `native_systemone` | `https://opencode.ai/zen/v1` | Mặc định `jev-1.13-free` (bổ sung `jev-1.14`, `gemini-decision-1`, `gpt-6-luna-decision`) |
-| `opencode_go_decision` | OpenCode Go (Decision) | `systemone` | `native_systemone` | `https://opencode.ai/inference/go/systemone/v1` | 3 model Decision thuộc gói OpenCode Go: `jev-1.14`, `gemini-decision-1`, `gpt-6-luna-decision` (không cần `x-opencode-session`) |
+| `opencode_go_decision` | OpenCode Go (Decision) | `systemone` | `native_systemone` | `https://opencode.ai/inference/go/systemone/v1` | Demo dùng `gemini-decision-2`. Tương thích `jev-1.14`, `gemini-decision-1`, `gpt-6-luna-decision` (không cần `x-opencode-session`) |
 | `commandcode_decision` | Command Code (System One) | `systemone` | `native_systemone` | `https://api.commandcode.ai/provider/v1` | Mặc định `typesafe/jev` |
 | `jev_direct` | Jev (Direct / Self-hosted) | `systemone` | `native_systemone` | Người dùng nhập | Endpoint Jev độc lập theo chuẩn `/systemone` |
 | `google_gemini_decision` | Gemini Decision | `google_gemini` | `structured_llm` | `https://generativelanguage.googleapis.com/v1beta` | Dùng `StructuredDecisionAdapter`; có thể dùng chung key với `google_gemini` |
@@ -199,3 +199,21 @@ Mọi tiêu chí kiểm chứng tự động bằng fake transport / fake MCP se
 | V2-AC-19 | Human Takeover & Provenance | `Pause`/`Take Control`/`Resume` chuyển tiếp input chuột/phím/URL đúng tọa độ viewport; ghi `human_intervention` (`tainted_by_human=true`); từ chối cứng trên Research runs và role chỉ đọc |
 | V2-AC-20 | Element Picker | Chấm phần tử trực tiếp trên `LiveBrowserViewport` trích được `TargetDescriptor` hợp lệ và chèn vào Chat Composer hoặc Case Editor |
 | V2-AC-21 | UI Regression & E2E | Toàn bộ Vitest + 6 scenario UI E2E cũ + scenario mới (Provider/BYOK + Skills/Context/Permissions + Chat Live Run + Live Browser Takeover) xanh 100% |
+
+## Phụ lục Session 1 — cấu hình và phạm vi xác minh
+
+Workspace v2 giữ Research lock cho RQ1–RQ3 và ghi rõ đây là hạ tầng lịch sử. Bản Chat và demo mới dùng tên **LLM Agent** và **Decision–LLM Cascade**, giữ `jev_cascade` để đọc dữ liệu cũ. Binding mặc định của Session 1 là `opencode_go:deepseek-v4.1-flash` cho LLM và `opencode_go_decision:gemini-decision-2` cho Decision. Binding được ghi ở session/run/model ledger, không suy ra từ tên hiển thị.
+
+SSE, reconnect, cancel, tool, approval, Verify, healing và Live Browser đều phải giữ model provenance và evidence. Với API thật, lưu ngân sách, usage/token, số gọi, latency, cache, phí hoặc trạng thái thiếu, mã session, threshold, claim và lệnh tái hiện. Từ chối khi model không pin đúng. G0–G2 chưa bao gồm đánh giá độc lập.
+
+### Quản lý từng lượt Chat
+
+Client gắn UUID trong `X-Chat-Message-Id` cho tin mới. API vẫn nhận yêu cầu từ client cũ thiếu header này. Composer xóa nội dung ngay khi gửi và giữ bản nháp theo workspace, phiên và bộ nhớ của trang. Nếu POST lỗi, client đối chiếu UUID với lịch sử. Chỉ khôi phục toàn bộ tin cũ khi xác định tin chưa lưu và người dùng chưa soạn nháp khác. Khi chưa thể xác nhận trạng thái, giao diện báo người dùng tải lại phiên. Hai tin giống nội dung nhưng khác UUID vẫn là hai tin riêng.
+
+Trong một tiến trình API, mỗi phiên xử lý một lượt gửi hoặc duyệt tại một thời điểm. Một yêu cầu chờ duyệt ngăn tin mới cho đến khi người dùng duyệt, từ chối hoặc hủy. Khi hủy Chat, hệ thống hủy yêu cầu model đang chờ và từ chối các phê duyệt còn treo. Người dùng điều khiển lượt chạy đã khởi tạo bằng mã lượt chạy cụ thể. Hủy Chat không đảo ngược tác dụng của công cụ đã thực thi.
+
+Vòng điều phối Chat không áp một số vòng cố định. Hệ thống tiếp tục xử lý các tool call cho đến khi model trả lời hoàn tất, người dùng hủy, cần phê duyệt, model hoặc công cụ gặp lỗi, hay phát hiện cùng một công cụ với cùng tham số bị lặp. Context compaction có thể chạy giữa các vòng để giữ phiên trong giới hạn cửa sổ ngữ cảnh.
+
+Mỗi lần sinh hoặc nén có thời hạn 120 giây. Client chờ POST gửi, duyệt hoặc nén tối đa 150 giây. Đây là giới hạn vận hành, chưa phải kết quả đo hiệu năng. Khi xử lý nhiều công cụ, tổng thời gian của lượt có thể dài hơn thời hạn của client. Client phải đọc lại trạng thái đã lưu trước khi gửi lại.
+
+SSE hỗ trợ `Last-Event-ID`. Sự kiện `snapshot` mang `latest_seq` và `completed_seq`. Giao diện lấy lịch sử đã ghi qua API và chỉ hiển thị trực tiếp phần sau mốc kết thúc. Nếu đứt kết nối, nhảy số hoặc máy chủ đặt lại bộ đếm, client đồng bộ lại. Bộ đệm SSE và tác vụ có thể hủy thuộc tiến trình API. Khi triển khai nhiều tiến trình cần điều phối phiên và trạng thái dùng chung.

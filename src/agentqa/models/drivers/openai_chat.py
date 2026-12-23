@@ -67,8 +67,8 @@ def _parse_tool_arguments(raw_args: Any) -> dict[str, JsonValue]:
             if isinstance(parsed, dict):
                 return parsed
         except ValueError:
-            return {"raw": raw_args}
-    return {}
+            pass
+    raise ModelTransportError(ErrorCode.PROVIDER_SCHEMA, "Tham số công cụ phải là một đối tượng JSON")
 
 
 class OpenAIChatDriver:
@@ -222,6 +222,7 @@ class OpenAIChatDriver:
         tool_acc: dict[int, dict[str, str]] = {}
         usage: Usage | None = None
         model_resolved: str | None = None
+        finished = False
         in_think_tag = False
         pending_tag_buf = ""
 
@@ -259,14 +260,17 @@ class OpenAIChatDriver:
                     if not line or not line.startswith("data:"):
                         continue
                     data_str = line[5:].strip()
-                    if not data_str or data_str == "[DONE]":
+                    if data_str == "[DONE]":
+                        finished = True
+                        break
+                    if not data_str:
                         continue
                     try:
                         chunk = json.loads(data_str)
                     except ValueError:
-                        continue
-                    if not isinstance(chunk, dict):
-                        continue
+                        raise ModelTransportError(ErrorCode.PROVIDER_SCHEMA, "Sự kiện Chat không hợp lệ") from None
+                    if not isinstance(chunk, dict) or chunk.get("error"):
+                        raise ModelTransportError(ErrorCode.PROVIDER_SCHEMA, "Nhà cung cấp báo lỗi trong luồng Chat")
                     if isinstance(chunk.get("model"), str):
                         model_resolved = chunk["model"]
                     if chunk.get("usage") is not None:
@@ -279,6 +283,10 @@ class OpenAIChatDriver:
                     first = choices[0]
                     if not isinstance(first, dict):
                         continue
+                    if first.get("finish_reason") in ("stop", "tool_calls"):
+                        finished = True
+                    elif first.get("finish_reason"):
+                        raise ModelTransportError(ErrorCode.PROVIDER_INVALID_OUTPUT, "Mô hình dừng trước khi hoàn tất")
                     delta = first.get("delta")
                     if not isinstance(delta, dict):
                         continue
@@ -362,6 +370,8 @@ class OpenAIChatDriver:
                 ErrorCode.PROVIDER_TIMEOUT, "OpenAI Chat transport lỗi", retryable=True
             ) from error
 
+        if not finished:
+            raise ModelTransportError(ErrorCode.PROVIDER_SCHEMA, "Luồng Chat bị ngắt trước tín hiệu kết thúc")
         if pending_tag_buf:
             if in_think_tag:
                 reasoning_chunks.append(pending_tag_buf)

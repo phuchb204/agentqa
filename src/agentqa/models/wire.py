@@ -91,7 +91,9 @@ def route_origin(route: ProviderRoute) -> str:
 def ensure_route_origin(route: ProviderRoute, base_url: str) -> str:
     normalized = base_url.rstrip("/")
     expected = route_origin(route)
-    if normalized != expected:
+    if normalized != expected and not (
+        route is ProviderRoute.OPENCODE_GO and normalized == "https://opencode.ai/inference/go/openai/v1"
+    ):
         raise ModelTransportError(
             ErrorCode.PERMISSION_DENIED,
             f"Destination '{normalized}' không khớp route '{route.value}' được pin",

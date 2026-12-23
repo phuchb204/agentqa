@@ -220,6 +220,14 @@ async def test_compaction_preserves_facts_and_records_ledger() -> None:
     assert len(fake_ledger.records) == 1
     assert fake_ledger.records[0].purpose is MessagePurpose.COMPACTION
     assert result.model_call_id == fake_ledger.records[0].call_id
+    messages[1].parts[1].data["gate"] = "refused"
+    again = await compactor.compact(
+        session=session.model_copy(update={"compacted_up_to_seq": 2, "compacted_summary": result.summary}),
+        messages=messages,
+        model=_FakeModel("Tiếp tục"),
+        keep_recent=0,
+    )
+    assert run_id in again.summary and "gate=refused" in again.summary and "prop-1" in again.summary
 
 
 @pytest.mark.asyncio

@@ -2,19 +2,50 @@
 
 ## Mở ứng dụng trên Windows
 
-Mở Docker Desktop rồi nhấp đúp `start-demo.cmd` ở thư mục gốc. Cần uv, Node 24 và pnpm 10. Lần đầu có thể cần mạng để cài thư viện, PostgreSQL và Chromium. Lần sau chương trình dùng lại bản web đã build nếu nguồn chưa đổi.
+Mở Docker Desktop rồi nhấp đúp `start-demo.cmd` ở thư mục gốc. Cần uv, Node 24 và pnpm 10. Lần đầu có thể cần mạng để cài thư viện, PostgreSQL và Chromium. Giữ cửa sổ lệnh mở. Mỗi lần khởi động, chương trình tạo lại dữ liệu mẫu trong một phiên tạm và tự đăng nhập trên máy này. Hãy tải báo cáo cần giữ trước khi đóng Chromium.
 
-- Mặc định mở ca `taskboard_create_item` đã chốt trên Taskboard cục bộ. Bấm **Chạy revision sẵn sàng**, mở mã lượt rồi chọn **Xem chi tiết**. Kiểm tra `item_exists_once`, Expected 1, Observed count=1, verdict và gate thực tế. Trong Chat có thể chọn Build và yêu cầu chạy ca này với chính sách `jev_cascade`. Kiểm tra thẻ duyệt trước khi đồng ý.
-- `start-demo.cmd --offline` chọn Replay và bỏ qua khóa. `start-demo.cmd --check` tự chạy Replay qua UI ẩn, kiểm tra kết luận rồi thoát. Hai chế độ này không nạp khóa từ tệp. Không nhập khóa vào phiên offline.
-- `start-demo.cmd --app` mở ứng dụng local ở cổng 8000 với database `agentqa` của profile test. Chế độ này dùng cấu hình riêng của workspace, không tự thêm ca hoặc thay kết nối. Dừng bằng Ctrl+C. PostgreSQL test dùng tmpfs, dữ liệu có thể mất khi dừng container.
+### Trình diễn phục hồi trên Wikipedia tiếng Việt
 
-Phiên demo mặc định và offline dùng database mới cho mỗi lần mở, tự đăng nhập trên loopback và tự dọn database khi đóng cửa sổ Chromium bình thường. Giữ cửa sổ lệnh mở. Nếu cần lưu bằng chứng, tải báo cáo trước khi thoát. Không dừng container để đóng demo.
+Trình khởi động mở sẵn ca `wikipedia_faq_recovery` trên môi trường `wikipedia-vietnamese`, chọn chế độ phục hồi (`Replay + Self-Healing (Decision)`) và chờ người dùng bấm **Chạy revision sẵn sàng**. Không cần đăng ký lại website hoặc nhập ca. Mở mã lượt chạy rồi chọn **Xem chi tiết**.
 
-Nếu mất mạng, hết hạn mức hoặc khóa bị từ chối, lưu báo cáo hiện tại, đóng Chromium rồi chạy `.\start-demo.cmd --offline` trong PowerShell tại thư mục gốc. Giới thiệu rõ đây là Replay theo kịch bản cố định. Nên chạy trước `.\start-demo.cmd --check` khi còn mạng để chuẩn bị các phụ thuộc.
+Ca mẫu mở [Trang Chính](https://vi.wikipedia.org/wiki/Wikipedia:Trang_Ch%C3%ADnh), xác nhận có liên kết **FAQ**, bấm liên kết và kiểm tra tiêu đề **Wikipedia:Câu hỏi thường gặp** ở trang đích. Ca chỉ đọc trang công khai, không đăng nhập và không sửa bài. Trình khởi động cho phép đúng máy chủ `vi.wikipedia.org` ở cổng 443 theo các địa chỉ công khai đã phân giải. Địa chỉ gốc có thể chuyển hướng nên môi trường dùng đường dẫn trực tiếp.
 
-Thiết kế khởi động dùng lại migration, API, worker nhúng, supervisor, fixture Taskboard và ca mẫu của UI E2E. Chế độ mặc định lấy riêng khóa Go từ `AGENTQA_LLM_API_KEY` trong `.env` cục bộ, chỉ dùng các đích OpenCode Go đã định trước. Hai kết nối của workspace tạm dùng mã hóa envelope với khóa chủ ngẫu nhiên riêng cho phiên. Không đưa khóa vào tham số lệnh. Khi thiếu khóa, chương trình báo và mở Replay. Khởi động không gọi mô hình. Gửi Chat hoặc chạy ca dùng AI có thể tiêu hao hạn mức.
+**Cách so sánh trước hội đồng**
+
+| Lượt | Ca và chế độ | Dấu hiệu cần chỉ ra |
+| --- | --- | --- |
+| 1 | `wikipedia_faq` · kịch bản cố định (`Replay`) | Liên kết có mặt, tiêu đề đích đúng, cổng kiểm tra chấp nhận. |
+| 2 | `wikipedia_faq_recovery` · kịch bản cố định | Liên kết vẫn có mặt nhưng chỉ dẫn bấm dùng mã sai `#faq-old`. Lượt chạy dừng trước khi kiểm tra tiêu đề, chưa đủ bằng chứng để kết luận. |
+| 3 | Giữ nguyên ca ở lượt 2, bật phục hồi | Trong **Phục hồi**, chỉ ra mã sai ở mục tiêu ban đầu và liên kết `FAQ` tìm lại được. Trong **Kiểm chứng**, cả `faq_link_visible` và `faq_heading` đều đạt. |
+
+Khi chuyển ca, vào **Ca kiểm thử**, kiểm tra môi trường đang chọn là `wikipedia-vietnamese` và chọn chế độ trong mục **Policy thực thi**. Không áp dụng đề xuất sửa trong lúc so sánh. Nếu chỉ có một phút, chạy lượt 3 trực tiếp và dùng ảnh đã lưu của hai lượt đầu.
+
+**Vì sao kết luận đạt nhưng cổng kiểm tra từ chối?** Tiêu đề đích chứng minh thao tác đã dẫn tới đúng trang. Cổng kiểm tra nghiêm ngặt vẫn từ chối lượt có phục hồi (`refused`, `healed`) để người dùng xem lại thay đổi trước khi chấp nhận. Phiên bản ca gốc vẫn giữ nguyên. Không coi việc dừng ở lượt 2 là lỗi của Wikipedia.
+
+Có thể giải thích với hội đồng như sau.
+
+> Em cố ý thêm một mã định vị sai ở đúng bước bấm liên kết, mô phỏng tình huống giao diện thay đổi. Em giữ nguyên tên liên kết, mục tiêu và cách kiểm tra kết quả. Khi bật phục hồi, hệ thống có thể tìm lại liên kết dựa vào loại phần tử và tên. Sau khi bấm, bộ kiểm chứng độc lập kiểm tra tiêu đề trang đích. Em không thay đổi nội dung Wikipedia.
+
+### Chạy lại và lưu bằng chứng
+
+Chạy `.\start-demo.cmd --check-wikipedia` tại thư mục gốc để thực hiện cả ba lượt trên Internet bằng Chromium ẩn, không nạp khóa mô hình. Mỗi lần chạy tạo một thư mục mới trong `artifacts/wikipedia-demo/`. Các cặp tệp ảnh và dữ liệu có tên `01-control`, `02-stale` và `03-healed`. Các tệp này vẫn còn sau khi đóng phiên.
+
+Trong tệp dữ liệu lượt 3, xem `healing[0].original_target`, `actual_target`, `guard_checks` và `dispatch_outcome`. Đối chiếu `detail.snapshot.content_digests` và `environment_revision` ở lượt 2 và 3 để chứng minh cùng phiên bản ca và môi trường. Kiểm tra `detail.executions[0].assertions` để đọc bằng chứng và `detail.usage` để xem số lần gọi mô hình.
+
+Hệ thống chấm điểm các phần tử trước. Nếu đã đủ căn cứ, nó có thể phục hồi bằng quy tắc (`heuristic`) mà không gọi mô hình. Khi đó, không dùng lượt này để kết luận về Gemini, các ngưỡng của mô hình quyết định hay tỷ lệ phục hồi chung. Ba lượt minh họa này tách khỏi thực nghiệm RQ1–RQ3.
+
+### Các chế độ khác
+
+- `start-demo.cmd --taskboard` mở ca `taskboard_create_item` cục bộ với cấu hình mô hình như trước. Nếu không phân giải được địa chỉ công khai của Wikipedia khi mở mặc định, chương trình cũng chuyển sang Taskboard.
+- `start-demo.cmd --offline` mở Taskboard theo kịch bản cố định và bỏ qua khóa. Dùng khi mất mạng hoặc khi Wikipedia thay đổi giao diện. Đây là ca tạo việc cục bộ, không chứng minh khả năng phục hồi trên Wikipedia.
+- `start-demo.cmd --check` tự chạy ca Taskboard trong Chromium ẩn, kiểm tra `item_exists_once` có `count=1` và cổng kiểm tra đạt, rồi thoát.
+- `start-demo.cmd --app` mở ứng dụng cục bộ ở cổng 8000 với cơ sở dữ liệu `agentqa`. Chế độ này không tự thêm ca hoặc thay kết nối. Dừng bằng Ctrl+C. Dữ liệu có thể mất khi dừng vùng chứa PostgreSQL thử nghiệm.
+
+Thiết kế khởi động dùng lại migration, API, worker nhúng, supervisor, fixture Taskboard và ca mẫu của UI E2E. Chế độ mặc định lấy riêng khóa Go từ `AGENTQA_LLM_API_KEY` trong `.env` cục bộ, chỉ dùng các đích OpenCode Go đã định trước. Hai kết nối của workspace tạm dùng mã hóa envelope với khóa chủ ngẫu nhiên riêng cho phiên. Không đưa khóa vào tham số lệnh. Khi thiếu khóa, Wikipedia vẫn dùng quy tắc phục hồi và Taskboard dùng kịch bản cố định. Khởi động không gọi mô hình. Gửi Chat hoặc chạy ca dùng AI có thể tiêu hao hạn mức.
 
 Worker nhúng tìm workspace theo quyền của từng người dùng đang hoạt động. Khi nhận việc chạy trình duyệt, hàng đợi ghi nhận lần thực thi theo số phiên cấp việc. Khi chạy lại, worker tạo lần thực thi mới để phân biệt với lần trước. Trên Windows, supervisor chuyển truy vấn kết nối mô hình và bộ nhớ đệm sang vòng lặp Selector để psycopg truy cập PostgreSQL trong khi Playwright chạy trên Proactor.
+
+Khi khởi động tiến trình giám sát, chương trình ghép tên tùy chọn và mã điều khiển bằng dấu `=` trong cùng một đối số. Cách này giữ nguyên cả mã ngẫu nhiên bắt đầu bằng dấu gạch ngang. Kiểm tra bằng bộ đọc đối số thật với hai mã thử bắt đầu bằng dấu gạch ngang, sau đó chạy lại cả Taskboard và Wikipedia.
 
 Nghiệm thu bằng cách mở từ thư mục khác, kiểm tra đúng ca, môi trường, chính sách, chạy Replay qua UI, đối chiếu báo cáo và kiểm tra dọn tài nguyên. Kiểm tra kết nối mô hình thật riêng với kiểm thử tự động.
 
@@ -22,9 +53,9 @@ Nghiệm thu bằng cách mở từ thư mục khác, kiểm tra đúng ca, môi
 
 Trong **Xem chi tiết → Usage và chi phí**, hiển thị riêng phí API báo và giá trị theo bảng giá. Đơn vị USD, không cộng hai số. Với Go, phí API có thể bằng 0 khi còn hạn mức thuê bao. Giá trị theo bảng giá cho biết giá tương đương của lượng token sử dụng. Số tiền quyết toán cần đối chiếu tại Console. Phí thuê bao tháng nằm ngoài báo cáo từng lượt.
 
-Để so sánh hai chính sách, chạy **Jev Cascade (Decision + LLM)** trước và ghi lại mã lượt. Trở về ca Taskboard, chọn **LLM Agent** ở mục **Policy thực thi**, chạy cùng revision và mở báo cáo thứ hai. Đối chiếu kết luận, token và giá trị theo bảng giá trên từng báo cáo. Nếu các bên chỉ cung cấp số liệu cho một phần lượt gọi thì giao diện ghi “một phần”. Hai lần demo riêng lẻ chưa đủ để kết luận chính sách nào tiết kiệm hơn trong thực nghiệm.
+Để so sánh hai chính sách trên Taskboard, mở `start-demo.cmd --taskboard`, chạy **Decision–LLM Cascade** trước và ghi lại mã lượt. Trở về ca Taskboard, chọn **LLM Agent** ở mục **Policy thực thi**, chạy cùng revision và mở báo cáo thứ hai. Đối chiếu kết luận, token và giá trị theo bảng giá trên từng báo cáo. Nếu các bên chỉ cung cấp số liệu cho một phần lượt gọi thì giao diện ghi “một phần”. Hai lần demo riêng lẻ chưa đủ để kết luận chính sách nào tiết kiệm hơn trong thực nghiệm.
 
-Theo [Inference API](https://opencode.ai/docs/console/api/inference/#cost), lấy `usage.cost` làm phí OpenCode báo, trừ khi API đánh dấu `estimated`. Ưu tiên `usage.opencode.list_cost` cho giá trị theo bảng giá. Nếu thiếu, tra đơn giá đã chốt trong CSDL rồi đến [bảng giá Go](https://opencode.ai/inference/go/v1/models) ngày 22/12/2026. Ước tính văn bản tính riêng đầu vào thường, đọc cache và đầu ra, có xét ngưỡng ngữ cảnh và giờ UTC. Chi phí ghi cache, phương tiện và điều chỉnh ngoài bảng cần số nhà cung cấp trả về. Rà lại đơn giá khi nhà cung cấp thay đổi. [Ưu đãi Jev 1.16](https://opencode.ai/docs/console/go/#decision-models) hết ngày 31/12/2026.
+Theo [Inference API](https://opencode.ai/docs/console/api/inference/#cost), lấy `usage.cost` làm phí OpenCode báo, trừ khi API đánh dấu `estimated`. Ưu tiên `usage.opencode.list_cost` cho giá trị theo bảng giá. Nếu thiếu, tra đơn giá đã chốt trong CSDL rồi đến [bảng giá Go](https://opencode.ai/inference/go/v1/models) ngày 22/12/2026. Ước tính văn bản tính riêng đầu vào thường, đọc cache và đầu ra, có xét ngưỡng ngữ cảnh và giờ UTC. Chi phí ghi cache, phương tiện và điều chỉnh ngoài bảng cần số nhà cung cấp trả về. Rà lại đơn giá khi nhà cung cấp thay đổi.
 
 Triển khai theo thứ tự giữ số tiền trong Usage, ghi từng căn cứ theo lượt gọi vào cost_entries, tổng hợp riêng từng loại tiền và căn cứ, sau đó hiển thị ở báo cáo. Kiểm tra trường hợp miễn phí, trả phí, thiếu giá, thiếu lượt gọi, cache và ranh giới khuyến mại. Thiếu dữ liệu phải hiện chưa rõ hoặc một phần. Không tính lại dữ liệu nghiên cứu cũ.
 
@@ -86,3 +117,5 @@ Lưu ý: demo cần PostgreSQL test profile. Nếu port mặc định 55432 bị
 - Mọi bước ghi `mode=fake`. Không tráo fake panels thành model thật trong UI/demo.
 - `live_calls=0`: số call thật tới provider. Usage trong ledger fake tokens chỉ dùng cho accounting nội bộ, không phải chi phí thật.
 - Demo không thay thế bằng chứng live của P15/P29.
+
+Trong workspace demo, OpenCode Go dùng DeepSeek V4.1 Flash cho Chat và nhánh LLM, Gemini Decision 2 cho nhánh quyết định. Kiểm tra model thực trả về trong nhật ký từng lần gọi. Khi thiếu khóa, Replay chỉ kiểm tra đường chạy kịch bản.

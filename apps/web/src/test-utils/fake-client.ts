@@ -15,7 +15,7 @@ export const DEFAULT_PROVIDER_CATALOG: ProviderDefinition[] = [
     roles: ["llm", "decision"],
     default_driver: "openai_chat",
     supported_drivers: ["openai_chat"],
-    default_base_url: "https://opencode.ai/zen/go/v1",
+    default_base_url: "https://opencode.ai/inference/go/openai/v1",
     auth_scheme: "bearer",
     auth_header: "Authorization",
     decision_mode: "structured_llm",
@@ -23,7 +23,7 @@ export const DEFAULT_PROVIDER_CATALOG: ProviderDefinition[] = [
     curated_models: [
       {
         model_id: "deepseek-v4.1-flash",
-        display_name: "DeepSeek v4.1 Flash",
+        display_name: "DeepSeek V4.1 Flash",
         roles: ["llm", "decision"],
         decision_mode: "structured_llm",
         context_window: 131072,
@@ -167,6 +167,16 @@ export const DEFAULT_PROVIDER_CATALOG: ProviderDefinition[] = [
     decision_mode: "native_systemone",
     key_env: "AGENTQA_LLM_API_KEY",
     curated_models: [
+      {
+        model_id: "gemini-decision-2",
+        display_name: "Gemini Decision 2",
+        roles: ["decision"],
+        decision_mode: "native_systemone",
+        context_window: 1048576,
+        supports_tool_calling: false,
+        supports_structured_output: true,
+        supports_vision: true,
+      },
       {
         model_id: "jev-1.14",
         display_name: "Jev 1.14",
@@ -1111,7 +1121,7 @@ export function makeFakeClient(overrides: Partial<ApiClient> = {}): ApiClient {
       }
       const added = [
         {
-          message_id: `msg-user-${baseSeq + 1}`,
+          message_id: body.messageId ?? `msg-user-${baseSeq + 1}`,
           session_id: sessionId,
           workspace_id: workspaceId,
           seq: baseSeq + 1,

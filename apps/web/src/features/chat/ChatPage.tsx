@@ -92,11 +92,27 @@ function saveModelVariant(key: string, variant: string | null): void {
 }
 
 export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sessionId?: string }) {
+  return (
+    <Conversation
+      key={JSON.stringify([workspaceId, sessionId])}
+      workspaceId={workspaceId}
+      sessionId={sessionId}
+    />
+  );
+}
+function Conversation({ workspaceId, sessionId }: { workspaceId: string; sessionId?: string }) {
   const api = useApi();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { setState: setInspectorState } = useInspectorState();
 
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const [activeSessionId, setActiveSessionId] = useState<string | undefined>(sessionId);
   const [selectedProfile, setSelectedProfile] = useState<string>("build");
   const [selectedConnectionId, setSelectedConnectionId] = useState<string | null>(null);
@@ -111,7 +127,7 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
     () => initialCachedSession?.messages ?? [],
   );
   const [optimisticMessage, setOptimisticMessage] = useState<ChatMessageSpec | null>(null);
-  const [optimisticBaseCount, setOptimisticBaseCount] = useState(0);
+
   const [liveSteps, setLiveSteps] = useState<LiveActivityStep[]>([]);
   const [liveReplyText, setLiveReplyText] = useState("");
   const [localApprovals, setLocalApprovals] = useState<ToolApprovalSpec[]>(
@@ -139,7 +155,7 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
     if (!sessionId) {
       setLocalMessages([]);
       setOptimisticMessage(null);
-      setOptimisticBaseCount(0);
+
       setLiveSteps([]);
       setLiveReplyText("");
       setLocalApprovals([]);
@@ -195,6 +211,8 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
     queryFn: () => api.getChatSession(workspaceId, activeSessionId!),
     enabled: Boolean(activeSessionId),
     staleTime: 10_000,
+    refetchInterval: (query) =>
+      query.state.data?.session.status === "running" && !sendingRef.current ? 2500 : false,
   });
 
   useEffect(() => {
@@ -441,11 +459,13 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
       }
       if (
         event.eventType === "turn.completed" ||
+        event.eventType === "session.cancelled" ||
+        event.eventType === "stream.resync" ||
         event.eventType === "turn.failed" ||
         event.eventType === "message.created"
       ) {
         if (!sendingRef.current) {
-          if (event.eventType === "turn.completed" || event.eventType === "turn.failed") {
+          if (event.eventType !== "message.created") {
             setLiveSteps([]);
             setLiveReplyText("");
           }
@@ -469,22 +489,14 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
     if (!optimisticMessage) {
       return localMessages;
     }
-    const optimisticText =
-      optimisticMessage.parts.find((part) => part.type === "text")?.text?.trim() ?? "";
-    const alreadyPersisted =
-      localMessages.length > optimisticBaseCount &&
-      localMessages.slice(optimisticBaseCount).some((msg) => {
-        if (msg.role !== "user") {
-          return false;
-        }
-        const text = msg.parts.find((part) => part.type === "text")?.text?.trim() ?? "";
-        return text === optimisticText;
-      });
+    const alreadyPersisted = localMessages.some(
+      (msg) => msg.message_id === optimisticMessage.message_id,
+    );
     if (alreadyPersisted) {
       return localMessages;
     }
     return [...localMessages, optimisticMessage];
-  }, [localMessages, optimisticBaseCount, optimisticMessage]);
+  }, [localMessages, optimisticMessage]);
 
   useEffect(() => {
     timelineEndRef.current?.scrollIntoView({
@@ -566,9 +578,9 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
         createdNewSession = true;
         setActiveSessionId(sid);
       }
-      setOptimisticBaseCount(createdNewSession ? 0 : localMessages.length);
+      const messageId = crypto.randomUUID();
       setOptimisticMessage({
-        message_id: `optimistic-${Date.now()}`,
+        message_id: messageId,
         session_id: sid,
         workspace_id: workspaceId,
         seq: localMessages.length + 1,
@@ -587,15 +599,40 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
           })),
         ],
       });
-      const turn = await api.sendChatMessage(workspaceId, sid, {
-        content,
-        attachments,
-        pins,
-        reasoning_variant: activeVariant,
-      });
-      return { sid, turn, createdNewSession };
+      try {
+        const turn = await api.sendChatMessage(workspaceId, sid, {
+          messageId,
+          content,
+          attachments,
+          pins,
+          reasoning_variant: activeVariant,
+        });
+        return { sid, turn, createdNewSession };
+      } catch (error) {
+        const detail = await api.getChatSession(workspaceId, sid).catch(() => null);
+        if (detail?.messages.some((m) => m.message_id === messageId)) {
+          queryClient.setQueryData(["chat-session", workspaceId, sid], detail);
+          setLocalMessages(detail.messages);
+          setLocalApprovals(detail.pending_approvals);
+          setOptimisticMessage(null);
+          setLiveSteps([]);
+          setLiveReplyText("");
+          setErrorBanner(
+            "Tin đã được lưu. " + formatErrorMessage(error, "Không nhận được phản hồi."),
+          );
+          return null;
+        }
+        if (!detail && !(error instanceof ApiClientError && error.status < 500)) {
+          setErrorBanner("Chưa xác định được trạng thái gửi. Tải lại phiên trước khi gửi tiếp.");
+          setOptimisticMessage(null);
+          return null;
+        }
+        throw error;
+      }
     },
-    onSuccess: ({ sid, turn, createdNewSession }) => {
+    onSuccess: (result) => {
+      if (!result) return;
+      const { sid, turn, createdNewSession } = result;
       sendingRef.current = false;
       const prevMessages = createdNewSession ? [] : localMessagesRef.current;
       const seen = new Set(prevMessages.map((m) => m.message_id));
@@ -636,7 +673,7 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
       setLocalApprovals(nextApprovals);
       setLocalMeter(nextMeter);
       setErrorBanner(null);
-      if (createdNewSession) {
+      if (createdNewSession && mounted.current) {
         setActiveSessionId(sid);
         void navigate({
           to: "/w/$workspaceId/chat/$sessionId",
@@ -693,6 +730,9 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
     },
     onError: (error) => {
       setErrorBanner(formatErrorMessage(error, "Không thể xử lý phê duyệt"));
+      void queryClient.invalidateQueries({
+        queryKey: ["chat-session", workspaceId, activeSessionId],
+      });
     },
   });
 
@@ -780,23 +820,10 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
     if (!activeSessionId) {
       return;
     }
-    let activeRunId: string | undefined;
-    for (let i = displayedMessages.length - 1; i >= 0 && !activeRunId; i -= 1) {
-      for (const part of displayedMessages[i].parts) {
-        if (part.type === "run_card") {
-          const runId = typeof part.data?.run_id === "string" ? part.data.run_id : null;
-          const status = typeof part.data?.status === "string" ? part.data.status : null;
-          if (runId && (status === "queued" || status === "running")) {
-            activeRunId = runId;
-            break;
-          }
-        }
-      }
-    }
     try {
-      await api.cancelChatSession(workspaceId, activeSessionId, activeRunId);
-    } catch {
-      return;
+      await api.cancelChatSession(workspaceId, activeSessionId);
+    } catch (error) {
+      setErrorBanner(formatErrorMessage(error, "Không thể dừng lượt Chat"));
     }
   }
 
@@ -848,6 +875,8 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
 
   const composerElement = (
     <ChatComposer
+      key="composer"
+      draftSessionId={activeSessionId}
       workspaceId={workspaceId}
       profiles={profilesQuery.data ?? []}
       activeProfileSlug={selectedProfile}
@@ -864,7 +893,7 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
       commands={commandsQuery.data ?? []}
       mentionCandidates={mentionCandidates}
       meter={localMeter}
-      sending={sendMutation.isPending}
+      sending={sendMutation.isPending || approvalMutation.isPending}
       compacting={compactMutation.isPending}
       draftText={draftText}
       onConsumeDraft={() => setDraftText(null)}
@@ -885,7 +914,7 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
   if (isEmpty) {
     return (
       <div className="oc-new-session" data-testid="chat-page">
-        <div className="oc-new-session__inner" data-testid="chat-empty-state">
+        <div key="dock" className="oc-new-session__inner" data-testid="chat-empty-state">
           <div className="oc-new-session__hero">
             <div className="oc-new-session__brand">
               <span className="oc-new-session__mark" aria-hidden="true">
@@ -976,7 +1005,9 @@ export function ChatPage({ workspaceId, sessionId }: { workspaceId: string; sess
         <div ref={timelineEndRef} />
       </div>
 
-      <div className="oc-chat-dock">{composerElement}</div>
+      <div key="dock" className="oc-chat-dock">
+        {composerElement}
+      </div>
     </div>
   );
 }

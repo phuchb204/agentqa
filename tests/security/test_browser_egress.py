@@ -127,3 +127,14 @@ async def test_proxy_connect_tunnel_and_forbidden_connect() -> None:
     finally:
         await proxy.stop()
         allowed.stop()
+
+
+def test_explicit_ipv4_and_ipv6_pins_for_single_origin():
+    from agentqa.platform.supervisor.entrypoint import parse_endpoint
+
+    endpoint = parse_endpoint("docs.example:443:192.0.2.42|2001:db8::1")
+    policy = EgressPolicy([endpoint], resolver=lambda _: ["192.0.2.42", "2001:db8::1"])
+    assert policy.check_url("https://docs.example/") == endpoint
+    policy.resolver = lambda _: ["192.0.2.42", "2001:db8::2"]
+    with pytest.raises(EgressDenied):
+        policy.check_url("https://docs.example/")
