@@ -21,7 +21,10 @@ export function summarizeTarget(
   const scope = target.entity_scope as { value?: { value?: unknown } } | undefined;
   const scopeValue = scope?.value?.value;
   return {
-    label: [target.intent, target.role, target.name].filter(Boolean).join(", ") || "Chưa có",
+    label:
+      [target.intent, target.role, target.name, ...locators.map((l) => `${l.kind}:${l.value}`)]
+        .filter(Boolean)
+        .join(", ") || "Chưa có",
     role: (target.role as string | null) ?? null,
     name: (target.name as string | null) ?? null,
     locator: first ? `${first.kind}:${first.value}` : null,

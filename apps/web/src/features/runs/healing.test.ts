@@ -101,6 +101,13 @@ describe("applyHealingPatch", () => {
 });
 
 describe("summarizeTarget", () => {
+  it("phân biệt hai cách định vị cùng một liên kết", () => {
+    const link = { intent: "open_faq", role: "link", name: "FAQ" };
+    const original = summarizeTarget({ ...link, locators: [{ kind: "css", value: "#faq-old" }] });
+    expect(original.label).toContain("css:#faq-old");
+    expect(summarizeTarget(link).label).toBe("open_faq, link, FAQ");
+  });
+
   it("summarizes role/name/scope/locator", () => {
     const summary = summarizeTarget({
       intent: "delete_item",

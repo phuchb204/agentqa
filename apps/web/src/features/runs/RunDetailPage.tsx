@@ -194,8 +194,8 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
         <section className="panel" data-testid="healing-section">
           <h3 className="panel__title">Phục hồi ({healingQuery.data?.length})</h3>
           <p className="muted">
-            Target gốc và candidate thực tế kèm guard/proof. Đề xuất locator chỉ tạo bản chỉnh sửa;
-            promote vẫn là thao tác riêng trong editor.
+            So sánh cách định vị trong ca kiểm thử với phần tử hệ thống tìm được. Bạn có thể tạo bản
+            nháp từ đề xuất và xem lại trước khi chốt phiên bản mới.
           </p>
           {(healingQuery.data ?? []).map((record) => {
             const original = summarizeTarget(record.original_target);
@@ -225,14 +225,14 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
                 <table>
                   <tbody>
                     <tr>
-                      <th>Target gốc</th>
+                      <th>Mục tiêu ban đầu</th>
                       <td>
                         {original.label}
                         {original.entityScope ? ` trong ${original.entityScope}` : ""}
                       </td>
                     </tr>
                     <tr>
-                      <th>Target thực tế</th>
+                      <th>Phần tử tìm được</th>
                       <td>
                         {record.actual_target
                           ? `${actual.label}${actual.entityScope ? ` trong ${actual.entityScope}` : ""}`
