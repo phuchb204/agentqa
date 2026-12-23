@@ -83,6 +83,12 @@ describe("RunDetailPage", () => {
     renderWithProviders(<RunDetailPage workspaceId="w1" runId="run-1" />, { client });
 
     expect(await screen.findByText(/Vấn đề đầu tiên có căn cứ/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        (_, element) =>
+          element?.textContent === "Số kiểm chứng có bằng chứng: 1Thiếu, đã che hoặc hết hạn: 1",
+      ),
+    ).toBeTruthy();
     expect(screen.getAllByText("/done").length).toBeGreaterThan(0);
     expect(screen.getAllByText("/start").length).toBeGreaterThan(0);
     expect(screen.getByText(/Không có dữ liệu chi phí/)).toBeTruthy();

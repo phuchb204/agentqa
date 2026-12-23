@@ -33,13 +33,13 @@ from agentqa.platform.storage.roles import admin_dsn  # noqa: E402
 
 LLM_PROVIDER = "opencode_go"
 LLM_MODEL = "deepseek-v4.1-flash"
-DECISION_PROVIDER = "google_gemini_decision"
-DECISION_MODEL = "gemini-decision-1"
+DECISION_PROVIDER = "opencode_go_decision"
+DECISION_MODEL = "gemini-decision-2"
 DECISION_MODE = "native_systemone"
 
 PINNED_PRICING_PER_1M: dict[str, tuple[float, float]] = {
     "deepseek-v4.1-flash": (0.27, 1.10),
-    "gemini-decision-1": (0.10, 0.40),
+    "gemini-decision-2": (0.10, 0.40),
 }
 
 
@@ -396,6 +396,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--stage", required=True, choices=["calibration", "pilot", "rq1", "rq2", "rq3"])
     parser.add_argument("--provider-dsn", default="")
     parser.add_argument("--out-dir", default="")
+    parser.add_argument("--manifest", default="", help="manifest riêng cho đợt chạy, giữ nguyên manifest lịch sử")
     parser.add_argument("--max-reps", type=int, default=None)
     parser.add_argument("--slot-limit", type=int, default=None)
     args = parser.parse_args(argv)
@@ -413,7 +414,12 @@ def main(argv: list[str] | None = None) -> int:
                 slot_limit=6,
             )
         return 0
-    manifest_path = REPO_ROOT / "benchmarks" / "experiments" / f"{args.stage}-final.yaml"
+    if args.manifest:
+        manifest_path = Path(args.manifest)
+    else:
+        manifest_path = REPO_ROOT / "benchmarks" / "experiments" / f"{args.stage}-final.yaml"
+    if not manifest_path.is_absolute():
+        manifest_path = REPO_ROOT / manifest_path
     out_dir = Path(args.out_dir) if args.out_dir else (REPO_ROOT / "artifacts" / "research" / f"{args.stage}-final")
     run_resumable_experiment(
         manifest_path=manifest_path,

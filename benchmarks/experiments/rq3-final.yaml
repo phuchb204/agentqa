@@ -61,12 +61,12 @@ budgets:
   model_pair: pinned
   llm_provider_id: opencode_go
   llm_model: deepseek-v4.1-flash
-  decision_provider_id: google_gemini_decision
-  decision_model: gemini-decision-1
+  decision_provider_id: opencode_go_decision
+  decision_model: gemini-decision-2
   decision_mode: native_systemone
   routes:
     opencode_go: deepseek-v4.1-flash
-    google_gemini_decision: gemini-decision-1
+    opencode_go_decision: gemini-decision-2
 cache:
   bypass_local: true
   record_provider_cache: true

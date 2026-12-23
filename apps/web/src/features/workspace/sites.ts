@@ -2,6 +2,26 @@ import type { ApiClient } from "../../api/client";
 export function siteKey(workspace: string) {
   return "agentqa.environment." + workspace;
 }
+
+export function runPolicyKey(workspace: string, scope: string) {
+  return `agentqa.run-policy.${workspace}.${scope}`;
+}
+
+export function loadRunPolicy(workspace: string, scope: string, fallback = "jev_cascade") {
+  try {
+    return localStorage.getItem(runPolicyKey(workspace, scope)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveRunPolicy(workspace: string, scope: string, policy: string) {
+  try {
+    localStorage.setItem(runPolicyKey(workspace, scope), policy);
+  } catch {
+    return;
+  }
+}
 export function surveyKey(workspace: string, env: string) {
   return siteKey(workspace) + "." + env + ".survey";
 }

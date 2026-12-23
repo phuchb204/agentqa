@@ -278,12 +278,13 @@ class LiveResearchHarness:
             stderr=subprocess.PIPE,
             text=True,
             encoding="utf-8",
+            errors="replace",
             env=environment,
         )
         line = self.supervisor.stdout.readline()
         if not line:
             error = self.supervisor.stderr.read() if self.supervisor.stderr else ""
-            raise RuntimeError(f"supervisor live không khởi động: {error[:400]}")
+            raise RuntimeError(f"supervisor live không khởi động: {error[:4000]}")
         payload = json.loads(line)
         self.client = SupervisorClient("127.0.0.1", int(payload["port"]), token)
 

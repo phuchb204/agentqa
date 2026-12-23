@@ -1,0 +1,58 @@
+schema_version: experiment-manifest/1
+experiment_id: agent-vs-cascade-independent-v1
+version: "1.0"
+research_question: rq3
+corpus:
+  cases:
+    - taskboard_async_create_unknown
+    - taskboard_duplicate_label_rejected
+    - shopflow_checkout_order_history
+    - shopflow_upload_download_lab
+    - canvasdesk_delayed_render
+arms:
+  - arm_id: llm_agent
+    mode: agent
+    policy: llm
+    observation: hybrid
+    gate_profile: strict
+  - arm_id: decision_cascade
+    mode: agent
+    policy: jev_cascade
+    observation: hybrid
+    gate_profile: strict
+randomisation:
+  block_seed: 20261223
+  order: randomised
+samples:
+  unit: case_family
+  confidence: 0.95
+  repetitions: 1
+budgets:
+  max_calls: 120
+  max_cost_usd: 20.0
+  model_pair: pinned
+  llm_provider_id: opencode_go
+  llm_model: deepseek-v4.1-flash
+  decision_provider_id: opencode_go_decision
+  decision_model: gemini-decision-2
+  decision_mode: native_systemone
+  routes:
+    opencode_go: deepseek-v4.1-flash
+    opencode_go_decision: gemini-decision-2
+cache:
+  bypass_local: true
+  record_provider_cache: true
+analysis:
+  primary_endpoints:
+    - oracle_task_success
+    - product_pass_rate
+    - execution_wall_time_seconds
+    - input_tokens
+    - calls
+    - cost_usd
+  comparisons:
+    - [llm_agent, decision_cascade]
+  bootstrap_seed: 20261223
+  bootstrap_replicates: 2000
+  multiple_comparison: holm
+seeds: [20261223]

@@ -102,9 +102,9 @@ describe("Shell", () => {
     await userEvent.click(screen.getByTestId("toggle-inspector"));
     expect(screen.getByTestId("inspector-panel")).toBeTruthy();
     expect(screen.getByTestId("inspector-tab-browser")).toBeTruthy();
-    await userEvent.click(screen.getByRole("tab", { name: "Context & Skills" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Ngữ cảnh & Skill" }));
     expect(screen.getByTestId("inspector-tab-context")).toBeTruthy();
-    await userEvent.click(screen.getByRole("tab", { name: "Evidence / Diff" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Bằng chứng / Thay đổi" }));
     expect(screen.getByTestId("inspector-tab-evidence")).toBeTruthy();
 
     await userEvent.keyboard("{Control>}k{/Control}");
