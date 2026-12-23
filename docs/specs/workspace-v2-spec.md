@@ -212,6 +212,8 @@ Client gắn UUID trong `X-Chat-Message-Id` cho tin mới. API vẫn nhận yêu
 
 Trong một tiến trình API, mỗi phiên xử lý một lượt gửi hoặc duyệt tại một thời điểm. Một yêu cầu chờ duyệt ngăn tin mới cho đến khi người dùng duyệt, từ chối hoặc hủy. Khi hủy Chat, hệ thống hủy yêu cầu model đang chờ và từ chối các phê duyệt còn treo. Người dùng điều khiển lượt chạy đã khởi tạo bằng mã lượt chạy cụ thể. Hủy Chat không đảo ngược tác dụng của công cụ đã thực thi.
 
+Vòng điều phối Chat không áp một số vòng cố định. Hệ thống tiếp tục xử lý các tool call cho đến khi model trả lời hoàn tất, người dùng hủy, cần phê duyệt, model hoặc công cụ gặp lỗi, hay phát hiện cùng một công cụ với cùng tham số bị lặp. Context compaction có thể chạy giữa các vòng để giữ phiên trong giới hạn cửa sổ ngữ cảnh.
+
 Mỗi lần sinh hoặc nén có thời hạn 120 giây. Client chờ POST gửi, duyệt hoặc nén tối đa 150 giây. Đây là giới hạn vận hành, chưa phải kết quả đo hiệu năng. Khi xử lý nhiều công cụ, tổng thời gian của lượt có thể dài hơn thời hạn của client. Client phải đọc lại trạng thái đã lưu trước khi gửi lại.
 
 SSE hỗ trợ `Last-Event-ID`. Sự kiện `snapshot` mang `latest_seq` và `completed_seq`. Giao diện lấy lịch sử đã ghi qua API và chỉ hiển thị trực tiếp phần sau mốc kết thúc. Nếu đứt kết nối, nhảy số hoặc máy chủ đặt lại bộ đếm, client đồng bộ lại. Bộ đệm SSE và tác vụ có thể hủy thuộc tiến trình API. Khi triển khai nhiều tiến trình cần điều phối phiên và trạng thái dùng chung.

@@ -128,7 +128,6 @@ class ChatOrchestrator:
         provider_resolver: ProviderResolver,
         default_model: GenerativeModelPort | None = None,
         ledger: CallLedgerPort | None = None,
-        max_turns: int = 6,
     ) -> None:
         self._repo = repository
         self._tools = tools
@@ -136,7 +135,6 @@ class ChatOrchestrator:
         self._provider_resolver = provider_resolver
         self._default_model = default_model
         self._ledger = ledger
-        self._max_turns = max_turns
         self._permissions = PermissionEvaluator()
         self._assembler = ContextAssembler()
         self._compactor = CompactionService()
@@ -820,7 +818,8 @@ class ChatOrchestrator:
 
         schemas = {t.name: t.parameters for t in raw_tools}
         attempted = set()
-        for _turn in range(self._max_turns):
+        turn_index = 0
+        while True:
             if session.session_id in self._cancelled:
                 session = await self._repo.update_session(
                     workspace_id=workspace_id,
@@ -876,7 +875,8 @@ class ChatOrchestrator:
                 context_tokens_limit=assembled.meter.tokens_limit,
             )
 
-            turn_no = _turn + 1
+            turn_index += 1
+            turn_no = turn_index
             self._events.publish(
                 session.session_id,
                 "agent.thinking",
@@ -1248,7 +1248,7 @@ class ChatOrchestrator:
 
             if repeated_only:
                 break
-        limit_msg = await self._repo.append_message(
+        repeated_msg = await self._repo.append_message(
             workspace_id=workspace_id,
             principal_id=principal_id,
             session_id=session.session_id,
@@ -1256,14 +1256,11 @@ class ChatOrchestrator:
             parts=[
                 ChatMessagePart(
                     type="text",
-                    text=(
-                        "Đã dừng vì công cụ lặp lại hoặc đã hết số vòng cho phép. "
-                        "Bạn có thể gửi tiếp yêu cầu để tiếp tục từ bước hiện tại."
-                    ),
+                    text=("Đã dừng vì công cụ lặp lại. Bạn có thể gửi tiếp yêu cầu để tiếp tục từ bước hiện tại."),
                 )
             ],
         )
-        produced.append(limit_msg)
+        produced.append(repeated_msg)
         session = await self._repo.update_session(
             workspace_id=workspace_id,
             principal_id=principal_id,

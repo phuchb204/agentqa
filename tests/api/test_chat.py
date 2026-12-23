@@ -136,6 +136,53 @@ async def test_chat_multi_turn_tool_call_and_sse_reconnect(chat_api_env) -> None
 
 
 @pytest.mark.asyncio
+async def test_chat_agent_loop_has_no_fixed_turn_limit(chat_api_env) -> None:
+    runtime, client, model = chat_api_env
+    _, username = await create_user(runtime, "chat-unbounded", "pw-123456")
+    csrf = await login(client, username, "pw-123456")
+    ws_id = await create_workspace(client, csrf, f"ws-unbounded-{uuid4().hex[:8]}")
+    headers = {"x-csrf-token": csrf}
+
+    created = await client.post(
+        f"/api/v1/workspaces/{ws_id}/chat/sessions",
+        headers=headers,
+        json={"title": "Không giới hạn vòng Chat", "profile_slug": "build"},
+    )
+    assert created.status_code == 201
+    sid = created.json()["session_id"]
+
+    model.enqueue(
+        *[
+            "```json\n"
+            + json.dumps(
+                {
+                    "tool_call": {
+                        "name": "list_sources",
+                        "arguments": {"query": f"step-{idx}"},
+                    }
+                }
+            )
+            + "\n```"
+            for idx in range(7)
+        ],
+        "Đã hoàn tất sau bảy vòng công cụ.",
+    )
+    result = await client.post(
+        f"/api/v1/workspaces/{ws_id}/chat/sessions/{sid}/messages",
+        headers=headers,
+        json={"content": "Thực hiện chuỗi tra cứu"},
+    )
+
+    assert result.status_code == 200
+    assert len(model.calls) == 8
+    parts = [part for message in result.json()["messages"] for part in message["parts"]]
+    assert sum(part.get("type") == "tool_result" for part in parts) == 7
+    texts = [part.get("text", "") for part in parts]
+    assert not any("hết số vòng cho phép" in text for text in texts)
+    assert any("Đã hoàn tất sau bảy vòng công cụ." in text for text in texts)
+
+
+@pytest.mark.asyncio
 async def test_plan_mode_blocks_write_and_approval_flow_with_if_match(chat_api_env) -> None:
     runtime, client, model = chat_api_env
     _, username = await create_user(runtime, "plan-user", "pw-123456")
