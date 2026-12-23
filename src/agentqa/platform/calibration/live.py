@@ -246,8 +246,7 @@ class LiveResearchHarness:
             str(self.user_id),
             "--supervisor-id",
             "live-research",
-            "--control-token",
-            token,
+            f"--control-token={token}",
             "--agent-models",
             "pinned" if use_pinned else self.agent_models_mode,
         ]
