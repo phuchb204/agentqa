@@ -147,6 +147,7 @@ Kiểm tra các trang QA và thẻ hội thoại có trạng thái đặt cùng 
   1. Implement 3 nhóm built-in QA tools + điều phối MCP tools qua `PermissionEvaluator` và `ToolOutputSpiller`.
   2. `ChatOrchestrator` (multi-turn, SSE streaming có `seq` & reconnect, approval pause/resume, cancel barrier, `start_adhoc_qa_run` qua `RunCoordinator` + `Verify`, ledger).
   3. Expose toàn bộ REST/SSE APIs + regen schemas/client.
+  4. Bỏ cơ chế lọc lệnh theo tên và tham số trong bộ điều phối Chat, giữ lời nhắc tận dụng kết quả đã có. Kiểm tra qua API với mô hình giả theo V2-AC-09 và V2-AC-10. Mỗi lần tra cứu hợp lệ phải có kết quả riêng, kể cả khi gọi lặp trong cùng phản hồi hoặc qua nhiều vòng. Sau khi duyệt một lần, lệnh tiếp theo cần quyền tương tự phải được duyệt riêng.
 - **Verify:** `uv run --locked pytest tests/api/test_chat.py tests/api/test_agent_runtime.py tests/integration/test_chat_to_run.py -q`, `uv run --locked python tools/export_schemas.py --check`.
 
 ### P42 — Giao diện Chat toàn diện & Right Inspector (3 tab)
