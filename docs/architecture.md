@@ -195,4 +195,6 @@ Research lock tiếp tục chặn human takeover trên RQ1–RQ3. Luồng mới 
 
 PostgreSQL khóa hàng phiên khi cấp số thứ tự cho tin mới và từ chối UUID tin trùng. Khi nối lại SSE, giao diện lấy lịch sử từ cơ sở dữ liệu và đối chiếu số thứ tự sự kiện trong bộ đệm. Quy tắc gửi, duyệt và hủy được mô tả trong [đặc tả Workspace v2](specs/workspace-v2-spec.md#quản-lý-từng-lượt-chat).
 
+Trong cùng một lượt Chat, trạng thái tài nguyên có thể thay đổi giữa hai lần tra cứu giống nhau. Vì vậy, bộ điều phối xử lý từng lệnh theo thứ tự mô hình yêu cầu và giữ các công cụ được phép trong danh sách gửi cho mô hình sau mỗi vòng, kể cả sau khi duyệt. Nếu đã cấp quyền cho cả phiên, việc gọi lại công cụ ghi hoặc khởi chạy có thể tạo thêm dữ liệu hoặc lượt chạy.
+
 Khi có sổ theo dõi, `ChatUsage` chuyển từng lần gọi của driver vào sổ, kể cả các lần thử lại. Chat và bộ nén dùng lại mã của lần thành công. Chỉ tạo bản ghi ở lớp Chat khi model không tự ghi. Tính phí theo mã lần gọi, tránh cộng lại cùng một usage trên nhiều tin hoặc thẻ công cụ.

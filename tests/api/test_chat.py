@@ -800,7 +800,7 @@ async def test_chat_committed_id_resume_cancel_and_provider_timeout(chat_api_env
 
 
 @pytest.mark.asyncio
-async def test_repeated_tools_and_missing_target_never_prompt_for_approval(chat_api_env, monkeypatch):
+async def test_repeated_reads_execute_and_missing_target_is_rejected(chat_api_env, monkeypatch):
     from agentqa.contracts.models import ToolCallSpec
 
     runtime, client, model = chat_api_env
@@ -823,6 +823,11 @@ async def test_repeated_tools_and_missing_target_never_prompt_for_approval(chat_
                     for i, t in enumerate(["list_workspace_resources", "list_workspace_resources", "start_case_run"])
                 ],
             )
+        if len(model.calls) == 2:
+            return GenerationResult(
+                model="fake",
+                tool_calls=[ToolCallSpec(call_id="3", name="list_workspace_resources", arguments={})],
+            )
         return GenerationResult(model="fake", raw_text="Cần mã ca.")
 
     monkeypatch.setattr(model, "generate", generate)
@@ -830,9 +835,54 @@ async def test_repeated_tools_and_missing_target_never_prompt_for_approval(chat_
     assert result.status_code == 200
     assert result.json()["pending_approval"] is None
     parts = [p for msg in result.json()["messages"] for p in msg["parts"]]
-    assert sum(p["type"] == "tool_result" for p in parts) == 1
+    results = [p["data"] for p in parts if p["type"] == "tool_result"]
+    assert [data["tool_call_id"] for data in results] == ["0", "1", "3"]
+    assert all(data["ok"] for data in results)
     assert any(p["type"] == "error" and "start_case_run" in p["text"] for p in parts)
+    assert parts[-1]["text"] == "Cần mã ca."
+    assert result.json()["warnings"] == []
+    assert len(model.calls) == 3
     assert "list_workspace_resources" in str(model.calls[-1].messages)
+
+
+@pytest.mark.parametrize(
+    ("tool_name", "arguments"),
+    [("start_case_run", {"logical_key": "login"}), ("propose_test_cases", {"goal": "Đăng nhập"})],
+)
+@pytest.mark.asyncio
+async def test_repeated_tool_respects_approval_scope(chat_api_env, monkeypatch, tool_name, arguments):
+    runtime, client, model = chat_api_env
+    _, name = await create_user(runtime, f"approval-{uuid4().hex[:8]}", "pw-123456")
+    csrf = await login(client, name, "pw-123456")
+    wid = await create_workspace(client, csrf, f"repeat-{uuid4().hex[:6]}")
+    base = f"/api/v1/workspaces/{wid}/chat/sessions"
+    headers = {"x-csrf-token": csrf}
+    session = await client.post(base, headers=headers, json={"title": "Duyệt công cụ", "profile_slug": "build"})
+    base += f"/{session.json()['session_id']}"
+    execute = AsyncMock(return_value=({"ok": True}, [], None))
+    monkeypatch.setattr(runtime.chat_tools, "_execute_builtin", execute)
+    call = json.dumps({"tool_call": {"name": tool_name, "arguments": arguments}})
+    model.enqueue(call, call, call, "Đã xử lý ba lần.")
+
+    sent = await client.post(f"{base}/messages", headers=headers, json={"content": "Thực hiện ba lần"})
+    first = sent.json()["pending_approval"]
+    assert first["tool_name"] == tool_name
+    execute.assert_not_awaited()
+    once = await client.post(
+        f"{base}/approvals/{first['approval_id']}", headers=headers, json={"decision": "approved_once"}
+    )
+    execute.assert_awaited_once()
+    second = once.json()["pending_approval"]
+    assert second is not None
+    assert second["tool_name"] == tool_name
+    assert second["approval_id"] != first["approval_id"]
+    resumed = await client.post(
+        f"{base}/approvals/{second['approval_id']}", headers=headers, json={"decision": "approved_session"}
+    )
+    assert resumed.json()["pending_approval"] is None
+    assert resumed.json()["messages"][-1]["parts"][-1]["text"] == "Đã xử lý ba lần."
+    assert execute.await_count == 3
+    assert all(tool_name in {tool.name for tool in request.tools} for request in model.calls)
 
 
 @pytest.mark.asyncio
