@@ -1,4 +1,7 @@
+from unittest.mock import AsyncMock, Mock
+
 import pytest
+from tools import start_demo
 from tools.demo import wikipedia
 
 from agentqa.agent.healing import build_healer
@@ -30,6 +33,29 @@ def test_wikipedia_dns_unavailable(monkeypatch):
 
     monkeypatch.setattr(wikipedia, "system_resolver", unavailable)
     assert wikipedia.public_endpoint() is None
+
+
+@pytest.mark.asyncio
+async def test_wikipedia_startup_retries_temporary_dns_failure(monkeypatch):
+    resolve = Mock(side_effect=[OSError(), [], ["1.1.1.1"]])
+    monkeypatch.setattr(wikipedia, "system_resolver", resolve)
+    monkeypatch.setattr(start_demo.asyncio, "sleep", AsyncMock())
+    assert await start_demo.resolve_wikipedia() == "vi.wikipedia.org:443:1.1.1.1"
+    assert resolve.call_count == 3
+
+
+@pytest.mark.asyncio
+async def test_default_demo_never_silently_becomes_taskboard(monkeypatch):
+    resolve = Mock(return_value=["127.0.0.1"])
+    monkeypatch.setattr(wikipedia, "system_resolver", resolve)
+    monkeypatch.setattr(start_demo.asyncio, "sleep", AsyncMock())
+    bootstrap = AsyncMock()
+    monkeypatch.setattr(start_demo.roles, "bootstrap_profile", bootstrap)
+    args = start_demo.argparse.Namespace(app=False, offline=False, check=False, taskboard=False)
+    with pytest.raises(start_demo.StartupError, match="--taskboard"):
+        await start_demo.start(args)
+    assert resolve.call_count == 3
+    bootstrap.assert_not_awaited()
 
 
 @pytest.mark.asyncio

@@ -6,6 +6,10 @@ Mở Docker Desktop rồi nhấp đúp `start-demo.cmd` ở thư mục gốc. C�
 
 ### Trình diễn phục hồi trên Wikipedia tiếng Việt
 
+Phiên mặc định phải có cả `taskboard` và `wikipedia-vietnamese`. Khi hỏi Chat có những dự án nào có thể kiểm thử, đối chiếu hai mã này với danh sách môi trường trong kết quả đọc của Chat. Với khóa OpenCode Go, danh sách ca gồm một ca Taskboard và ba ca Wikipedia. Khi không nạp khóa, chỉ bỏ ca Wikipedia cần AI.
+
+Trước khi tạo phiên, chương trình thử phân giải địa chỉ công khai của Wikipedia tối đa ba lần. Nếu cả ba lần thất bại, chương trình báo lỗi và dừng trước khi tạo dữ liệu. Kiểm tra mạng và chạy lại `start-demo.cmd`, hoặc chủ động dùng `--taskboard` hay `--offline` khi chỉ cần Taskboard. Với phiên cũ chỉ có mã dạng `app-…`, hãy lưu kết quả cần giữ rồi mở phiên mới. Mỗi phiên có dữ liệu riêng.
+
 Khi có khóa OpenCode Go, trình khởi động mở sẵn ca **`wikipedia_faq_ai_recovery`**. Nếu thiếu khóa, chương trình mở ca `wikipedia_faq_recovery` để phục hồi bằng quy tắc. Cả hai dùng môi trường `wikipedia-vietnamese` với chế độ phục hồi (`Replay + Self-Healing (Decision)`) và chờ người dùng bấm **Chạy revision sẵn sàng**. Không cần đăng ký lại website hoặc nhập ca. Mở mã lượt chạy rồi chọn **Xem chi tiết**.
 
 Ca mẫu mở [Trang Chính](https://vi.wikipedia.org/wiki/Wikipedia:Trang_Ch%C3%ADnh), xác nhận có liên kết **FAQ**, bấm liên kết và kiểm tra tiêu đề **Wikipedia:Câu hỏi thường gặp** ở trang đích. Ca chỉ đọc trang công khai, không đăng nhập và không sửa bài. Trình khởi động cho phép đúng máy chủ `vi.wikipedia.org` ở cổng 443 theo các địa chỉ công khai đã phân giải. Địa chỉ gốc có thể chuyển hướng nên môi trường dùng đường dẫn trực tiếp.
@@ -52,7 +56,7 @@ Ngày 24/12/2026, lượt thử trước `f1fe11b8` và ba lượt `a3ffc7e2`, `
 
 ### Các chế độ khác
 
-- `start-demo.cmd --taskboard` mở ca `taskboard_create_item` cục bộ với cấu hình mô hình như trước. Nếu không phân giải được địa chỉ công khai của Wikipedia khi mở mặc định, chương trình cũng chuyển sang Taskboard.
+- `start-demo.cmd --taskboard` chỉ mở Taskboard với ca `taskboard_create_item` và cấu hình mô hình hiện có.
 - `start-demo.cmd --offline` mở Taskboard theo kịch bản cố định và bỏ qua khóa. Dùng khi mất mạng hoặc khi Wikipedia thay đổi giao diện. Đây là ca tạo việc cục bộ, không chứng minh khả năng phục hồi trên Wikipedia.
 - `start-demo.cmd --check` tự chạy ca Taskboard trong Chromium ẩn, kiểm tra `item_exists_once` có `count=1` và cổng kiểm tra đạt, rồi thoát.
 - `start-demo.cmd --app` mở ứng dụng cục bộ ở cổng 8000 với cơ sở dữ liệu `agentqa`. Chế độ này không tự thêm ca hoặc thay kết nối. Dừng bằng Ctrl+C. Dữ liệu có thể mất khi dừng vùng chứa PostgreSQL thử nghiệm.
