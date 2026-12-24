@@ -91,8 +91,11 @@ async def seed_demo(runtime: PlatformRuntime, board: TaskboardServer, key: str, 
     await seed_environment_revision(
         runtime.engines,
         **scope,
+        website="taskboard",
+        name="Taskboard",
         content={
             "target_base_url": f"{board.base_url}/{namespace}",
+            "network_profile": "local",
             "fixture_ref": "taskboard@1",
             "namespace": namespace,
             "parameters": {"item_name": "Việc UI E2E"},
@@ -358,18 +361,25 @@ async def serve(runtime: PlatformRuntime, paths: dict[str, str], *, live: bool, 
         await task
 
 
+async def resolve_wikipedia() -> str:
+    for attempt in range(1, 4):
+        endpoint = await asyncio.to_thread(wikipedia.public_endpoint)
+        if endpoint:
+            return endpoint
+        if attempt < 3:
+            print(f"Chưa lấy được địa chỉ công khai của vi.wikipedia.org (lần {attempt}/3). Đang thử lại...")
+            await asyncio.sleep(attempt)
+    raise StartupError(
+        "Không lấy được địa chỉ công khai của vi.wikipedia.org sau 3 lần thử. "
+        "Kiểm tra mạng rồi chạy lại start-demo.cmd. Nếu chỉ cần Taskboard, dùng start-demo.cmd --taskboard."
+    )
+
+
 async def start(args: argparse.Namespace) -> None:
     print("2/3 · Khởi tạo dữ liệu và worker...")
     wiki = not (args.app or args.offline or args.check or args.taskboard)
     if wiki:
-        endpoint = await asyncio.to_thread(wikipedia.public_endpoint)
-        if endpoint:
-            os.environ["AGENTQA_TEST_ORIGINS"] = endpoint
-        elif args.check_wikipedia or args.check_wikipedia_ai:
-            raise StartupError("Không phân giải được địa chỉ công khai của Wikipedia.")
-        else:
-            print("Không kết nối được Wikipedia. Mở Taskboard cục bộ.")
-            wiki = False
+        os.environ["AGENTQA_TEST_ORIGINS"] = await resolve_wikipedia()
     if args.check_wikipedia_ai and not go_key():
         raise StartupError("Cần khóa OpenCode Go trong .env để chạy ca Wikipedia bằng AI.")
     database = "agentqa" if args.app else "agentqa_demo_" + uuid4().hex
@@ -404,6 +414,9 @@ async def start(args: argparse.Namespace) -> None:
             )
             try:
                 paths = await seed_demo(runtime, board, key, wiki=wiki) if board else {}
+                if paths:
+                    sites = "Taskboard và Wikipedia tiếng Việt" if wiki else "Taskboard"
+                    print(f"Đã nạp {sites} · {len(paths)} ca kiểm thử.")
             except BaseException:
                 await runtime.aclose()
                 raise

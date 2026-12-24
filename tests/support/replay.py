@@ -250,7 +250,15 @@ async def seed_replay_workspace(engines: dict) -> tuple[UUID, UUID]:
     return await seed_workspace(engines, label=f"replay-{uuid4().hex[:8]}")
 
 
-async def seed_environment_revision(engines: dict, *, principal_id: UUID, workspace_id: UUID, content: dict) -> UUID:
+async def seed_environment_revision(
+    engines: dict,
+    *,
+    principal_id: UUID,
+    workspace_id: UUID,
+    content: dict,
+    website: str | None = None,
+    name: str = "fixture",
+) -> UUID:
     from uuid import uuid4
 
     application_id = uuid4()
@@ -259,7 +267,7 @@ async def seed_environment_revision(engines: dict, *, principal_id: UUID, worksp
         await set_scope(session, principal_id=principal_id, workspace_id=workspace_id)
         await session.execute(
             tables.applications.insert().values(
-                id=application_id, workspace_id=workspace_id, slug=f"app-{application_id.hex[:8]}", name="fixture"
+                id=application_id, workspace_id=workspace_id, slug=website or f"app-{application_id.hex[:8]}", name=name
             )
         )
         await session.execute(
