@@ -17,6 +17,8 @@ def build_ranker(
     generative: GenerativeModelPort | None = None,
 ):
     heuristic = HeuristicRanker(profile)
+    if profile.ranker == RankerKind.DECISION:
+        return ModelRanker(decision, profile)
     if profile.ranker == RankerKind.HEURISTIC:
         return AsyncHeuristicRanker(heuristic)
     if profile.ranker == RankerKind.LLM:

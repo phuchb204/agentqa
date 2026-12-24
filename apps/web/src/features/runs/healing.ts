@@ -1,5 +1,32 @@
 import type { HealingRecord } from "../../api/types";
 
+export function summarizeDecision(ranking: HealingRecord["ranking"]) {
+  const evidence = ranking?.decision_evidence as
+    | {
+        model?: string;
+        provider?: string;
+        rule_outcome?: string;
+        rule_reason?: string;
+        rule_margin?: number;
+        criteria?: Record<string, string>;
+        answer?: { choice: string; confidence: number; probabilities: Record<string, number> };
+      }
+    | undefined;
+  if (!evidence?.answer) return null;
+  const { choice, confidence, probabilities } = evidence.answer;
+  const scores = Object.values(probabilities).sort((a, b) => b - a);
+  const format = (value?: number) =>
+    typeof value === "number" ? value.toLocaleString("vi-VN", { maximumFractionDigits: 4 }) : "—";
+  const rule = evidence.rule_outcome === "recover" ? "Có đề xuất" : "Không chọn được phần tử";
+  return {
+    rule: `${rule} · Chênh lệch ${format(evidence.rule_margin)}${evidence.rule_reason === "ambiguous_margin" ? " (quá thấp)" : ""}`,
+    model: `${evidence.model ?? "Chưa rõ tên"} · ${evidence.provider ?? "Chưa rõ nhà cung cấp"}`,
+    choice: `${evidence.criteria?.[choice] ?? choice} (${choice})`,
+    confidence: format(confidence),
+    margin: format(scores.length > 1 ? scores[0] - scores[1] : undefined),
+  };
+}
+
 export interface HealingTargetSummary {
   label: string;
   role: string | null;

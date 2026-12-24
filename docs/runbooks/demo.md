@@ -6,11 +6,15 @@ Mở Docker Desktop rồi nhấp đúp `start-demo.cmd` ở thư mục gốc. C�
 
 ### Trình diễn phục hồi trên Wikipedia tiếng Việt
 
-Trình khởi động mở sẵn ca `wikipedia_faq_recovery` trên môi trường `wikipedia-vietnamese`, chọn chế độ phục hồi (`Replay + Self-Healing (Decision)`) và chờ người dùng bấm **Chạy revision sẵn sàng**. Không cần đăng ký lại website hoặc nhập ca. Mở mã lượt chạy rồi chọn **Xem chi tiết**.
+Khi có khóa OpenCode Go, trình khởi động mở sẵn ca **`wikipedia_faq_ai_recovery`**. Nếu thiếu khóa, chương trình mở ca `wikipedia_faq_recovery` để phục hồi bằng quy tắc. Cả hai dùng môi trường `wikipedia-vietnamese` với chế độ phục hồi (`Replay + Self-Healing (Decision)`) và chờ người dùng bấm **Chạy revision sẵn sàng**. Không cần đăng ký lại website hoặc nhập ca. Mở mã lượt chạy rồi chọn **Xem chi tiết**.
 
 Ca mẫu mở [Trang Chính](https://vi.wikipedia.org/wiki/Wikipedia:Trang_Ch%C3%ADnh), xác nhận có liên kết **FAQ**, bấm liên kết và kiểm tra tiêu đề **Wikipedia:Câu hỏi thường gặp** ở trang đích. Ca chỉ đọc trang công khai, không đăng nhập và không sửa bài. Trình khởi động cho phép đúng máy chủ `vi.wikipedia.org` ở cổng 443 theo các địa chỉ công khai đã phân giải. Địa chỉ gốc có thể chuyển hướng nên môi trường dùng đường dẫn trực tiếp.
 
-**Cách so sánh trước hội đồng**
+**Trình diễn AI trong một phút**
+
+Trong thẻ **Cấu trúc**, chỉ vào tên “Những câu hỏi phổ biến” ở bước `open_faq`. Thẻ **YAML** cho thấy mã sai `#help-questions-old`. Đây là hai chi tiết giả lập trong ca kiểm thử. Sau khi chạy, mở **Xem chi tiết → Phục hồi**. Đối chiếu kết quả của quy tắc với tên mô hình và lựa chọn của AI. Xem **Kiểm chứng** để xác nhận tiêu đề trang đích rồi đối chiếu **Mức dùng và chi phí**. Tên chế độ chạy không đủ để chứng minh đã gọi AI.
+
+**Ba lượt đối chiếu không cần mô hình**
 
 | Lượt | Ca và chế độ | Dấu hiệu cần chỉ ra |
 | --- | --- | --- |
@@ -18,7 +22,7 @@ Ca mẫu mở [Trang Chính](https://vi.wikipedia.org/wiki/Wikipedia:Trang_Ch%C3
 | 2 | `wikipedia_faq_recovery` · kịch bản cố định | Liên kết vẫn có mặt nhưng chỉ dẫn bấm dùng mã sai `#faq-old`. Lượt chạy dừng trước khi kiểm tra tiêu đề, chưa đủ bằng chứng để kết luận. |
 | 3 | Giữ nguyên ca ở lượt 2, bật phục hồi | Trong **Phục hồi**, chỉ ra mã sai ở mục tiêu ban đầu và liên kết `FAQ` tìm lại được. Trong **Kiểm chứng**, cả `faq_link_visible` và `faq_heading` đều đạt. |
 
-Khi chuyển ca, vào **Ca kiểm thử**, kiểm tra môi trường đang chọn là `wikipedia-vietnamese` và chọn chế độ trong mục **Policy thực thi**. Không áp dụng đề xuất sửa trong lúc so sánh. Nếu chỉ có một phút, chạy lượt 3 trực tiếp và dùng ảnh đã lưu của hai lượt đầu.
+Khi chuyển ca, vào **Ca kiểm thử**, kiểm tra môi trường đang chọn là `wikipedia-vietnamese` và chọn chế độ trong mục **Policy thực thi**. Không áp dụng đề xuất sửa trong lúc so sánh. Lượt 3 minh họa cách phục hồi khi tên đã lưu vẫn đúng.
 
 **Vì sao kết luận đạt nhưng cổng kiểm tra từ chối?** Tiêu đề đích chứng minh thao tác đã dẫn tới đúng trang. Cổng kiểm tra nghiêm ngặt vẫn từ chối lượt có phục hồi (`refused`, `healed`) để người dùng xem lại thay đổi trước khi chấp nhận. Phiên bản ca gốc vẫn giữ nguyên. Không coi việc dừng ở lượt 2 là lỗi của Wikipedia.
 
@@ -33,6 +37,18 @@ Chạy `.\start-demo.cmd --check-wikipedia` tại thư mục gốc để thực 
 Trong tệp dữ liệu lượt 3, xem `healing[0].original_target`, `actual_target`, `guard_checks` và `dispatch_outcome`. Đối chiếu `detail.snapshot.content_digests` và `environment_revision` ở lượt 2 và 3 để chứng minh cùng phiên bản ca và môi trường. Kiểm tra `detail.executions[0].assertions` để đọc bằng chứng và `detail.usage` để xem số lần gọi mô hình.
 
 Hệ thống chấm điểm các phần tử trước. Nếu đã đủ căn cứ, nó có thể phục hồi bằng quy tắc (`heuristic`) mà không gọi mô hình. Khi đó, không dùng lượt này để kết luận về Gemini, các ngưỡng của mô hình quyết định hay tỷ lệ phục hồi chung. Ba lượt minh họa này tách khỏi thực nghiệm RQ1–RQ3.
+
+### Ca Wikipedia cần mô hình quyết định
+
+Ca `wikipedia_faq_ai_recovery` phải bấm đúng liên kết trên trang thật khi cả tên đã lưu và mã định vị đều sai. Hai kiểm chứng trước và sau bước bấm giữ nguyên. Chỉ phiên bản ca này trong phiên trình diễn được gắn cấu hình yêu cầu mô hình quyết định, bỏ qua bộ nhớ đệm của ứng dụng. Các ca cũ và lượt nghiên cứu giữ cấu hình riêng.
+
+Trình khởi động đăng ký phiên bản, lưu tham chiếu cấu hình trong ảnh chụp lượt chạy, rồi chuyển cấu hình đến bộ phục hồi. Trước khi gọi mô hình, lọc theo loại phần tử và xếp danh sách ngắn bằng độ giống ký tự của tên hoặc chú thích liên kết. Chấm điểm bằng quy tắc trên cùng trang để đối chiếu. Không đưa kết quả kiểm chứng, địa chỉ đích hay đáp án định sẵn vào yêu cầu chọn. Nếu thiếu mô hình, lựa chọn không hợp lệ hoặc không qua kiểm tra an toàn, phải dừng. Chỉ chấp nhận minh chứng khi có lời gọi mới, bản ghi chọn phần tử, thao tác thành công và cả hai kiểm chứng đạt.
+
+Chạy `.\start-demo.cmd --check-wikipedia-ai` để thực hiện ba lượt riêng với Gemini Decision 2 qua OpenCode Go. Có thể thêm số lượt từ 1 đến 6 sau lệnh. Lệnh này có thể tính phí và cần khóa. Khi thiếu khóa, chương trình dừng. Kiểm thử tự động dùng mô hình giả, tách biệt với lệnh này.
+
+Mỗi đợt tạo thư mục `artifacts/wikipedia-demo/<thời điểm>-ai/` chứa ảnh lúc mở ca, ảnh báo cáo và dữ liệu từng lượt. Tệp `summary.json` ghi cả lượt chưa đạt. Kiểm tra `verified` và từng điều kiện trong `checks`. Tệp từng lượt ghi `detail.snapshot.cache_profile` bằng `off`, `detail.usage.settled_calls` bằng 1 khi đã xác nhận đúng một lần gọi. Trong `healing[0].ranking.decision_evidence`, đối chiếu mã ở `answer.choice` với `criteria`. Xem `answer.probabilities` để so sánh với lựa chọn thứ hai. Các trường `rule_outcome`, `rule_reason` và `rule_margin` ghi kết quả của quy tắc trên cùng trang. Hai mức tối thiểu khi phục hồi là 0,55 cho độ tin cậy và 0,15 cho chênh lệch. Giữ nguyên cổng kiểm tra nghiêm ngặt. Không cộng kết quả vào RQ1–RQ3.
+
+Ngày 24/12/2026, lượt thử trước `f1fe11b8` và ba lượt `a3ffc7e2`, `46e0bf51`, `57da36c2` đều chọn FAQ, bấm thành công và đạt hai kiểm chứng. Quy tắc từ chối ở cả bốn lượt do chênh lệch 0,0373. Nhà cung cấp báo 0 USD, tổng ước tính theo bảng giá là 0,0003488 USD. Đây là bốn lần lặp của một tình huống. Nội dung Wikipedia, mã phần tử và điểm có thể thay đổi.
 
 ### Các chế độ khác
 

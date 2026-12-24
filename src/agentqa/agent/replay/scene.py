@@ -78,6 +78,7 @@ SCENE_SCRIPT = """
     return {
       candidate_id: 'c' + index,
       role: roleOf(el),
+      link_title: tag === 'a' ? (el.getAttribute('title') || '').slice(0, 120) : '',
       name: accessible.slice(0, 120),
       text: (el.textContent || '').trim().slice(0, 200),
       visible: !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length),
@@ -127,6 +128,7 @@ def _to_candidate(item: dict[str, Any]) -> SceneCandidate:
     return SceneCandidate(
         candidate_id=item["candidate_id"],
         role=item.get("role"),
+        link_title=item.get("link_title", ""),
         name=item.get("name"),
         text=item.get("text"),
         visible=bool(item.get("visible", True)),

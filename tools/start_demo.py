@@ -130,9 +130,15 @@ async def seed_demo(runtime: PlatformRuntime, board: TaskboardServer, key: str, 
                 ("case", wikipedia.faq_case(stale=True)),
             ]
         )
+        if key:
+            entries.append(("case", wikipedia.ai_faq_case()))
     for kind, content in entries:
         entity = await runtime.revisions.create_entity(**scope, kind=kind, logical_key=content["logical_key"])
-        await runtime.revisions.promote_content(**scope, actor="demo", kind=kind, entity_id=entity.id, content=content)
+        receipt = await runtime.revisions.promote_content(
+            **scope, actor="demo", kind=kind, entity_id=entity.id, content=content
+        )
+        if entity.logical_key == wikipedia.AI_RECOVERY:
+            runtime.runs.require_live_decision(receipt.revision_id)
         if kind == "case":
             paths[entity.logical_key] = f"/w/{workspace.id}/cases/{entity.id}"
     if key:
@@ -242,7 +248,52 @@ async def check_wikipedia(page: Page, base: str, paths: dict[str, str]) -> None:
     print("OK · Đã kiểm tra ca đúng, ca sai và ca phục hồi trên Wikipedia.")
 
 
-async def open_case(url: str, paths: dict[str, str], *, live: bool, check: bool) -> None:
+async def check_wikipedia_ai(page: Page, base: str, paths: dict[str, str], count: int) -> None:
+    folder = ROOT / "artifacts" / "wikipedia-demo" / datetime.now().strftime("%Y%m%d-%H%M%S-%f-ai")
+    folder.mkdir(parents=True)
+    print(f"Bằng chứng · {folder}")
+    path = paths[wikipedia.AI_RECOVERY]
+    workspace = path.split("/")[2]
+    results = []
+    for index in range(1, count + 1):
+        label = f"{index:02d}-ai"
+        run_id = None
+        summary = {"verified": False}
+        try:
+            await select_demo(page, base + path, wiki=True, policy=HEALING)
+            if index == 1:
+                await page.screenshot(path=folder / "00-ready.png", full_page=True)
+            run_id = await run_selected(page)
+            api = f"{base}/api/v1/workspaces/{workspace}/runs/{run_id}"
+            detail = await (await page.request.get(api + "/detail", fail_on_status_code=True)).json()
+            records = (await (await page.request.get(api + "/healing", fail_on_status_code=True)).json())["items"]
+            evidence = {"url": wikipedia.URL, "case": wikipedia.ai_faq_case(), "detail": detail, "healing": records}
+            (folder / f"{label}.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf-8")
+            summary = wikipedia.summarize_ai_run(evidence)
+            if summary["verified"]:
+                report = page.get_by_test_id("healing-record")
+                await expect(report).to_contain_text(summary["model"])
+                await expect(report).to_contain_text("Đã phục hồi")
+                await expect(report).to_contain_text("#help-questions-old")
+                await expect(page.get_by_role("row").filter(has_text="faq_heading")).to_contain_text("passed")
+            await page.screenshot(path=folder / f"{label}.png", full_page=True)
+        except Exception as exc:
+            summary.update(verified=False, run_id=run_id, error=type(exc).__name__)
+            print(f"{label} · Lỗi thu thập bằng chứng: {type(exc).__name__}")
+        results.append({"label": label, **summary})
+        (folder / "summary.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(
+            label,
+            run_id,
+            "Đạt" if summary["verified"] else "Chưa đủ bằng chứng",
+            summary.get("confidence"),
+            summary.get("margin"),
+        )
+    if not all(item["verified"] for item in results):
+        raise StartupError("Có lượt chưa đủ bằng chứng. Xem summary.json trong thư mục vừa tạo.")
+
+
+async def open_case(url: str, paths: dict[str, str], *, live: bool, check: bool, ai_runs: int = 0) -> None:
     async with async_playwright() as playwright:
         if not Path(playwright.chromium.executable_path).is_file():
             print("Đang cài Chromium lần đầu...")
@@ -254,11 +305,15 @@ async def open_case(url: str, paths: dict[str, str], *, live: bool, check: bool)
         wiki = wikipedia.RECOVERY in paths
         if wiki and check:
             await page.set_viewport_size({"width": 1440, "height": 1500})
-            await check_wikipedia(page, url, paths)
+            if ai_runs:
+                await check_wikipedia_ai(page, url, paths, ai_runs)
+            else:
+                await check_wikipedia(page, url, paths)
             await browser.close()
             return
         policy = HEALING if wiki else ("Decision\u2013LLM Cascade" if live else REPLAY)
-        await select_demo(page, url + paths[wikipedia.RECOVERY if wiki else CASE], wiki=wiki, policy=policy)
+        selected = wikipedia.AI_RECOVERY if wiki and live else wikipedia.RECOVERY if wiki else CASE
+        await select_demo(page, url + paths[selected], wiki=wiki, policy=policy)
         if check:
             run_id = await run_selected(page)
             await expect(page.get_by_text("Cổng kiểm tra: passed")).to_be_visible()
@@ -271,7 +326,7 @@ async def open_case(url: str, paths: dict[str, str], *, live: bool, check: bool)
                 await asyncio.sleep(0.5)
 
 
-async def serve(runtime: PlatformRuntime, paths: dict[str, str], *, live: bool, check: bool) -> None:
+async def serve(runtime: PlatformRuntime, paths: dict[str, str], *, live: bool, check: bool, ai_runs: int = 0) -> None:
     config = uvicorn.Config(
         create_application(runtime), host="127.0.0.1", port=0 if paths else 8000, log_level="warning"
     )
@@ -291,7 +346,9 @@ async def serve(runtime: PlatformRuntime, paths: dict[str, str], *, live: bool, 
         print(f"3/3 · AgentQA {url}")
         if paths:
             factory = asyncio.ProactorEventLoop if sys.platform == "win32" else asyncio.new_event_loop
-            await asyncio.to_thread(asyncio.run, open_case(url, paths, live=live, check=check), loop_factory=factory)
+            await asyncio.to_thread(
+                asyncio.run, open_case(url, paths, live=live, check=check, ai_runs=ai_runs), loop_factory=factory
+            )
         else:
             print("Workspace local · Dừng bằng Ctrl+C.")
             webbrowser.open(url)
@@ -308,11 +365,13 @@ async def start(args: argparse.Namespace) -> None:
         endpoint = await asyncio.to_thread(wikipedia.public_endpoint)
         if endpoint:
             os.environ["AGENTQA_TEST_ORIGINS"] = endpoint
-        elif args.check_wikipedia:
+        elif args.check_wikipedia or args.check_wikipedia_ai:
             raise StartupError("Không phân giải được địa chỉ công khai của Wikipedia.")
         else:
             print("Không kết nối được Wikipedia. Mở Taskboard cục bộ.")
             wiki = False
+    if args.check_wikipedia_ai and not go_key():
+        raise StartupError("Cần khóa OpenCode Go trong .env để chạy ca Wikipedia bằng AI.")
     database = "agentqa" if args.app else "agentqa_demo_" + uuid4().hex
     admin = roles.admin_dsn()
     await roles.bootstrap_profile(admin)
@@ -348,7 +407,13 @@ async def start(args: argparse.Namespace) -> None:
             except BaseException:
                 await runtime.aclose()
                 raise
-            await serve(runtime, paths, live=bool(key), check=args.check or args.check_wikipedia)
+            await serve(
+                runtime,
+                paths,
+                live=bool(key),
+                check=args.check or args.check_wikipedia or bool(args.check_wikipedia_ai),
+                ai_runs=args.check_wikipedia_ai,
+            )
     finally:
         if not args.app:
             await roles.drop_database(admin, database)
@@ -364,6 +429,15 @@ def main() -> int:
     modes.add_argument("--check", action="store_true", help="Tự kiểm tra Replay bằng Chromium ẩn")
     modes.add_argument(
         "--check-wikipedia", action="store_true", help="Kiểm tra phục hồi trên Wikipedia, không nạp khóa"
+    )
+    modes.add_argument(
+        "--check-wikipedia-ai",
+        type=int,
+        nargs="?",
+        const=3,
+        default=0,
+        choices=range(1, 7),
+        help="Chạy Wikipedia với mô hình thật, có thể tính phí (mặc định 3 lượt)",
     )
     args = parser.parse_args()
     os.chdir(ROOT)

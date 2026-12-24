@@ -4,8 +4,11 @@ from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
+from pydantic import Field
+
 from agentqa.contracts.calibration import RankerKind
 from agentqa.contracts.identity import LocatorAlternative, TargetDescriptor
+from agentqa.contracts.models import ChoiceAnswer
 from agentqa.contracts.values import StrictModel
 
 
@@ -34,6 +37,21 @@ class HealingCandidateScore(StrictModel):
     reasons: list[str] = []
 
 
+class DecisionEvidence(StrictModel):
+    model: str | None
+    provider: str | None
+    mode: str | None
+    instructions: str
+    min_score: float
+    margin_min: float
+    criteria: dict[str, str]
+    answer: ChoiceAnswer | None
+    rule_outcome: RankingOutcome
+    rule_reason: str | None
+    rule_margin: float | None
+    duration_ms: int
+
+
 class HealingRanking(StrictModel):
     ranker: RankerKind
     profile_id: str
@@ -44,6 +62,7 @@ class HealingRanking(StrictModel):
     truncated: bool = False
     total_candidates: int = 0
     reason: str | None = None
+    decision_evidence: DecisionEvidence | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class LocatorProposal(StrictModel):

@@ -7,8 +7,11 @@ from pydantic import model_validator
 from agentqa.contracts.errors import AgentQAValidationError, ErrorCode, field_error
 from agentqa.contracts.values import StrictModel
 
+LIVE_DECISION_PROFILE = "live-decision-v1"
+
 
 class RankerKind(StrEnum):
+    DECISION = "decision"
     HEURISTIC = "heuristic"
     LLM = "llm"
     CASCADE = "cascade"
