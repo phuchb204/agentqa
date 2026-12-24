@@ -796,17 +796,6 @@ class ChatOrchestrator:
         hydrated = await self._hydrate_mentions(
             workspace_id=workspace_id, principal_id=principal_id, mentions=mentions, readable=readable
         )
-        submitted = {
-            part.data.get("tool_name")
-            for message in produced
-            for part in message.parts
-            if part.type == "tool_result"
-            and part.data.get("ok")
-            and (
-                str(part.data.get("tool_name")).startswith("start_")
-                or part.data.get("tool_name") == "propose_test_cases"
-            )
-        }
         usage = ChatUsage(self._ledger)
         model = await self._resolve_model_required(
             usage=usage, workspace_id=workspace_id, principal_id=principal_id, session=session
@@ -817,7 +806,6 @@ class ChatOrchestrator:
         warnings: list[str] = []
 
         schemas = {t.name: t.parameters for t in raw_tools}
-        attempted = set()
         turn_index = 0
         while True:
             if session.session_id in self._cancelled:
@@ -894,7 +882,7 @@ class ChatOrchestrator:
                 prompt_ref=f"chat:{session.session_id}",
                 output_format=OutputFormat.TEXT,
                 reasoning_variant=reasoning_variant,
-                tools=[tool for tool in available_tools if tool.name not in submitted],
+                tools=available_tools,
                 messages=assembled.messages,
             )
             stream_fn = getattr(model, "generate_stream", None)
@@ -1002,18 +990,11 @@ class ChatOrchestrator:
                     warnings=warnings,
                 )
 
-            repeated_only = True
             for call_idx, (tool_call_id, tool_name, tool_args) in enumerate(pending_tool_calls):
                 if session.session_id in self._cancelled:
                     return TurnOutcome(
                         session=session.model_copy(update={"status": ChatSessionStatus.CANCELLED}), messages=produced
                     )
-                key = (tool_name, json.dumps(tool_args, sort_keys=True))
-                if tool_name in submitted or key in attempted:
-                    warnings.append("Đã xử lý, bỏ qua yêu cầu lặp trong cùng lượt Chat.")
-                    continue
-                attempted.add(key)
-                repeated_only = False
                 turn_reasoning_parts = reasoning_parts if call_idx == 0 else []
                 try:
                     risk_level, tool_source = self._tools.resolve_tool_meta(tool_name)
@@ -1216,8 +1197,6 @@ class ChatOrchestrator:
                     model_call_id=call_id,
                     usage_snapshot=usage_snapshot,
                 )
-                if outcome.ok and (tool_name.startswith("start_") or tool_name == "propose_test_cases"):
-                    submitted.add(tool_name)
                 produced.append(tool_msg)
                 self._events.publish(
                     session.session_id,
@@ -1245,36 +1224,6 @@ class ChatOrchestrator:
                         session_id=session.session_id,
                         active_skills=[*session.active_skills, outcome.loaded_skill_slug],
                     )
-
-            if repeated_only:
-                break
-        repeated_msg = await self._repo.append_message(
-            workspace_id=workspace_id,
-            principal_id=principal_id,
-            session_id=session.session_id,
-            role=ChatMessageRole.ASSISTANT,
-            parts=[
-                ChatMessagePart(
-                    type="text",
-                    text=("Đã dừng vì công cụ lặp lại. Bạn có thể gửi tiếp yêu cầu để tiếp tục từ bước hiện tại."),
-                )
-            ],
-        )
-        produced.append(repeated_msg)
-        session = await self._repo.update_session(
-            workspace_id=workspace_id,
-            principal_id=principal_id,
-            session_id=session.session_id,
-            status=ChatSessionStatus.IDLE,
-        )
-        self._events.publish(session.session_id, "turn.completed", {"status": "idle"})
-        return TurnOutcome(
-            session=session,
-            messages=produced,
-            meter=last_meter,
-            compaction=compaction_result,
-            warnings=warnings,
-        )
 
     def _build_tool_result_parts(self, tool_call_id: str, outcome: Any) -> list[ChatMessagePart]:
         result_part = ChatMessagePart(
