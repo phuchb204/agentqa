@@ -10,6 +10,7 @@ import yaml
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
+from agentqa.contracts.calibration import LIVE_DECISION_PROFILE
 from agentqa.contracts.canonical import digest_content, digest_run_snapshot
 from agentqa.contracts.compiler import compile_case_document
 from agentqa.contracts.errors import ErrorCode
@@ -130,6 +131,10 @@ class RunService:
     def __init__(self, engine: AsyncEngine, *, events: EventService | None = None) -> None:
         self._factory = create_session_factory(engine)
         self._events = events or EventService(engine)
+        self._live_decision_revisions: set[UUID] = set()
+
+    def require_live_decision(self, revision_id: UUID) -> None:
+        self._live_decision_revisions.add(revision_id)
 
     async def submit(self, request: SubmitRequest) -> SubmitOutcome:
         request_digest = digest_content(request.portable())
@@ -280,6 +285,12 @@ class RunService:
             unsupported = sorted(set(capabilities) - request.provided_capabilities)
             facts.extend(f"capability_unavailable:{cap}" for cap in unsupported)
 
+            live_decision = (
+                request.policy == "replay_healing"
+                and request.suite_revision_id is None
+                and len(request.case_revision_ids) == 1
+                and request.case_revision_ids[0] in self._live_decision_revisions
+            )
             snapshot = RunSnapshot(
                 snapshot_version=1,
                 resolved_revision_ids=resolved_revision_ids,
@@ -291,7 +302,8 @@ class RunService:
                 policy=request.policy,
                 observation_mode=request.observation_mode,
                 budgets=dict(request.budgets),
-                cache_profile=request.cache_profile,
+                cache_profile="off" if live_decision else request.cache_profile,
+                calibration_ref=LIVE_DECISION_PROFILE if live_decision else None,
                 gate_profile=request.gate_profile,
             )
             snapshot_content = snapshot.model_dump(mode="json")

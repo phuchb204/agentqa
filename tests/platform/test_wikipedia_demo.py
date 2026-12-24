@@ -9,6 +9,7 @@ from agentqa.contracts.actions import Operation
 from agentqa.contracts.calibration import CalibrationProfile, RankerKind
 from agentqa.contracts.healing import HealingActor
 from agentqa.contracts.identity import TargetDescriptor
+from agentqa.contracts.models import ChoiceAnswer, DecisionResult
 from agentqa.platform.revisions.service import validate_content
 
 
@@ -58,3 +59,51 @@ async def test_wikipedia_recovery_only_changes_link_locator():
         stale, scene, HealContext(actor=HealingActor.ACTION, node_id="open_faq", operation=Operation.CLICK)
     )
     assert decision.recovered_target == original
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "confidence, second, reason", [(0.9, 0.1, None), (0.54, 0.1, "low_confidence"), (0.9, 0.45, "ambiguous_margin")]
+)
+async def test_wikipedia_ai_requires_new_choice_without_heading_hint(confidence, second, reason):
+    case = wikipedia.ai_faq_case()
+    validate_content("case", case)
+    original = wikipedia.faq_case(stale=False)
+    assert case["completion"] == original["completion"]
+    assert [node for node in case["nodes"] if node["kind"] == "checkpoint"] == [
+        node for node in original["nodes"] if node["kind"] == "checkpoint"
+    ]
+    descriptor = TargetDescriptor.model_validate(case["nodes"][2]["target"])
+    scene = [SceneCandidate(candidate_id=f"c{i}", role="link", name=f"Trang {i}") for i in range(30)]
+    scene.append(SceneCandidate(candidate_id="late", role="link", name="FAQ", link_title=wikipedia.HEADING))
+    scene.append(SceneCandidate(candidate_id="other", role="link", name="Hỏi đáp"))
+    requests = []
+
+    class TestDecision:
+        async def decide(self, request):
+            requests.append(request)
+            criteria = request.questions[0].criteria
+            probabilities = dict.fromkeys(criteria, 0.0)
+            probabilities.update(late=1 - second, other=second)
+            return DecisionResult(
+                model="fake",
+                answers={
+                    "heal_target": ChoiceAnswer(choice="late", confidence=confidence, probabilities=probabilities)
+                },
+            )
+
+    profile = CalibrationProfile(profile_id="demo", version="1", ranker=RankerKind.DECISION)
+    context = HealContext(actor=HealingActor.ACTION, node_id="open_faq", operation=Operation.CLICK)
+    unavailable = await build_healer(profile).recover(descriptor, scene, context)
+    assert not unavailable.recovered and unavailable.record.refusal_reason.startswith("model_unavailable")
+    result = await build_healer(profile, decision=TestDecision()).recover(descriptor, scene, context)
+    assert len(requests) == 1
+    assert wikipedia.HEADING not in requests[0].model_dump_json()
+    assert "FAQ" not in requests[0].state["intent"]
+    assert len(requests[0].state["candidates"]) == 24
+    assert requests[0].questions[0].criteria["late"] == "FAQ"
+    assert result.record.ranking.decision_evidence.answer.choice == "late"
+    if reason:
+        assert not result.recovered and result.record.refusal_reason.startswith(reason)
+    else:
+        assert result.recovered_target.name == "FAQ"

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { HealingRecord } from "../../api/types";
-import { applyHealingPatch, summarizeTarget } from "./healing";
+import { applyHealingPatch, summarizeDecision, summarizeTarget } from "./healing";
 
 function record(overrides: Partial<HealingRecord> = {}): HealingRecord {
   return {
@@ -123,5 +123,29 @@ describe("summarizeTarget", () => {
 
   it("handles missing target", () => {
     expect(summarizeTarget(null).label).toBe("Chưa có");
+  });
+});
+
+describe("summarizeDecision", () => {
+  it("shows the rule comparison and the model's own answer only if available", () => {
+    expect(summarizeDecision(null)).toBeNull();
+    expect(summarizeDecision({ ranker: "heuristic" })).toBeNull();
+    expect(summarizeDecision({ decision_evidence: { answer: null } })).toBeNull();
+    const summary = summarizeDecision({
+      decision_evidence: {
+        model: "fake",
+        provider: "test",
+        rule_outcome: "refuse",
+        rule_reason: "ambiguous_margin",
+        rule_margin: 0.04,
+        criteria: { c1: "FAQ", c2: "Hỏi đáp" },
+        answer: { choice: "c1", confidence: 0.82, probabilities: { c2: 0.3, c1: 0.7 } },
+      },
+    });
+    expect(summary?.choice).toBe("FAQ (c1)");
+    expect(summary?.model).toBe("fake · test");
+    expect(summary?.rule).toContain("0,04 (quá thấp)");
+    expect(summary?.confidence).toBe("0,82");
+    expect(summary?.margin).toBe("0,4");
   });
 });

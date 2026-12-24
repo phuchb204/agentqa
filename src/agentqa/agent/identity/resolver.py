@@ -29,6 +29,7 @@ class SceneCandidate:
     box: tuple[float, float, float, float] | None = None
     value: str | None = None
     options: tuple[Mapping[str, object], ...] = ()
+    link_title: str = ""
 
     def stable_signature(self) -> str:
         parts = [self.role or "", (self.name or "").strip().casefold()]

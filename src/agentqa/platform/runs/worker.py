@@ -9,7 +9,7 @@ from uuid import UUID
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from agentqa.contracts.calibration import CalibrationProfile, RankerKind
+from agentqa.contracts.calibration import LIVE_DECISION_PROFILE, CalibrationProfile, RankerKind
 from agentqa.contracts.case import CaseContent
 from agentqa.contracts.models import ModelCallOutcome
 from agentqa.contracts.runs import TERMINAL_STATUSES, ExecutionStatus, Verdict
@@ -206,6 +206,10 @@ class RunWorker:
         raw_healing_profile = snapshot.content.get("healing_profile")
         if raw_healing_profile:
             healing_profile = CalibrationProfile.model_validate(raw_healing_profile)
+        elif policy == "replay_healing" and snapshot.content.get("calibration_ref") == LIVE_DECISION_PROFILE:
+            healing_profile = CalibrationProfile(
+                profile_id=LIVE_DECISION_PROFILE, version="1", ranker=RankerKind.DECISION
+            )
         elif policy == "replay_healing":
             healing_profile = CalibrationProfile(
                 profile_id="default-cascade",

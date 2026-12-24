@@ -6,7 +6,7 @@ import { useApi } from "../../api/context";
 import type { HealingRecord } from "../../api/types";
 import { ErrorView, LoadingView } from "../../components/States";
 import { SummaryHeader } from "../../components/SummaryHeader";
-import { applyHealingPatch, summarizeTarget } from "./healing";
+import { applyHealingPatch, summarizeDecision, summarizeTarget } from "./healing";
 import { formatUsage, verdictLabel } from "../live/money";
 import { RunCosts } from "../live/RunCosts";
 
@@ -200,6 +200,7 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
           {(healingQuery.data ?? []).map((record) => {
             const original = summarizeTarget(record.original_target);
             const actual = summarizeTarget(record.actual_target);
+            const decision = summarizeDecision(record.ranking);
             return (
               <div key={record.record_id} className="stack" data-testid="healing-record">
                 <div className="row">
@@ -231,6 +232,25 @@ export function RunDetailPage({ workspaceId, runId }: { workspaceId: string; run
                         {original.entityScope ? ` trong ${original.entityScope}` : ""}
                       </td>
                     </tr>
+                    {decision ? (
+                      <>
+                        <tr>
+                          <th>Đối chiếu bằng quy tắc</th>
+                          <td>{decision.rule}</td>
+                        </tr>
+                        <tr>
+                          <th>Mô hình AI</th>
+                          <td>{decision.model}</td>
+                        </tr>
+                        <tr>
+                          <th>Lựa chọn của AI</th>
+                          <td>
+                            {decision.choice} · Độ tin cậy {decision.confidence} · Chênh lệch giữa
+                            hai phương án đầu {decision.margin}
+                          </td>
+                        </tr>
+                      </>
+                    ) : null}
                     <tr>
                       <th>Phần tử tìm được</th>
                       <td>
